@@ -1,3 +1,21 @@
+## Alpha 1.1254 (Build [#441](https://github.com/TsukiAndroid/Tsuki/actions/runs/47102842784))
+
+_2026-12-03 12:09 UTC_
+
+- chore: refresh GitHub APK download counter [skip ci] (f31bd8d)
+- chore(deps): bump kotatsu-parsers-redo 950e0b05ba → 7346e4db8e [auto] (453dfd8)
+- chore: update total downloads badge [skip ci] (c200fae)
+- chore: archive alpha-latest downloads (+27) [skip ci] (3b27a4e)
+- chore: refresh GitHub APK download counter [skip ci] (44c3ec0)
+- chore(deps): bump kotatsu-parsers-redo 8e4b04f3df → 950e0b05ba [auto] (01fcfac)
+- chore: refresh GitHub APK download counter [skip ci] (e4aae0f)
+- chore: refresh GitHub APK download counter [skip ci] (60423b9)
+- chore: refresh GitHub APK download counter [skip ci] (9d98894)
+- chore: refresh GitHub APK download counter [skip ci] (db84c15)
+- chore: refresh GitHub APK download counter [skip ci] (1b512b8)
+- chore: update total downloads badge [skip ci] (d20578e)
+
+
 ## Alpha 1.1248 (Build [#440](https://github.com/TsukiAndroid/Tsuki/actions/runs/46887566859))
 
 _2026-12-02 13:04 UTC_
