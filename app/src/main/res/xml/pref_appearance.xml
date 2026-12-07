@@ -261,11 +261,7 @@
             android:key="appearance_glass_effects"
             android:title="@string/appearance_glass_effects">
 
-            <SwitchPreferenceCompat
-                android:defaultValue="true"
-                android:key="glassy_explore_buttons"
-                android:summary="@string/glassy_explore_buttons_summary"
-                android:title="@string/glassy_explore_buttons" />
+
         </PreferenceScreen>
 
     </PreferenceCategory>
