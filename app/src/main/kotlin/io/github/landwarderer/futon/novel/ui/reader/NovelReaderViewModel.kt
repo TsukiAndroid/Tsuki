@@ -8,6 +8,7 @@ import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.model.isNsfw
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
 import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
 import io.github.landwarderer.futon.core.prefs.AppSettings
@@ -21,6 +22,8 @@ import io.github.landwarderer.futon.novel.data.pdf.PdfRendererHelper
 import io.github.landwarderer.futon.core.nav.ReaderIntent
 import io.github.landwarderer.futon.reader.ui.ReaderState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -211,6 +214,7 @@ class NovelReaderViewModel @Inject constructor(
 	}
 
 	fun loadNextChapterForInfiniteScroll() {
+		recordWrappedProgress(1f)
 		val list = _chapters.value
 		val nextIdx = _currentChapterIndex.value + 1
 		if (nextIdx !in list.indices) return
@@ -273,7 +277,7 @@ class NovelReaderViewModel @Inject constructor(
 		if (percent < 0.98f || !wrappedChapterIds.add(chapter.id)) return
 		wrappedCompleted++
 		val now = System.currentTimeMillis()
-		launchJob(Dispatchers.IO) {
+		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
 			database.getWrappedDao().insertCompletedChapter(
 				ReadingEventEntity(
 					mangaId = current.id,
@@ -295,14 +299,14 @@ class NovelReaderViewModel @Inject constructor(
 		wrappedStartedAt = null
 		if (!settings.isStatsEnabled || settings.isIncognitoModeEnabled(current.isNsfw())) return
 		val endedAt = System.currentTimeMillis()
-		launchJob(Dispatchers.IO) {
+		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
 			database.getWrappedDao().insertSession(
 				ReadingSessionEntity(
 					mangaId = current.id,
 					startedAt = startedAt,
 					endedAt = endedAt,
 					durationMs = (endedAt - startedAt).coerceAtLeast(0L),
-					pagesRead = wrappedCompleted,
+					pagesRead = 0,
 					chaptersCompleted = wrappedCompleted,
 					seriesTitle = current.title,
 					sourceTitle = current.source.name,

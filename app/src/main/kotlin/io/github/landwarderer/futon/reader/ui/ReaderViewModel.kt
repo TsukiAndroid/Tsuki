@@ -9,6 +9,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.ensureActive
@@ -253,7 +255,7 @@ class ReaderViewModel @Inject constructor(
         wrappedSessionStartedAt = null
         if (!settings.isStatsEnabled) return
         val endedAt = System.currentTimeMillis()
-        viewModelScope.launch(Dispatchers.IO) {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching {
                 database.getWrappedDao().insertSession(
                     ReadingSessionEntity(
@@ -299,7 +301,7 @@ class ReaderViewModel @Inject constructor(
                 contentType = if (manga.isNovel) "NOVEL" else "MANGA",
                 chapterNumber = null,
             )
-            launchJob(Dispatchers.IO) {
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                 database.getWrappedDao().insertCompletedChapter(event)
             }
         }

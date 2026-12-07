@@ -136,6 +136,9 @@ class WrappedActivity : AppCompatActivity() {
         addText("Busiest weekday: ${s.busiestDay}", 15f)
         addText("Peak month: ${s.busiestMonth}", 15f)
         addText("Reading personality: ${s.personality}", 18f, true)
+        addText("Biggest reader session: ${formatDuration(s.biggestBingeMs)}", 14f)
+        addText("First completed: ${safeTitle(s.firstSeries)}", 14f)
+        addText("Last completed: ${safeTitle(s.lastSeries)}", 14f)
         addSection("Moon calendar")
         addText("Each moon marks a day. Brighter moons mean more completed chapters.", 12f)
         s.months.forEach { (month, days) ->
@@ -215,7 +218,7 @@ class WrappedActivity : AppCompatActivity() {
     private fun card() = MaterialCardView(this).apply {
         radius = dp(16).toFloat()
         cardElevation = dp(1).toFloat()
-        setCardBackgroundColor(resolveColor(com.google.android.material.R.attr.colorSurfaceContainer))
+        setCardBackgroundColor(resolveColor(com.google.android.material.R.attr.colorSurfaceVariant))
     }
     private fun resolveColor(attr: Int): Int {
         val typed = theme.obtainStyledAttributes(intArrayOf(attr))
@@ -234,6 +237,7 @@ class WrappedActivity : AppCompatActivity() {
         val mangaCount: Int, val novelCount: Int, val unknownCount: Int, val seriesCount: Int,
         val sourceCount: Int, val topSeries: List<Pair<String, Int>>, val topSources: List<Pair<String, Int>>,
         val longestStreak: Int, val busiestDay: String, val busiestMonth: String, val personality: String,
+        val biggestBingeMs: Long, val firstSeries: String, val lastSeries: String,
         val months: List<Pair<String, List<String>>>, val previousYearChapters: Int,
     ) {
         companion object {
@@ -255,14 +259,14 @@ class WrappedActivity : AppCompatActivity() {
                 var previousDay = Long.MIN_VALUE
                 days.forEach { day ->
                     val next = Calendar.getInstance().apply { timeInMillis = day }.run { add(Calendar.DAY_OF_YEAR, 1); timeInMillis }
-                    streak = if (previousDay == Long.MIN_VALUE || previousDay == day) 1 else if (previousDay == day) streak else streak + 1
-                    if (previousDay != Long.MIN_VALUE && day - previousDay > 86_400_000L) streak = 1
+                    val expectedNext = if (previousDay == Long.MIN_VALUE) Long.MIN_VALUE else Calendar.getInstance().apply { timeInMillis = previousDay; add(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
+                    streak = if (previousDay == Long.MIN_VALUE || day == expectedNext) streak + 1 else 1
                     best = max(best, streak)
                     previousDay = day
                 }
                 val hours = sessions.groupingBy { Calendar.getInstance().apply { timeInMillis = it.startedAt }.get(Calendar.HOUR_OF_DAY) }.eachCount()
                 val peakHour = hours.maxByOrNull { it.value }?.key ?: 12
-                val personality = when (peakHour) {
+                val personality = if (sessions.isEmpty()) "Just Getting Started" else when (peakHour) {
                     in 5..11 -> "The Early Bird"
                     in 12..16 -> "The Daylight Reader"
                     in 17..21 -> "The Evening Escapee"
@@ -288,8 +292,9 @@ class WrappedActivity : AppCompatActivity() {
                     events.count { it.contentType == "UNKNOWN" }, events.map { it.mangaId }.distinct().size,
                     events.map { it.sourceTitle }.distinct().size,
                     series.take(5).map { it.key to it.value }, sources.take(5).map { it.key to it.value },
-                    best, dayNames[(dayCounts.maxByOrNull { it.value }?.key ?: Calendar.MONDAY) - 1],
-                    monthNames[busiestMonthIndex], personality, monthGrid, previous.size,
+                    best, if (dayCounts.isEmpty()) "Not yet set" else dayNames[(dayCounts.maxByOrNull { it.value }!!.key) - 1],
+                    monthNames[busiestMonthIndex], personality, sessions.maxOfOrNull { it.durationMs } ?: 0L,
+                    events.firstOrNull()?.seriesTitle.orEmpty(), events.lastOrNull()?.seriesTitle.orEmpty(), monthGrid, previous.size,
                 )
             }
         }
