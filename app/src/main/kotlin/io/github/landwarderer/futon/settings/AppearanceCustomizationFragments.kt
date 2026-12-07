@@ -16,6 +16,8 @@ class AppearanceNavigationSettingsFragment :
             ?.summaryProvider = PercentSummaryProvider()
         findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("search_bar_alpha")
             ?.summaryProvider = PercentSummaryProvider()
+        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("adaptive_nav_bar_fill_opacity")
+            ?.summaryProvider = PercentSummaryProvider()
         findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("nav_bar_blur")
             ?.summaryProvider = PercentSummaryProvider()
         findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("nav_bar_blur_tint")
