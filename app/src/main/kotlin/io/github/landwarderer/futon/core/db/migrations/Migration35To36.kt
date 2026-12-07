@@ -32,6 +32,11 @@ class Migration35To36 : Migration(35, 36) {
                 CAST(stats.manga_id AS TEXT) || ':' || CAST(stats.started_at AS TEXT)
             FROM stats
             INNER JOIN manga ON manga.manga_id = stats.manga_id
+            WHERE NOT EXISTS (
+                SELECT 1 FROM wrapped_reading_sessions AS existing
+                WHERE existing.manga_id = stats.manga_id
+                  AND ABS(existing.started_at - stats.started_at) <= 15000
+            )
         """.trimIndent())
     }
 }
