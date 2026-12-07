@@ -162,6 +162,12 @@ class AppSettings internal constructor(
         var isThemeAdaptiveExploreButtons: Boolean
                 get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS, false)
                 set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS, value) }
+        var isThemeAdaptiveExploreButtonContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTON_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTON_CONTENT, value) }
+        var isTransparentExploreButtons: Boolean
+                get() = prefs.getBoolean(KEY_TRANSPARENT_EXPLORE_BUTTONS, false)
+                set(value) = prefs.edit { putBoolean(KEY_TRANSPARENT_EXPLORE_BUTTONS, value) }
 
         var isThemeAdaptiveTopDownloads: Boolean
                 get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_DOWNLOADS, false)
@@ -1009,6 +1015,8 @@ class AppSettings internal constructor(
                 const val KEY_THEME_ADAPTIVE_GLASS_BARS = "theme_adaptive_glass_bars"
                 const val KEY_GLASSY_EXPLORE_BUTTONS = "glassy_explore_buttons"
                 const val KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS = "theme_adaptive_explore_buttons"
+                const val KEY_THEME_ADAPTIVE_EXPLORE_BUTTON_CONTENT = "theme_adaptive_explore_button_content"
+                const val KEY_TRANSPARENT_EXPLORE_BUTTONS = "transparent_explore_buttons"
                 const val KEY_THEME_ADAPTIVE_TOP_DOWNLOADS = "theme_adaptive_top_downloads"
                 const val KEY_THEME_ADAPTIVE_TOP_INCOGNITO = "theme_adaptive_top_incognito"
                 const val KEY_THEME_ADAPTIVE_TOP_SETTINGS = "theme_adaptive_top_settings"
