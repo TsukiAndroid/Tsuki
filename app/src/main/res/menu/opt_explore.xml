@@ -1,55 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu
-        xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-        <item
-                android:id="@+id/action_filter_language"
-                android:title="@string/filter_languages_title" />
+    <item
+        android:id="@+id/action_filter_language"
+        android:title="@string/filter_languages_title" />
 
-        <item
+    <item android:title="@string/explore_sources">
+        <menu>
+            <item
                 android:id="@+id/action_manage"
-                android:title="@string/manage_sources"
-                android:titleCondensed="@string/manage" />
-
-        <item
+                android:title="@string/manage_sources" />
+            <item
                 android:id="@+id/action_add_custom_source"
-                android:title="@string/add_custom_source"
-                android:titleCondensed="@string/custom_source" />
-
-        <item
-                android:id="@+id/action_import_parser"
-                android:title="@string/import_parser_template"
-                android:titleCondensed="@string/import_parser_short" />
-
-        <item
-                android:id="@+id/action_manage_extensions"
-                android:title="@string/ext_extensions"
-                android:titleCondensed="@string/ext_extensions_short" />
-
-        <item
+                android:title="@string/add_custom_source" />
+            <item
                 android:id="@+id/action_add_browser_source"
-                android:title="@string/add_browser_source"
-                android:titleCondensed="@string/browser_source" />
+                android:title="@string/add_browser_source" />
+            <item
+                android:id="@+id/action_add_webview_source"
+                android:title="@string/add_webview_source" />
+            <item
+                android:id="@+id/action_view_webview_sources"
+                android:title="@string/webview_sources_title" />
+        </menu>
+    </item>
 
-
-    <item
-            android:id="@+id/action_add_source_visually"
-            android:title="@string/visual_rule_builder_add_source_visually"
-            android:titleCondensed="@string/visual_rule_builder_title" />
-
-    <item
-            android:id="@+id/action_manage_plugins"
-            android:title="@string/manage_plugins"
-            android:titleCondensed="@string/plugins" />
-
-    <item
-            android:id="@+id/action_add_webview_source"
-            android:title="@string/add_webview_source"
-            android:titleCondensed="@string/add_webview_source" />
-
-    <item
-            android:id="@+id/action_view_webview_sources"
-            android:title="@string/webview_sources_title"
-            android:titleCondensed="@string/webview_sources_title" />
+    <item android:title="@string/explore_extensions_and_plugins">
+        <menu>
+            <item
+                android:id="@+id/action_manage_extensions"
+                android:title="@string/ext_extensions" />
+            <item
+                android:id="@+id/action_manage_plugins"
+                android:title="@string/manage_plugins" />
+        </menu>
+    </item>
 
 </menu>

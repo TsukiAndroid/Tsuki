@@ -32,6 +32,9 @@ import org.koitharu.kotatsu.parsers.model.Manga
 fun exploreButtonsAD(
         clickListener: View.OnClickListener,
         isGlassy: Boolean = false,
+        isThemeAdaptive: Boolean = false,
+        isThemeAdaptiveContent: Boolean = false,
+        isTransparent: Boolean = false,
 ) = adapterDelegateViewBinding<ExploreButtons, ListModel, ItemExploreButtonsBinding>(
         { layoutInflater, parent -> ItemExploreButtonsBinding.inflate(layoutInflater, parent, false) },
 ) {
@@ -41,11 +44,19 @@ fun exploreButtonsAD(
         binding.buttonLocal.setOnClickListener(clickListener)
         binding.buttonRandom.setOnClickListener(clickListener)
 
-        if (isGlassy) {
-                applyGlassButtonStyle(binding.buttonLocal)
-                applyGlassButtonStyle(binding.buttonBookmarks)
-                applyGlassButtonStyle(binding.buttonRandom)
-                applyGlassButtonStyle(binding.buttonDownloads)
+        when {
+                else -> {
+                        listOf(binding.buttonLocal, binding.buttonBookmarks, binding.buttonRandom, binding.buttonDownloads)
+                                .forEach { button ->
+                                        applyExploreButtonStyle(
+                                                button,
+                                                isGlassy,
+                                                isThemeAdaptive,
+                                                isThemeAdaptiveContent,
+                                                isTransparent,
+                                        )
+                                }
+                }
         }
 
         bind {
@@ -58,21 +69,34 @@ fun exploreButtonsAD(
         }
 }
 
-private fun applyGlassButtonStyle(button: com.google.android.material.button.MaterialButton) {
-        val ctx = button.context
-        val white = android.graphics.Color.WHITE
-        val glassFill = android.content.res.ColorStateList.valueOf(
-                ctx.getColor(R.color.glass_panel_fill),
-        )
-        val glassStroke = android.content.res.ColorStateList.valueOf(
-                ctx.getColor(R.color.glass_stroke),
-        )
-        val whiteList = android.content.res.ColorStateList.valueOf(white)
-        button.backgroundTintList = glassFill
-        button.iconTint = whiteList
-        button.setTextColor(white)
-        button.strokeColor = glassStroke
-        button.strokeWidth = (ctx.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+private fun applyExploreButtonStyle(
+        button: com.google.android.material.button.MaterialButton,
+        glassy: Boolean,
+        outlineAdaptive: Boolean,
+        contentAdaptive: Boolean,
+        transparent: Boolean,
+) {
+        val primary = com.google.android.material.color.MaterialColors.getColor(button, androidx.appcompat.R.attr.colorPrimary)
+        val onSurface = com.google.android.material.color.MaterialColors.getColor(button, com.google.android.material.R.attr.colorOnSurface)
+        if (!glassy && !outlineAdaptive && !contentAdaptive && !transparent) return
+        val fill = when {
+                transparent -> android.graphics.Color.TRANSPARENT
+                glassy -> button.context.getColor(R.color.glass_panel_fill)
+                else -> android.graphics.Color.TRANSPARENT
+        }
+        val outline = when {
+                outlineAdaptive -> android.graphics.Color.argb(0xA0, android.graphics.Color.red(primary), android.graphics.Color.green(primary), android.graphics.Color.blue(primary))
+                glassy -> button.context.getColor(R.color.glass_stroke)
+                else -> android.graphics.Color.TRANSPARENT
+        }
+        val content = if (contentAdaptive) primary else if (glassy) android.graphics.Color.WHITE else onSurface
+        button.backgroundTintList = android.content.res.ColorStateList.valueOf(fill)
+        button.strokeColor = android.content.res.ColorStateList.valueOf(outline)
+        button.strokeWidth = if (outlineAdaptive || glassy) button.resources.displayMetrics.density.toInt().coerceAtLeast(1) else 0
+        if (contentAdaptive || glassy) {
+                button.iconTint = android.content.res.ColorStateList.valueOf(content)
+                button.setTextColor(content)
+        }
 }
 
 fun exploreRecommendationItemAD(

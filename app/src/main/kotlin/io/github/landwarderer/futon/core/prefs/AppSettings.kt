@@ -127,6 +127,14 @@ class AppSettings internal constructor(
                 get() = prefs.getInt(KEY_COVER_BACKGROUND_ALPHA, 40)
                 set(value) = prefs.edit { putInt(KEY_COVER_BACKGROUND_ALPHA, value) }
 
+        var continueButtonAlpha: Int
+                get() = prefs.getInt(KEY_CONTINUE_BUTTON_ALPHA, 100)
+                set(value) = prefs.edit { putInt(KEY_CONTINUE_BUTTON_ALPHA, value) }
+
+        var isTransparentContinueButton: Boolean
+                get() = prefs.getBoolean(KEY_TRANSPARENT_CONTINUE_BUTTON, false)
+                set(value) = prefs.edit { putBoolean(KEY_TRANSPARENT_CONTINUE_BUTTON, value) }
+
         var navBarAlpha: Int
                 get() = prefs.getInt(KEY_NAV_BAR_ALPHA, 100)
                 set(value) = prefs.edit { putInt(KEY_NAV_BAR_ALPHA, value) }
@@ -143,9 +151,58 @@ class AppSettings internal constructor(
                 get() = prefs.getBoolean(KEY_TRANSPARENT_SEARCH_BAR, false)
                 set(value) = prefs.edit { putBoolean(KEY_TRANSPARENT_SEARCH_BAR, value) }
 
+        var isThemeAdaptiveGlassBars: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_GLASS_BARS, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_GLASS_BARS, value) }
+
+        var adaptiveNavBarFillOpacity: Int
+                get() = prefs.getInt(KEY_ADAPTIVE_NAV_BAR_FILL_OPACITY, 14)
+                set(value) = prefs.edit { putInt(KEY_ADAPTIVE_NAV_BAR_FILL_OPACITY, value.coerceIn(0, 100)) }
+
         var isGlassyExploreButtons: Boolean
                 get() = prefs.getBoolean(KEY_GLASSY_EXPLORE_BUTTONS, true)
                 set(value) = prefs.edit { putBoolean(KEY_GLASSY_EXPLORE_BUTTONS, value) }
+
+        var isThemeAdaptiveExploreButtons: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS, value) }
+        var isThemeAdaptiveExploreButtonContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTON_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTON_CONTENT, value) }
+        var isTransparentExploreButtons: Boolean
+                get() = prefs.getBoolean(KEY_TRANSPARENT_EXPLORE_BUTTONS, false)
+                set(value) = prefs.edit { putBoolean(KEY_TRANSPARENT_EXPLORE_BUTTONS, value) }
+
+        var isThemeAdaptiveTopDownloads: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_DOWNLOADS, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_DOWNLOADS, value) }
+        var isThemeAdaptiveTopIncognito: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_INCOGNITO, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_INCOGNITO, value) }
+        var isThemeAdaptiveTopSettings: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS, value) }
+        var isThemeAdaptiveTopDownloadsContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_DOWNLOADS_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_DOWNLOADS_CONTENT, value) }
+        var isThemeAdaptiveTopIncognitoContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_INCOGNITO_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_INCOGNITO_CONTENT, value) }
+        var isThemeAdaptiveTopSettingsContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS_CONTENT, value) }
+        var isThemeAdaptiveQuickFilters: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTERS, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTERS, value) }
+        var isThemeAdaptiveQuickFilterContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTER_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTER_CONTENT, value) }
+        var isTransparentQuickFilters: Boolean
+                get() = prefs.getBoolean(KEY_TRANSPARENT_QUICK_FILTERS, false)
+                set(value) = prefs.edit { putBoolean(KEY_TRANSPARENT_QUICK_FILTERS, value) }
+        var isGlassyQuickFilters: Boolean
+                get() = prefs.getBoolean(KEY_GLASSY_QUICK_FILTERS, false)
+                set(value) = prefs.edit { putBoolean(KEY_GLASSY_QUICK_FILTERS, value) }
 
       var navBarBlurIntensity: Int
                 get() = prefs.getInt(KEY_NAV_BAR_BLUR, 0)
@@ -953,11 +1010,28 @@ class AppSettings internal constructor(
                 const val KEY_NAV_LABELS = "nav_labels"
                 const val KEY_NAV_PINNED = "nav_pinned"
                 const val KEY_APP_FULLSCREEN = "app_fullscreen"
+                const val KEY_CONTINUE_BUTTON_ALPHA = "continue_button_alpha"
+                const val KEY_TRANSPARENT_CONTINUE_BUTTON = "transparent_continue_button"
                 const val KEY_NAV_BAR_ALPHA = "nav_bar_alpha"
                 const val KEY_SEARCH_BAR_ALPHA = "search_bar_alpha"
                 const val KEY_TRANSPARENT_NAV_BAR = "transparent_nav_bar"
                 const val KEY_TRANSPARENT_SEARCH_BAR = "transparent_search_bar"
+                const val KEY_THEME_ADAPTIVE_GLASS_BARS = "theme_adaptive_glass_bars"
+                const val KEY_ADAPTIVE_NAV_BAR_FILL_OPACITY = "adaptive_nav_bar_fill_opacity"
                 const val KEY_GLASSY_EXPLORE_BUTTONS = "glassy_explore_buttons"
+                const val KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS = "theme_adaptive_explore_buttons"
+                const val KEY_THEME_ADAPTIVE_EXPLORE_BUTTON_CONTENT = "theme_adaptive_explore_button_content"
+                const val KEY_TRANSPARENT_EXPLORE_BUTTONS = "transparent_explore_buttons"
+                const val KEY_THEME_ADAPTIVE_TOP_DOWNLOADS = "theme_adaptive_top_downloads"
+                const val KEY_THEME_ADAPTIVE_TOP_INCOGNITO = "theme_adaptive_top_incognito"
+                const val KEY_THEME_ADAPTIVE_TOP_SETTINGS = "theme_adaptive_top_settings"
+                const val KEY_THEME_ADAPTIVE_TOP_DOWNLOADS_CONTENT = "theme_adaptive_top_downloads_content"
+                const val KEY_THEME_ADAPTIVE_TOP_INCOGNITO_CONTENT = "theme_adaptive_top_incognito_content"
+                const val KEY_THEME_ADAPTIVE_TOP_SETTINGS_CONTENT = "theme_adaptive_top_settings_content"
+                const val KEY_THEME_ADAPTIVE_QUICK_FILTERS = "theme_adaptive_quick_filters"
+                const val KEY_THEME_ADAPTIVE_QUICK_FILTER_CONTENT = "theme_adaptive_quick_filter_content"
+                const val KEY_TRANSPARENT_QUICK_FILTERS = "transparent_quick_filters"
+                const val KEY_GLASSY_QUICK_FILTERS = "glassy_quick_filters"
                   const val KEY_NAV_BAR_BLUR = "nav_bar_blur"
                 const val KEY_NAV_BAR_BLUR_ENABLED = "nav_bar_blur_enabled"
                 const val KEY_NAV_BAR_BLUR_TINT = "nav_bar_blur_tint"

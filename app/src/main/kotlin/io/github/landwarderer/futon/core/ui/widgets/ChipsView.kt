@@ -1,6 +1,7 @@
 package io.github.landwarderer.futon.core.ui.widgets
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
@@ -28,8 +29,10 @@ import coil3.transform.RoundedCornersTransformation
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.MaterialColors
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.ui.image.ChipIconTarget
 import io.github.landwarderer.futon.core.util.ext.enqueueWith
 import io.github.landwarderer.futon.core.util.ext.getThemeColor
@@ -47,6 +50,43 @@ class ChipsView @JvmOverloads constructor(
 
 	@Inject
 	lateinit var coil: ImageLoader
+
+	@Inject
+	lateinit var settings: AppSettings
+
+	fun applyQuickFilterAppearance() {
+		val outlineAdaptive = settings.isThemeAdaptiveQuickFilters
+		val contentAdaptive = settings.isThemeAdaptiveQuickFilterContent
+		val transparent = settings.isTransparentQuickFilters
+		val glassy = settings.isGlassyQuickFilters
+		if (!outlineAdaptive && !contentAdaptive && !transparent && !glassy) return
+		val primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
+		val surface = MaterialColors.getColor(this, materialR.attr.colorSurface)
+		val normalContent = MaterialColors.getColor(this, materialR.attr.colorOnSurface)
+		val fill = when {
+			transparent -> Color.TRANSPARENT
+			glassy -> withAlpha(surface, 0x70)
+			else -> Color.TRANSPARENT
+		}
+		val outline = when {
+			outlineAdaptive -> withAlpha(primary, 0xA0)
+			glassy -> MaterialColors.getColor(this, materialR.attr.colorOutline)
+			else -> Color.TRANSPARENT
+		}
+		val content = if (contentAdaptive) primary else normalContent
+		children.filterIsInstance<Chip>().forEach { chip ->
+			chip.chipBackgroundColor = ColorStateList.valueOf(fill)
+
+			chip.chipStrokeColor = ColorStateList.valueOf(outline)
+			chip.chipStrokeWidth = if (outlineAdaptive || glassy) resources.displayMetrics.density else 0f
+			chip.setTextColor(content)
+			chip.chipIconTint = ColorStateList.valueOf(content)
+			chip.closeIconTint = ColorStateList.valueOf(content)
+		}
+	}
+
+	private fun withAlpha(color: Int, alpha: Int): Int =
+		Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
 	private var isLayoutSuppressedCompat = false
 	private var isLayoutCalledOnSuppressed = false

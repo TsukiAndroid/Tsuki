@@ -3,6 +3,7 @@ package io.github.landwarderer.futon.settings.search
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.annotation.XmlRes
+import androidx.fragment.app.FragmentFactory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceScreen
@@ -12,6 +13,8 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.backups.ui.periodical.PeriodicalBackupSettingsFragment
 import io.github.landwarderer.futon.core.LocalizedAppContext
 import io.github.landwarderer.futon.settings.AppearanceSettingsFragment
+import io.github.landwarderer.futon.settings.AppearanceNavigationSettingsFragment
+import io.github.landwarderer.futon.settings.AppearanceTabBackgroundSettingsFragment
 import io.github.landwarderer.futon.settings.DownloadsSettingsFragment
 import io.github.landwarderer.futon.settings.ProxySettingsFragment
 import io.github.landwarderer.futon.settings.ReaderSettingsFragment
@@ -36,6 +39,18 @@ class SettingsSearchHelper @Inject constructor(
         val preferenceManager = PreferenceManager(context)
         val result = ArrayList<SettingsItem>()
         preferenceManager.inflateTo(result, R.xml.pref_appearance, emptyList(), AppearanceSettingsFragment::class.java)
+        preferenceManager.inflateTo(
+            result,
+            R.xml.pref_appearance_navigation,
+            listOf(context.getString(R.string.appearance), context.getString(R.string.appearance_navigation_search)),
+            AppearanceNavigationSettingsFragment::class.java,
+        )
+        preferenceManager.inflateTo(
+            result,
+            R.xml.pref_appearance_tab_backgrounds,
+            listOf(context.getString(R.string.appearance), context.getString(R.string.tab_backgrounds)),
+            AppearanceTabBackgroundSettingsFragment::class.java,
+        )
         preferenceManager.inflateTo(result, R.xml.pref_sources, emptyList(), SourcesSettingsFragment::class.java)
         preferenceManager.inflateTo(result, R.xml.pref_reader, emptyList(), ReaderSettingsFragment::class.java)
         preferenceManager.inflateTo(
@@ -111,10 +126,14 @@ class SettingsSearchHelper @Inject constructor(
         val pref = this[i]
         if (pref is PreferenceScreen) {
             val screenTitle = pref.title?.toString()
+            val childFragmentClass = pref.fragment?.let { fragmentName ->
+                FragmentFactory.loadFragmentClass(context.classLoader, fragmentName)
+                    .asSubclass(PreferenceFragmentCompat::class.java)
+            } ?: fragmentClass
             pref.inflateTo(
                 result = result,
                 breadcrumbs = if (screenTitle.isNullOrEmpty()) breadcrumbs else breadcrumbs + screenTitle,
-                fragmentClass = fragmentClass,
+                fragmentClass = childFragmentClass,
             )
         } else {
             result.add(

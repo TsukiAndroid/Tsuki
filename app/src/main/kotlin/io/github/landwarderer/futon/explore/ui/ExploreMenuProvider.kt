@@ -9,8 +9,6 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.customsource.ui.AddCustomSourceSheet
 import io.github.landwarderer.futon.browsersource.ui.AddBrowserSourceSheet
-import io.github.landwarderer.futon.customsource.ui.ImportParserSheet
-import io.github.landwarderer.futon.customsource.ui.visualpicker.VisualRuleBuilderActivity
 import io.github.landwarderer.futon.webviewsource.ui.AddWebViewSourceSheet
 
 class ExploreMenuProvider(
@@ -38,12 +36,6 @@ class ExploreMenuProvider(
                         R.id.action_add_custom_source -> {
                                 AddCustomSourceSheet.newInstance()
                                         .show(fragmentManager, AddCustomSourceSheet.TAG)
-                                true
-                        }
-
-                        R.id.action_import_parser -> {
-                                ImportParserSheet.newInstance()
-                                        .show(fragmentManager, ImportParserSheet.TAG)
                                 true
                         }
 
@@ -77,4 +69,5 @@ class ExploreMenuProvider(
                         else -> false
                 }
         }
+
 }
