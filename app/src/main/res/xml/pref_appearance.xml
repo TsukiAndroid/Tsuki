@@ -158,11 +158,6 @@
             android:key="appearance_tab_backgrounds"
             android:title="@string/appearance_tab_backgrounds" />
 
-        <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.AppearanceGlassSettingsFragment"
-            android:key="appearance_glass_effects"
-            android:title="@string/appearance_glass_effects" />
-
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/privacy">
