@@ -16,10 +16,12 @@ class ExploreAdapter(
         mangaClickListener: OnListItemClickListener<Manga>,
         isGlassyButtons: Boolean = false,
         isThemeAdaptiveButtons: Boolean = false,
+        isThemeAdaptiveButtonContent: Boolean = false,
+        isTransparentButtons: Boolean = false,
 ) : BaseListAdapter<ListModel>() {
 
         init {
-                addDelegate(ListItemType.EXPLORE_BUTTONS, exploreButtonsAD(listener, isGlassyButtons, isThemeAdaptiveButtons))
+                addDelegate(ListItemType.EXPLORE_BUTTONS, exploreButtonsAD(listener, isGlassyButtons, isThemeAdaptiveButtons, isThemeAdaptiveButtonContent, isTransparentButtons))
                 addDelegate(
                         ListItemType.EXPLORE_SUGGESTION,
                         exploreRecommendationItemAD(mangaClickListener),
