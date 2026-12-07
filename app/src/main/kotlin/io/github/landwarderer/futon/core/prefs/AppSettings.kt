@@ -172,9 +172,24 @@ class AppSettings internal constructor(
         var isThemeAdaptiveTopSettings: Boolean
                 get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS, false)
                 set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS, value) }
+        var isThemeAdaptiveTopDownloadsContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_DOWNLOADS_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_DOWNLOADS_CONTENT, value) }
+        var isThemeAdaptiveTopIncognitoContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_INCOGNITO_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_INCOGNITO_CONTENT, value) }
+        var isThemeAdaptiveTopSettingsContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS_CONTENT, value) }
         var isThemeAdaptiveQuickFilters: Boolean
                 get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTERS, false)
                 set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTERS, value) }
+        var isThemeAdaptiveQuickFilterContent: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTER_CONTENT, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTER_CONTENT, value) }
+        var isTransparentQuickFilters: Boolean
+                get() = prefs.getBoolean(KEY_TRANSPARENT_QUICK_FILTERS, false)
+                set(value) = prefs.edit { putBoolean(KEY_TRANSPARENT_QUICK_FILTERS, value) }
         var isGlassyQuickFilters: Boolean
                 get() = prefs.getBoolean(KEY_GLASSY_QUICK_FILTERS, false)
                 set(value) = prefs.edit { putBoolean(KEY_GLASSY_QUICK_FILTERS, value) }
@@ -997,7 +1012,12 @@ class AppSettings internal constructor(
                 const val KEY_THEME_ADAPTIVE_TOP_DOWNLOADS = "theme_adaptive_top_downloads"
                 const val KEY_THEME_ADAPTIVE_TOP_INCOGNITO = "theme_adaptive_top_incognito"
                 const val KEY_THEME_ADAPTIVE_TOP_SETTINGS = "theme_adaptive_top_settings"
+                const val KEY_THEME_ADAPTIVE_TOP_DOWNLOADS_CONTENT = "theme_adaptive_top_downloads_content"
+                const val KEY_THEME_ADAPTIVE_TOP_INCOGNITO_CONTENT = "theme_adaptive_top_incognito_content"
+                const val KEY_THEME_ADAPTIVE_TOP_SETTINGS_CONTENT = "theme_adaptive_top_settings_content"
                 const val KEY_THEME_ADAPTIVE_QUICK_FILTERS = "theme_adaptive_quick_filters"
+                const val KEY_THEME_ADAPTIVE_QUICK_FILTER_CONTENT = "theme_adaptive_quick_filter_content"
+                const val KEY_TRANSPARENT_QUICK_FILTERS = "transparent_quick_filters"
                 const val KEY_GLASSY_QUICK_FILTERS = "glassy_quick_filters"
                   const val KEY_NAV_BAR_BLUR = "nav_bar_blur"
                 const val KEY_NAV_BAR_BLUR_ENABLED = "nav_bar_blur_enabled"
