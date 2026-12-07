@@ -1,6 +1,7 @@
 package io.github.landwarderer.futon.core.ui.widgets
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
@@ -28,8 +29,10 @@ import coil3.transform.RoundedCornersTransformation
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.MaterialColors
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.ui.image.ChipIconTarget
 import io.github.landwarderer.futon.core.util.ext.enqueueWith
 import io.github.landwarderer.futon.core.util.ext.getThemeColor
@@ -47,6 +50,32 @@ class ChipsView @JvmOverloads constructor(
 
 	@Inject
 	lateinit var coil: ImageLoader
+
+	@Inject
+	lateinit var settings: AppSettings
+
+	fun applyQuickFilterAppearance() {
+		val adaptive = settings.isThemeAdaptiveQuickFilters
+		val glassy = settings.isGlassyQuickFilters
+		if (!adaptive && !glassy) return
+		val primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
+		val fill = if (adaptive) withAlpha(primary, 0x24) else withAlpha(
+			MaterialColors.getColor(this, materialR.attr.colorSurface), 0x70,
+		)
+		val outline = if (adaptive) withAlpha(primary, 0xA0) else MaterialColors.getColor(this, materialR.attr.colorOutline)
+		val content = if (adaptive) primary else MaterialColors.getColor(this, materialR.attr.colorOnSurface)
+		children.filterIsInstance<Chip>().forEach { chip ->
+			chip.chipBackgroundColor = ColorStateList.valueOf(fill)
+			chip.chipStrokeColor = ColorStateList.valueOf(outline)
+			chip.chipStrokeWidth = resources.displayMetrics.density
+			chip.setTextColor(content)
+			chip.chipIconTint = ColorStateList.valueOf(content)
+			chip.closeIconTint = ColorStateList.valueOf(content)
+		}
+	}
+
+	private fun withAlpha(color: Int, alpha: Int): Int =
+		Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
 	private var isLayoutSuppressedCompat = false
 	private var isLayoutCalledOnSuppressed = false
