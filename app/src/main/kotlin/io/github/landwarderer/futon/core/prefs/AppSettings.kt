@@ -953,6 +953,8 @@ class AppSettings internal constructor(
                 const val KEY_NAV_LABELS = "nav_labels"
                 const val KEY_NAV_PINNED = "nav_pinned"
                 const val KEY_APP_FULLSCREEN = "app_fullscreen"
+                const val KEY_CONTINUE_BUTTON_ALPHA = "continue_button_alpha"
+                const val KEY_TRANSPARENT_CONTINUE_BUTTON = "transparent_continue_button"
                 const val KEY_NAV_BAR_ALPHA = "nav_bar_alpha"
                 const val KEY_SEARCH_BAR_ALPHA = "search_bar_alpha"
                 const val KEY_TRANSPARENT_NAV_BAR = "transparent_nav_bar"
