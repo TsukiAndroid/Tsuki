@@ -127,6 +127,14 @@ class AppSettings internal constructor(
                 get() = prefs.getInt(KEY_COVER_BACKGROUND_ALPHA, 40)
                 set(value) = prefs.edit { putInt(KEY_COVER_BACKGROUND_ALPHA, value) }
 
+        var continueButtonAlpha: Int
+                get() = prefs.getInt(KEY_CONTINUE_BUTTON_ALPHA, 100)
+                set(value) = prefs.edit { putInt(KEY_CONTINUE_BUTTON_ALPHA, value) }
+
+        var isTransparentContinueButton: Boolean
+                get() = prefs.getBoolean(KEY_TRANSPARENT_CONTINUE_BUTTON, false)
+                set(value) = prefs.edit { putBoolean(KEY_TRANSPARENT_CONTINUE_BUTTON, value) }
+
         var navBarAlpha: Int
                 get() = prefs.getInt(KEY_NAV_BAR_ALPHA, 100)
                 set(value) = prefs.edit { putInt(KEY_NAV_BAR_ALPHA, value) }
