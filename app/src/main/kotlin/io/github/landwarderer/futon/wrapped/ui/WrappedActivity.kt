@@ -65,7 +65,7 @@ class WrappedActivity : AppCompatActivity() {
         }
         val previous = MaterialButton(this).apply {
             text = "‹"
-            setBackgroundTintList(ColorStateList.valueOf(resolveColor(com.google.android.material.R.attr.colorPrimary)))
+            setBackgroundTintList(ColorStateList.valueOf(resolveColor(R.attr.colorPrimary)))
             setTextColor(resolveColor(com.google.android.material.R.attr.colorOnPrimary))
             cornerRadius = dp(14)
             setOnClickListener { if (selectedYear > MIN_WRAPPED_YEAR) { selectedYear--; loadYear() } }
@@ -74,7 +74,7 @@ class WrappedActivity : AppCompatActivity() {
         yearLabel = TextView(this).apply { textSize = 20f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER }
         val next = MaterialButton(this).apply {
             text = "›"
-            setBackgroundTintList(ColorStateList.valueOf(resolveColor(com.google.android.material.R.attr.colorPrimary)))
+            setBackgroundTintList(ColorStateList.valueOf(resolveColor(R.attr.colorPrimary)))
             setTextColor(resolveColor(com.google.android.material.R.attr.colorOnPrimary))
             cornerRadius = dp(14)
             setOnClickListener { if (selectedYear < Calendar.getInstance().get(Calendar.YEAR)) { selectedYear++; loadYear() } }
@@ -182,7 +182,7 @@ class WrappedActivity : AppCompatActivity() {
         }
         val share = MaterialButton(this).apply {
             text = getString(R.string.wrapped_share)
-            setBackgroundTintList(ColorStateList.valueOf(resolveColor(com.google.android.material.R.attr.colorPrimary)))
+            setBackgroundTintList(ColorStateList.valueOf(resolveColor(R.attr.colorPrimary)))
             setTextColor(resolveColor(com.google.android.material.R.attr.colorOnPrimary))
             cornerRadius = dp(16)
             setOnClickListener { shareCard(s) }
@@ -190,7 +190,7 @@ class WrappedActivity : AppCompatActivity() {
         content.addView(share, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(16) })
         val clear = MaterialButton(this).apply {
             text = getString(R.string.wrapped_clear)
-            setBackgroundTintList(ColorStateList.valueOf(resolveColor(com.google.android.material.R.attr.colorError)))
+            setBackgroundTintList(ColorStateList.valueOf(resolveColor(R.attr.colorError)))
             setTextColor(resolveColor(com.google.android.material.R.attr.colorOnError))
             cornerRadius = dp(16)
             setOnClickListener {
@@ -350,9 +350,9 @@ class WrappedActivity : AppCompatActivity() {
                     genres.take(5).map { it.key to it.value }, finishedSeries, abandonedSeries,
                     previousSessions.sumOf { it.pagesRead },
                     previousSessions.sumOf { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, WrappedAnalytics.calendarYearBounds(year - 1).first, yearStart) },
+                    sessions.count { it.legacyKey != null },
                     sessions.maxOfOrNull { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) } ?: 0L,
                     events.firstOrNull()?.seriesTitle.orEmpty(), events.lastOrNull()?.seriesTitle.orEmpty(), monthGrid, previous.size,
-                    sessions.count { it.legacyKey != null },
                 )
             }
         }
