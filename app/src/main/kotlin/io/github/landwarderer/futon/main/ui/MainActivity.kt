@@ -573,24 +573,28 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                   val onPrimaryColor = MaterialColors.getColor(fab, android.R.attr.textColorPrimary)
                   val isTransparent = settings.isTransparentContinueButton
 
-                  if (isTransparent) {
-                          fab.background = GradientDrawable().apply {
-                                  shape = GradientDrawable.RECTANGLE
-                                  cornerRadius = 18f * resources.displayMetrics.density
-                                  setColor(Color.TRANSPARENT)
+                  val buttonShape = GradientDrawable().apply {
+                          shape = GradientDrawable.RECTANGLE
+                          cornerRadius = 18f * resources.displayMetrics.density
+                          setColor(if (isTransparent) Color.TRANSPARENT else primaryColor)
+                          if (isTransparent) {
                                   setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), primaryColor)
                           }
-                          fab.backgroundTintList = null
-                          fab.strokeWidth = 0
-                          fab.setTextColor(primaryColor)
-                          fab.iconTint = ColorStateList.valueOf(primaryColor)
-                  } else {
-                          fab.background = null
-                          fab.backgroundTintList = ColorStateList.valueOf(primaryColor)
-                          fab.strokeWidth = 0
-                          fab.setTextColor(onPrimaryColor)
-                          fab.iconTint = ColorStateList.valueOf(onPrimaryColor)
                   }
+                  val rippleColor = ColorStateList.valueOf(withAlpha(primaryColor, 0x22))
+                  fab.background = android.graphics.drawable.RippleDrawable(
+                          rippleColor,
+                          buttonShape,
+                          GradientDrawable().apply {
+                                  shape = GradientDrawable.RECTANGLE
+                                  cornerRadius = 18f * resources.displayMetrics.density
+                                  setColor(Color.WHITE)
+                          },
+                  )
+                  fab.backgroundTintList = null
+                  fab.strokeWidth = 0
+                  fab.setTextColor(if (isTransparent) primaryColor else onPrimaryColor)
+                  fab.iconTint = ColorStateList.valueOf(if (isTransparent) primaryColor else onPrimaryColor)
                   fab.alpha = settings.continueButtonAlpha.coerceIn(10, 100) / 100f
           }
 
