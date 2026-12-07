@@ -27,6 +27,16 @@
         android:title="@string/theme_adaptive_glass_bars"
         android:summary="@string/theme_adaptive_glass_bars_summary" />
 
+    <io.github.landwarderer.futon.settings.utils.SliderPreference
+        android:key="adaptive_nav_bar_fill_opacity"
+        android:dependency="theme_adaptive_glass_bars"
+        android:stepSize="1"
+        android:summary="@string/adaptive_nav_bar_fill_opacity_summary"
+        android:title="@string/adaptive_nav_bar_fill_opacity"
+        android:valueFrom="0"
+        android:valueTo="100"
+        app:defaultValue="14" />
+
     <SwitchPreferenceCompat
         android:defaultValue="false"
         android:key="transparent_nav_bar"
