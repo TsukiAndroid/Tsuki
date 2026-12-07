@@ -3,6 +3,7 @@ package io.github.landwarderer.futon.main.ui
 import android.Manifest
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.os.Build
@@ -582,26 +583,60 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                   fab.alpha = settings.continueButtonAlpha.coerceIn(10, 100) / 100f
           }
 
-          private fun applySearchBarTransparencyStyle() {
-                  val tintColor = if (settings.isTransparentSearchBar) {
-                          ContextCompat.getColor(this, R.color.glass_panel_fill)
-                  } else {
-                          ContextCompat.getColor(this, R.color.glass_search_fill)
-                  }
-                  viewBinding.searchBar.backgroundTintList =
-                          android.content.res.ColorStateList.valueOf(tintColor)
-          }
+          /**
+         * Draw the same theme-aware glass language as the Continue button:
+         * a lightly tinted surface and a clearly visible theme-coloured rim.
+         * Uses GradientDrawable and View foreground APIs supported on Android 6+.
+         */
+        private fun applySearchBarTransparencyStyle() {
+                val searchBar = viewBinding.searchBar
+                if (settings.isThemeAdaptiveGlassBars) {
+                        val primary = MaterialColors.getColor(searchBar, androidx.appcompat.R.attr.colorPrimary)
+                        val fill = withAlpha(primary, 0x24)
+                        val outline = withAlpha(primary, 0xA0)
+                        val radius = (if (searchBar.height > 0) searchBar.height / 2f else 28f * resources.displayMetrics.density)
+                        searchBar.backgroundTintList = ColorStateList.valueOf(fill)
+                        searchBar.foreground = GradientDrawable().apply {
+                                shape = GradientDrawable.RECTANGLE
+                                cornerRadius = radius
+                                setColor(Color.TRANSPARENT)
+                                setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), outline)
+                        }
+                } else {
+                        searchBar.foreground = null
+                        val tintColor = if (settings.isTransparentSearchBar) {
+                                ContextCompat.getColor(this, R.color.glass_panel_fill)
+                        } else {
+                                ContextCompat.getColor(this, R.color.glass_search_fill)
+                        }
+                        searchBar.backgroundTintList = ColorStateList.valueOf(tintColor)
+                }
+        }
 
-          private fun applyNavBarTransparencyStyle() {
-                  val nav = viewBinding.bottomNav ?: return
-                  if (settings.isTransparentNavBar) {
-                          nav.background = ContextCompat.getDrawable(this, R.drawable.bg_bottom_nav_pill_transparent)
-                          nav.itemActiveIndicatorColor = ContextCompat.getColorStateList(this, R.color.bottom_menu_active_indicator_transparent)
-                  } else {
-                          nav.background = ContextCompat.getDrawable(this, R.drawable.bg_bottom_nav_pill)
-                          nav.itemActiveIndicatorColor = ContextCompat.getColorStateList(this, R.color.bottom_menu_active_indicator)
-                  }
-          }
+        private fun applyNavBarTransparencyStyle() {
+                val nav = viewBinding.bottomNav ?: return
+                if (settings.isThemeAdaptiveGlassBars) {
+                        val primary = MaterialColors.getColor(nav, androidx.appcompat.R.attr.colorPrimary)
+                        val fill = withAlpha(primary, 0x24)
+                        val outline = withAlpha(primary, 0xA0)
+                        nav.background = GradientDrawable().apply {
+                                shape = GradientDrawable.RECTANGLE
+                                cornerRadius = (nav.height.coerceAtLeast((60 * resources.displayMetrics.density).toInt()) / 2f)
+                                setColor(fill)
+                                setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), outline)
+                        }
+                        nav.itemActiveIndicatorColor = ColorStateList.valueOf(withAlpha(primary, 0x38))
+                } else if (settings.isTransparentNavBar) {
+                        nav.background = ContextCompat.getDrawable(this, R.drawable.bg_bottom_nav_pill_transparent)
+                        nav.itemActiveIndicatorColor = ContextCompat.getColorStateList(this, R.color.bottom_menu_active_indicator_transparent)
+                } else {
+                        nav.background = ContextCompat.getDrawable(this, R.drawable.bg_bottom_nav_pill)
+                        nav.itemActiveIndicatorColor = ContextCompat.getColorStateList(this, R.color.bottom_menu_active_indicator)
+                }
+        }
+
+        private fun withAlpha(color: Int, alpha: Int): Int =
+                Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
         private fun applyBarBlur() {
                 val navBlur = viewBinding.navBlurView ?: return
