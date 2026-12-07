@@ -32,6 +32,7 @@ import org.koitharu.kotatsu.parsers.model.Manga
 fun exploreButtonsAD(
         clickListener: View.OnClickListener,
         isGlassy: Boolean = false,
+        isThemeAdaptive: Boolean = false,
 ) = adapterDelegateViewBinding<ExploreButtons, ListModel, ItemExploreButtonsBinding>(
         { layoutInflater, parent -> ItemExploreButtonsBinding.inflate(layoutInflater, parent, false) },
 ) {
@@ -41,11 +42,19 @@ fun exploreButtonsAD(
         binding.buttonLocal.setOnClickListener(clickListener)
         binding.buttonRandom.setOnClickListener(clickListener)
 
-        if (isGlassy) {
-                applyGlassButtonStyle(binding.buttonLocal)
-                applyGlassButtonStyle(binding.buttonBookmarks)
-                applyGlassButtonStyle(binding.buttonRandom)
-                applyGlassButtonStyle(binding.buttonDownloads)
+        when {
+                isThemeAdaptive -> {
+                        applyThemeAdaptiveButtonStyle(binding.buttonLocal)
+                        applyThemeAdaptiveButtonStyle(binding.buttonBookmarks)
+                        applyThemeAdaptiveButtonStyle(binding.buttonRandom)
+                        applyThemeAdaptiveButtonStyle(binding.buttonDownloads)
+                }
+                isGlassy -> {
+                        applyGlassButtonStyle(binding.buttonLocal)
+                        applyGlassButtonStyle(binding.buttonBookmarks)
+                        applyGlassButtonStyle(binding.buttonRandom)
+                        applyGlassButtonStyle(binding.buttonDownloads)
+                }
         }
 
         bind {
@@ -73,6 +82,17 @@ private fun applyGlassButtonStyle(button: com.google.android.material.button.Mat
         button.setTextColor(white)
         button.strokeColor = glassStroke
         button.strokeWidth = (ctx.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+}
+
+private fun applyThemeAdaptiveButtonStyle(button: com.google.android.material.button.MaterialButton) {
+        val primary = com.google.android.material.color.MaterialColors.getColor(button, androidx.appcompat.R.attr.colorPrimary)
+        val fill = android.graphics.Color.argb(0x24, android.graphics.Color.red(primary), android.graphics.Color.green(primary), android.graphics.Color.blue(primary))
+        val outline = android.graphics.Color.argb(0xA0, android.graphics.Color.red(primary), android.graphics.Color.green(primary), android.graphics.Color.blue(primary))
+        button.backgroundTintList = android.content.res.ColorStateList.valueOf(fill)
+        button.strokeColor = android.content.res.ColorStateList.valueOf(outline)
+        button.strokeWidth = (button.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        button.iconTint = android.content.res.ColorStateList.valueOf(primary)
+        button.setTextColor(primary)
 }
 
 fun exploreRecommendationItemAD(
