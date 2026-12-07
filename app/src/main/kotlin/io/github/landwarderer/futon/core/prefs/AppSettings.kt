@@ -163,6 +163,22 @@ class AppSettings internal constructor(
                 get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS, false)
                 set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS, value) }
 
+        var isThemeAdaptiveTopDownloads: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_DOWNLOADS, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_DOWNLOADS, value) }
+        var isThemeAdaptiveTopIncognito: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_INCOGNITO, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_INCOGNITO, value) }
+        var isThemeAdaptiveTopSettings: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_TOP_SETTINGS, value) }
+        var isThemeAdaptiveQuickFilters: Boolean
+                get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTERS, false)
+                set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_QUICK_FILTERS, value) }
+        var isGlassyQuickFilters: Boolean
+                get() = prefs.getBoolean(KEY_GLASSY_QUICK_FILTERS, false)
+                set(value) = prefs.edit { putBoolean(KEY_GLASSY_QUICK_FILTERS, value) }
+
       var navBarBlurIntensity: Int
                 get() = prefs.getInt(KEY_NAV_BAR_BLUR, 0)
                 set(value) = prefs.edit { putInt(KEY_NAV_BAR_BLUR, value) }
@@ -978,6 +994,11 @@ class AppSettings internal constructor(
                 const val KEY_THEME_ADAPTIVE_GLASS_BARS = "theme_adaptive_glass_bars"
                 const val KEY_GLASSY_EXPLORE_BUTTONS = "glassy_explore_buttons"
                 const val KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS = "theme_adaptive_explore_buttons"
+                const val KEY_THEME_ADAPTIVE_TOP_DOWNLOADS = "theme_adaptive_top_downloads"
+                const val KEY_THEME_ADAPTIVE_TOP_INCOGNITO = "theme_adaptive_top_incognito"
+                const val KEY_THEME_ADAPTIVE_TOP_SETTINGS = "theme_adaptive_top_settings"
+                const val KEY_THEME_ADAPTIVE_QUICK_FILTERS = "theme_adaptive_quick_filters"
+                const val KEY_GLASSY_QUICK_FILTERS = "glassy_quick_filters"
                   const val KEY_NAV_BAR_BLUR = "nav_bar_blur"
                 const val KEY_NAV_BAR_BLUR_ENABLED = "nav_bar_blur_enabled"
                 const val KEY_NAV_BAR_BLUR_TINT = "nav_bar_blur_tint"
