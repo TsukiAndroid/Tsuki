@@ -26,7 +26,7 @@ class Migration33To34 : Migration(33, 34) {
         """.trimIndent())
         db.execSQL("CREATE INDEX IF NOT EXISTS index_wrapped_reading_events_occurred_at ON wrapped_reading_events(occurred_at)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_wrapped_reading_events_manga_id_occurred_at ON wrapped_reading_events(manga_id, occurred_at)")
-        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_wrapped_reading_events_chapter_id_manga_id ON wrapped_reading_events(chapter_id, manga_id)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_wrapped_reading_events_chapter_id_manga_id ON wrapped_reading_events(chapter_id, manga_id)")
 
         db.execSQL("""
             CREATE TABLE IF NOT EXISTS wrapped_reading_sessions (
