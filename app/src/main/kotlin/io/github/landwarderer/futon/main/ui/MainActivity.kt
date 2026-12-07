@@ -94,8 +94,7 @@ import coil3.request.crossfade
 import coil3.request.target
 import io.github.landwarderer.futon.core.ui.util.GlassEffectHelper
 import io.github.landwarderer.futon.core.util.ext.enqueueWith
-import com.google.android.material.R as materialR
-
+import 
 @AndroidEntryPoint
 class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNavOwner,
         BackgroundOwner,
@@ -569,8 +568,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
            */
           private fun applyContinueButtonStyle() {
                   val fab = viewBinding.fab ?: return
-                  val primaryColor = MaterialColors.getColor(fab, R.attr.colorPrimary)
-                  val onPrimaryColor = MaterialColors.getColor(fab, com.google.android.material.R.attr.colorOnPrimary)
+                  val primaryColor = MaterialColors.getColor(fab, androidx.appcompat.R.attr.colorPrimary)
+                  val onPrimaryColor = MaterialColors.getColor(fab, android.R.attr.textColorPrimary)
                   val isTransparent = settings.isTransparentContinueButton
 
                   fab.backgroundTintList = ColorStateList.valueOf(
