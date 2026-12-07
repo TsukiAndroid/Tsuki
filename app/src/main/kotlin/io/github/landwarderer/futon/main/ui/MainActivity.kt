@@ -551,6 +551,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                   viewBinding.bottomNav?.alpha = navAlpha
                   viewBinding.searchBar.alpha = searchAlpha
                   applyContinueButtonStyle()
+                  applyTopActionIconStyles()
                   applyNavBarTransparencyStyle()
                   applySearchBarTransparencyStyle()
                   applyBarBlur()
@@ -567,6 +568,27 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
            * appearance controls. This uses ordinary view tint/alpha APIs so it works
            * on the app's full supported range (Android 6+), without RenderEffect.
            */
+          private fun applyTopActionIconStyles() {
+                  applyTopActionIconStyle(viewBinding.btnDownloads, settings.isThemeAdaptiveTopDownloads)
+                  applyTopActionIconStyle(viewBinding.btnIncognito, settings.isThemeAdaptiveTopIncognito)
+                  applyTopActionIconStyle(viewBinding.btnSettings, settings.isThemeAdaptiveTopSettings)
+          }
+
+          private fun applyTopActionIconStyle(button: android.widget.ImageButton, enabled: Boolean) {
+                  if (!enabled) {
+                          button.background = ContextCompat.getDrawable(this, R.drawable.bg_icon_circle_glass)
+                          button.imageTintList = ColorStateList.valueOf(Color.WHITE)
+                          return
+                  }
+                  val primary = MaterialColors.getColor(button, androidx.appcompat.R.attr.colorPrimary)
+                  button.background = GradientDrawable().apply {
+                          shape = GradientDrawable.OVAL
+                          setColor(withAlpha(primary, 0x20))
+                          setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), withAlpha(primary, 0xA0))
+                  }
+                  button.imageTintList = ColorStateList.valueOf(primary)
+          }
+
           private fun applyContinueButtonStyle() {
                   val fab = viewBinding.fab ?: return
                   val primaryColor = MaterialColors.getColor(fab, androidx.appcompat.R.attr.colorPrimary)
