@@ -198,8 +198,14 @@ class BackupRepository @Inject constructor(
                         getScrobblingDao().upsert(it.toEntity())
                     }
 
-                    BackupSection.STATS -> input.readJsonArray<StatisticBackup>(serializer()).restoreToDb {
-                        getStatsDao().upsert(it.toEntity())
+                    BackupSection.STATS -> {
+                        val restored = input.readJsonArray<StatisticBackup>(serializer()).restoreToDb {
+                            getStatsDao().upsert(it.toEntity())
+                        }
+                        // Backups restore Stats as JSON rows rather than replacing the SQLite
+                        // database file, so run the idempotent import after those rows exist.
+                        database.getWrappedDao().importLegacyStats()
+                        restored
                     }
 
                     BackupSection.SAVED_FILTERS -> input.readJsonArray<PersistableFilter>(serializer())

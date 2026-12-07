@@ -16,6 +16,29 @@ abstract class WrappedDao {
     abstract suspend fun insertSession(session: ReadingSessionEntity): Long
 
     @Query("""
+        INSERT OR IGNORE INTO wrapped_reading_sessions (
+            manga_id, started_at, ended_at, duration_ms, pages_read,
+            chapters_completed, series_title, source_title, is_nsfw,
+            content_type, legacy_key
+        )
+        SELECT
+            stats.manga_id,
+            stats.started_at,
+            stats.started_at + MAX(COALESCE(stats.duration, 0), 0),
+            MAX(COALESCE(stats.duration, 0), 0),
+            MAX(COALESCE(stats.pages, 0), 0),
+            0,
+            COALESCE(NULLIF(manga.title, ''), 'Unknown series'),
+            COALESCE(NULLIF(manga.source, ''), 'Unknown source'),
+            COALESCE(manga.nsfw, 0),
+            'UNKNOWN',
+            CAST(stats.manga_id AS TEXT) || ':' || CAST(stats.started_at AS TEXT)
+        FROM stats
+        INNER JOIN manga ON manga.manga_id = stats.manga_id
+    """)
+    abstract suspend fun importLegacyStats()
+
+    @Query("""
         SELECT * FROM wrapped_reading_events
         WHERE occurred_at >= :startInclusive AND occurred_at < :endExclusive
         ORDER BY occurred_at ASC
