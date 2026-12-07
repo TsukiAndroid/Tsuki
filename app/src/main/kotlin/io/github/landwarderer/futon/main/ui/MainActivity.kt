@@ -574,7 +574,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                   applyTopActionIconStyle(viewBinding.btnSettings, settings.isThemeAdaptiveTopSettings)
           }
 
-          private fun applyTopActionIconStyle(button: android.widget.ImageButton, enabled: Boolean) {
+          private fun applyTopActionIconStyle(button: android.widget.ImageButton?, enabled: Boolean) {
+                  button ?: return
                   if (!enabled) {
                           button.background = ContextCompat.getDrawable(this, R.drawable.bg_icon_circle_glass)
                           button.imageTintList = ColorStateList.valueOf(Color.WHITE)
