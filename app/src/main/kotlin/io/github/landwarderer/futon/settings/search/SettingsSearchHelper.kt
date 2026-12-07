@@ -3,6 +3,7 @@ package io.github.landwarderer.futon.settings.search
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.annotation.XmlRes
+import androidx.fragment.app.FragmentFactory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceScreen
@@ -111,10 +112,14 @@ class SettingsSearchHelper @Inject constructor(
         val pref = this[i]
         if (pref is PreferenceScreen) {
             val screenTitle = pref.title?.toString()
+            val childFragmentClass = pref.fragment?.let { fragmentName ->
+                FragmentFactory.loadFragmentClass(context.classLoader, fragmentName)
+                    .asSubclass(PreferenceFragmentCompat::class.java)
+            } ?: fragmentClass
             pref.inflateTo(
                 result = result,
                 breadcrumbs = if (screenTitle.isNullOrEmpty()) breadcrumbs else breadcrumbs + screenTitle,
-                fragmentClass = fragmentClass,
+                fragmentClass = childFragmentClass,
             )
         } else {
             result.add(
