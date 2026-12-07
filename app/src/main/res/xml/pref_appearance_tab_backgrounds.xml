@@ -51,6 +51,18 @@
         android:summary="@string/theme_adaptive_explore_buttons_summary" />
 
     <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="theme_adaptive_explore_button_content"
+        android:title="@string/theme_adaptive_explore_button_content"
+        android:summary="@string/theme_adaptive_explore_button_content_summary" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="transparent_explore_buttons"
+        android:title="@string/transparent_explore_buttons"
+        android:summary="@string/transparent_explore_buttons_summary" />
+
+    <SwitchPreferenceCompat
         android:defaultValue="true"
         android:key="glassy_explore_buttons"
         android:summary="@string/glassy_explore_buttons_summary"
