@@ -96,9 +96,36 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  fdroid-smoke:
+    name: F-Droid Stable release smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Smoke-test unsigned F-Droid Stable build
+        run: |
+          ./gradlew --no-daemon --max-workers=2 \\
+            -Dorg.gradle.parallel=false \\
+            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \\
+            -PfdroidBuild=true assembleStableRelease --stacktrace
+
   report:
     name: Report debug artifacts
     needs: build
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Comment PR with artifact links
