@@ -20,7 +20,7 @@ class Migration33To34 : Migration(33, 34) {
                 series_title TEXT NOT NULL,
                 source_title TEXT NOT NULL,
                 is_nsfw INTEGER NOT NULL,
-                content_type TEXT NOT NULL DEFAULT 'UNKNOWN',
+                content_type TEXT NOT NULL,
                 chapter_number REAL
             )
         """.trimIndent())
