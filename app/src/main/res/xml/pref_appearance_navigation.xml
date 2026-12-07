@@ -64,12 +64,17 @@
 
     <PreferenceCategory android:title="@string/top_action_icons">
         <SwitchPreferenceCompat android:defaultValue="false" android:key="theme_adaptive_top_downloads" android:title="@string/theme_adaptive_top_downloads" android:summary="@string/theme_adaptive_top_downloads_summary" />
+        <SwitchPreferenceCompat android:defaultValue="false" android:key="theme_adaptive_top_downloads_content" android:title="@string/theme_adaptive_top_downloads_content" android:summary="@string/theme_adaptive_top_downloads_content_summary" />
         <SwitchPreferenceCompat android:defaultValue="false" android:key="theme_adaptive_top_incognito" android:title="@string/theme_adaptive_top_incognito" android:summary="@string/theme_adaptive_top_incognito_summary" />
+        <SwitchPreferenceCompat android:defaultValue="false" android:key="theme_adaptive_top_incognito_content" android:title="@string/theme_adaptive_top_incognito_content" android:summary="@string/theme_adaptive_top_incognito_content_summary" />
         <SwitchPreferenceCompat android:defaultValue="false" android:key="theme_adaptive_top_settings" android:title="@string/theme_adaptive_top_settings" android:summary="@string/theme_adaptive_top_settings_summary" />
+        <SwitchPreferenceCompat android:defaultValue="false" android:key="theme_adaptive_top_settings_content" android:title="@string/theme_adaptive_top_settings_content" android:summary="@string/theme_adaptive_top_settings_content_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/quick_filter_appearance">
         <SwitchPreferenceCompat android:defaultValue="false" android:key="theme_adaptive_quick_filters" android:title="@string/theme_adaptive_quick_filters" android:summary="@string/theme_adaptive_quick_filters_summary" />
+        <SwitchPreferenceCompat android:defaultValue="false" android:key="theme_adaptive_quick_filter_content" android:title="@string/theme_adaptive_quick_filter_content" android:summary="@string/theme_adaptive_quick_filter_content_summary" />
+        <SwitchPreferenceCompat android:defaultValue="false" android:key="transparent_quick_filters" android:title="@string/transparent_quick_filters" android:summary="@string/transparent_quick_filters_summary" />
         <SwitchPreferenceCompat android:defaultValue="false" android:key="glassy_quick_filters" android:title="@string/glassy_quick_filters" android:summary="@string/glassy_quick_filters_summary" />
     </PreferenceCategory>
 
