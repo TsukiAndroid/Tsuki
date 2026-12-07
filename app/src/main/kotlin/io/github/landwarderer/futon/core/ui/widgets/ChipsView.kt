@@ -76,6 +76,12 @@ class ChipsView @JvmOverloads constructor(
 		val content = if (contentAdaptive) primary else normalContent
 		children.filterIsInstance<Chip>().forEach { chip ->
 			chip.chipBackgroundColor = ColorStateList.valueOf(fill)
+			// Material 3 Chips draw a separate surface layer over chipBackgroundColor.
+			// Clear that layer too when transparent mode is selected, otherwise the
+			// theme surface remains visible as the dark rectangular fill.
+			chip.chipSurfaceColor = ColorStateList.valueOf(
+				if (transparent) Color.TRANSPARENT else surface,
+			)
 			chip.chipStrokeColor = ColorStateList.valueOf(outline)
 			chip.chipStrokeWidth = if (outlineAdaptive || glassy) resources.displayMetrics.density else 0f
 			chip.setTextColor(content)
