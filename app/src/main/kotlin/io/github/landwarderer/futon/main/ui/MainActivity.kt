@@ -1,6 +1,8 @@
 package io.github.landwarderer.futon.main.ui
 
 import android.Manifest
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.os.Build
@@ -26,6 +28,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withResumed
 import androidx.recyclerview.widget.ItemTouchHelper
 import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL
@@ -547,6 +550,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                   val searchAlpha = settings.searchBarAlpha / 100f
                   viewBinding.bottomNav?.alpha = navAlpha
                   viewBinding.searchBar.alpha = searchAlpha
+                  applyContinueButtonStyle()
                   applyNavBarTransparencyStyle()
                   applySearchBarTransparencyStyle()
                   applyBarBlur()
@@ -556,6 +560,27 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                           val tintOpacity = settings.navBarBlurTintAlpha / 100f
                           GlassEffectHelper.applyNavigationBarBlur(window, blurRadius, tintOpacity)
                   }
+          }
+
+          /**
+           * Keep the Continue FAB in sync with the active Material theme and its own
+           * appearance controls. This uses ordinary view tint/alpha APIs so it works
+           * on the app's full supported range (Android 6+), without RenderEffect.
+           */
+          private fun applyContinueButtonStyle() {
+                  val fab = viewBinding.fab ?: return
+                  val primaryColor = MaterialColors.getColor(fab, materialR.attr.colorPrimary)
+                  val onPrimaryColor = MaterialColors.getColor(fab, materialR.attr.colorOnPrimary)
+                  val isTransparent = settings.isTransparentContinueButton
+
+                  fab.backgroundTintList = ColorStateList.valueOf(
+                          if (isTransparent) Color.TRANSPARENT else primaryColor,
+                  )
+                  fab.setTextColor(if (isTransparent) primaryColor else onPrimaryColor)
+                  fab.iconTint = ColorStateList.valueOf(if (isTransparent) primaryColor else onPrimaryColor)
+                  fab.strokeWidth = if (isTransparent) (resources.displayMetrics.density).toInt().coerceAtLeast(1) else 0
+                  fab.strokeColor = ColorStateList.valueOf(primaryColor)
+                  fab.alpha = settings.continueButtonAlpha.coerceIn(10, 100) / 100f
           }
 
           private fun applySearchBarTransparencyStyle() {
