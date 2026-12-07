@@ -1,7 +1,6 @@
 package io.github.landwarderer.futon.settings
 
 import android.os.Bundle
-import androidx.preference.SliderPreference
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.ui.BasePreferenceFragment
@@ -31,13 +30,3 @@ class AppearanceTabBackgroundSettingsFragment :
     }
 }
 
-@AndroidEntryPoint
-class AppearanceGlassSettingsFragment :
-    BasePreferenceFragment(R.string.appearance_glass_effects) {
-
-    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        addPreferencesFromResource(R.xml.pref_appearance_glass)
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("nav_bar_blur_tint")
-            ?.summaryProvider = PercentSummaryProvider()
-    }
-}
