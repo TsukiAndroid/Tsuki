@@ -24,7 +24,7 @@ abstract class WrappedDao {
 
     @Query("""
         SELECT * FROM wrapped_reading_sessions
-        WHERE started_at < :endExclusive AND ended_at >= :startInclusive
+        WHERE started_at < :endExclusive AND ended_at > :startInclusive
         ORDER BY started_at ASC
     """)
     abstract suspend fun getSessionsForYear(startInclusive: Long, endExclusive: Long): List<ReadingSessionEntity>
