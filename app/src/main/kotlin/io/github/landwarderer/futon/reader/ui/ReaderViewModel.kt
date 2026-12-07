@@ -29,6 +29,11 @@ import kotlinx.coroutines.plus
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.bookmarks.domain.Bookmark
 import io.github.landwarderer.futon.bookmarks.domain.BookmarksRepository
+import io.github.landwarderer.futon.core.db.MangaDatabase
+import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
+import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
+import io.github.landwarderer.futon.core.model.isNovel
+import io.github.landwarderer.futon.core.model.isNsfw
 import io.github.landwarderer.futon.core.exceptions.EmptyMangaException
 import io.github.landwarderer.futon.core.model.getPreferredBranch
 import io.github.landwarderer.futon.core.nav.MangaIntent
@@ -95,6 +100,7 @@ class ReaderViewModel @Inject constructor(
     private val progressUpdateUseCase: ProgressUpdateUseCase,
     private val statsCollector: StatsCollector,
     private val discordRpc: DiscordRpc,
+    private val database: MangaDatabase,
     @LocalStorageChanges localStorageChanges: SharedFlow<LocalManga?>,
     interactor: DetailsInteractor,
     deleteLocalMangaUseCase: DeleteLocalMangaUseCase,
@@ -115,6 +121,15 @@ class ReaderViewModel @Inject constructor(
     private var pageSaveJob: Job? = null
     private var bookmarkJob: Job? = null
     private var stateChangeJob: Job? = null
+
+    // Wrapped session state is scoped to this reader ViewModel, so configuration
+    // changes do not split one reader visit into multiple sessions.
+    private var wrappedSessionStartedAt: Long? = null
+    private var wrappedSessionManga: Manga? = null
+    private var wrappedPagesRead = 0
+    private var wrappedChaptersCompleted = 0
+    private var wrappedLastPageKey: Pair<Long, Int>? = null
+    private var wrappedLastCompletedChapterId: Long? = null
 
     init {
         mangaDetails.value = intent.manga?.let { MangaDetails(it) }
@@ -228,6 +243,65 @@ class ReaderViewModel @Inject constructor(
 
     fun onStop() {
         discordRpc.clearRpc()
+    }
+
+    /** Finalize the local Wrapped session when the reader is actually closed. */
+    fun finishWrappedSession() {
+        val startedAt = wrappedSessionStartedAt ?: return
+        val sessionManga = wrappedSessionManga ?: return
+        wrappedSessionStartedAt = null
+        if (!settings.isStatsEnabled) return
+        val endedAt = System.currentTimeMillis()
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                database.getWrappedDao().insertSession(
+                    ReadingSessionEntity(
+                        mangaId = sessionManga.id,
+                        startedAt = startedAt,
+                        endedAt = endedAt,
+                        durationMs = (endedAt - startedAt).coerceAtLeast(0L),
+                        pagesRead = wrappedPagesRead,
+                        chaptersCompleted = wrappedChaptersCompleted,
+                        seriesTitle = sessionManga.title,
+                        sourceTitle = sessionManga.source,
+                        isNsfw = sessionManga.isNsfw(),
+                        contentType = if (sessionManga.isNovel) "NOVEL" else "MANGA",
+                    ),
+                )
+            }
+        }
+    }
+
+    private fun recordWrappedProgress(manga: Manga, chapter: MangaChapter, state: ReaderState) {
+        if (!settings.isStatsEnabled || isIncognitoMode.value != false) return
+        val now = System.currentTimeMillis()
+        if (wrappedSessionStartedAt == null) {
+            wrappedSessionStartedAt = now
+            wrappedSessionManga = manga
+        }
+        val pageKey = chapter.id to state.page
+        if (wrappedLastPageKey != pageKey) {
+            wrappedPagesRead++
+            wrappedLastPageKey = pageKey
+        }
+        val pageCount = chaptersLoader.getPagesCount(chapter.id)
+        if (pageCount > 0 && state.page >= pageCount - 1 && wrappedLastCompletedChapterId != chapter.id) {
+            wrappedLastCompletedChapterId = chapter.id
+            wrappedChaptersCompleted++
+            val event = ReadingEventEntity(
+                mangaId = manga.id,
+                chapterId = chapter.id,
+                occurredAt = now,
+                seriesTitle = manga.title,
+                sourceTitle = manga.source,
+                isNsfw = manga.isNsfw(),
+                contentType = if (manga.isNovel) "NOVEL" else "MANGA",
+                chapterNumber = chapter.number.takeIf { it > 0f },
+            )
+            launchJob(Dispatchers.IO) {
+                database.getWrappedDao().insertCompletedChapter(event)
+            }
+        }
     }
 
     fun onIdle() {
@@ -543,6 +617,7 @@ class ReaderViewModel @Inject constructor(
         uiState.value = newState
         if (isIncognitoMode.value == false) {
             statsCollector.onStateChanged(m.id, state)
+            recordWrappedProgress(m.toManga(), chapter, state)
             discordRpc.updateRpc(m.toManga(), newState)
         }
     }
