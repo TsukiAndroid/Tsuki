@@ -40,7 +40,7 @@ class Migration33To34 : Migration(33, 34) {
                 series_title TEXT NOT NULL,
                 source_title TEXT NOT NULL,
                 is_nsfw INTEGER NOT NULL,
-                content_type TEXT NOT NULL DEFAULT 'UNKNOWN'
+                content_type TEXT NOT NULL
             )
         """.trimIndent())
         db.execSQL("CREATE INDEX IF NOT EXISTS index_wrapped_reading_sessions_started_at ON wrapped_reading_sessions(started_at)")
