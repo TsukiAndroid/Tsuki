@@ -13,6 +13,8 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.backups.ui.periodical.PeriodicalBackupSettingsFragment
 import io.github.landwarderer.futon.core.LocalizedAppContext
 import io.github.landwarderer.futon.settings.AppearanceSettingsFragment
+import io.github.landwarderer.futon.settings.AppearanceNavigationSettingsFragment
+import io.github.landwarderer.futon.settings.AppearanceTabBackgroundSettingsFragment
 import io.github.landwarderer.futon.settings.DownloadsSettingsFragment
 import io.github.landwarderer.futon.settings.ProxySettingsFragment
 import io.github.landwarderer.futon.settings.ReaderSettingsFragment
@@ -37,6 +39,18 @@ class SettingsSearchHelper @Inject constructor(
         val preferenceManager = PreferenceManager(context)
         val result = ArrayList<SettingsItem>()
         preferenceManager.inflateTo(result, R.xml.pref_appearance, emptyList(), AppearanceSettingsFragment::class.java)
+        preferenceManager.inflateTo(
+            result,
+            R.xml.pref_appearance_navigation,
+            listOf(context.getString(R.string.appearance), context.getString(R.string.appearance_navigation_search)),
+            AppearanceNavigationSettingsFragment::class.java,
+        )
+        preferenceManager.inflateTo(
+            result,
+            R.xml.pref_appearance_tab_backgrounds,
+            listOf(context.getString(R.string.appearance), context.getString(R.string.tab_backgrounds)),
+            AppearanceTabBackgroundSettingsFragment::class.java,
+        )
         preferenceManager.inflateTo(result, R.xml.pref_sources, emptyList(), SourcesSettingsFragment::class.java)
         preferenceManager.inflateTo(result, R.xml.pref_reader, emptyList(), ReaderSettingsFragment::class.java)
         preferenceManager.inflateTo(
