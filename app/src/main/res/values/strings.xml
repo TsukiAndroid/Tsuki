@@ -242,8 +242,6 @@
     <string name="appearance_customization">Appearance customization</string>
     <string name="appearance_navigation_search">Navigation &amp; Search</string>
     <string name="appearance_navigation_search_summary">Customize the navigation and search bars</string>
-    <string name="appearance_glass_effects">Glass effects</string>
-    <string name="appearance_glass_effects_summary">Adjust frosted-glass styling and translucent controls</string>
     <string name="suggestions_updating">Suggestions updating</string>
     <string name="suggestions_excluded_genres">Exclude genres</string>
     <string name="suggestions_excluded_genres_summary">Specify genres that you do not want to see in the suggestions</string>
