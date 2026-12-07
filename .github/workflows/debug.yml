@@ -144,7 +144,7 @@ jobs:
               'Universal APKs are intentionally excluded. Each artifact contains one APK and is retained for 7 days.',
               '',
               `[Open workflow artifacts](${runUrl})`
-            ].join('\\n');
+            ].join('\n');
             await github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
