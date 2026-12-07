@@ -659,7 +659,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                 val nav = viewBinding.bottomNav ?: return
                 if (settings.isThemeAdaptiveGlassBars) {
                         val primary = MaterialColors.getColor(nav, androidx.appcompat.R.attr.colorPrimary)
-                        val fill = withAlpha(primary, 0x24)
+                        // Match the Search bar's neutral translucent glass fill.
+                        // Keep the theme colour on the outline and selected-tab indicator,
+                        // rather than washing the entire navigation pill in the primary hue.
+                        val fill = ContextCompat.getColor(this, R.color.glass_panel_fill)
                         val outline = withAlpha(primary, 0xA0)
                         nav.background = GradientDrawable().apply {
                                 shape = GradientDrawable.RECTANGLE
