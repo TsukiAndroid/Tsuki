@@ -239,6 +239,18 @@
     <string name="chapters_empty">No chapters in this manga</string>
     <string name="percent_string_pattern" translatable="false">%1$s%%</string>
     <string name="appearance">Appearance</string>
+    <string name="top_action_icons">Top action icons</string>
+    <string name="theme_adaptive_top_downloads">Adaptive Downloads icon</string>
+    <string name="theme_adaptive_top_downloads_summary">Tint the Downloads button background, outline and icon with your selected theme</string>
+    <string name="theme_adaptive_top_incognito">Adaptive Incognito icon</string>
+    <string name="theme_adaptive_top_incognito_summary">Tint the Incognito button background, outline and icon with your selected theme</string>
+    <string name="theme_adaptive_top_settings">Adaptive Settings icon</string>
+    <string name="theme_adaptive_top_settings_summary">Tint the Settings button background, outline and icon with your selected theme</string>
+    <string name="quick_filter_appearance">Quick filter buttons</string>
+    <string name="theme_adaptive_quick_filters">Theme-adaptive quick filters</string>
+    <string name="theme_adaptive_quick_filters_summary">Use a translucent theme-coloured fill, outline and text for quick-filter buttons</string>
+    <string name="glassy_quick_filters">Glassy quick filters</string>
+    <string name="glassy_quick_filters_summary">Use a neutral translucent fill and subtle outline for quick-filter buttons</string>
     <string name="continue_button_appearance">Continue button</string>
     <string name="continue_button_opacity">Continue button opacity</string>
     <string name="transparent_continue_button">Transparent Continue button</string>
