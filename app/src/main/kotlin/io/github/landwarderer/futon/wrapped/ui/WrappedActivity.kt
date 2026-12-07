@@ -147,9 +147,9 @@ class WrappedActivity : AppCompatActivity() {
         s.topGenres.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
         addSection("Your top series")
         if (s.topSeries.isEmpty()) addText("Your story starts here. Finish a chapter to begin your Wrapped.", 14f)
-        s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} chapters", 15f) }
+        s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions", 15f) }
         addSection("Where you read")
-        s.topSources.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
+        s.topSources.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} sessions", 14f) }
         addSection("Your rhythm")
         addText("Longest streak: ${s.longestStreak} days", 15f)
         addText("Busiest weekday: ${s.busiestDay}", 15f)
@@ -288,20 +288,20 @@ class WrappedActivity : AppCompatActivity() {
         companion object {
             fun build(year: Int, events: List<ReadingEventEntity>, sessions: List<ReadingSessionEntity>, previous: List<ReadingEventEntity>, previousSessions: List<ReadingSessionEntity>): Summary {
                 val (yearStart, yearEnd) = WrappedAnalytics.calendarYearBounds(year)
-                val series = events.groupingBy { it.seriesTitle }.eachCount().entries.sortedByDescending { it.value }
+                val series = sessions.groupingBy { it.seriesTitle }.eachCount().entries.sortedByDescending { it.value }
                 val genres = events.flatMap { it.genreTags.split(31.toChar()).map { it.trim() }.filter { it.isNotBlank() } }
                     .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }
                 val seriesStates = events.groupBy { it.mangaId }.mapValues { (_, records) -> records.lastOrNull()?.seriesState ?: "UNKNOWN" }
                 val finishedSeries = seriesStates.values.count { it == "FINISHED" }
                 val abandonedSeries = seriesStates.values.count { it == "ABANDONED" }
-                val sources = events.groupingBy { it.sourceTitle }.eachCount().entries.sortedByDescending { it.value }
-                val dayCounts = events.groupingBy { Calendar.getInstance().apply { timeInMillis = it.occurredAt }.get(Calendar.DAY_OF_WEEK) }.eachCount()
+                val sources = sessions.groupingBy { it.sourceTitle }.eachCount().entries.sortedByDescending { it.value }
+                val dayCounts = sessions.groupingBy { Calendar.getInstance().apply { timeInMillis = it.startedAt }.get(Calendar.DAY_OF_WEEK) }.eachCount()
                 val dayNames = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
-                val monthCounts = events.groupingBy { Calendar.getInstance().apply { timeInMillis = it.occurredAt }.get(Calendar.MONTH) }.eachCount()
+                val monthCounts = sessions.groupingBy { Calendar.getInstance().apply { timeInMillis = it.startedAt }.get(Calendar.MONTH) }.eachCount()
                 val busiestMonthIndex = monthCounts.maxByOrNull { it.value }?.key ?: 0
                 val monthNames = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-                val days = events.map {
-                    Calendar.getInstance().apply { timeInMillis = it.occurredAt }.run {
+                val days = sessions.map {
+                    Calendar.getInstance().apply { timeInMillis = it.startedAt }.run {
                         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0); timeInMillis
                     }
                 }.toSet().sorted()
