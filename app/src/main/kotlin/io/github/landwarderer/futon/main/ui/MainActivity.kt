@@ -662,12 +662,14 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                         // Keep the navigation pill genuinely clear so the activity background
                         // shows through exactly as it does inside the transparent Search bar.
                         // Clear any Material background tint as it can reintroduce a pale fill.
+                        val fillOpacity = settings.adaptiveNavBarFillOpacity.coerceIn(0, 100)
+                        val fillAlpha = (fillOpacity * 255f / 100f).toInt()
                         val outline = withAlpha(primary, 0xA0)
                         nav.backgroundTintList = null
                         nav.background = GradientDrawable().apply {
                                 shape = GradientDrawable.RECTANGLE
                                 cornerRadius = (nav.height.coerceAtLeast((60 * resources.displayMetrics.density).toInt()) / 2f)
-                                setColor(Color.TRANSPARENT)
+                                setColor(withAlpha(primary, fillAlpha))
                                 setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), outline)
                         }
                         nav.itemActiveIndicatorColor = ColorStateList.valueOf(withAlpha(primary, 0x38))
