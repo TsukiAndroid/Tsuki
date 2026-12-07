@@ -240,8 +240,6 @@ class WrappedActivity : AppCompatActivity() {
     private fun safeTitle(value: String) = if (value.isBlank()) "Not yet set" else value
     private fun signed(value: Int) = if (value >= 0) "+${number(value)}" else number(value)
     private fun signedDuration(value: Long) = if (value == 0L) "0m" else (if (value > 0) "+" else "-") + formatDuration(kotlin.math.abs(value))
-    private fun signed(value: Int) = if (value >= 0) "+${number(value)}" else number(value)
-    private fun signedDuration(value: Long) = (if (value >= 0) "+" else "-") + formatDuration(kotlin.math.abs(value))
 
     private data class Summary(
         val year: Int, val chapters: Int, val pages: Int, val durationMs: Long, val sessions: Int,
