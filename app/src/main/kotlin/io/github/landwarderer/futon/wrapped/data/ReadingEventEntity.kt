@@ -17,7 +17,7 @@ import androidx.room.PrimaryKey
     indices = [
         Index(value = ["occurred_at"]),
         Index(value = ["manga_id", "occurred_at"]),
-        Index(value = ["chapter_id", "manga_id"], unique = true),
+        Index(value = ["chapter_id", "manga_id"]),
     ],
 )
 data class ReadingEventEntity(
