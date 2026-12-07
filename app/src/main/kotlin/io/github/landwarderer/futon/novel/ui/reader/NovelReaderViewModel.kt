@@ -47,6 +47,7 @@ class NovelReaderViewModel @Inject constructor(
 	private val initialManga: Manga? = savedStateHandle.get<ParcelableManga>(AppRouter.KEY_MANGA)?.manga
 	private val mangaId: Long = savedStateHandle.get<Long>(AppRouter.KEY_ID) ?: initialManga?.id ?: 0L
 	private val initialState: ReaderState? = savedStateHandle.get<ReaderState>(ReaderIntent.EXTRA_STATE)
+	private val isIncognito = savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO) == true
 
 	private val _manga = MutableStateFlow<Manga?>(initialManga)
 	val manga: StateFlow<Manga?> = _manga.asStateFlow()
@@ -272,7 +273,7 @@ class NovelReaderViewModel @Inject constructor(
 	private fun recordWrappedProgress(percent: Float) {
 		val current = _manga.value ?: return
 		val chapter = _currentChapter.value ?: return
-		if (!settings.isStatsEnabled || settings.isIncognitoModeEnabled(current.isNsfw())) return
+		if (!settings.isStatsEnabled || isIncognito || settings.isIncognitoModeEnabled(current.isNsfw())) return
 		if (wrappedStartedAt == null) wrappedStartedAt = System.currentTimeMillis()
 		if (percent < 0.98f || !wrappedChapterIds.add(chapter.id)) return
 		wrappedCompleted++

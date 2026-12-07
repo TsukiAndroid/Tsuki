@@ -253,7 +253,7 @@ class ReaderViewModel @Inject constructor(
         val startedAt = wrappedSessionStartedAt ?: return
         val sessionManga = wrappedSessionManga ?: return
         wrappedSessionStartedAt = null
-        if (!settings.isStatsEnabled) return
+        if (!settings.isStatsEnabled || isIncognitoMode.value != false) return
         val endedAt = System.currentTimeMillis()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching {

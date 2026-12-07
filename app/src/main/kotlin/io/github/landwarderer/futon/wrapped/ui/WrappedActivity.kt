@@ -233,6 +233,7 @@ class WrappedActivity : AppCompatActivity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun number(value: Int) = NumberFormat.getIntegerInstance().format(value)
     private fun formatDuration(ms: Long): String {
+        if (ms <= 0L) return "0m"
         val hours = ms / 3_600_000L
         return if (hours >= 1) "${hours}h ${(ms / 60_000L) % 60}m" else "${max(1L, ms / 60_000L)}m"
     }
