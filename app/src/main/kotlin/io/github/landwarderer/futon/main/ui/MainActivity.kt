@@ -659,14 +659,15 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                 val nav = viewBinding.bottomNav ?: return
                 if (settings.isThemeAdaptiveGlassBars) {
                         val primary = MaterialColors.getColor(nav, androidx.appcompat.R.attr.colorPrimary)
-                        // Use the exact same subtle theme-tinted fill as the Search bar.
-                        // This avoids the pale white wash from the generic glass panel color.
-                        val fill = withAlpha(primary, 0x24)
+                        // Keep the navigation pill genuinely clear so the activity background
+                        // shows through exactly as it does inside the transparent Search bar.
+                        // Clear any Material background tint as it can reintroduce a pale fill.
                         val outline = withAlpha(primary, 0xA0)
+                        nav.backgroundTintList = null
                         nav.background = GradientDrawable().apply {
                                 shape = GradientDrawable.RECTANGLE
                                 cornerRadius = (nav.height.coerceAtLeast((60 * resources.displayMetrics.density).toInt()) / 2f)
-                                setColor(fill)
+                                setColor(Color.TRANSPARENT)
                                 setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), outline)
                         }
                         nav.itemActiveIndicatorColor = ColorStateList.valueOf(withAlpha(primary, 0x38))
