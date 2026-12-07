@@ -1,6 +1,7 @@
 package io.github.landwarderer.futon.wrapped.ui
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -8,7 +9,6 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -17,6 +17,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.db.MangaDatabase
@@ -39,10 +40,11 @@ class WrappedActivity : AppCompatActivity() {
 
     @Inject lateinit var database: MangaDatabase
 
-    private var selectedYear = Calendar.getInstance().get(Calendar.YEAR)
+    private var selectedYear = max(MIN_WRAPPED_YEAR, Calendar.getInstance().get(Calendar.YEAR))
     private lateinit var content: LinearLayout
     private lateinit var yearLabel: TextView
-    private lateinit var nextYearButton: Button
+    private lateinit var nextYearButton: MaterialButton
+    private lateinit var previousYearButton: MaterialButton
     private var currentSummary: Summary? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,9 +63,22 @@ class WrappedActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setPadding(dp(16), dp(8), dp(16), dp(8))
         }
-        val previous = Button(this).apply { text = "‹"; setOnClickListener { selectedYear--; loadYear() } }
+        val previous = MaterialButton(this).apply {
+            text = "‹"
+            setBackgroundTintList(ColorStateList.valueOf(resolveColor(com.google.android.material.R.attr.colorPrimary)))
+            setTextColor(resolveColor(com.google.android.material.R.attr.colorOnPrimary))
+            cornerRadius = dp(14)
+            setOnClickListener { if (selectedYear > MIN_WRAPPED_YEAR) { selectedYear--; loadYear() } }
+        }
+        previousYearButton = previous
         yearLabel = TextView(this).apply { textSize = 20f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER }
-        val next = Button(this).apply { text = "›"; setOnClickListener { if (selectedYear < Calendar.getInstance().get(Calendar.YEAR)) { selectedYear++; loadYear() } } }
+        val next = MaterialButton(this).apply {
+            text = "›"
+            setBackgroundTintList(ColorStateList.valueOf(resolveColor(com.google.android.material.R.attr.colorPrimary)))
+            setTextColor(resolveColor(com.google.android.material.R.attr.colorOnPrimary))
+            cornerRadius = dp(14)
+            setOnClickListener { if (selectedYear < Calendar.getInstance().get(Calendar.YEAR)) { selectedYear++; loadYear() } }
+        }
         nextYearButton = next
         yearRow.addView(previous, LinearLayout.LayoutParams(dp(56), dp(48)))
         yearRow.addView(yearLabel, LinearLayout.LayoutParams(0, dp(48), 1f))
@@ -82,17 +97,18 @@ class WrappedActivity : AppCompatActivity() {
 
     private fun loadYear() {
         yearLabel.text = selectedYear.toString()
+        previousYearButton.isEnabled = selectedYear > MIN_WRAPPED_YEAR
         nextYearButton.isEnabled = selectedYear < Calendar.getInstance().get(Calendar.YEAR)
         content.removeAllViews()
         addText("Gathering your reading year…", 16f)
         lifecycleScope.launch {
             val summary = withContext(Dispatchers.IO) {
                 val (start, end) = WrappedAnalytics.calendarYearBounds(selectedYear)
-                val (prevStart, _) = WrappedAnalytics.calendarYearBounds(selectedYear - 1)
+                val previousStart = if (selectedYear > MIN_WRAPPED_YEAR) WrappedAnalytics.calendarYearBounds(selectedYear - 1).first else start
                 val events = database.getWrappedDao().getEventsForYear(start, end)
                 val sessions = database.getWrappedDao().getSessionsForYear(start, end)
-                val previous = database.getWrappedDao().getEventsForYear(prevStart, start)
-                val previousSessions = database.getWrappedDao().getSessionsForYear(prevStart, start)
+                val previous = if (selectedYear > MIN_WRAPPED_YEAR) database.getWrappedDao().getEventsForYear(previousStart, start) else emptyList()
+                val previousSessions = if (selectedYear > MIN_WRAPPED_YEAR) database.getWrappedDao().getSessionsForYear(previousStart, start) else emptyList()
                 Summary.build(selectedYear, events, sessions, previous, previousSessions)
             }
             currentSummary = summary
@@ -148,20 +164,35 @@ class WrappedActivity : AppCompatActivity() {
             addText(month, 13f, true)
             addText(days.joinToString(" "), 14f)
         }
-        addSection("Compared with ${s.year - 1}")
-        val delta = s.chapters - s.previousYearChapters
-        addText(if (delta >= 0) "+${number(delta)} completed chapters" else "${number(delta)} completed chapters", 16f, true)
-        addText("${signed(s.pages - s.previousYearPages)} pages compared with last year", 14f)
-        addText("${signedDuration(s.durationMs - s.previousYearDurationMs)} reading time compared with last year", 14f)
+        if (s.year > MIN_WRAPPED_YEAR) {
+            addSection("Compared with ${s.year - 1}")
+            val delta = s.chapters - s.previousYearChapters
+            addText(if (delta >= 0) "+${number(delta)} completed chapters" else "${number(delta)} completed chapters", 16f, true)
+            addText("${signed(s.pages - s.previousYearPages)} pages compared with last year", 14f)
+            addText("${signedDuration(s.durationMs - s.previousYearDurationMs)} reading time compared with last year", 14f)
+        } else {
+            addSection("Tsuki's first year")
+            addText("Your first Tsuki Wrapped starts in 2026. Year-over-year comparisons will appear once another calendar year of reading is available.", 13f)
+        }
         addText("Pages and reading time are attributed to the year a reader session starts. Session duration is clipped at the calendar-year boundary.", 12f)
-        addText("Only chapters recorded after Wrapped tracking began are included. Older reading history cannot be reconstructed.", 12f)
-        val share = Button(this).apply {
+        if (s.importedSessionCount > 0) {
+            addText("Imported ${number(s.importedSessionCount)} previous reading sessions from Tsuki Stats. Older chapter-completion timestamps were not available to reconstruct.", 12f)
+        } else {
+            addText("Chapter-level tracking begins when Wrapped is enabled. Earlier Stats sessions are imported when available.", 12f)
+        }
+        val share = MaterialButton(this).apply {
             text = getString(R.string.wrapped_share)
+            setBackgroundTintList(ColorStateList.valueOf(resolveColor(com.google.android.material.R.attr.colorPrimary)))
+            setTextColor(resolveColor(com.google.android.material.R.attr.colorOnPrimary))
+            cornerRadius = dp(16)
             setOnClickListener { shareCard(s) }
         }
         content.addView(share, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(16) })
-        val clear = Button(this).apply {
+        val clear = MaterialButton(this).apply {
             text = getString(R.string.wrapped_clear)
+            setBackgroundTintList(ColorStateList.valueOf(resolveColor(com.google.android.material.R.attr.colorError)))
+            setTextColor(resolveColor(com.google.android.material.R.attr.colorOnError))
+            cornerRadius = dp(16)
             setOnClickListener {
                 androidx.appcompat.app.AlertDialog.Builder(this@WrappedActivity)
                     .setTitle(R.string.wrapped_clear)
@@ -241,6 +272,8 @@ class WrappedActivity : AppCompatActivity() {
     private fun signed(value: Int) = if (value >= 0) "+${number(value)}" else number(value)
     private fun signedDuration(value: Long) = if (value == 0L) "0m" else (if (value > 0) "+" else "-") + formatDuration(kotlin.math.abs(value))
 
+    private companion object { const val MIN_WRAPPED_YEAR = 2026 }
+
     private data class Summary(
         val year: Int, val chapters: Int, val pages: Int, val durationMs: Long, val sessions: Int,
         val mangaCount: Int, val novelCount: Int, val unknownCount: Int, val seriesCount: Int,
@@ -248,6 +281,7 @@ class WrappedActivity : AppCompatActivity() {
         val longestStreak: Int, val busiestDay: String, val busiestMonth: String, val personality: String,
         val topGenres: List<Pair<String, Int>>, val finishedSeriesCount: Int, val abandonedSeriesCount: Int,
         val previousYearPages: Int, val previousYearDurationMs: Long,
+        val importedSessionCount: Int,
         val biggestBingeMs: Long, val firstSeries: String, val lastSeries: String,
         val months: List<Pair<String, List<String>>>, val previousYearChapters: Int,
     ) {
@@ -308,8 +342,8 @@ class WrappedActivity : AppCompatActivity() {
                     year, events.size, sessions.sumOf { it.pagesRead },
                     sessions.sumOf { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) }, sessions.size,
                     events.count { it.contentType == "MANGA" }, events.count { it.contentType == "NOVEL" },
-                    events.count { it.contentType == "UNKNOWN" }, events.map { it.mangaId }.distinct().size,
-                    events.map { it.sourceTitle }.distinct().size,
+                    events.count { it.contentType == "UNKNOWN" }, (events.map { it.mangaId } + sessions.map { it.mangaId }).distinct().size,
+                    (events.map { it.sourceTitle } + sessions.map { it.sourceTitle }).distinct().size,
                     series.take(5).map { it.key to it.value }, sources.take(5).map { it.key to it.value },
                     best, if (dayCounts.isEmpty()) "Not yet set" else dayNames[(dayCounts.maxByOrNull { it.value }!!.key) - 1],
                     if (monthCounts.isEmpty()) "Not yet set" else monthNames[busiestMonthIndex], personality,
@@ -318,6 +352,7 @@ class WrappedActivity : AppCompatActivity() {
                     previousSessions.sumOf { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, WrappedAnalytics.calendarYearBounds(year - 1).first, yearStart) },
                     sessions.maxOfOrNull { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) } ?: 0L,
                     events.firstOrNull()?.seriesTitle.orEmpty(), events.lastOrNull()?.seriesTitle.orEmpty(), monthGrid, previous.size,
+                    sessions.count { it.legacyKey != null },
                 )
             }
         }

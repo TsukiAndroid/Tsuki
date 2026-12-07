@@ -14,6 +14,7 @@ import androidx.room.PrimaryKey
     indices = [
         Index(value = ["started_at"]),
         Index(value = ["manga_id", "started_at"]),
+        Index(value = ["legacy_key"], unique = true),
     ],
 )
 data class ReadingSessionEntity(
@@ -29,4 +30,5 @@ data class ReadingSessionEntity(
     @ColumnInfo(name = "source_title") val sourceTitle: String,
     @ColumnInfo(name = "is_nsfw") val isNsfw: Boolean,
     @ColumnInfo(name = "content_type") val contentType: String = "UNKNOWN",
+    @ColumnInfo(name = "legacy_key") val legacyKey: String? = null,
 )
