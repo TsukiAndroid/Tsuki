@@ -56,4 +56,22 @@
         android:valueTo="100"
         android:stepSize="5" />
 
+    <PreferenceCategory android:title="@string/continue_button_appearance">
+
+        <io.github.landwarderer.futon.settings.utils.SliderPreference
+            android:key="continue_button_alpha"
+            android:defaultValue="100"
+            android:stepSize="5"
+            android:title="@string/continue_button_opacity"
+            android:valueFrom="10"
+            android:valueTo="100" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="transparent_continue_button"
+            android:title="@string/transparent_continue_button"
+            android:summary="@string/transparent_continue_button_summary" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>
