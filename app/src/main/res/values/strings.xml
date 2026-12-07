@@ -270,6 +270,8 @@
     <string name="appearance_navigation_search_summary">Customize the navigation and search bars</string>
     <string name="theme_adaptive_glass_bars">Theme-adaptive glass bars</string>
     <string name="theme_adaptive_glass_bars_summary">Give the search and navigation bars a translucent surface with an outline tinted by your selected theme</string>
+    <string name="adaptive_nav_bar_fill_opacity">Adaptive navigation background opacity</string>
+    <string name="adaptive_nav_bar_fill_opacity_summary">Adjust the theme-tinted navigation background opacity. 0% is fully transparent; 100% is fully opaque.</string>
     <string name="appearance_tab_backgrounds_summary">Choose background images and visual effects for each tab</string>
     <string name="suggestions_updating">Suggestions updating</string>
     <string name="suggestions_excluded_genres">Exclude genres</string>
