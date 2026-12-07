@@ -573,13 +573,24 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                   val onPrimaryColor = MaterialColors.getColor(fab, android.R.attr.textColorPrimary)
                   val isTransparent = settings.isTransparentContinueButton
 
-                  fab.backgroundTintList = ColorStateList.valueOf(
-                          if (isTransparent) Color.TRANSPARENT else primaryColor,
-                  )
-                  fab.setTextColor(if (isTransparent) primaryColor else onPrimaryColor)
-                  fab.iconTint = ColorStateList.valueOf(if (isTransparent) primaryColor else onPrimaryColor)
-                  fab.strokeWidth = if (isTransparent) (resources.displayMetrics.density).toInt().coerceAtLeast(1) else 0
-                  fab.strokeColor = ColorStateList.valueOf(primaryColor)
+                  if (isTransparent) {
+                          fab.background = GradientDrawable().apply {
+                                  shape = GradientDrawable.RECTANGLE
+                                  cornerRadius = 18f * resources.displayMetrics.density
+                                  setColor(Color.TRANSPARENT)
+                                  setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), primaryColor)
+                          }
+                          fab.backgroundTintList = null
+                          fab.strokeWidth = 0
+                          fab.setTextColor(primaryColor)
+                          fab.iconTint = ColorStateList.valueOf(primaryColor)
+                  } else {
+                          fab.background = null
+                          fab.backgroundTintList = ColorStateList.valueOf(primaryColor)
+                          fab.strokeWidth = 0
+                          fab.setTextColor(onPrimaryColor)
+                          fab.iconTint = ColorStateList.valueOf(onPrimaryColor)
+                  }
                   fab.alpha = settings.continueButtonAlpha.coerceIn(10, 100) / 100f
           }
 
