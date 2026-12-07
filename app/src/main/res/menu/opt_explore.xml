@@ -17,11 +17,6 @@
                 android:titleCondensed="@string/custom_source" />
 
         <item
-                android:id="@+id/action_import_parser"
-                android:title="@string/import_parser_template"
-                android:titleCondensed="@string/import_parser_short" />
-
-        <item
                 android:id="@+id/action_manage_extensions"
                 android:title="@string/ext_extensions"
                 android:titleCondensed="@string/ext_extensions_short" />
@@ -31,25 +26,24 @@
                 android:title="@string/add_browser_source"
                 android:titleCondensed="@string/browser_source" />
 
+        <item
+                android:id="@+id/action_add_source_visually"
+                android:title="@string/visual_rule_builder_add_source_visually"
+                android:titleCondensed="@string/visual_rule_builder_title" />
 
-    <item
-            android:id="@+id/action_add_source_visually"
-            android:title="@string/visual_rule_builder_add_source_visually"
-            android:titleCondensed="@string/visual_rule_builder_title" />
+        <item
+                android:id="@+id/action_manage_plugins"
+                android:title="@string/manage_plugins"
+                android:titleCondensed="@string/plugins" />
 
-    <item
-            android:id="@+id/action_manage_plugins"
-            android:title="@string/manage_plugins"
-            android:titleCondensed="@string/plugins" />
+        <item
+                android:id="@+id/action_add_webview_source"
+                android:title="@string/add_webview_source"
+                android:titleCondensed="@string/add_webview_source" />
 
-    <item
-            android:id="@+id/action_add_webview_source"
-            android:title="@string/add_webview_source"
-            android:titleCondensed="@string/add_webview_source" />
-
-    <item
-            android:id="@+id/action_view_webview_sources"
-            android:title="@string/webview_sources_title"
-            android:titleCondensed="@string/webview_sources_title" />
+        <item
+                android:id="@+id/action_view_webview_sources"
+                android:title="@string/webview_sources_title"
+                android:titleCondensed="@string/webview_sources_title" />
 
 </menu>
