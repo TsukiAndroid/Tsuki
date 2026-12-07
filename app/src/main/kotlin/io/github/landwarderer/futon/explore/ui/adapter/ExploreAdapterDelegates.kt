@@ -78,10 +78,11 @@ private fun applyExploreButtonStyle(
 ) {
         val primary = com.google.android.material.color.MaterialColors.getColor(button, androidx.appcompat.R.attr.colorPrimary)
         val onSurface = com.google.android.material.color.MaterialColors.getColor(button, com.google.android.material.R.attr.colorOnSurface)
+        if (!glassy && !outlineAdaptive && !contentAdaptive && !transparent) return
         val fill = when {
                 transparent -> android.graphics.Color.TRANSPARENT
                 glassy -> button.context.getColor(R.color.glass_panel_fill)
-                else -> return
+                else -> android.graphics.Color.TRANSPARENT
         }
         val outline = when {
                 outlineAdaptive -> android.graphics.Color.argb(0xA0, android.graphics.Color.red(primary), android.graphics.Color.green(primary), android.graphics.Color.blue(primary))
