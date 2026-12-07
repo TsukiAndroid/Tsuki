@@ -76,11 +76,7 @@ class ChipsView @JvmOverloads constructor(
 		val content = if (contentAdaptive) primary else normalContent
 		children.filterIsInstance<Chip>().forEach { chip ->
 			chip.chipBackgroundColor = ColorStateList.valueOf(fill)
-			// Material 3 draws a surface layer separately from the chip fill.
-			// Configure it through ChipDrawable, which owns this API.
-			chip.chipDrawable.setChipSurfaceColor(
-				ColorStateList.valueOf(if (transparent) Color.TRANSPARENT else surface),
-			)
+
 			chip.chipStrokeColor = ColorStateList.valueOf(outline)
 			chip.chipStrokeWidth = if (outlineAdaptive || glassy) resources.displayMetrics.density else 0f
 			chip.setTextColor(content)
