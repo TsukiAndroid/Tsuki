@@ -117,9 +117,9 @@ jobs:
 
       - name: Smoke-test unsigned F-Droid Stable build
         run: |
-          ./gradlew --no-daemon --max-workers=2 \\
-            -Dorg.gradle.parallel=false \\
-            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \\
+          ./gradlew --no-daemon --max-workers=2 \
+            -Dorg.gradle.parallel=false \
+            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             -PfdroidBuild=true assembleStableRelease --stacktrace
 
   report:
