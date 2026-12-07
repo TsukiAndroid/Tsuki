@@ -21,5 +21,6 @@ fun quickFilterAD(
 
 	bind {
 		binding.chipsTags.setChips(item.items)
+		binding.chipsTags.applyQuickFilterAppearance()
 	}
 }
