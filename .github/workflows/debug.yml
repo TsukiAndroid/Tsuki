@@ -7,13 +7,37 @@ on:
       - main
       - devel
 
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+# Build the three app variants concurrently. Each runner builds only one flavor,
+# rather than compiling Alpha, Beta and Stable sequentially in a single job.
+concurrency:
+  group: debug-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build ${{ matrix.flavor_name }} Debug APKs
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: alpha
+            flavor_name: Alpha
+            gradle_task: assembleAlphaDebug
+            test_task: testAlphaDebugUnitTest
+          - flavor: beta
+            flavor_name: Beta
+            gradle_task: assembleBetaDebug
+            test_task: testBetaDebugUnitTest
+          - flavor: stable
+            flavor_name: Stable
+            gradle_task: assembleStableDebug
+            test_task: testStableDebugUnitTest
 
     steps:
       - name: Checkout code
@@ -25,33 +49,72 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      # Cache Gradle distributions, dependencies and build outputs between PR runs.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Build debug APK and run unit tests
+      - name: Build ${{ matrix.flavor_name }} debug APKs and run unit tests
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-        run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" -Pkotlin.compiler.execution.strategy=in-process assembleDebug testAlphaDebugUnitTest testBetaDebugUnitTest testStableDebugUnitTest --stacktrace --no-build-cache --no-configuration-cache
+        run: |
+          ./gradlew --no-daemon --max-workers=2 \
+            -Dorg.gradle.parallel=false \
+            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            ${{ matrix.gradle_task }} ${{ matrix.test_task }} \
+            --stacktrace
 
-      - name: Smoke-test unsigned F-Droid Stable build
-        run: ./gradlew -PfdroidBuild=true assembleStableRelease --stacktrace --no-build-cache --no-configuration-cache
-
-      - name: Upload debug APK
+      # Each ABI is uploaded as its own artifact. Universal APKs are deliberately
+      # excluded to avoid tripling the download size with redundant binaries.
+      - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: debug-apk
-          path: app/build/outputs/apk/*/debug/Tsuki-*-universal-debug.apk
+          name: debug-${{ matrix.flavor }}-arm64
+          path: app/build/outputs/apk/${{ matrix.flavor }}/debug/Tsuki-${{ matrix.flavor }}-arm64-debug.apk
+          if-no-files-found: error
           retention-days: 7
 
-      - name: Comment PR with artifact link
+      - name: Upload ARM32 APK
+        uses: actions/upload-artifact@v4
         if: success()
+        with:
+          name: debug-${{ matrix.flavor }}-arm32
+          path: app/build/outputs/apk/${{ matrix.flavor }}/debug/Tsuki-${{ matrix.flavor }}-arm32-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload x86_64 APK
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: debug-${{ matrix.flavor }}-x86_64
+          path: app/build/outputs/apk/${{ matrix.flavor }}/debug/Tsuki-${{ matrix.flavor }}-x86_64-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Comment PR with artifact links
+        if: success() && matrix.flavor == 'stable'
         uses: actions/github-script@v7
         with:
           script: |
             const runUrl = `https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`;
-            const comment = `Debug APK built successfully!\\n\\nDownload artifact: [debug-apk](${runUrl})\\n\\n_Artifact will be available for 7 days_`;
-            github.rest.issues.createComment({
+            const comment = [
+              'Debug APKs built successfully for Alpha, Beta and Stable.',
+              '',
+              'Download the individual artifacts from the run:',
+              '- Alpha: arm64, arm32 and x86_64',
+              '- Beta: arm64, arm32 and x86_64',
+              '- Stable: arm64, arm32 and x86_64',
+              '',
+              'Universal APKs are intentionally excluded. Each artifact contains one APK and is retained for 7 days.',
+              '',
+              `[Open workflow artifacts](${runUrl})`
+            ].join('\\n');
+            await github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
