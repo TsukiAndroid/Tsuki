@@ -155,6 +155,10 @@ class AppSettings internal constructor(
                 get() = prefs.getBoolean(KEY_THEME_ADAPTIVE_GLASS_BARS, false)
                 set(value) = prefs.edit { putBoolean(KEY_THEME_ADAPTIVE_GLASS_BARS, value) }
 
+        var adaptiveNavBarFillOpacity: Int
+                get() = prefs.getInt(KEY_ADAPTIVE_NAV_BAR_FILL_OPACITY, 14)
+                set(value) = prefs.edit { putInt(KEY_ADAPTIVE_NAV_BAR_FILL_OPACITY, value.coerceIn(0, 100)) }
+
         var isGlassyExploreButtons: Boolean
                 get() = prefs.getBoolean(KEY_GLASSY_EXPLORE_BUTTONS, true)
                 set(value) = prefs.edit { putBoolean(KEY_GLASSY_EXPLORE_BUTTONS, value) }
@@ -1013,6 +1017,7 @@ class AppSettings internal constructor(
                 const val KEY_TRANSPARENT_NAV_BAR = "transparent_nav_bar"
                 const val KEY_TRANSPARENT_SEARCH_BAR = "transparent_search_bar"
                 const val KEY_THEME_ADAPTIVE_GLASS_BARS = "theme_adaptive_glass_bars"
+                const val KEY_ADAPTIVE_NAV_BAR_FILL_OPACITY = "adaptive_nav_bar_fill_opacity"
                 const val KEY_GLASSY_EXPLORE_BUTTONS = "glassy_explore_buttons"
                 const val KEY_THEME_ADAPTIVE_EXPLORE_BUTTONS = "theme_adaptive_explore_buttons"
                 const val KEY_THEME_ADAPTIVE_EXPLORE_BUTTON_CONTENT = "theme_adaptive_explore_button_content"
