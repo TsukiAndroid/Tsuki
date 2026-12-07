@@ -569,7 +569,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
            */
           private fun applyContinueButtonStyle() {
                   val fab = viewBinding.fab ?: return
-                  val primaryColor = MaterialColors.getColor(fab, com.google.android.material.R.attr.colorPrimary)
+                  val primaryColor = MaterialColors.getColor(fab, R.attr.colorPrimary)
                   val onPrimaryColor = MaterialColors.getColor(fab, com.google.android.material.R.attr.colorOnPrimary)
                   val isTransparent = settings.isTransparentContinueButton
 
