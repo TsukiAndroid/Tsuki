@@ -94,7 +94,7 @@ import coil3.request.crossfade
 import coil3.request.target
 import io.github.landwarderer.futon.core.ui.util.GlassEffectHelper
 import io.github.landwarderer.futon.core.util.ext.enqueueWith
-import 
+import com.google.android.material.R as materialR
 @AndroidEntryPoint
 class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNavOwner,
         BackgroundOwner,
