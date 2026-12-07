@@ -1,7 +1,6 @@
 package io.github.landwarderer.futon.wrapped.ui
 
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -65,8 +64,6 @@ class WrappedActivity : AppCompatActivity() {
         }
         val previous = MaterialButton(this).apply {
             text = "‹"
-            setBackgroundTintList(ColorStateList.valueOf(resolveColor(R.attr.colorPrimary)))
-            setTextColor(resolveColor(com.google.android.material.R.attr.colorOnPrimary))
             cornerRadius = dp(14)
             setOnClickListener { if (selectedYear > MIN_WRAPPED_YEAR) { selectedYear--; loadYear() } }
         }
@@ -74,8 +71,6 @@ class WrappedActivity : AppCompatActivity() {
         yearLabel = TextView(this).apply { textSize = 20f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER }
         val next = MaterialButton(this).apply {
             text = "›"
-            setBackgroundTintList(ColorStateList.valueOf(resolveColor(R.attr.colorPrimary)))
-            setTextColor(resolveColor(com.google.android.material.R.attr.colorOnPrimary))
             cornerRadius = dp(14)
             setOnClickListener { if (selectedYear < Calendar.getInstance().get(Calendar.YEAR)) { selectedYear++; loadYear() } }
         }
@@ -182,16 +177,12 @@ class WrappedActivity : AppCompatActivity() {
         }
         val share = MaterialButton(this).apply {
             text = getString(R.string.wrapped_share)
-            setBackgroundTintList(ColorStateList.valueOf(resolveColor(R.attr.colorPrimary)))
-            setTextColor(resolveColor(com.google.android.material.R.attr.colorOnPrimary))
             cornerRadius = dp(16)
             setOnClickListener { shareCard(s) }
         }
         content.addView(share, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(16) })
         val clear = MaterialButton(this).apply {
             text = getString(R.string.wrapped_clear)
-            setBackgroundTintList(ColorStateList.valueOf(resolveColor(R.attr.colorError)))
-            setTextColor(resolveColor(com.google.android.material.R.attr.colorOnError))
             cornerRadius = dp(16)
             setOnClickListener {
                 androidx.appcompat.app.AlertDialog.Builder(this@WrappedActivity)
