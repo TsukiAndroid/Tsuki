@@ -157,7 +157,7 @@
         <PreferenceScreen
             android:fragment="io.github.landwarderer.futon.settings.AppearanceTabBackgroundSettingsFragment"
             android:key="appearance_tab_backgrounds"
-            android:title="@string/appearance_tab_backgrounds"
+            android:title="@string/tab_backgrounds"
             android:summary="@string/appearance_tab_backgrounds_summary" />
 
     </PreferenceCategory>
