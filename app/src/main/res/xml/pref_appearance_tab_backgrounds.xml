@@ -44,4 +44,10 @@
         android:summary="@string/explore_background_summary"
         android:title="@string/explore_background" />
 
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="glassy_explore_buttons"
+        android:summary="@string/glassy_explore_buttons_summary"
+        android:title="@string/glassy_explore_buttons" />
+
 </PreferenceScreen>
