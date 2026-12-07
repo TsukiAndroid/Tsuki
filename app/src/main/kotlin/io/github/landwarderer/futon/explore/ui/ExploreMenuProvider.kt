@@ -1,5 +1,6 @@
 package io.github.landwarderer.futon.explore.ui
 
+import android.content.Context
 import android.net.Uri
 import android.text.InputType
 import android.view.Menu
@@ -18,6 +19,7 @@ import io.github.landwarderer.futon.webviewsource.ui.AddWebViewSourceSheet
 
 class ExploreMenuProvider(
         private val router: AppRouter,
+        private val context: Context,
         private val fragmentManager: FragmentManager,
         private val onFilterLanguages: () -> Unit,
 ) : MenuProvider {
@@ -81,7 +83,6 @@ class ExploreMenuProvider(
         }
 
         private fun showVisualSourceUrlDialog() {
-                val context = fragmentManager.fragments.firstOrNull()?.context ?: return
                 val urlInput = EditText(context).apply {
                         hint = "https://example.com"
                         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
