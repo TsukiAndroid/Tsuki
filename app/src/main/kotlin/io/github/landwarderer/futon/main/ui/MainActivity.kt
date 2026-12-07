@@ -569,25 +569,29 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
            * on the app's full supported range (Android 6+), without RenderEffect.
            */
           private fun applyTopActionIconStyles() {
-                  applyTopActionIconStyle(viewBinding.btnDownloads, settings.isThemeAdaptiveTopDownloads)
-                  applyTopActionIconStyle(viewBinding.btnIncognito, settings.isThemeAdaptiveTopIncognito)
-                  applyTopActionIconStyle(viewBinding.btnSettings, settings.isThemeAdaptiveTopSettings)
+                  applyTopActionIconStyle(viewBinding.btnDownloads, settings.isThemeAdaptiveTopDownloads, settings.isThemeAdaptiveTopDownloadsContent)
+                  applyTopActionIconStyle(viewBinding.btnIncognito, settings.isThemeAdaptiveTopIncognito, settings.isThemeAdaptiveTopIncognitoContent)
+                  applyTopActionIconStyle(viewBinding.btnSettings, settings.isThemeAdaptiveTopSettings, settings.isThemeAdaptiveTopSettingsContent)
           }
 
-          private fun applyTopActionIconStyle(button: android.widget.ImageButton?, enabled: Boolean) {
+          private fun applyTopActionIconStyle(
+                  button: android.widget.ImageButton?,
+                  outlineAdaptive: Boolean,
+                  contentAdaptive: Boolean,
+          ) {
                   button ?: return
-                  if (!enabled) {
-                          button.background = ContextCompat.getDrawable(this, R.drawable.bg_icon_circle_glass)
-                          button.imageTintList = ColorStateList.valueOf(Color.WHITE)
-                          return
-                  }
                   val primary = MaterialColors.getColor(button, androidx.appcompat.R.attr.colorPrimary)
-                  button.background = GradientDrawable().apply {
-                          shape = GradientDrawable.OVAL
-                          setColor(withAlpha(primary, 0x20))
-                          setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), withAlpha(primary, 0xA0))
+                  val content = if (contentAdaptive) primary else MaterialColors.getColor(button, materialR.attr.colorOnSurface)
+                  button.background = if (outlineAdaptive) {
+                          GradientDrawable().apply {
+                                  shape = GradientDrawable.OVAL
+                                  setColor(Color.TRANSPARENT)
+                                  setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), withAlpha(primary, 0xA0))
+                          }
+                  } else {
+                          ContextCompat.getDrawable(this, R.drawable.bg_icon_circle_glass)
                   }
-                  button.imageTintList = ColorStateList.valueOf(primary)
+                  button.imageTintList = ColorStateList.valueOf(content)
           }
 
           private fun applyContinueButtonStyle() {
