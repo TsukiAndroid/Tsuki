@@ -31,7 +31,7 @@ jobs:
       - name: Build debug APK and run unit tests
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-        run: ./gradlew assembleDebug testAlphaDebugUnitTest testBetaDebugUnitTest testStableDebugUnitTest --stacktrace --no-build-cache --no-configuration-cache
+        run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" -Pkotlin.compiler.execution.strategy=in-process assembleDebug testAlphaDebugUnitTest testBetaDebugUnitTest testStableDebugUnitTest --stacktrace --no-build-cache --no-configuration-cache
 
       - name: Smoke-test unsigned F-Droid Stable build
         run: ./gradlew -PfdroidBuild=true assembleStableRelease --stacktrace --no-build-cache --no-configuration-cache
