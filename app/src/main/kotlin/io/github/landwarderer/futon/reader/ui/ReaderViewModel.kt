@@ -65,6 +65,7 @@ import io.github.landwarderer.futon.local.domain.model.LocalManga
 import org.koitharu.kotatsu.parsers.model.ContentRating
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaPage
+import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.util.ifNullOrEmpty
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.parsers.util.sizeOrZero
@@ -263,7 +264,7 @@ class ReaderViewModel @Inject constructor(
                         pagesRead = wrappedPagesRead,
                         chaptersCompleted = wrappedChaptersCompleted,
                         seriesTitle = sessionManga.title,
-                        sourceTitle = sessionManga.source,
+                        sourceTitle = sessionManga.source.name,
                         isNsfw = sessionManga.isNsfw(),
                         contentType = if (sessionManga.isNovel) "NOVEL" else "MANGA",
                     ),
@@ -293,10 +294,10 @@ class ReaderViewModel @Inject constructor(
                 chapterId = chapter.id,
                 occurredAt = now,
                 seriesTitle = manga.title,
-                sourceTitle = manga.source,
+                sourceTitle = manga.source.name,
                 isNsfw = manga.isNsfw(),
                 contentType = if (manga.isNovel) "NOVEL" else "MANGA",
-                chapterNumber = chapter.number.takeIf { it > 0f },
+                chapterNumber = null,
             )
             launchJob(Dispatchers.IO) {
                 database.getWrappedDao().insertCompletedChapter(event)
