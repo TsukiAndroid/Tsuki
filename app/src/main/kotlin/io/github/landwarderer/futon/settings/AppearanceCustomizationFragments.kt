@@ -20,6 +20,8 @@ class AppearanceNavigationSettingsFragment :
             ?.summaryProvider = PercentSummaryProvider()
         findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("nav_bar_blur_tint")
             ?.summaryProvider = PercentSummaryProvider()
+        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("continue_button_alpha")
+            ?.summaryProvider = PercentSummaryProvider()
     }
 }
 
