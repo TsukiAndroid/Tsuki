@@ -8,7 +8,7 @@ import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.model.isNsfw
-import io.github.landwarderer.futon.core.model.isNovel
+import io.github.landwarderer.futon.core.model.wrappedContentType
 import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
 import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
 import io.github.landwarderer.futon.core.prefs.AppSettings
@@ -286,8 +286,10 @@ class NovelReaderViewModel @Inject constructor(
 					seriesTitle = current.title,
 					sourceTitle = current.source.name,
 					isNsfw = current.isNsfw(),
-					contentType = if (current.isNovel) "NOVEL" else "UNKNOWN",
+					contentType = current.wrappedContentType,
 					chapterNumber = chapter.number,
+					genreTags = current.tags.joinToString(separator = "\u001F") { it.title },
+					seriesState = current.state?.name ?: "UNKNOWN",
 				),
 			)
 		}
@@ -311,7 +313,7 @@ class NovelReaderViewModel @Inject constructor(
 					seriesTitle = current.title,
 					sourceTitle = current.source.name,
 					isNsfw = current.isNsfw(),
-					contentType = if (current.isNovel) "NOVEL" else "UNKNOWN",
+					contentType = current.wrappedContentType,
 				),
 			)
 		}

@@ -7,6 +7,12 @@ import java.util.Calendar
  * app's Android 6+ minimum without requiring newer platform date APIs.
  */
 internal object WrappedAnalytics {
+    fun durationWithinYear(startedAt: Long, endedAt: Long, yearStart: Long, yearEnd: Long): Long {
+        val clippedStart = maxOf(startedAt, yearStart)
+        val clippedEnd = minOf(endedAt, yearEnd)
+        return (clippedEnd - clippedStart).coerceAtLeast(0L)
+    }
+
     fun calendarYearBounds(year: Int): Pair<Long, Long> {
         val start = Calendar.getInstance().apply {
             clear()

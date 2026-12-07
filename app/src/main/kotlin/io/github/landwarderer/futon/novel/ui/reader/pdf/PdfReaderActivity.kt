@@ -40,6 +40,11 @@ class PdfReaderActivity :
 		observeViewModel()
 	}
 
+	override fun onDestroy() {
+		if (isFinishing) viewModel.finishWrappedSession()
+		super.onDestroy()
+	}
+
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
 		val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 		viewBinding.appbarTop.setPadding(0, systemBars.top, 0, 0)

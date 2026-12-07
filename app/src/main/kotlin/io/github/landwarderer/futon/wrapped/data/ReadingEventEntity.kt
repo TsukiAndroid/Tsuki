@@ -31,4 +31,6 @@ data class ReadingEventEntity(
     @ColumnInfo(name = "is_nsfw") val isNsfw: Boolean,
     @ColumnInfo(name = "content_type") val contentType: String = "UNKNOWN",
     @ColumnInfo(name = "chapter_number") val chapterNumber: Float? = null,
+    @ColumnInfo(name = "genre_tags", defaultValue = "''") val genreTags: String = "",
+    @ColumnInfo(name = "series_state", defaultValue = "'UNKNOWN'") val seriesState: String = "UNKNOWN",
 )

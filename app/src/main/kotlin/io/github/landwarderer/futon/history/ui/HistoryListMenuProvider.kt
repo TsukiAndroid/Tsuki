@@ -62,13 +62,27 @@ class HistoryListMenuProvider(
 			setIcon(R.drawable.ic_delete_all)
 			setNegativeButton(android.R.string.cancel, null)
 			setPositiveButton(R.string.clear) { _, _ ->
-				when (selectionListener.selection) {
-					0 -> viewModel.clearHistory(Instant.now().minus(2, ChronoUnit.HOURS))
-					1 -> viewModel.clearHistory(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant())
-					2 -> viewModel.removeNotFavorite()
-					3 -> viewModel.clearHistory(null)
-				}
+				showWrappedCleanupDialog(selectionListener.selection)
 			}
 		}.show()
+	}
+
+	private fun showWrappedCleanupDialog(selection: Int) {
+		buildAlertDialog(context, isCentered = true) {
+			setTitle(R.string.clear_history)
+			setMessage(R.string.wrapped_history_prompt)
+			setNegativeButton(R.string.keep_wrapped) { _, _ -> performHistoryClear(selection, false) }
+			setPositiveButton(R.string.delete_wrapped_too) { _, _ -> performHistoryClear(selection, true) }
+			setNeutralButton(android.R.string.cancel, null)
+		}.show()
+	}
+
+	private fun performHistoryClear(selection: Int, clearWrappedData: Boolean) {
+		when (selection) {
+			0 -> viewModel.clearHistory(Instant.now().minus(2, ChronoUnit.HOURS), clearWrappedData)
+			1 -> viewModel.clearHistory(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant(), clearWrappedData)
+			2 -> viewModel.removeNotFavorite(clearWrappedData)
+			3 -> viewModel.clearHistory(null, clearWrappedData)
+		}
 	}
 }

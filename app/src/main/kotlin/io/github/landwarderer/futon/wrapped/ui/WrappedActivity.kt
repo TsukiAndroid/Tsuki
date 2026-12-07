@@ -22,6 +22,7 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
 import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
+import io.github.landwarderer.futon.wrapped.data.WrappedAnalytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,6 +42,7 @@ class WrappedActivity : AppCompatActivity() {
     private var selectedYear = Calendar.getInstance().get(Calendar.YEAR)
     private lateinit var content: LinearLayout
     private lateinit var yearLabel: TextView
+    private lateinit var nextYearButton: Button
     private var currentSummary: Summary? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,7 +63,8 @@ class WrappedActivity : AppCompatActivity() {
         }
         val previous = Button(this).apply { text = "‹"; setOnClickListener { selectedYear--; loadYear() } }
         yearLabel = TextView(this).apply { textSize = 20f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER }
-        val next = Button(this).apply { text = "›"; setOnClickListener { selectedYear++; loadYear() } }
+        val next = Button(this).apply { text = "›"; setOnClickListener { if (selectedYear < Calendar.getInstance().get(Calendar.YEAR)) { selectedYear++; loadYear() } } }
+        nextYearButton = next
         yearRow.addView(previous, LinearLayout.LayoutParams(dp(56), dp(48)))
         yearRow.addView(yearLabel, LinearLayout.LayoutParams(0, dp(48), 1f))
         yearRow.addView(next, LinearLayout.LayoutParams(dp(56), dp(48)))
@@ -79,23 +82,18 @@ class WrappedActivity : AppCompatActivity() {
 
     private fun loadYear() {
         yearLabel.text = selectedYear.toString()
+        nextYearButton.isEnabled = selectedYear < Calendar.getInstance().get(Calendar.YEAR)
         content.removeAllViews()
         addText("Gathering your reading year…", 16f)
         lifecycleScope.launch {
             val summary = withContext(Dispatchers.IO) {
-                val start = Calendar.getInstance().apply {
-                    clear(); set(selectedYear, Calendar.JANUARY, 1, 0, 0, 0)
-                }.timeInMillis
-                val end = Calendar.getInstance().apply {
-                    clear(); set(selectedYear + 1, Calendar.JANUARY, 1, 0, 0, 0)
-                }.timeInMillis
+                val (start, end) = WrappedAnalytics.calendarYearBounds(selectedYear)
+                val (prevStart, _) = WrappedAnalytics.calendarYearBounds(selectedYear - 1)
                 val events = database.getWrappedDao().getEventsForYear(start, end)
                 val sessions = database.getWrappedDao().getSessionsForYear(start, end)
-                val prevStart = Calendar.getInstance().apply {
-                    clear(); set(selectedYear - 1, Calendar.JANUARY, 1, 0, 0, 0)
-                }.timeInMillis
                 val previous = database.getWrappedDao().getEventsForYear(prevStart, start)
-                Summary.build(selectedYear, events, sessions, previous)
+                val previousSessions = database.getWrappedDao().getSessionsForYear(prevStart, start)
+                Summary.build(selectedYear, events, sessions, previous, previousSessions)
             }
             currentSummary = summary
             render(summary)
@@ -107,6 +105,7 @@ class WrappedActivity : AppCompatActivity() {
         addText("YOUR YEAR IN READING", 13f, true)
         addText("${s.year}", 42f, true)
         addText("A year written one chapter at a time.", 16f)
+        if (s.chapters == 0) addText("No completed chapters have been recorded for this year yet.", 14f)
         val grid = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val stats = listOf(
             "Chapters" to number(s.chapters),
@@ -126,6 +125,10 @@ class WrappedActivity : AppCompatActivity() {
         addSection("Your reading mix")
         addText("Manga: ${s.mangaCount} chapters   •   Light novels: ${s.novelCount}   •   Unknown: ${s.unknownCount}", 14f)
         addText("You explored ${s.seriesCount} different series across ${s.sourceCount} sources.", 14f)
+        addText("Source-marked finished series: ${s.finishedSeriesCount}  •  Source-marked abandoned series: ${s.abandonedSeriesCount}", 13f)
+        addSection("Your top genres")
+        if (s.topGenres.isEmpty()) addText("Genre details will appear as you complete chapters from sources that provide tags.", 13f)
+        s.topGenres.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
         addSection("Your top series")
         if (s.topSeries.isEmpty()) addText("Your story starts here. Finish a chapter to begin your Wrapped.", 14f)
         s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} chapters", 15f) }
@@ -148,6 +151,9 @@ class WrappedActivity : AppCompatActivity() {
         addSection("Compared with ${s.year - 1}")
         val delta = s.chapters - s.previousYearChapters
         addText(if (delta >= 0) "+${number(delta)} completed chapters" else "${number(delta)} completed chapters", 16f, true)
+        addText("${signed(s.pages - s.previousYearPages)} pages compared with last year", 14f)
+        addText("${signedDuration(s.durationMs - s.previousYearDurationMs)} reading time compared with last year", 14f)
+        addText("Pages and reading time are attributed to the year a reader session starts. Session duration is clipped at the calendar-year boundary.", 12f)
         addText("Only chapters recorded after Wrapped tracking began are included. Older reading history cannot be reconstructed.", 12f)
         val share = Button(this).apply {
             text = getString(R.string.wrapped_share)
@@ -230,19 +236,31 @@ class WrappedActivity : AppCompatActivity() {
         val hours = ms / 3_600_000L
         return if (hours >= 1) "${hours}h ${(ms / 60_000L) % 60}m" else "${max(1L, ms / 60_000L)}m"
     }
-    private fun safeTitle(value: String) = if (value.isBlank()) "Untitled series" else value
+    private fun safeTitle(value: String) = if (value.isBlank()) "Not yet set" else value
+    private fun signed(value: Int) = if (value >= 0) "+${number(value)}" else number(value)
+    private fun signedDuration(value: Long) = if (value == 0L) "0m" else (if (value > 0) "+" else "-") + formatDuration(kotlin.math.abs(value))
+    private fun signed(value: Int) = if (value >= 0) "+${number(value)}" else number(value)
+    private fun signedDuration(value: Long) = (if (value >= 0) "+" else "-") + formatDuration(kotlin.math.abs(value))
 
     private data class Summary(
         val year: Int, val chapters: Int, val pages: Int, val durationMs: Long, val sessions: Int,
         val mangaCount: Int, val novelCount: Int, val unknownCount: Int, val seriesCount: Int,
         val sourceCount: Int, val topSeries: List<Pair<String, Int>>, val topSources: List<Pair<String, Int>>,
         val longestStreak: Int, val busiestDay: String, val busiestMonth: String, val personality: String,
+        val topGenres: List<Pair<String, Int>>, val finishedSeriesCount: Int, val abandonedSeriesCount: Int,
+        val previousYearPages: Int, val previousYearDurationMs: Long,
         val biggestBingeMs: Long, val firstSeries: String, val lastSeries: String,
         val months: List<Pair<String, List<String>>>, val previousYearChapters: Int,
     ) {
         companion object {
-            fun build(year: Int, events: List<ReadingEventEntity>, sessions: List<ReadingSessionEntity>, previous: List<ReadingEventEntity>): Summary {
+            fun build(year: Int, events: List<ReadingEventEntity>, sessions: List<ReadingSessionEntity>, previous: List<ReadingEventEntity>, previousSessions: List<ReadingSessionEntity>): Summary {
+                val (yearStart, yearEnd) = WrappedAnalytics.calendarYearBounds(year)
                 val series = events.groupingBy { it.seriesTitle }.eachCount().entries.sortedByDescending { it.value }
+                val genres = events.flatMap { it.genreTags.split(31.toChar()).map { it.trim() }.filter { it.isNotBlank() } }
+                    .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }
+                val seriesStates = events.groupBy { it.mangaId }.mapValues { (_, records) -> records.lastOrNull()?.seriesState ?: "UNKNOWN" }
+                val finishedSeries = seriesStates.values.count { it == "FINISHED" }
+                val abandonedSeries = seriesStates.values.count { it == "ABANDONED" }
                 val sources = events.groupingBy { it.sourceTitle }.eachCount().entries.sortedByDescending { it.value }
                 val dayCounts = events.groupingBy { Calendar.getInstance().apply { timeInMillis = it.occurredAt }.get(Calendar.DAY_OF_WEEK) }.eachCount()
                 val dayNames = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
@@ -272,28 +290,34 @@ class WrappedActivity : AppCompatActivity() {
                     in 17..21 -> "The Evening Escapee"
                     else -> "The Midnight Voyager"
                 }
+                val eventDayCounts = events.groupingBy { event ->
+                    Calendar.getInstance().apply { timeInMillis = event.occurredAt }.run {
+                        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0); timeInMillis
+                    }
+                }.eachCount()
                 val monthGrid = (0..11).map { month ->
                     val cal = Calendar.getInstance().apply { clear(); set(year, month, 1) }
                     val count = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
                     val cells = (1..count).map { day ->
                         val date = Calendar.getInstance().apply { clear(); set(year, month, day) }.timeInMillis
-                        val n = events.count { event ->
-                            Calendar.getInstance().apply { timeInMillis = event.occurredAt }.let { e ->
-                                e.get(Calendar.YEAR) == year && e.get(Calendar.MONTH) == month && e.get(Calendar.DAY_OF_MONTH) == day
-                            }
-                        }
+                        val n = eventDayCounts[date] ?: 0
                         when { n == 0 -> "·"; n == 1 -> "🌑"; n <= 3 -> "🌒"; n <= 6 -> "🌓"; else -> "🌕" }
                     }
                     monthNames[month] to cells
                 }
                 return Summary(
-                    year, events.size, sessions.sumOf { it.pagesRead }, sessions.sumOf { it.durationMs }, sessions.size,
+                    year, events.size, sessions.sumOf { it.pagesRead },
+                    sessions.sumOf { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) }, sessions.size,
                     events.count { it.contentType == "MANGA" }, events.count { it.contentType == "NOVEL" },
                     events.count { it.contentType == "UNKNOWN" }, events.map { it.mangaId }.distinct().size,
                     events.map { it.sourceTitle }.distinct().size,
                     series.take(5).map { it.key to it.value }, sources.take(5).map { it.key to it.value },
                     best, if (dayCounts.isEmpty()) "Not yet set" else dayNames[(dayCounts.maxByOrNull { it.value }!!.key) - 1],
-                    monthNames[busiestMonthIndex], personality, sessions.maxOfOrNull { it.durationMs } ?: 0L,
+                    if (monthCounts.isEmpty()) "Not yet set" else monthNames[busiestMonthIndex], personality,
+                    genres.take(5).map { it.key to it.value }, finishedSeries, abandonedSeries,
+                    previousSessions.sumOf { it.pagesRead },
+                    previousSessions.sumOf { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, WrappedAnalytics.calendarYearBounds(year - 1).first, yearStart) },
+                    sessions.maxOfOrNull { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) } ?: 0L,
                     events.firstOrNull()?.seriesTitle.orEmpty(), events.lastOrNull()?.seriesTitle.orEmpty(), monthGrid, previous.size,
                 )
             }

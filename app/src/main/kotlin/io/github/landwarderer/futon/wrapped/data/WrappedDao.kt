@@ -24,7 +24,7 @@ abstract class WrappedDao {
 
     @Query("""
         SELECT * FROM wrapped_reading_sessions
-        WHERE started_at < :endExclusive AND ended_at > :startInclusive
+        WHERE started_at >= :startInclusive AND started_at < :endExclusive
         ORDER BY started_at ASC
     """)
     abstract suspend fun getSessionsForYear(startInclusive: Long, endExclusive: Long): List<ReadingSessionEntity>
@@ -37,4 +37,16 @@ abstract class WrappedDao {
 
     @Query("DELETE FROM wrapped_reading_sessions")
     abstract suspend fun clearSessions()
+
+    @Query("DELETE FROM wrapped_reading_events WHERE occurred_at >= :timestamp")
+    abstract suspend fun deleteEventsAfter(timestamp: Long)
+
+    @Query("DELETE FROM wrapped_reading_sessions WHERE ended_at >= :timestamp")
+    abstract suspend fun deleteSessionsEndingAfter(timestamp: Long)
+
+    @Query("DELETE FROM wrapped_reading_events WHERE manga_id NOT IN (SELECT DISTINCT manga_id FROM favourites WHERE deleted_at = 0)")
+    abstract suspend fun deleteEventsForNonFavorites()
+
+    @Query("DELETE FROM wrapped_reading_sessions WHERE manga_id NOT IN (SELECT DISTINCT manga_id FROM favourites WHERE deleted_at = 0)")
+    abstract suspend fun deleteSessionsForNonFavorites()
 }

@@ -1,6 +1,7 @@
 package io.github.landwarderer.futon.history.ui
 
 import androidx.lifecycle.viewModelScope
+import io.github.landwarderer.futon.core.db.MangaDatabase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +58,7 @@ private const val PAGE_SIZE = 16
 @HiltViewModel
 class HistoryListViewModel @Inject constructor(
         private val repository: HistoryRepository,
+        private val database: MangaDatabase,
         private val settings: AppSettings,
         private val mangaListMapper: MangaListMapper,
         private val markAsReadUseCase: MarkAsReadUseCase,
@@ -135,7 +137,7 @@ class HistoryListViewModel @Inject constructor(
 
         override fun onRetry() = Unit
 
-        fun clearHistory(minDate: Instant?) {
+        fun clearHistory(minDate: Instant?, clearWrappedData: Boolean = false) {
                 launchJob(Dispatchers.IO) {
                         val stringRes = if (minDate == null) {
                                 repository.clear()
@@ -144,13 +146,28 @@ class HistoryListViewModel @Inject constructor(
                                 repository.deleteAfter(minDate.toEpochMilli())
                                 R.string.removed_from_history
                         }
+                        if (clearWrappedData) {
+                                val dao = database.getWrappedDao()
+                                if (minDate == null) {
+                                        dao.clearEvents()
+                                        dao.clearSessions()
+                                } else {
+                                        val timestamp = minDate.toEpochMilli()
+                                        dao.deleteEventsAfter(timestamp)
+                                        dao.deleteSessionsEndingAfter(timestamp)
+                                }
+                        }
                         onActionDone.call(ReversibleAction(stringRes, null))
                 }
         }
 
-        fun removeNotFavorite() {
+        fun removeNotFavorite(clearWrappedData: Boolean = false) {
                 launchJob(Dispatchers.IO) {
                         repository.deleteNotFavorite()
+                        if (clearWrappedData) {
+                                database.getWrappedDao().deleteEventsForNonFavorites()
+                                database.getWrappedDao().deleteSessionsForNonFavorites()
+                        }
                         onActionDone.call(ReversibleAction(R.string.removed_from_history, null))
                 }
         }

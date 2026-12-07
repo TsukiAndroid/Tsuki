@@ -140,6 +140,49 @@ val MangaSource.isNovelSource: Boolean
 val Manga.isNovel: Boolean
         get() = source.isNovelSource
 
+/**
+ * Wrapped uses only explicit source metadata. Sources with an OTHER or
+ * unrecognised content type stay UNKNOWN instead of being guessed as manga.
+ */
+val Manga.wrappedContentType: String
+        get() = when (val unwrapped = source.unwrap()) {
+                LocalMangaSource -> "MANGA"
+                LocalNovelSource -> "NOVEL"
+                is io.github.landwarderer.futon.novel.data.source.NovelParserSource -> "NOVEL"
+                is ParserMangaSource -> when (unwrapped.contentType) {
+                        org.koitharu.kotatsu.parsers.model.ContentType.NOVEL -> "NOVEL"
+                        org.koitharu.kotatsu.parsers.model.ContentType.MANGA,
+                        org.koitharu.kotatsu.parsers.model.ContentType.HENTAI,
+                        org.koitharu.kotatsu.parsers.model.ContentType.COMICS,
+                        org.koitharu.kotatsu.parsers.model.ContentType.MANHWA,
+                        org.koitharu.kotatsu.parsers.model.ContentType.MANHUA,
+                        org.koitharu.kotatsu.parsers.model.ContentType.ONE_SHOT,
+                        org.koitharu.kotatsu.parsers.model.ContentType.DOUJINSHI,
+                        org.koitharu.kotatsu.parsers.model.ContentType.IMAGE_SET,
+                        org.koitharu.kotatsu.parsers.model.ContentType.ARTIST_CG,
+                        org.koitharu.kotatsu.parsers.model.ContentType.GAME_CG -> "MANGA"
+                        org.koitharu.kotatsu.parsers.model.ContentType.OTHER -> "UNKNOWN"
+                }
+                is io.github.landwarderer.futon.mihon.model.MihonMangaSource -> when (unwrapped.contentType) {
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.NOVEL,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.HENTAI_NOVEL -> "NOVEL"
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.MANGA,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.MANHWA,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.MANHUA,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.HENTAI_MANGA,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.COMICS,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.ONE_SHOT,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.DOUJINSHI,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.IMAGE_SET,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.ARTIST_CG,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.GAME_CG -> "MANGA"
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.HENTAI_VIDEO,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.VIDEO,
+                        io.github.landwarderer.futon.mihon.parsers.model.ContentType.OTHER -> "UNKNOWN"
+                }
+                else -> "UNKNOWN"
+        }
+
 val Manga.isBroken: Boolean
         get() = source == UnknownMangaSource
 

@@ -5,6 +5,9 @@
     <string name="wrapped_share">Share your year</string>
     <string name="wrapped_clear">Clear Wrapped data</string>
     <string name="wrapped_clear_confirm">This permanently deletes your locally saved Wrapped events and sessions. Your reading history is not affected.</string>
+    <string name="wrapped_history_prompt">Also delete the matching Tsuki Wrapped records? Choose Keep Wrapped to preserve your yearly recap.</string>
+    <string name="keep_wrapped">Keep Wrapped data</string>
+    <string name="delete_wrapped_too">Delete matching Wrapped data</string>
     <string name="local_storage">Local storage</string>
     <string name="favourites">Favorites</string>
     <string name="history">History</string>

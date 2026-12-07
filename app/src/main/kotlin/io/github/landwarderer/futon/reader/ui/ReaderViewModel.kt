@@ -34,7 +34,7 @@ import io.github.landwarderer.futon.bookmarks.domain.BookmarksRepository
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
 import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
-import io.github.landwarderer.futon.core.model.isNovel
+import io.github.landwarderer.futon.core.model.wrappedContentType
 import io.github.landwarderer.futon.core.model.isNsfw
 import io.github.landwarderer.futon.core.exceptions.EmptyMangaException
 import io.github.landwarderer.futon.core.model.getPreferredBranch
@@ -131,7 +131,7 @@ class ReaderViewModel @Inject constructor(
     private var wrappedSessionManga: Manga? = null
     private var wrappedPagesRead = 0
     private var wrappedChaptersCompleted = 0
-    private var wrappedLastPageKey: Pair<Long, Int>? = null
+    private val wrappedReadPages = mutableSetOf<Pair<Long, Int>>()
     private var wrappedLastCompletedChapterId: Long? = null
 
     init {
@@ -268,7 +268,7 @@ class ReaderViewModel @Inject constructor(
                         seriesTitle = sessionManga.title,
                         sourceTitle = sessionManga.source.name,
                         isNsfw = sessionManga.isNsfw(),
-                        contentType = if (sessionManga.isNovel) "NOVEL" else "MANGA",
+                        contentType = sessionManga.wrappedContentType,
                     ),
                 )
             }
@@ -283,12 +283,12 @@ class ReaderViewModel @Inject constructor(
             wrappedSessionManga = manga
         }
         val pageKey = chapter.id to state.page
-        if (wrappedLastPageKey != pageKey) {
+        if (wrappedReadPages.add(pageKey)) {
             wrappedPagesRead++
-            wrappedLastPageKey = pageKey
         }
         val pageCount = chaptersLoader.getPagesCount(chapter.id)
-        if (pageCount > 0 && state.page >= pageCount - 1 && wrappedLastCompletedChapterId != chapter.id) {
+        val isChapterEnd = if (readerMode.value == ReaderMode.REVERSED) state.page <= 0 else state.page >= pageCount - 1
+        if (pageCount > 0 && isChapterEnd && wrappedLastCompletedChapterId != chapter.id) {
             wrappedLastCompletedChapterId = chapter.id
             wrappedChaptersCompleted++
             val event = ReadingEventEntity(
@@ -298,8 +298,10 @@ class ReaderViewModel @Inject constructor(
                 seriesTitle = manga.title,
                 sourceTitle = manga.source.name,
                 isNsfw = manga.isNsfw(),
-                contentType = if (manga.isNovel) "NOVEL" else "MANGA",
-                chapterNumber = null,
+                contentType = manga.wrappedContentType,
+                chapterNumber = chapter.number,
+                genreTags = manga.tags.joinToString(separator = "\u001F") { it.title },
+                seriesState = manga.state?.name ?: "UNKNOWN",
             )
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                 database.getWrappedDao().insertCompletedChapter(event)

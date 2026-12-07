@@ -4,6 +4,13 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import io.github.landwarderer.futon.core.db.MangaDatabase
+import io.github.landwarderer.futon.core.model.isNsfw
+import io.github.landwarderer.futon.core.model.wrappedContentType
+import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -16,7 +23,7 @@ import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.parsers.util.longHashCode
-import io.github.landwarderer.futon.core.model.LocalNovelSource
+import io.github.landwarderer.futon.core.model.UnknownMangaSource
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.nav.ReaderIntent
@@ -38,6 +45,8 @@ class PdfReaderViewModel @Inject constructor(
 	savedStateHandle: SavedStateHandle,
 	private val mangaDataRepository: MangaDataRepository,
 	private val historyRepository: HistoryRepository,
+	private val database: MangaDatabase,
+	private val settings: AppSettings,
 	@ApplicationContext private val context: Context,
 ) : BaseViewModel() {
 
@@ -58,6 +67,10 @@ class PdfReaderViewModel @Inject constructor(
 	val onJumpToPage = MutableEventFlow<Int>()
 
 	private var pdfHelper: PdfRendererHelper? = null
+	private var wrappedStartedAt: Long? = null
+	private var wrappedManga: Manga? = null
+	private val wrappedVisitedPages = mutableSetOf<Int>()
+	private val isIncognito = savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO) == true
 
 	init {
 		loadPdf()
@@ -119,7 +132,7 @@ class PdfReaderViewModel @Inject constructor(
 							volume = 0,
 							url = "pdf://page/$pageIdx",
 							uploadDate = 0L,
-							source = LocalNovelSource,
+							source = UnknownMangaSource,
 							scanlator = null,
 							branch = null,
 						)
@@ -139,7 +152,7 @@ class PdfReaderViewModel @Inject constructor(
 						largeCoverUrl = null,
 						description = null,
 						chapters = chapters,
-						source = LocalNovelSource,
+						source = UnknownMangaSource,
 					)
 					_manga.value = current
 				} else if (current != null && (current.chapters.isNullOrEmpty() || current.chapters?.size != count)) {
@@ -189,15 +202,54 @@ class PdfReaderViewModel @Inject constructor(
 	fun onPageChanged(page: Int) {
 		val count = _pageCount.value
 		if (count <= 0 || page !in 0 until count) return
+		recordWrappedPage(page)
 		if (_currentPage.value == page) return
 		_currentPage.value = page
 		saveReadingProgress(page)
+	}
+
+	private fun recordWrappedPage(page: Int) {
+		val current = _manga.value ?: return
+		if (!settings.isStatsEnabled || isIncognito || settings.isIncognitoModeEnabled(current.isNsfw())) return
+		if (wrappedStartedAt == null) {
+			wrappedStartedAt = System.currentTimeMillis()
+			wrappedManga = current
+		}
+		wrappedVisitedPages.add(page)
+	}
+
+	fun finishWrappedSession() {
+		val current = wrappedManga ?: return
+		val startedAt = wrappedStartedAt ?: return
+		wrappedStartedAt = null
+		if (!settings.isStatsEnabled || isIncognito || settings.isIncognitoModeEnabled(current.isNsfw())) return
+		val endedAt = System.currentTimeMillis()
+		val pagesRead = wrappedVisitedPages.size
+		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+			runCatching {
+				database.getWrappedDao().insertSession(
+					ReadingSessionEntity(
+						mangaId = current.id,
+						startedAt = startedAt,
+						endedAt = endedAt,
+						durationMs = (endedAt - startedAt).coerceAtLeast(0L),
+						pagesRead = pagesRead,
+						chaptersCompleted = 0,
+						seriesTitle = current.title,
+						sourceTitle = current.source.name,
+						isNsfw = current.isNsfw(),
+						contentType = current.wrappedContentType,
+					),
+				)
+			}
+		}
 	}
 
 	fun jumpToPage(page: Int) {
 		val count = _pageCount.value
 		if (count <= 0) return
 		val clamped = page.coerceIn(0, count - 1)
+		recordWrappedPage(clamped)
 		_currentPage.value = clamped
 		saveReadingProgress(clamped)
 		onJumpToPage.call(clamped)
