@@ -55,19 +55,29 @@ class ChipsView @JvmOverloads constructor(
 	lateinit var settings: AppSettings
 
 	fun applyQuickFilterAppearance() {
-		val adaptive = settings.isThemeAdaptiveQuickFilters
+		val outlineAdaptive = settings.isThemeAdaptiveQuickFilters
+		val contentAdaptive = settings.isThemeAdaptiveQuickFilterContent
+		val transparent = settings.isTransparentQuickFilters
 		val glassy = settings.isGlassyQuickFilters
-		if (!adaptive && !glassy) return
+		if (!outlineAdaptive && !contentAdaptive && !transparent && !glassy) return
 		val primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
-		val fill = if (adaptive) withAlpha(primary, 0x24) else withAlpha(
-			MaterialColors.getColor(this, materialR.attr.colorSurface), 0x70,
-		)
-		val outline = if (adaptive) withAlpha(primary, 0xA0) else MaterialColors.getColor(this, materialR.attr.colorOutline)
-		val content = if (adaptive) primary else MaterialColors.getColor(this, materialR.attr.colorOnSurface)
+		val surface = MaterialColors.getColor(this, materialR.attr.colorSurface)
+		val normalContent = MaterialColors.getColor(this, materialR.attr.colorOnSurface)
+		val fill = when {
+			transparent -> Color.TRANSPARENT
+			glassy -> withAlpha(surface, 0x70)
+			else -> Color.TRANSPARENT
+		}
+		val outline = when {
+			outlineAdaptive -> withAlpha(primary, 0xA0)
+			glassy -> MaterialColors.getColor(this, materialR.attr.colorOutline)
+			else -> Color.TRANSPARENT
+		}
+		val content = if (contentAdaptive) primary else normalContent
 		children.filterIsInstance<Chip>().forEach { chip ->
 			chip.chipBackgroundColor = ColorStateList.valueOf(fill)
 			chip.chipStrokeColor = ColorStateList.valueOf(outline)
-			chip.chipStrokeWidth = resources.displayMetrics.density
+			chip.chipStrokeWidth = if (outlineAdaptive || glassy) resources.displayMetrics.density else 0f
 			chip.setTextColor(content)
 			chip.chipIconTint = ColorStateList.valueOf(content)
 			chip.closeIconTint = ColorStateList.valueOf(content)
