@@ -5,7 +5,7 @@
         android:id="@+id/action_filter_language"
         android:title="@string/filter_languages_title" />
 
-    <item android:title="@string/manage_sources">
+    <item android:title="@string/explore_sources">
         <menu>
             <item
                 android:id="@+id/action_manage"
