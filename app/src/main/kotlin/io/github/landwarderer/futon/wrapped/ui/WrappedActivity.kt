@@ -1,0 +1,297 @@
+package io.github.landwarderer.futon.wrapped.ui
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.card.MaterialCardView
+import dagger.hilt.android.AndroidEntryPoint
+import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.db.MangaDatabase
+import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
+import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+import java.text.NumberFormat
+import java.util.Calendar
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.math.max
+
+@AndroidEntryPoint
+class WrappedActivity : AppCompatActivity() {
+
+    @Inject lateinit var database: MangaDatabase
+
+    private var selectedYear = Calendar.getInstance().get(Calendar.YEAR)
+    private lateinit var content: LinearLayout
+    private lateinit var yearLabel: TextView
+    private var currentSummary: Summary? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(resolveColor(com.google.android.material.R.attr.colorSurface))
+        }
+        val toolbar = MaterialToolbar(this).apply {
+            title = getString(R.string.wrapped_title)
+            setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+            setNavigationOnClickListener { finish() }
+        }
+        root.addView(toolbar, LinearLayout.LayoutParams(-1, dp(56)))
+        val yearRow = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+        }
+        val previous = Button(this).apply { text = "‹"; setOnClickListener { selectedYear--; loadYear() } }
+        yearLabel = TextView(this).apply { textSize = 20f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER }
+        val next = Button(this).apply { text = "›"; setOnClickListener { selectedYear++; loadYear() } }
+        yearRow.addView(previous, LinearLayout.LayoutParams(dp(56), dp(48)))
+        yearRow.addView(yearLabel, LinearLayout.LayoutParams(0, dp(48), 1f))
+        yearRow.addView(next, LinearLayout.LayoutParams(dp(56), dp(48)))
+        root.addView(yearRow)
+        val scroll = ScrollView(this)
+        content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(24))
+        }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        setContentView(root)
+        loadYear()
+    }
+
+    private fun loadYear() {
+        yearLabel.text = selectedYear.toString()
+        content.removeAllViews()
+        addText("Gathering your reading year…", 16f)
+        lifecycleScope.launch {
+            val summary = withContext(Dispatchers.IO) {
+                val start = Calendar.getInstance().apply {
+                    clear(); set(selectedYear, Calendar.JANUARY, 1, 0, 0, 0)
+                }.timeInMillis
+                val end = Calendar.getInstance().apply {
+                    clear(); set(selectedYear + 1, Calendar.JANUARY, 1, 0, 0, 0)
+                }.timeInMillis
+                val events = database.getWrappedDao().getEventsForYear(start, end)
+                val sessions = database.getWrappedDao().getSessionsForYear(start, end)
+                val prevStart = Calendar.getInstance().apply {
+                    clear(); set(selectedYear - 1, Calendar.JANUARY, 1, 0, 0, 0)
+                }.timeInMillis
+                val previous = database.getWrappedDao().getEventsForYear(prevStart, start)
+                Summary.build(selectedYear, events, sessions, previous)
+            }
+            currentSummary = summary
+            render(summary)
+        }
+    }
+
+    private fun render(s: Summary) {
+        content.removeAllViews()
+        addText("YOUR YEAR IN READING", 13f, true)
+        addText("${s.year}", 42f, true)
+        addText("A year written one chapter at a time.", 16f)
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val stats = listOf(
+            "Chapters" to number(s.chapters),
+            "Pages" to number(s.pages),
+            "Reading time" to formatDuration(s.durationMs),
+            "Sessions" to number(s.sessions),
+        )
+        stats.forEach { (label, value) ->
+            val card = card()
+            val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(12)) }
+            column.addView(textView(value, 22f, true))
+            column.addView(textView(label, 12f, false))
+            card.addView(column)
+            grid.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
+        }
+        content.addView(grid)
+        addSection("Your reading mix")
+        addText("Manga: ${s.mangaCount} chapters   •   Light novels: ${s.novelCount}   •   Unknown: ${s.unknownCount}", 14f)
+        addText("You explored ${s.seriesCount} different series across ${s.sourceCount} sources.", 14f)
+        addSection("Your top series")
+        if (s.topSeries.isEmpty()) addText("Your story starts here. Finish a chapter to begin your Wrapped.", 14f)
+        s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} chapters", 15f) }
+        addSection("Where you read")
+        s.topSources.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
+        addSection("Your rhythm")
+        addText("Longest streak: ${s.longestStreak} days", 15f)
+        addText("Busiest weekday: ${s.busiestDay}", 15f)
+        addText("Peak month: ${s.busiestMonth}", 15f)
+        addText("Reading personality: ${s.personality}", 18f, true)
+        addSection("Moon calendar")
+        addText("Each moon marks a day. Brighter moons mean more completed chapters.", 12f)
+        s.months.forEach { (month, days) ->
+            addText(month, 13f, true)
+            addText(days.joinToString(" "), 14f)
+        }
+        addSection("Compared with ${s.year - 1}")
+        val delta = s.chapters - s.previousYearChapters
+        addText(if (delta >= 0) "+${number(delta)} completed chapters" else "${number(delta)} completed chapters", 16f, true)
+        addText("Only chapters recorded after Wrapped tracking began are included. Older reading history cannot be reconstructed.", 12f)
+        val share = Button(this).apply {
+            text = getString(R.string.wrapped_share)
+            setOnClickListener { shareCard(s) }
+        }
+        content.addView(share, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(16) })
+        val clear = Button(this).apply {
+            text = getString(R.string.wrapped_clear)
+            setOnClickListener {
+                androidx.appcompat.app.AlertDialog.Builder(this@WrappedActivity)
+                    .setTitle(R.string.wrapped_clear)
+                    .setMessage(R.string.wrapped_clear_confirm)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.clear) { _, _ ->
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            database.getWrappedDao().clearEvents()
+                            database.getWrappedDao().clearSessions()
+                            withContext(Dispatchers.Main) { loadYear() }
+                        }
+                    }.show()
+            }
+        }
+        content.addView(clear, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8) })
+    }
+
+    private fun shareCard(s: Summary) {
+        val bitmap = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(0xFF171526.toInt())
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 46f; typeface = Typeface.DEFAULT_BOLD }
+        canvas.drawText("TSUKI WRAPPED", 84f, 170f, paint)
+        paint.textSize = 112f
+        canvas.drawText(s.year.toString(), 84f, 330f, paint)
+        paint.textSize = 58f
+        canvas.drawText("${number(s.chapters)} chapters completed", 84f, 520f, paint)
+        paint.textSize = 48f
+        canvas.drawText("${number(s.pages)} pages read", 84f, 620f, paint)
+        canvas.drawText("${formatDuration(s.durationMs)} reading time", 84f, 720f, paint)
+        canvas.drawText("${s.seriesCount} series explored", 84f, 820f, paint)
+        canvas.drawText("Your reading personality", 84f, 1030f, paint)
+        paint.textSize = 60f
+        canvas.drawText(s.personality, 84f, 1120f, paint)
+        paint.textSize = 34f
+        canvas.drawText("Made locally with Tsuki", 84f, 1780f, paint)
+        val file = File(cacheDir, "wrapped-${s.year}.png")
+        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+        val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }, getString(R.string.wrapped_share)))
+    }
+
+    private fun addSection(value: String) = addText(value, 19f, true)
+    private fun addText(value: String, size: Float, bold: Boolean = false) {
+        content.addView(textView(value, size, bold), LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(if (bold) 16 else 6)
+            bottomMargin = dp(2)
+        })
+    }
+    private fun textView(value: String, size: Float, bold: Boolean) = TextView(this).apply {
+        text = value; textSize = size
+        if (bold) typeface = Typeface.DEFAULT_BOLD
+        setTextColor(resolveColor(com.google.android.material.R.attr.colorOnSurface))
+    }
+    private fun card() = MaterialCardView(this).apply {
+        radius = dp(16).toFloat()
+        cardElevation = dp(1).toFloat()
+        setCardBackgroundColor(resolveColor(com.google.android.material.R.attr.colorSurfaceContainer))
+    }
+    private fun resolveColor(attr: Int): Int {
+        val typed = theme.obtainStyledAttributes(intArrayOf(attr))
+        return try { typed.getColor(0, 0xFF222222.toInt()) } finally { typed.recycle() }
+    }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun number(value: Int) = NumberFormat.getIntegerInstance().format(value)
+    private fun formatDuration(ms: Long): String {
+        val hours = ms / 3_600_000L
+        return if (hours >= 1) "${hours}h ${(ms / 60_000L) % 60}m" else "${max(1L, ms / 60_000L)}m"
+    }
+    private fun safeTitle(value: String) = if (value.isBlank()) "Untitled series" else value
+
+    private data class Summary(
+        val year: Int, val chapters: Int, val pages: Int, val durationMs: Long, val sessions: Int,
+        val mangaCount: Int, val novelCount: Int, val unknownCount: Int, val seriesCount: Int,
+        val sourceCount: Int, val topSeries: List<Pair<String, Int>>, val topSources: List<Pair<String, Int>>,
+        val longestStreak: Int, val busiestDay: String, val busiestMonth: String, val personality: String,
+        val months: List<Pair<String, List<String>>>, val previousYearChapters: Int,
+    ) {
+        companion object {
+            fun build(year: Int, events: List<ReadingEventEntity>, sessions: List<ReadingSessionEntity>, previous: List<ReadingEventEntity>): Summary {
+                val series = events.groupingBy { it.seriesTitle }.eachCount().entries.sortedByDescending { it.value }
+                val sources = events.groupingBy { it.sourceTitle }.eachCount().entries.sortedByDescending { it.value }
+                val dayCounts = events.groupingBy { Calendar.getInstance().apply { timeInMillis = it.occurredAt }.get(Calendar.DAY_OF_WEEK) }.eachCount()
+                val dayNames = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+                val monthCounts = events.groupingBy { Calendar.getInstance().apply { timeInMillis = it.occurredAt }.get(Calendar.MONTH) }.eachCount()
+                val busiestMonthIndex = monthCounts.maxByOrNull { it.value }?.key ?: 0
+                val monthNames = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+                val days = events.map {
+                    Calendar.getInstance().apply { timeInMillis = it.occurredAt }.run {
+                        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0); timeInMillis
+                    }
+                }.toSet().sorted()
+                var streak = 0
+                var best = 0
+                var previousDay = Long.MIN_VALUE
+                days.forEach { day ->
+                    val next = Calendar.getInstance().apply { timeInMillis = day }.run { add(Calendar.DAY_OF_YEAR, 1); timeInMillis }
+                    streak = if (previousDay == Long.MIN_VALUE || previousDay == day) 1 else if (previousDay == day) streak else streak + 1
+                    if (previousDay != Long.MIN_VALUE && day - previousDay > 86_400_000L) streak = 1
+                    best = max(best, streak)
+                    previousDay = day
+                }
+                val hours = sessions.groupingBy { Calendar.getInstance().apply { timeInMillis = it.startedAt }.get(Calendar.HOUR_OF_DAY) }.eachCount()
+                val peakHour = hours.maxByOrNull { it.value }?.key ?: 12
+                val personality = when (peakHour) {
+                    in 5..11 -> "The Early Bird"
+                    in 12..16 -> "The Daylight Reader"
+                    in 17..21 -> "The Evening Escapee"
+                    else -> "The Midnight Voyager"
+                }
+                val monthGrid = (0..11).map { month ->
+                    val cal = Calendar.getInstance().apply { clear(); set(year, month, 1) }
+                    val count = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+                    val cells = (1..count).map { day ->
+                        val date = Calendar.getInstance().apply { clear(); set(year, month, day) }.timeInMillis
+                        val n = events.count { event ->
+                            Calendar.getInstance().apply { timeInMillis = event.occurredAt }.let { e ->
+                                e.get(Calendar.YEAR) == year && e.get(Calendar.MONTH) == month && e.get(Calendar.DAY_OF_MONTH) == day
+                            }
+                        }
+                        when { n == 0 -> "·"; n == 1 -> "🌑"; n <= 3 -> "🌒"; n <= 6 -> "🌓"; else -> "🌕" }
+                    }
+                    monthNames[month] to cells
+                }
+                return Summary(
+                    year, events.size, sessions.sumOf { it.pagesRead }, sessions.sumOf { it.durationMs }, sessions.size,
+                    events.count { it.contentType == "MANGA" }, events.count { it.contentType == "NOVEL" },
+                    events.count { it.contentType == "UNKNOWN" }, events.map { it.mangaId }.distinct().size,
+                    events.map { it.sourceTitle }.distinct().size,
+                    series.take(5).map { it.key to it.value }, sources.take(5).map { it.key to it.value },
+                    best, dayNames[(dayCounts.maxByOrNull { it.value }?.key ?: Calendar.MONDAY) - 1],
+                    monthNames[busiestMonthIndex], personality, monthGrid, previous.size,
+                )
+            }
+        }
+    }
+}

@@ -71,6 +71,7 @@ class NovelReaderActivity :
 	}
 
 	override fun onDestroy() {
+		if (isFinishing) viewModel.finishWrappedSession()
 		viewBinding.webView.destroy()
 		super.onDestroy()
 	}

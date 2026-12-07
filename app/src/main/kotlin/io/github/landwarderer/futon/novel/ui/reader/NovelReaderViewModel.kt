@@ -6,6 +6,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
+import io.github.landwarderer.futon.core.db.MangaDatabase
+import io.github.landwarderer.futon.core.model.isNsfw
+import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
+import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.ui.BaseViewModel
 import io.github.landwarderer.futon.core.util.ext.MutableEventFlow
@@ -31,6 +35,7 @@ import javax.inject.Inject
 class NovelReaderViewModel @Inject constructor(
 	savedStateHandle: SavedStateHandle,
 	private val mangaDataRepository: MangaDataRepository,
+	private val database: MangaDatabase,
 	private val mangaRepositoryFactory: io.github.landwarderer.futon.core.parser.MangaRepository.Factory,
 	private val historyRepository: HistoryRepository,
 	val settings: AppSettings,
@@ -68,6 +73,9 @@ class NovelReaderViewModel @Inject constructor(
 
 	private var epubParser: EpubParser? = null
 	private var pdfHelper: PdfRendererHelper? = null
+	private var wrappedStartedAt: Long? = null
+	private var wrappedCompleted = 0
+	private val wrappedChapterIds = mutableSetOf<Long>()
 
 	init {
 		loadNovel()
@@ -254,6 +262,55 @@ class NovelReaderViewModel @Inject constructor(
 	fun updateScrollProgress(percent: Float) {
 		_scrollProgress.value = percent
 		saveReadingProgress(percent)
+		recordWrappedProgress(percent)
+	}
+
+	private fun recordWrappedProgress(percent: Float) {
+		val current = _manga.value ?: return
+		val chapter = _currentChapter.value ?: return
+		if (!settings.isStatsEnabled || settings.isIncognitoModeEnabled(current.isNsfw())) return
+		if (wrappedStartedAt == null) wrappedStartedAt = System.currentTimeMillis()
+		if (percent < 0.98f || !wrappedChapterIds.add(chapter.id)) return
+		wrappedCompleted++
+		val now = System.currentTimeMillis()
+		launchJob(Dispatchers.IO) {
+			database.getWrappedDao().insertCompletedChapter(
+				ReadingEventEntity(
+					mangaId = current.id,
+					chapterId = chapter.id,
+					occurredAt = now,
+					seriesTitle = current.title,
+					sourceTitle = current.source.name,
+					isNsfw = current.isNsfw(),
+					contentType = if (current.isNovel) "NOVEL" else "UNKNOWN",
+					chapterNumber = chapter.number,
+				),
+			)
+		}
+	}
+
+	fun finishWrappedSession() {
+		val current = _manga.value ?: return
+		val startedAt = wrappedStartedAt ?: return
+		wrappedStartedAt = null
+		if (!settings.isStatsEnabled || settings.isIncognitoModeEnabled(current.isNsfw())) return
+		val endedAt = System.currentTimeMillis()
+		launchJob(Dispatchers.IO) {
+			database.getWrappedDao().insertSession(
+				ReadingSessionEntity(
+					mangaId = current.id,
+					startedAt = startedAt,
+					endedAt = endedAt,
+					durationMs = (endedAt - startedAt).coerceAtLeast(0L),
+					pagesRead = wrappedCompleted,
+					chaptersCompleted = wrappedCompleted,
+					seriesTitle = current.title,
+					sourceTitle = current.source.name,
+					isNsfw = current.isNsfw(),
+					contentType = if (current.isNovel) "NOVEL" else "UNKNOWN",
+				),
+			)
+		}
 	}
 
 	private fun saveReadingProgress(percent: Float) {
