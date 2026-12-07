@@ -102,7 +102,7 @@ class ExploreFragment :
                         addItemDecoration(TypedListSpacingDecoration(context, false))
                         checkNotNull(sourceSelectionController).attachToRecyclerView(this)
                 }
-                addMenuProvider(ExploreMenuProvider(router, requireContext(), childFragmentManager) { showLanguageFilterDialog() })
+                addMenuProvider(ExploreMenuProvider(router, childFragmentManager) { showLanguageFilterDialog() })
                 viewModel.content.observe(viewLifecycleOwner, checkNotNull(exploreAdapter))
                 viewModel.onError.observeEvent(viewLifecycleOwner, SnackbarErrorObserver(binding.recyclerView, this))
                 viewModel.onOpenManga.observeEvent(viewLifecycleOwner, ::onOpenManga)
