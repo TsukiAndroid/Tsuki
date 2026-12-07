@@ -56,7 +56,6 @@ class AppearanceSettingsFragment :
         findPreference<SliderPreference>(AppSettings.KEY_GRID_SIZE)?.summaryProvider = PercentSummaryProvider()
         findPreference<SliderPreference>(AppSettings.KEY_NAV_BAR_ALPHA)?.summaryProvider = PercentSummaryProvider()
         findPreference<SliderPreference>(AppSettings.KEY_SEARCH_BAR_ALPHA)?.summaryProvider = PercentSummaryProvider()
-        findPreference<SliderPreference>(AppSettings.KEY_ADAPTIVE_NAV_BAR_FILL_OPACITY)?.summaryProvider = PercentSummaryProvider()
         findPreference<SliderPreference>(AppSettings.KEY_NAV_BAR_BLUR)?.summaryProvider = PercentSummaryProvider()
         findPreference<SliderPreference>(AppSettings.KEY_NAV_BAR_BLUR_TINT)?.summaryProvider = PercentSummaryProvider()
         findPreference<ListPreference>(AppSettings.KEY_LIST_MODE)?.run {
