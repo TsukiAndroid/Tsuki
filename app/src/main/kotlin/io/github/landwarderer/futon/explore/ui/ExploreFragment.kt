@@ -88,6 +88,7 @@ class ExploreFragment :
                         clickListener = this,
                         mangaClickListener = OnListItemClickListener { manga, _ -> router.openDetails(manga) },
                         isGlassyButtons = settings.isGlassyExploreButtons,
+                        isThemeAdaptiveButtons = settings.isThemeAdaptiveExploreButtons,
                 )
                 sourceSelectionController = ListSelectionController(
                         appCompatDelegate = checkNotNull(findAppCompatDelegate()),
