@@ -239,6 +239,10 @@
     <string name="chapters_empty">No chapters in this manga</string>
     <string name="percent_string_pattern" translatable="false">%1$s%%</string>
     <string name="appearance">Appearance</string>
+    <string name="continue_button_appearance">Continue button</string>
+    <string name="continue_button_opacity">Continue button opacity</string>
+    <string name="transparent_continue_button">Transparent Continue button</string>
+    <string name="transparent_continue_button_summary">Remove the filled background and use the selected theme colour for the outline, icon and text</string>
     <string name="appearance_customization">Appearance customization</string>
     <string name="appearance_navigation_search">Navigation &amp; Search</string>
     <string name="appearance_navigation_search_summary">Customize the navigation and search bars</string>
