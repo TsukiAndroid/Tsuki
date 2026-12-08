@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.wrapped.data
+package io.github.landwarderer.futon.moonlog.data
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
