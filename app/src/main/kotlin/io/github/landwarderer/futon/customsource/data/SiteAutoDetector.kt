@@ -105,8 +105,8 @@ class SiteAutoDetector(
               CmsType.KEYOAPP         -> "\uD83CDF19 Detected: Keyoapp \u2014 routing to proven parser"
               CmsType.MAD_THEME       -> "\uD83CDF19 Detected: MadTheme \u2014 routing to proven parser"
               CmsType.MMRCMS          -> "\uD83CDF19 Detected: MMRCMS \u2014 routing to proven parser"
-              CmsType.WORDPRESS_GENERIC -> "\uD83CDF19 Unknown WordPress site \u2014 analyzing with AI..."
-              CmsType.UNKNOWN         -> "\uD83CDF19 Unknown site \u2014 analyzing with AI..."
+              CmsType.WORDPRESS_GENERIC -> "\uD83CDF19 Unknown WordPress site \u2014 using generic selector detection..."
+              CmsType.UNKNOWN         -> "\uD83CDF19 Unknown site \u2014 using generic selector detection..."
           }
           onProgress?.invoke(cmsProgressMsg)
           val searchPath = detectSearchPath(homeDoc)
@@ -149,8 +149,7 @@ class SiteAutoDetector(
           // Step 8: Detect page images
           val pageImageSel = if (chapterDoc != null) detectPageImages(chapterDoc) else ""
 
-        // Step 9: Assemble the detected selectors using the local CSS heuristics.
-        // Assemble result
+        // Step 9: Assemble the detected selectors using local CSS heuristics.
         // Build multi-selector fallback strings — combine all patterns that match the listing
         // page, so the parser has fallbacks when the primary selector is too specific.
         val cardSel         = buildMultiSelector(listDoc, cardResult?.cardSelector)
