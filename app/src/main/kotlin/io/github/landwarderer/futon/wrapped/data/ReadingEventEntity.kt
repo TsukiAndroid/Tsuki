@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 /**
  * Durable, local record of a completed chapter.
  *
- * Intentionally has no foreign key to history or manga: Wrapped history must
+ * Intentionally has no foreign key to history or manga: Moonlog history must
  * survive removal from the user's reading list. Snapshot fields preserve the
  * labels needed by a future recap even if source metadata changes.
  */
