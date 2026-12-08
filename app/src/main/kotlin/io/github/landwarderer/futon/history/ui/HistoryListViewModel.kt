@@ -1,6 +1,7 @@
 package io.github.landwarderer.futon.history.ui
 
 import androidx.lifecycle.viewModelScope
+import io.github.landwarderer.futon.core.db.MangaDatabase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +58,7 @@ private const val PAGE_SIZE = 16
 @HiltViewModel
 class HistoryListViewModel @Inject constructor(
         private val repository: HistoryRepository,
+        private val database: MangaDatabase,
         private val settings: AppSettings,
         private val mangaListMapper: MangaListMapper,
         private val markAsReadUseCase: MarkAsReadUseCase,
@@ -135,7 +137,7 @@ class HistoryListViewModel @Inject constructor(
 
         override fun onRetry() = Unit
 
-        fun clearHistory(minDate: Instant?) {
+        fun clearHistory(minDate: Instant?, clearMoonlogData: Boolean = false) {
                 launchJob(Dispatchers.IO) {
                         val stringRes = if (minDate == null) {
                                 repository.clear()
@@ -144,13 +146,31 @@ class HistoryListViewModel @Inject constructor(
                                 repository.deleteAfter(minDate.toEpochMilli())
                                 R.string.removed_from_history
                         }
+                        if (clearMoonlogData) {
+                                val dao = database.getMoonlogDao()
+                                if (minDate == null) {
+                                        dao.clearEvents()
+                                        dao.clearSessions()
+                                        dao.clearLegacyProgress()
+                                } else {
+                                        val timestamp = minDate.toEpochMilli()
+                                        dao.deleteEventsAfter(timestamp)
+                                        dao.deleteSessionsEndingAfter(timestamp)
+                                        dao.deleteLegacyProgressAfter(timestamp)
+                                }
+                        }
                         onActionDone.call(ReversibleAction(stringRes, null))
                 }
         }
 
-        fun removeNotFavorite() {
+        fun removeNotFavorite(clearMoonlogData: Boolean = false) {
                 launchJob(Dispatchers.IO) {
                         repository.deleteNotFavorite()
+                        if (clearMoonlogData) {
+                                database.getMoonlogDao().deleteEventsForNonFavorites()
+                                database.getMoonlogDao().deleteSessionsForNonFavorites()
+                                database.getMoonlogDao().deleteLegacyProgressForNonFavorites()
+                        }
                         onActionDone.call(ReversibleAction(R.string.removed_from_history, null))
                 }
         }

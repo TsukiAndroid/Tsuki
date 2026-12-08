@@ -381,6 +381,11 @@
                         android:name="io.github.landwarderer.futon.stats.ui.StatsActivity"
                         android:label="@string/reading_stats" />
                 <activity
+                        android:name="io.github.landwarderer.futon.moonlog.ui.MoonlogActivity"
+                        android:exported="false"
+                        android:label="@string/moonlog_title"
+                        android:theme="@style/Theme.Tsuki" />
+                <activity
                         android:name="io.github.landwarderer.futon.alternatives.ui.AlternativesActivity"
                         android:label="@string/alternatives" />
                 <activity

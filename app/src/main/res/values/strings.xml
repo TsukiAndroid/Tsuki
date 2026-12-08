@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Tsuki</string>
+    <string name="moonlog_title">Moonlog</string>
+    <string name="moonlog_share">Share Moonlog</string>
+    <string name="moonlog_clear">Clear Moonlog data</string>
+    <string name="moonlog_clear_confirm">This permanently deletes your locally saved Moonlog events and sessions. Your reading history is not affected.</string>
+    <string name="moonlog_history_prompt">Also delete the matching Moonlog records? Choose Keep Moonlog to preserve your yearly recap.</string>
+    <string name="keep_moonlog">Keep Moonlog data</string>
+    <string name="delete_moonlog_too">Delete matching Moonlog data</string>
     <string name="local_storage">Local storage</string>
     <string name="favourites">Favorites</string>
     <string name="history">History</string>
@@ -1302,11 +1309,10 @@
 
     <!-- ── Intelligent WebView ──────────────────────────────────────────────── -->
     <string name="webview_settings">WebView Browser</string>
-    <string name="webview_settings_summary">AI parsing, ad blocker, privacy &amp; reader integration</string>
+    <string name="webview_settings_summary">Ad blocker, privacy &amp; reader integration</string>
 
     <!-- Categories -->
     <string name="webview_category_general">General</string>
-    <string name="webview_category_ai_learning">AI Parser Learning</string>
     <string name="webview_category_adblock">Ad Blocker</string>
     <string name="webview_category_privacy">Privacy &amp; Security</string>
     <string name="webview_category_reader">Reader Integration</string>
@@ -1318,33 +1324,12 @@
     <string name="webview_desktop_mode_summary">Use a desktop browser user agent and viewport</string>
 
     <!-- AI Parser Learning -->
-    <string name="webview_ai_learning_title">AI Parser Learning</string>
-    <string name="webview_ai_learning_summary">Automatically generate a custom parser as you browse manga sites</string>
-    <string name="webview_gemini_key_title">Gemini API Key</string>
-    <string name="webview_gemini_key_hint">Tap to enter your Gemini API key</string>
-    <string name="webview_gemini_key_set">API key saved — AI parsing enabled</string>
-    <string name="webview_learning_banner_title">Show Learning Progress Banner</string>
-    <string name="webview_learning_banner_summary">Show a banner at the bottom of the browser while learning a site</string>
     <string name="webview_clear_learning_cache">Clear Learning Cache</string>
     <string name="webview_clear_learning_cache_summary">Remove all captured page data from the current session</string>
-    <string name="webview_learning_cache_cleared">Learning cache cleared</string>
 
     <!-- Learning banner messages -->
-    <string name="webview_learning_msg_0">🌙 Learning… Visit a manga list page</string>
-    <string name="webview_learning_msg_1">🌙 Learning… Open any manga</string>
-    <string name="webview_learning_msg_2">🌙 Learning… Read a chapter</string>
-    <string name="webview_learning_msg_ready">🌙 Almost done… Open one more chapter</string>
-    <string name="webview_learning_generating">🌙 Generating parser…</string>
-    <string name="webview_parser_ready">🌙 Parser ready! Tap to create source</string>
-    <string name="webview_checklist_list">List</string>
-    <string name="webview_checklist_detail">Detail</string>
-    <string name="webview_checklist_chapter">Chapter</string>
 
     <!-- Parser creation sheet -->
-    <string name="webview_parser_sheet_title">Create Source from Learned Parser</string>
-    <string name="webview_parser_add_source">Add as Source</string>
-    <string name="webview_parser_edit_first">Edit Before Saving</string>
-    <string name="webview_parser_dismiss">Dismiss</string>
     <string name="webview_source_added">Source added successfully</string>
     <string name="webview_source_add_failed">Failed to add source</string>
 

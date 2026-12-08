@@ -15,6 +15,19 @@ class WebViewSettingsManager @Inject constructor(
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        // Remove credentials and flags left by the retired AI parser-learning feature.
+        prefs.edit()
+            .remove("wv_ai_learning")
+            .remove("wv_gemini_key")
+            .remove("wv_learning_banner")
+            .apply()
+        context.getSharedPreferences("futon_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .remove("gemini_api_key")
+            .apply()
+    }
+
     // ── General ───────────────────────────────────────────────────────────────
 
     var isJavaScriptEnabled: Boolean
@@ -47,20 +60,6 @@ class WebViewSettingsManager @Inject constructor(
             else -> WebViewPerformanceConfigurator.stripWebViewMarker(WebSettings.getDefaultUserAgent(context))
         }
     }
-
-    // ── AI Parser Learning ────────────────────────────────────────────────────
-
-    var isAiParserLearningEnabled: Boolean
-        get() = prefs.getBoolean(KEY_AI_LEARNING, true)
-        set(v) = prefs.edit().putBoolean(KEY_AI_LEARNING, v).apply()
-
-    var geminiApiKey: String
-        get() = prefs.getString(KEY_GEMINI_API_KEY, "") ?: ""
-        set(v) = prefs.edit().putString(KEY_GEMINI_API_KEY, v).apply()
-
-    var isLearningBannerVisible: Boolean
-        get() = prefs.getBoolean(KEY_LEARNING_BANNER, true)
-        set(v) = prefs.edit().putBoolean(KEY_LEARNING_BANNER, v).apply()
 
     // ── Ad Blocker ────────────────────────────────────────────────────────────
 
@@ -140,9 +139,6 @@ class WebViewSettingsManager @Inject constructor(
         const val KEY_DESKTOP_MODE = "wv_desktop"
         const val KEY_USER_AGENT_TYPE = "wv_ua_type"
         const val KEY_CUSTOM_UA = "wv_custom_ua"
-        const val KEY_AI_LEARNING = "wv_ai_learning"
-        const val KEY_GEMINI_API_KEY = "wv_gemini_key"
-        const val KEY_LEARNING_BANNER = "wv_learning_banner"
         const val KEY_ADBLOCK = "wv_adblock"
         const val KEY_CUSTOM_BLOCKED = "wv_blocked_domains"
         const val KEY_WHITELISTED = "wv_whitelisted_domains"

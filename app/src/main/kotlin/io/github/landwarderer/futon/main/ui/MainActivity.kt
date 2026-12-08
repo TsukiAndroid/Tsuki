@@ -1,6 +1,7 @@
 package io.github.landwarderer.futon.main.ui
 
 import android.Manifest
+import android.app.PendingIntent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -13,6 +14,10 @@ import android.view.ViewGroup.MarginLayoutParams
 import androidx.activity.viewModels
 import androidx.appcompat.view.ActionMode
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.PendingIntentCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
 import androidx.core.view.WindowInsetsCompat
@@ -36,6 +41,7 @@ import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_
 import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
 import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP
 import com.google.android.material.search.SearchView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.backups.ui.periodical.PeriodicalBackupService
@@ -58,6 +64,8 @@ import io.github.landwarderer.futon.core.util.ext.observe
 import io.github.landwarderer.futon.core.util.ext.observeEvent
 import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
 import io.github.landwarderer.futon.core.util.ext.start
+import io.github.landwarderer.futon.core.util.ext.checkNotificationPermission
+import io.github.landwarderer.futon.moonlog.ui.MoonlogActivity
 import io.github.landwarderer.futon.databinding.ActivityMainBinding
 import io.github.landwarderer.futon.details.service.MangaPrefetchService
 import io.github.landwarderer.futon.explore.ui.ExploreFragment
@@ -125,6 +133,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         private var pillNavBaseMarginPx = -1
         // Last URL used for the activity-level background (extends behind AppBar).
         private var lastBgUrl: String? = null
+        private var moonlogWelcomePendingForNotification = false
 
         override val appBar: AppBarLayout
                 get() = viewBinding.appbar
@@ -216,6 +225,24 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                                 viewModel.onShowWhatsNew.observeEvent(this@MainActivity) {
                                         WhatsNewSheet.show(supportFragmentManager)
                                 }
+                                viewModel.onShowMoonlogWelcome.observeEvent(this@MainActivity) {
+                                        moonlogWelcomePendingForNotification = true
+                                        postMoonlogNotificationIfAllowed()
+                                        MaterialAlertDialogBuilder(this@MainActivity)
+                                                .setTitle("Your Tsuki Moonlog is served! 🌙")
+                                                .setMessage("Your yearly reading recap is ready. Open Reading Stats and choose Moonlog to explore your chapters, pages, reading time, favourite series and moon calendar. Where your saved History allowed it, we also recovered a clearly labelled estimate of your pre-Moonlog progress. Estimates stay separate from yearly chapter totals.")
+                                                .setPositiveButton("Got it", null)
+                                                .setNeutralButton("What's New") { _, _ ->
+                                                        WhatsNewSheet.show(supportFragmentManager)
+                                                }
+                                                .setOnDismissListener {
+                                                        viewModel.markMoonlogWelcomeSeen()
+                                                }
+                                                .show()
+                                }
+                                // Check only after the event observer is attached. The previous
+                                // ViewModel-init emission could be lost before this Activity resumed.
+                                viewModel.checkMoonlogWelcome()
                                 viewModel.onShowSyncMigrationBanner.observeEvent(this@MainActivity) {
                                         Snackbar.make(
                                                 viewBinding.container,
@@ -451,6 +478,44 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                 adjustFabVisibility(isSearchOpened = isOpened)
                 bottomNav?.showOrHide(!isOpened)
                 updateContainerBottomMargin()
+        }
+
+        private fun postMoonlogNotificationIfAllowed() {
+                val channelId = "moonlog_ready"
+                val manager = NotificationManagerCompat.from(this)
+                manager.createNotificationChannel(
+                        NotificationChannelCompat.Builder(channelId, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                                .setName("Moonlog")
+                                .setDescription("Your yearly reading recap is ready")
+                                .setShowBadge(true)
+                                .build(),
+                )
+                if (!moonlogWelcomePendingForNotification || !checkNotificationPermission(channelId)) return
+                val openMoonlog = Intent(this, MoonlogActivity::class.java)
+                val contentIntent = PendingIntentCompat.getActivity(
+                        this, 2026, openMoonlog, PendingIntent.FLAG_UPDATE_CURRENT, false,
+                )
+                val notification = NotificationCompat.Builder(this, channelId)
+                        .setSmallIcon(R.drawable.ic_stat_book_plus)
+                        .setContentTitle("Your Tsuki Moonlog is ready 🌙")
+                        .setContentText("Your year in reading is waiting. Tap to explore your recap.")
+                        .setCategory(NotificationCompat.CATEGORY_STATUS)
+                        .setAutoCancel(true)
+                        .setContentIntent(contentIntent)
+                        .build()
+                manager.notify("moonlog", 2026, notification)
+                moonlogWelcomePendingForNotification = false
+        }
+
+        override fun onRequestPermissionsResult(
+                requestCode: Int,
+                permissions: Array<out String>,
+                grantResults: IntArray,
+        ) {
+                super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+                if (requestCode == 1 && grantResults.firstOrNull() == PERMISSION_GRANTED) {
+                        postMoonlogNotificationIfAllowed()
+                }
         }
 
         private fun requestNotificationsPermission() {

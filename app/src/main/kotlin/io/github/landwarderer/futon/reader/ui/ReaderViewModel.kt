@@ -9,6 +9,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.ensureActive
@@ -29,6 +31,11 @@ import kotlinx.coroutines.plus
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.bookmarks.domain.Bookmark
 import io.github.landwarderer.futon.bookmarks.domain.BookmarksRepository
+import io.github.landwarderer.futon.core.db.MangaDatabase
+import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
+import io.github.landwarderer.futon.core.model.moonlogContentType
+import io.github.landwarderer.futon.core.model.isNsfw
 import io.github.landwarderer.futon.core.exceptions.EmptyMangaException
 import io.github.landwarderer.futon.core.model.getPreferredBranch
 import io.github.landwarderer.futon.core.nav.MangaIntent
@@ -60,6 +67,7 @@ import io.github.landwarderer.futon.local.domain.model.LocalManga
 import org.koitharu.kotatsu.parsers.model.ContentRating
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaPage
+import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.util.ifNullOrEmpty
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.parsers.util.sizeOrZero
@@ -95,6 +103,7 @@ class ReaderViewModel @Inject constructor(
     private val progressUpdateUseCase: ProgressUpdateUseCase,
     private val statsCollector: StatsCollector,
     private val discordRpc: DiscordRpc,
+    private val database: MangaDatabase,
     @LocalStorageChanges localStorageChanges: SharedFlow<LocalManga?>,
     interactor: DetailsInteractor,
     deleteLocalMangaUseCase: DeleteLocalMangaUseCase,
@@ -116,6 +125,15 @@ class ReaderViewModel @Inject constructor(
     private var bookmarkJob: Job? = null
     private var stateChangeJob: Job? = null
 
+    // Moonlog session state is scoped to this reader ViewModel, so configuration
+    // changes do not split one reader visit into multiple sessions.
+    private var moonlogSessionStartedAt: Long? = null
+    private var moonlogSessionManga: Manga? = null
+    private var moonlogPagesRead = 0
+    private var moonlogChaptersCompleted = 0
+    private val moonlogReadPages = mutableSetOf<Pair<Long, Int>>()
+    private var moonlogLastCompletedChapterId: Long? = null
+
     init {
         mangaDetails.value = intent.manga?.let { MangaDetails(it) }
     }
@@ -127,7 +145,8 @@ class ReaderViewModel @Inject constructor(
     val onAskNsfwIncognito = MutableEventFlow<Unit>()
     val uiState = MutableStateFlow<ReaderUiState?>(null)
 
-    val isIncognitoMode = MutableStateFlow(savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO))
+    // Normal reader launches omit the incognito extra; treat that as non-incognito.
+    val isIncognitoMode = MutableStateFlow(savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO) ?: false)
 
     val content = MutableStateFlow(ReaderContent(emptyList(), null))
 
@@ -228,6 +247,67 @@ class ReaderViewModel @Inject constructor(
 
     fun onStop() {
         discordRpc.clearRpc()
+    }
+
+    /** Finalize the local Moonlog session when the reader is actually closed. */
+    fun finishMoonlogSession() {
+        val startedAt = moonlogSessionStartedAt ?: return
+        val sessionManga = moonlogSessionManga ?: return
+        moonlogSessionStartedAt = null
+        if (!settings.isStatsEnabled || isIncognitoMode.value != false) return
+        val endedAt = System.currentTimeMillis()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            runCatching {
+                database.getMoonlogDao().insertSession(
+                    ReadingSessionEntity(
+                        mangaId = sessionManga.id,
+                        startedAt = startedAt,
+                        endedAt = endedAt,
+                        durationMs = (endedAt - startedAt).coerceAtLeast(0L),
+                        pagesRead = moonlogPagesRead,
+                        chaptersCompleted = moonlogChaptersCompleted,
+                        seriesTitle = sessionManga.title,
+                        sourceTitle = sessionManga.source.name,
+                        isNsfw = sessionManga.isNsfw(),
+                        contentType = sessionManga.moonlogContentType,
+                    ),
+                )
+            }
+        }
+    }
+
+    private fun recordMoonlogProgress(manga: Manga, chapter: MangaChapter, state: ReaderState) {
+        if (!settings.isStatsEnabled || isIncognitoMode.value != false) return
+        val now = System.currentTimeMillis()
+        if (moonlogSessionStartedAt == null) {
+            moonlogSessionStartedAt = now
+            moonlogSessionManga = manga
+        }
+        val pageKey = chapter.id to state.page
+        if (moonlogReadPages.add(pageKey)) {
+            moonlogPagesRead++
+        }
+        val pageCount = chaptersLoader.getPagesCount(chapter.id)
+        val isChapterEnd = if (readerMode.value == ReaderMode.REVERSED) state.page <= 0 else state.page >= pageCount - 1
+        if (pageCount > 0 && isChapterEnd && moonlogLastCompletedChapterId != chapter.id) {
+            moonlogLastCompletedChapterId = chapter.id
+            moonlogChaptersCompleted++
+            val event = ReadingEventEntity(
+                mangaId = manga.id,
+                chapterId = chapter.id,
+                occurredAt = now,
+                seriesTitle = manga.title,
+                sourceTitle = manga.source.name,
+                isNsfw = manga.isNsfw(),
+                contentType = manga.moonlogContentType,
+                chapterNumber = chapter.number,
+                genreTags = manga.tags.joinToString(separator = "\u001F") { it.title },
+                seriesState = manga.state?.name ?: "UNKNOWN",
+            )
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                database.getMoonlogDao().insertCompletedChapter(event)
+            }
+        }
     }
 
     fun onIdle() {
@@ -543,6 +623,7 @@ class ReaderViewModel @Inject constructor(
         uiState.value = newState
         if (isIncognitoMode.value == false) {
             statsCollector.onStateChanged(m.id, state)
+            recordMoonlogProgress(m.toManga(), chapter, state)
             discordRpc.updateRpc(m.toManga(), newState)
         }
     }

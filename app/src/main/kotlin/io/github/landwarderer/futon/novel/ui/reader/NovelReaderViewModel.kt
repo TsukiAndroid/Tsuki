@@ -6,6 +6,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
+import io.github.landwarderer.futon.core.db.MangaDatabase
+import io.github.landwarderer.futon.core.model.isNsfw
+import io.github.landwarderer.futon.core.model.moonlogContentType
+import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.ui.BaseViewModel
 import io.github.landwarderer.futon.core.util.ext.MutableEventFlow
@@ -17,6 +22,8 @@ import io.github.landwarderer.futon.novel.data.pdf.PdfRendererHelper
 import io.github.landwarderer.futon.core.nav.ReaderIntent
 import io.github.landwarderer.futon.reader.ui.ReaderState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +38,7 @@ import javax.inject.Inject
 class NovelReaderViewModel @Inject constructor(
 	savedStateHandle: SavedStateHandle,
 	private val mangaDataRepository: MangaDataRepository,
+	private val database: MangaDatabase,
 	private val mangaRepositoryFactory: io.github.landwarderer.futon.core.parser.MangaRepository.Factory,
 	private val historyRepository: HistoryRepository,
 	val settings: AppSettings,
@@ -39,6 +47,7 @@ class NovelReaderViewModel @Inject constructor(
 	private val initialManga: Manga? = savedStateHandle.get<ParcelableManga>(AppRouter.KEY_MANGA)?.manga
 	private val mangaId: Long = savedStateHandle.get<Long>(AppRouter.KEY_ID) ?: initialManga?.id ?: 0L
 	private val initialState: ReaderState? = savedStateHandle.get<ReaderState>(ReaderIntent.EXTRA_STATE)
+	private val isIncognito = savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO) == true
 
 	private val _manga = MutableStateFlow<Manga?>(initialManga)
 	val manga: StateFlow<Manga?> = _manga.asStateFlow()
@@ -68,6 +77,9 @@ class NovelReaderViewModel @Inject constructor(
 
 	private var epubParser: EpubParser? = null
 	private var pdfHelper: PdfRendererHelper? = null
+	private var moonlogStartedAt: Long? = null
+	private var moonlogCompleted = 0
+	private val moonlogChapterIds = mutableSetOf<Long>()
 
 	init {
 		loadNovel()
@@ -203,6 +215,7 @@ class NovelReaderViewModel @Inject constructor(
 	}
 
 	fun loadNextChapterForInfiniteScroll() {
+		recordMoonlogProgress(1f)
 		val list = _chapters.value
 		val nextIdx = _currentChapterIndex.value + 1
 		if (nextIdx !in list.indices) return
@@ -254,6 +267,57 @@ class NovelReaderViewModel @Inject constructor(
 	fun updateScrollProgress(percent: Float) {
 		_scrollProgress.value = percent
 		saveReadingProgress(percent)
+		recordMoonlogProgress(percent)
+	}
+
+	private fun recordMoonlogProgress(percent: Float) {
+		val current = _manga.value ?: return
+		val chapter = _currentChapter.value ?: return
+		if (!settings.isStatsEnabled || isIncognito || settings.isIncognitoModeEnabled(current.isNsfw())) return
+		if (moonlogStartedAt == null) moonlogStartedAt = System.currentTimeMillis()
+		if (percent < 0.98f || !moonlogChapterIds.add(chapter.id)) return
+		moonlogCompleted++
+		val now = System.currentTimeMillis()
+		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+			database.getMoonlogDao().insertCompletedChapter(
+				ReadingEventEntity(
+					mangaId = current.id,
+					chapterId = chapter.id,
+					occurredAt = now,
+					seriesTitle = current.title,
+					sourceTitle = current.source.name,
+					isNsfw = current.isNsfw(),
+					contentType = current.moonlogContentType,
+					chapterNumber = chapter.number,
+					genreTags = current.tags.joinToString(separator = "\u001F") { it.title },
+					seriesState = current.state?.name ?: "UNKNOWN",
+				),
+			)
+		}
+	}
+
+	fun finishMoonlogSession() {
+		val current = _manga.value ?: return
+		val startedAt = moonlogStartedAt ?: return
+		moonlogStartedAt = null
+		if (!settings.isStatsEnabled || settings.isIncognitoModeEnabled(current.isNsfw())) return
+		val endedAt = System.currentTimeMillis()
+		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+			database.getMoonlogDao().insertSession(
+				ReadingSessionEntity(
+					mangaId = current.id,
+					startedAt = startedAt,
+					endedAt = endedAt,
+					durationMs = (endedAt - startedAt).coerceAtLeast(0L),
+					pagesRead = 0,
+					chaptersCompleted = moonlogCompleted,
+					seriesTitle = current.title,
+					sourceTitle = current.source.name,
+					isNsfw = current.isNsfw(),
+					contentType = current.moonlogContentType,
+				),
+			)
+		}
 	}
 
 	private fun saveReadingProgress(percent: Float) {

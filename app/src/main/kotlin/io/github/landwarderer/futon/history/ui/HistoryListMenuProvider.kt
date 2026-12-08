@@ -62,13 +62,27 @@ class HistoryListMenuProvider(
 			setIcon(R.drawable.ic_delete_all)
 			setNegativeButton(android.R.string.cancel, null)
 			setPositiveButton(R.string.clear) { _, _ ->
-				when (selectionListener.selection) {
-					0 -> viewModel.clearHistory(Instant.now().minus(2, ChronoUnit.HOURS))
-					1 -> viewModel.clearHistory(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant())
-					2 -> viewModel.removeNotFavorite()
-					3 -> viewModel.clearHistory(null)
-				}
+				showMoonlogCleanupDialog(selectionListener.selection)
 			}
 		}.show()
+	}
+
+	private fun showMoonlogCleanupDialog(selection: Int) {
+		buildAlertDialog(context, isCentered = true) {
+			setTitle(R.string.clear_history)
+			setMessage(R.string.moonlog_history_prompt)
+			setNegativeButton(R.string.keep_moonlog) { _, _ -> performHistoryClear(selection, false) }
+			setPositiveButton(R.string.delete_moonlog_too) { _, _ -> performHistoryClear(selection, true) }
+			setNeutralButton(android.R.string.cancel, null)
+		}.show()
+	}
+
+	private fun performHistoryClear(selection: Int, clearMoonlogData: Boolean) {
+		when (selection) {
+			0 -> viewModel.clearHistory(Instant.now().minus(2, ChronoUnit.HOURS), clearMoonlogData)
+			1 -> viewModel.clearHistory(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant(), clearMoonlogData)
+			2 -> viewModel.removeNotFavorite(clearMoonlogData)
+			3 -> viewModel.clearHistory(null, clearMoonlogData)
+		}
 	}
 }

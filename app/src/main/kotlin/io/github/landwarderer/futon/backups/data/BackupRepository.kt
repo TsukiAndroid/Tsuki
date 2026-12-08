@@ -161,9 +161,13 @@ class BackupRepository @Inject constructor(
             if (section in sections) {
                 result += when (section) {
                     BackupSection.INDEX -> CompositeResult.EMPTY // useless in our case
-                    BackupSection.HISTORY -> input.readJsonArray<HistoryBackup>(serializer()).restoreToDb {
-                        upsertManga(it.manga)
-                        getHistoryDao().upsert(it.toEntity())
+                    BackupSection.HISTORY -> {
+                        val restored = input.readJsonArray<HistoryBackup>(serializer()).restoreToDb {
+                            upsertManga(it.manga)
+                            getHistoryDao().upsert(it.toEntity())
+                        }
+                        database.getMoonlogDao().importLegacyHistoryProgress()
+                        restored
                     }
 
                     BackupSection.CATEGORIES -> input.readJsonArray<CategoryBackup>(serializer()).restoreToDb {
@@ -198,8 +202,14 @@ class BackupRepository @Inject constructor(
                         getScrobblingDao().upsert(it.toEntity())
                     }
 
-                    BackupSection.STATS -> input.readJsonArray<StatisticBackup>(serializer()).restoreToDb {
-                        getStatsDao().upsert(it.toEntity())
+                    BackupSection.STATS -> {
+                        val restored = input.readJsonArray<StatisticBackup>(serializer()).restoreToDb {
+                            getStatsDao().upsert(it.toEntity())
+                        }
+                        // Backups restore Stats as JSON rows rather than replacing the SQLite
+                        // database file, so run the idempotent import after those rows exist.
+                        database.getMoonlogDao().importLegacyStats()
+                        restored
                     }
 
                     BackupSection.SAVED_FILTERS -> input.readJsonArray<PersistableFilter>(serializer())
@@ -214,6 +224,12 @@ class BackupRepository @Inject constructor(
             }
             input.closeEntry()
             entry = input.nextEntry
+        }
+        // A fresh install created at the current DB version does not run the
+        // upgrade migration that schedules the welcome. Restoring History/Stats
+        // should therefore schedule the recap explicitly for the next app launch.
+        if (BackupSection.HISTORY in sections || BackupSection.STATS in sections) {
+            database.getMoonlogDao().setMoonlogWelcomePending()
         }
         progress?.emit(commonProgress)
         return result

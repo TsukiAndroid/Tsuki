@@ -47,6 +47,9 @@ import io.github.landwarderer.futon.core.db.migrations.Migration29To30
 import io.github.landwarderer.futon.core.db.migrations.Migration30To31
 import io.github.landwarderer.futon.core.db.migrations.Migration31To32
 import io.github.landwarderer.futon.core.db.migrations.Migration32To33
+import io.github.landwarderer.futon.core.db.migrations.Migration33To34
+import io.github.landwarderer.futon.core.db.migrations.Migration34To35
+import io.github.landwarderer.futon.core.db.migrations.Migration35To36
 import io.github.landwarderer.futon.core.db.dao.WebViewSourceDao
 import io.github.landwarderer.futon.core.db.entity.WebViewSourceEntity
 import io.github.landwarderer.futon.core.db.migrations.Migration2To3
@@ -70,6 +73,12 @@ import io.github.landwarderer.futon.scrobbling.common.data.ScrobblingDao
 import io.github.landwarderer.futon.scrobbling.common.data.ScrobblingEntity
 import io.github.landwarderer.futon.stats.data.StatsDao
 import io.github.landwarderer.futon.stats.data.StatsEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
+import io.github.landwarderer.futon.moonlog.data.LegacyProgressEntity
+import io.github.landwarderer.futon.moonlog.data.MoonlogMetaEntity
+import io.github.landwarderer.futon.moonlog.data.MoonlogDao
+import io.github.landwarderer.futon.core.db.migrations.Migration36To37
 import io.github.landwarderer.futon.suggestions.data.SuggestionDao
 import io.github.landwarderer.futon.suggestions.data.SuggestionEntity
 import io.github.landwarderer.futon.tracker.data.TrackEntity
@@ -80,7 +89,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-const val DATABASE_VERSION = 33
+const val DATABASE_VERSION = 37
 
 @Database(
 	entities = [
@@ -88,7 +97,8 @@ const val DATABASE_VERSION = 33
 		FavouriteCategoryEntity::class, FavouriteEntity::class, MangaPrefsEntity::class, TrackEntity::class,
 		TrackLogEntity::class, SuggestionEntity::class, BookmarkEntity::class, ScrobblingEntity::class,
 		MangaSourceEntity::class, StatsEntity::class, LocalMangaIndexEntity::class, ExternalExtensionRepoEntity::class,
-		WebViewSourceEntity::class,
+		WebViewSourceEntity::class, ReadingEventEntity::class, ReadingSessionEntity::class,
+        LegacyProgressEntity::class, MoonlogMetaEntity::class,
 	],
 	version = DATABASE_VERSION,
 )
@@ -127,6 +137,8 @@ abstract class MangaDatabase : RoomDatabase() {
 	abstract fun getExternalExtensionRepoDao(): ExternalExtensionRepoDao
 
 	abstract fun webViewSourceDao(): WebViewSourceDao
+
+	abstract fun getMoonlogDao(): MoonlogDao
 }
 
 fun getDatabaseMigrations(context: Context): Array<Migration> = arrayOf(
@@ -163,6 +175,10 @@ Migration29To30(),
 Migration30To31(),
 Migration31To32(),
 Migration32To33(),
+	Migration33To34(),
+	Migration34To35(),
+	Migration35To36(),
+    Migration36To37(),
 )
 
 fun MangaDatabase(context: Context): MangaDatabase = Room

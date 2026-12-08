@@ -209,6 +209,9 @@ class ReaderActivity :
     }
 
     override fun onDestroy() {
+        if (isFinishing) {
+            viewModel.finishMoonlogSession()
+        }
         super.onDestroy()
         viewModel.updateReadingProgress()
     }

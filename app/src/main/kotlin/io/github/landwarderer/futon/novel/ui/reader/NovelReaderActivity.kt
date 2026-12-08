@@ -71,6 +71,7 @@ class NovelReaderActivity :
 	}
 
 	override fun onDestroy() {
+		if (isFinishing) viewModel.finishMoonlogSession()
 		viewBinding.webView.destroy()
 		super.onDestroy()
 	}
