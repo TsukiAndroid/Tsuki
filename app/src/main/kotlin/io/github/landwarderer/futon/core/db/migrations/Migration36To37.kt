@@ -2,8 +2,8 @@ package io.github.landwarderer.futon.core.db.migrations
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 /**
- * Captures approximate pre-Wrapped reading progress without assigning it to a year,
- * and schedules the one-time Wrapped welcome for existing installs.
+ * Captures approximate pre-Moonlog reading progress without assigning it to a year,
+ * and schedules the one-time Moonlog welcome for existing installs.
  */
 class Migration36To37 : Migration(36, 37) {
     override fun migrate(db: SupportSQLiteDatabase) {
