@@ -142,10 +142,11 @@ class MoonlogActivity : AppCompatActivity() {
                 val legacyProgress = database.getMoonlogDao().getLegacyProgress()
                 val mangaEventCounts = events.filter { it.contentType == "MANGA" }.groupingBy { it.mangaId }.eachCount()
                 val mangaSessionCounts = sessions.filter { it.contentType == "MANGA" }.groupingBy { it.mangaId }.eachCount()
-                val topIds = (mangaEventCounts.keys + mangaSessionCounts.keys).distinct()
+                val legacyTopIds = legacyProgress.sortedByDescending { it.estimatedChapters }.take(5).map { it.mangaId }
+                val topIds = ((mangaEventCounts.keys + mangaSessionCounts.keys).distinct()
                     .sortedWith(compareByDescending<Long> { mangaEventCounts[it] ?: 0 }
                         .thenByDescending { mangaSessionCounts[it] ?: 0 })
-                    .take(5)
+                    .take(5) + legacyTopIds).distinct()
                 val coverUrls = mutableMapOf<Long, String?>()
                 for (mangaId in topIds) coverUrls[mangaId] = database.getMoonlogDao().getCoverUrl(mangaId)
                 Summary.build(selectedYear, events, sessions, previous, previousSessions, legacyProgress, coverUrls)
@@ -167,22 +168,35 @@ class MoonlogActivity : AppCompatActivity() {
                 12f,
             )
         }
-        val grid = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val stats = listOf(
             "Chapters" to number(s.chapters),
             "Pages" to number(s.pages),
             "Reading time" to formatDuration(s.durationMs),
             "Sessions" to number(s.sessions),
         )
-        stats.forEach { (label, value) ->
-            val card = card()
-            val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(12)) }
-            column.addView(textView(value, 22f, true))
-            column.addView(textView(label, 12f, false))
-            card.addView(column)
-            grid.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
+        stats.chunked(2).forEach { rowStats ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            rowStats.forEachIndexed { index, (label, value) ->
+                val statCard = card().apply {
+                    radius = dp(18).toFloat()
+                    strokeWidth = dp(1)
+                    strokeColor = 0xFF81799F.toInt()
+                }
+                val column = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                    minimumHeight = dp(84)
+                }
+                column.addView(textView(value, 21f, true))
+                column.addView(textView(label, 12f, false))
+                statCard.addView(column, ViewGroup.LayoutParams(-1, -1))
+                row.addView(statCard, LinearLayout.LayoutParams(0, -1, 1f).apply {
+                    if (index == 0) marginEnd = dp(6) else marginStart = dp(6)
+                })
+            }
+            content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }
-        content.addView(grid)
         addSection("Your reading mix")
         addText("Manga: ${s.mangaCount} chapters   •   Light novels: ${s.novelCount}   •   Unknown: ${s.unknownCount}", 14f)
         addText("You explored ${s.seriesCount} different series across ${s.sourceCount} sources.", 14f)
@@ -191,8 +205,14 @@ class MoonlogActivity : AppCompatActivity() {
         if (s.topGenres.isEmpty()) addText("Genre details will appear as you complete chapters from sources that provide tags.", 13f)
         s.topGenres.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
         addSection("Your top manga")
-        if (s.topManga.isEmpty()) addText(if (!s.hasEnoughHistory) "Your Moonlog is just getting started. Finish a few chapters and your favorites will appear here." else "Your sources have not identified any manga entries for this year yet.", 14f)
-        s.topManga.forEachIndexed { index, manga -> addText(if (manga.chapters > 0) "${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.chapters)} chapters" else "${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.sessions)} sessions", 15f) }
+        if (s.mangaCount > 0 && s.topManga.isNotEmpty()) {
+            s.topManga.forEachIndexed { index, manga -> addText("${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.chapters)} chapters", 15f) }
+        } else if (s.legacyTopManga.isNotEmpty()) {
+            addText("Estimated from saved History progress. These totals are not assigned to a calendar year.", 12f)
+            s.legacyTopManga.forEachIndexed { index, manga -> addText("${index + 1}. ${safeTitle(manga.title)}  ·  about ${number(manga.chapters)} chapters", 15f) }
+        } else {
+            addText(if (!s.hasEnoughHistory) "Your Moonlog is just getting started. Finish a few chapters and your favorites will appear here." else "Your sources have not identified any manga entries for this year yet.", 14f)
+        }
         addSection("Most revisited series")
         s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions", 14f) }
         addSection("Where you read")
@@ -204,6 +224,7 @@ class MoonlogActivity : AppCompatActivity() {
         addText("Reading personality: ${s.personality.name}", 18f, true)
         addText(s.personality.description, 14f)
         addText(s.personality.stat, 13f)
+        if (s.personalityIsEstimated) addText("This personality is an estimate based on saved History progress, not dated Moonlog activity.", 12f)
         addText("Biggest reader session: ${formatDuration(s.biggestBingeMs)}", 14f)
         addText("First completed: ${safeTitle(s.firstSeries)}", 14f)
         addText("Last completed: ${safeTitle(s.lastSeries)}", 14f)
@@ -222,6 +243,9 @@ class MoonlogActivity : AppCompatActivity() {
         } else {
             addSection("Tsuki's first year")
             addText("Moonlog begins in 2026. Year-over-year comparisons will appear once another calendar year of reading is available.", 13f)
+        }
+        if (s.legacyEstimatedChapters > 0) {
+            addText("Estimated pre-Moonlog progress: about ${number(s.legacyEstimatedChapters)} chapters across ${number(s.legacySeriesCount)} series. This one-time estimate comes from saved History progress and is not included in yearly totals or the moon calendar. From this Moonlog onward, exact chapter stats will be recorded.", 12f)
         }
         addText("Pages and reading time are attributed to the year a reader session starts. Session duration is clipped at the calendar-year boundary.", 12f)
         if (s.importedSessionCount > 0) {
@@ -327,9 +351,11 @@ class MoonlogActivity : AppCompatActivity() {
         val pager = ViewPager2(this).apply {
             orientation = ViewPager2.ORIENTATION_HORIZONTAL
             offscreenPageLimit = 1
+            clipToPadding = true
+            clipChildren = true
             setPageTransformer { page, position ->
-                page.alpha = 1f - (abs(position) * 0.22f).coerceAtMost(0.22f)
-                page.translationX = -position * dp(18)
+                page.alpha = 1f - (abs(position) * 0.16f).coerceAtMost(0.16f)
+                page.translationX = 0f
             }
             adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
@@ -362,6 +388,15 @@ class MoonlogActivity : AppCompatActivity() {
             })
         }
         storyPager = pager
+        pager.clipToPadding = true
+        pager.clipChildren = true
+        pager.getChildAt(0)?.let { recycler ->
+            recycler.clipToPadding = true
+            recycler.clipChildren = true
+            (recycler as? RecyclerView)?.overScrollMode = View.OVER_SCROLL_NEVER
+        }
+        root.clipChildren = true
+        root.clipToPadding = true
         root.addView(pager, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val footer = LinearLayout(this).apply {
@@ -500,8 +535,12 @@ class MoonlogActivity : AppCompatActivity() {
                 line("✦  YOUR YEAR IN READING  ✦", 13f, true, 0xFFE8D9FF.toInt())
                 line(s.year.toString(), 68f, true)
                 line("A year written one chapter at a time.", 20f)
-                detail("Seven little chapters from your year under the moon.")
-                if (s.legacyEstimatedChapters > 0) detail("About ${number(s.legacyEstimatedChapters)} chapters of pre-Moonlog progress carried over from History. This estimate is not part of yearly totals.")
+                detail("A year written one chapter at a time.")
+                if (s.legacyEstimatedChapters > 0) {
+                    line("ABOUT ${number(s.legacyEstimatedChapters)}", 40f, true)
+                    detail("estimated chapters from saved History progress across ${number(s.legacySeriesCount)} series.")
+                    detail("This is a one-time estimate, not a dated yearly total. From this Moonlog onward, exact chapter stats will be shown.")
+                }
             }
             1 -> {
                 line("THE NUMBERS HAVE A STORY", 14f, true, 0xFFE8D9FF.toInt())
@@ -515,17 +554,23 @@ class MoonlogActivity : AppCompatActivity() {
                     val pages = line("0 pages viewed", 16f)
                     val sessions = line("0 reading sessions", 16f)
                     detail("${formatDuration(s.durationMs)} spent reading")
+                    if (s.legacyEstimatedChapters > 0) {
+                        detail("Before exact tracking: about ${number(s.legacyEstimatedChapters)} chapters estimated from saved History across ${number(s.legacySeriesCount)} series. Not included in the yearly total.")
+                    }
                     storyCountViews = listOf(chapters, pages, sessions)
                 }
             }
             2 -> {
                 line("YOUR TOP MANGA", 14f, true, 0xFFE8D9FF.toInt())
-                if (s.topManga.isEmpty()) {
+                val usingEstimatedManga = s.mangaCount == 0 && s.legacyTopManga.isNotEmpty()
+                val displayedTopManga = if (usingEstimatedManga) s.legacyTopManga else s.topManga
+                if (displayedTopManga.isEmpty()) {
                     line("Your Moonlog is just getting started.", 25f, true)
                     detail(if (!s.hasEnoughHistory) "Finish a few chapters and your most-read manga will appear here." else "Your sources have not identified any manga entries for this year yet.")
                 } else {
+                    if (usingEstimatedManga) detail("Estimated from saved History progress. These are not calendar-year chapter counts.")
                     val staggeredRows = ArrayList<View>()
-                    s.topManga.forEachIndexed { rowIndex, manga ->
+                    displayedTopManga.forEachIndexed { rowIndex, manga ->
                         val large = rowIndex == 0
                         val row = LinearLayout(this).apply {
                             orientation = LinearLayout.HORIZONTAL
@@ -559,7 +604,7 @@ class MoonlogActivity : AppCompatActivity() {
                             maxLines = 2
                         })
                         info.addView(TextView(this).apply {
-                            text = if (manga.chapters > 0) "${number(manga.chapters)} chapters" else "${number(manga.sessions)} sessions · ${formatDuration(manga.durationMs)}"
+                            text = if (usingEstimatedManga) "about ${number(manga.chapters)} chapters · estimated" else if (manga.chapters > 0) "${number(manga.chapters)} chapters" else "${number(manga.sessions)} sessions · ${formatDuration(manga.durationMs)}"
                             textSize = 12f
                             setTextColor(0xFFDCD6EF.toInt())
                         })
@@ -587,7 +632,7 @@ class MoonlogActivity : AppCompatActivity() {
             }
             4 -> {
                 line("YOUR READING PERSONALITY", 14f, true, 0xFFE8D9FF.toInt())
-                if (!s.hasEnoughHistory) {
+                if (!s.hasEnoughHistory && !s.personalityIsEstimated) {
                     line("Keep reading,", 31f, true)
                     line("your Moonlog is just getting started.", 22f, true)
                     detail("Your reading personality will reveal itself as your local reading history grows.")
@@ -595,6 +640,7 @@ class MoonlogActivity : AppCompatActivity() {
                     line(s.personality.name, 34f, true)
                     detail(s.personality.description)
                     line(s.personality.stat, 18f, true, 0xFFE8D9FF.toInt())
+                    if (s.personalityIsEstimated) detail("An estimate based only on saved History chapter progress. Exact reading-pattern stats begin with this Moonlog.")
                 }
             }
             5 -> {
@@ -614,9 +660,10 @@ class MoonlogActivity : AppCompatActivity() {
                 line("Thanks for reading with Tsuki.", 28f, true)
                 line("${number(s.chapters)}", 58f, true)
                 line("chapters completed in ${s.year}", 18f)
-                if (s.hasEnoughHistory) {
+                if (s.hasEnoughHistory || s.personalityIsEstimated) {
                     detail("Your reader identity: ${s.personality.name}")
                     detail(s.personality.stat)
+                    if (s.personalityIsEstimated) detail("Estimated from saved History progress. Exact stats start with this Moonlog.")
                 } else detail("Keep reading, your Moonlog is just getting started.")
                 line("✦  MADE LOCALLY WITH TSUKI  ✦", 12f, true, 0xFFE8D9FF.toInt())
             }
@@ -755,8 +802,10 @@ class MoonlogActivity : AppCompatActivity() {
     private data class Summary(
         val year: Int, val chapters: Int, val pages: Int, val durationMs: Long, val sessions: Int,
         val mangaCount: Int, val novelCount: Int, val unknownCount: Int, val seriesCount: Int,
-        val sourceCount: Int, val topSeries: List<Pair<String, Int>>, val topManga: List<MoonlogTopManga>, val topSources: List<Pair<String, Int>>,
+        val sourceCount: Int, val topSeries: List<Pair<String, Int>>, val topManga: List<MoonlogTopManga>,
+        val legacyTopManga: List<MoonlogTopManga>, val topSources: List<Pair<String, Int>>,
         val longestStreak: Int, val busiestDay: String, val busiestMonth: String, val personality: MoonlogPersonality,
+        val personalityIsEstimated: Boolean,
         val topGenres: List<Pair<String, Int>>, val finishedSeriesCount: Int, val abandonedSeriesCount: Int,
         val previousYearPages: Int, val previousYearDurationMs: Long,
         val importedSessionCount: Int,
@@ -796,7 +845,29 @@ class MoonlogActivity : AppCompatActivity() {
                     previousDay = day
                 }
                 val seriesIds = (events.map { it.mangaId } + sessions.map { it.mangaId }).distinct()
-                val personality = MoonlogPersonalityPicker.choose(events, sessions, seriesIds.size)
+                val exactPersonality = MoonlogPersonalityPicker.choose(events, sessions, seriesIds.size)
+                val estimatedChapters = legacyProgress.sumOf { it.estimatedChapters }
+                val estimatedTopShare = if (estimatedChapters == 0) 0.0 else
+                    (legacyProgress.maxOfOrNull { it.estimatedChapters } ?: 0).toDouble() / estimatedChapters
+                val estimatedPersonality = when {
+                    legacyProgress.size >= 12 -> MoonlogPersonality(
+                        "The Explorer",
+                        "Your saved History shows a wide reading trail, with progress spread across many different series.",
+                        "Estimated progress across ${legacyProgress.size} series.",
+                    )
+                    estimatedTopShare >= 0.45 -> MoonlogPersonality(
+                        "The Loyal Reader",
+                        "Your saved History points to one story holding a special place in your reading journey.",
+                        "About ${(estimatedTopShare * 100).toInt()}% of your estimated chapters belong to your most-read series.",
+                    )
+                    else -> MoonlogPersonality(
+                        "The Steady Reader",
+                        "Your saved History shows a reading journey built across several stories, one chapter at a time.",
+                        "About ${number(estimatedChapters)} chapters estimated across ${legacyProgress.size} series.",
+                    )
+                }
+                val personalityIsEstimated = events.isEmpty() && sessions.isEmpty() && legacyProgress.isNotEmpty()
+                val personality = if (personalityIsEstimated) estimatedPersonality else exactPersonality
                 val eventDayCounts = events.groupingBy { event ->
                     Calendar.getInstance().apply { timeInMillis = event.occurredAt }.run {
                         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0); timeInMillis
@@ -832,6 +903,9 @@ class MoonlogActivity : AppCompatActivity() {
                     compareByDescending<MoonlogTopManga> { if (mangaEvents.isNotEmpty()) it.chapters else it.sessions }
                         .thenByDescending { it.sessions }
                 ).take(5)
+                val legacyTopManga = legacyProgress.sortedByDescending { it.estimatedChapters }.take(5).map { item ->
+                    MoonlogTopManga(item.mangaId, item.seriesTitle, item.estimatedChapters, 0, 0L, coverUrls[item.mangaId])
+                }
                 val hasEnoughHistory = events.size >= 3 || sessions.size >= 3
                 return Summary(
                     year, events.size, sessions.sumOf { it.pagesRead },
@@ -839,9 +913,9 @@ class MoonlogActivity : AppCompatActivity() {
                     events.count { it.contentType == "MANGA" }, events.count { it.contentType == "NOVEL" },
                     events.count { it.contentType == "UNKNOWN" }, (events.map { it.mangaId } + sessions.map { it.mangaId }).distinct().size,
                     (events.map { it.sourceTitle } + sessions.map { it.sourceTitle }).distinct().size,
-                    series.take(5).map { it.key to it.value }, topManga, sources.take(5).map { it.key to it.value },
+                    series.take(5).map { it.key to it.value }, topManga, legacyTopManga, sources.take(5).map { it.key to it.value },
                     best, if (dayCounts.isEmpty()) "Not yet set" else dayNames[(dayCounts.maxByOrNull { it.value }!!.key) - 1],
-                    if (monthCounts.isEmpty()) "Not yet set" else monthNames[busiestMonthIndex], personality,
+                    if (monthCounts.isEmpty()) "Not yet set" else monthNames[busiestMonthIndex], personality, personalityIsEstimated,
                     genres.take(5).map { it.key to it.value }, finishedSeries, abandonedSeries,
                     previousSessions.sumOf { it.pagesRead },
                     previousSessions.sumOf { MoonlogAnalytics.durationWithinYear(it.startedAt, it.endedAt, MoonlogAnalytics.calendarYearBounds(year - 1).first, yearStart) },
