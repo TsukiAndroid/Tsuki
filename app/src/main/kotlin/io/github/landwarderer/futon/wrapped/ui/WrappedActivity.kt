@@ -685,13 +685,14 @@ class MoonlogActivity : AppCompatActivity() {
         canvas.drawText("${number(s.pages)} pages read", 84f, 620f, paint)
         canvas.drawText("${formatDuration(s.durationMs)} reading time", 84f, 720f, paint)
         canvas.drawText("${s.seriesCount} series explored", 84f, 820f, paint)
+        canvas.drawText("${number(s.sessions)} reading sessions", 84f, 920f, paint)
         canvas.drawText("Your reading personality", 84f, 1030f, paint)
         paint.textSize = 60f
         canvas.drawText(s.personality.name, 84f, 1120f, paint)
         paint.textSize = 30f
         var statLine = ""
         var statY = 1210f
-        s.personality.stat.split(" ").forEach { word ->
+        shareSafePersonalityStat(s.personality).split(" ").forEach { word ->
             val candidate = if (statLine.isEmpty()) word else "$statLine $word"
             if (paint.measureText(candidate) > 900f && statLine.isNotEmpty()) {
                 canvas.drawText(statLine, 84f, statY, paint)
@@ -713,6 +714,11 @@ class MoonlogActivity : AppCompatActivity() {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }, getString(R.string.moonlog_share)))
+    }
+
+    private fun shareSafePersonalityStat(personality: MoonlogPersonality): String {
+        if (personality.name != "Loyalist") return personality.stat
+        return personality.stat.substringBefore(" went to ") + " went to your favorite series."
     }
 
     private fun addSection(value: String) = addText(value, 19f, true)
