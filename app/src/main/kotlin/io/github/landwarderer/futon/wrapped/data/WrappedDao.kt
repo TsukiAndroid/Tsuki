@@ -93,6 +93,9 @@ abstract class MoonlogDao {
     @Query("DELETE FROM wrapped_meta WHERE `key` = 'welcome_pending'")
     abstract suspend fun markMoonlogWelcomeShown()
 
+    @Query("INSERT OR REPLACE INTO wrapped_meta (`key`, value) VALUES ('welcome_pending', '1')")
+    abstract suspend fun setMoonlogWelcomePending()
+
     @Query("SELECT COUNT(*) FROM wrapped_reading_events")
     abstract fun observeEventCount(): Flow<Int>
 

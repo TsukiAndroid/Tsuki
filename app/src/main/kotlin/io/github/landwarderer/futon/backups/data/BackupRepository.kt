@@ -225,6 +225,12 @@ class BackupRepository @Inject constructor(
             input.closeEntry()
             entry = input.nextEntry
         }
+        // A fresh install created at the current DB version does not run the
+        // upgrade migration that schedules the welcome. Restoring History/Stats
+        // should therefore schedule the recap explicitly for the next app launch.
+        if (BackupSection.HISTORY in sections || BackupSection.STATS in sections) {
+            database.getMoonlogDao().setMoonlogWelcomePending()
+        }
         progress?.emit(commonProgress)
         return result
     }
