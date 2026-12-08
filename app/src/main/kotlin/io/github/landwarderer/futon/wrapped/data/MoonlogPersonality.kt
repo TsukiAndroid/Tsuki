@@ -48,11 +48,12 @@ internal object MoonlogPersonalityPicker {
                 )
             }
 
-            val bySeries = events.groupBy { it.mangaId }
-            val started = bySeries.size
-            val finished = bySeries.values.count { rows ->
+            val startedIds = (events.map { it.mangaId } + sessions.map { it.mangaId }).distinct()
+            val started = startedIds.size
+            val finishedIds = events.groupBy { it.mangaId }.filterValues { rows ->
                 rows.maxByOrNull { it.occurredAt }?.seriesState == "FINISHED"
-            }
+            }.keys
+            val finished = finishedIds.intersect(startedIds.toSet()).size
             val completionRate = if (started == 0) 0.0 else finished.toDouble() / started
             if (started >= 3 && completionRate >= 0.75) {
                 candidates += completionRate to MoonlogPersonality(
@@ -63,12 +64,12 @@ internal object MoonlogPersonalityPicker {
             }
         }
 
-        if (seriesCount >= 8) {
+        if (seriesCount >= 8 && sessions.isNotEmpty()) {
             val timeBySeries = sessions.groupBy { it.mangaId }.mapValues { (_, rows) ->
                 rows.sumOf { it.durationMs.coerceAtLeast(0L) }
             }
-            val averageMinutes = if (timeBySeries.isEmpty()) 0.0 else timeBySeries.values.average() / 60_000.0
-            if (averageMinutes <= 45.0) {
+            val averageMinutes = if (timeBySeries.isEmpty()) Double.MAX_VALUE else timeBySeries.values.average() / 60_000.0
+            if (timeBySeries.size >= 8 && averageMinutes <= 45.0) {
                 val breadth = (seriesCount / 20.0).coerceIn(0.0, 1.0)
                 val shortness = (1.0 - averageMinutes / 45.0).coerceIn(0.0, 1.0)
                 candidates += (0.5 + breadth * 0.5) * (0.5 + shortness * 0.5) to explorer
