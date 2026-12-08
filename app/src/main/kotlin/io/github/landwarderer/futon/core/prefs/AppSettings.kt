@@ -80,10 +80,6 @@ class AppSettings internal constructor(
         val isAmoledTheme: Boolean
                 get() = prefs.getBoolean(KEY_THEME_AMOLED, false)
 
-        /** The redesigned Explore and Settings presentation is the default. */
-        val isRedesignedInterface: Boolean
-                get() = prefs.getString(KEY_INTERFACE_STYLE, VALUE_INTERFACE_REDESIGNED) != VALUE_INTERFACE_CLASSIC
-
         var mainNavItems: List<NavItem>
                 get() {
                         val raw = prefs.getString(KEY_NAV_MAIN, null)?.split(',')
