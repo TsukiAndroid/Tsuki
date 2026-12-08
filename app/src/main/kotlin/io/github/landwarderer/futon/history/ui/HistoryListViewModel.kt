@@ -151,10 +151,12 @@ class HistoryListViewModel @Inject constructor(
                                 if (minDate == null) {
                                         dao.clearEvents()
                                         dao.clearSessions()
+                                        dao.clearLegacyProgress()
                                 } else {
                                         val timestamp = minDate.toEpochMilli()
                                         dao.deleteEventsAfter(timestamp)
                                         dao.deleteSessionsEndingAfter(timestamp)
+                                        dao.deleteLegacyProgressAfter(timestamp)
                                 }
                         }
                         onActionDone.call(ReversibleAction(stringRes, null))
@@ -167,6 +169,7 @@ class HistoryListViewModel @Inject constructor(
                         if (clearWrappedData) {
                                 database.getWrappedDao().deleteEventsForNonFavorites()
                                 database.getWrappedDao().deleteSessionsForNonFavorites()
+                                database.getWrappedDao().deleteLegacyProgressForNonFavorites()
                         }
                         onActionDone.call(ReversibleAction(R.string.removed_from_history, null))
                 }

@@ -22,6 +22,7 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
 import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
+import io.github.landwarderer.futon.wrapped.data.LegacyProgressEntity
 import io.github.landwarderer.futon.wrapped.data.WrappedAnalytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -104,7 +105,8 @@ class WrappedActivity : AppCompatActivity() {
                 val sessions = database.getWrappedDao().getSessionsForYear(start, end)
                 val previous = if (selectedYear > MIN_WRAPPED_YEAR) database.getWrappedDao().getEventsForYear(previousStart, start) else emptyList()
                 val previousSessions = if (selectedYear > MIN_WRAPPED_YEAR) database.getWrappedDao().getSessionsForYear(previousStart, start) else emptyList()
-                Summary.build(selectedYear, events, sessions, previous, previousSessions)
+                val legacyProgress = database.getWrappedDao().getLegacyProgress()
+                Summary.build(selectedYear, events, sessions, previous, previousSessions, legacyProgress)
             }
             currentSummary = summary
             render(summary)
@@ -117,6 +119,12 @@ class WrappedActivity : AppCompatActivity() {
         addText("${s.year}", 42f, true)
         addText("A year written one chapter at a time.", 16f)
         if (s.chapters == 0) addText("No completed chapters have been recorded for this year yet.", 14f)
+        if (s.legacyEstimatedChapters > 0) {
+            addText(
+                "Before Wrapped: approximately ${number(s.legacyEstimatedChapters)} chapters reached across ${number(s.legacySeriesCount)} series (estimated from saved History progress). This one-time estimate has no reliable date and is not included in yearly totals or the moon calendar.",
+                12f,
+            )
+        }
         val grid = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val stats = listOf(
             "Chapters" to number(s.chapters),
@@ -193,6 +201,7 @@ class WrappedActivity : AppCompatActivity() {
                         lifecycleScope.launch(Dispatchers.IO) {
                             database.getWrappedDao().clearEvents()
                             database.getWrappedDao().clearSessions()
+                            database.getWrappedDao().clearLegacyProgress()
                             withContext(Dispatchers.Main) { loadYear() }
                         }
                     }.show()
@@ -275,9 +284,10 @@ class WrappedActivity : AppCompatActivity() {
         val importedSessionCount: Int,
         val biggestBingeMs: Long, val firstSeries: String, val lastSeries: String,
         val months: List<Pair<String, List<String>>>, val previousYearChapters: Int,
+        val legacyEstimatedChapters: Int, val legacySeriesCount: Int,
     ) {
         companion object {
-            fun build(year: Int, events: List<ReadingEventEntity>, sessions: List<ReadingSessionEntity>, previous: List<ReadingEventEntity>, previousSessions: List<ReadingSessionEntity>): Summary {
+            fun build(year: Int, events: List<ReadingEventEntity>, sessions: List<ReadingSessionEntity>, previous: List<ReadingEventEntity>, previousSessions: List<ReadingSessionEntity>, legacyProgress: List<LegacyProgressEntity>): Summary {
                 val (yearStart, yearEnd) = WrappedAnalytics.calendarYearBounds(year)
                 val series = sessions.groupingBy { it.seriesTitle }.eachCount().entries.sortedByDescending { it.value }
                 val genres = events.flatMap { it.genreTags.split(31.toChar()).map { it.trim() }.filter { it.isNotBlank() } }
@@ -344,6 +354,7 @@ class WrappedActivity : AppCompatActivity() {
                     sessions.count { it.legacyKey != null },
                     sessions.maxOfOrNull { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) } ?: 0L,
                     events.firstOrNull()?.seriesTitle.orEmpty(), events.lastOrNull()?.seriesTitle.orEmpty(), monthGrid, previous.size,
+                    legacyProgress.sumOf { it.estimatedChapters }, legacyProgress.size,
                 )
             }
         }

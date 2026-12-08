@@ -161,9 +161,13 @@ class BackupRepository @Inject constructor(
             if (section in sections) {
                 result += when (section) {
                     BackupSection.INDEX -> CompositeResult.EMPTY // useless in our case
-                    BackupSection.HISTORY -> input.readJsonArray<HistoryBackup>(serializer()).restoreToDb {
-                        upsertManga(it.manga)
-                        getHistoryDao().upsert(it.toEntity())
+                    BackupSection.HISTORY -> {
+                        val restored = input.readJsonArray<HistoryBackup>(serializer()).restoreToDb {
+                            upsertManga(it.manga)
+                            getHistoryDao().upsert(it.toEntity())
+                        }
+                        database.getWrappedDao().importLegacyHistoryProgress()
+                        restored
                     }
 
                     BackupSection.CATEGORIES -> input.readJsonArray<CategoryBackup>(serializer()).restoreToDb {

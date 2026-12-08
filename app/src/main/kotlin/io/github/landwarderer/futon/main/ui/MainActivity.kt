@@ -36,6 +36,7 @@ import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_
 import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
 import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP
 import com.google.android.material.search.SearchView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.backups.ui.periodical.PeriodicalBackupService
@@ -215,6 +216,19 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                                 }
                                 viewModel.onShowWhatsNew.observeEvent(this@MainActivity) {
                                         WhatsNewSheet.show(supportFragmentManager)
+                                }
+                                viewModel.onShowWrappedWelcome.observeEvent(this@MainActivity) {
+                                        MaterialAlertDialogBuilder(this@MainActivity)
+                                                .setTitle("Your Tsuki Wrapped is served! 🌙")
+                                                .setMessage("Your yearly reading recap is ready. Open Reading Stats and choose Wrapped to explore your chapters, pages, reading time, favourite series and moon calendar. Where your saved History allowed it, we also recovered a clearly labelled estimate of your pre-Wrapped progress. Estimates stay separate from yearly chapter totals.")
+                                                .setPositiveButton("Got it", null)
+                                                .setNeutralButton("What's New") { _, _ ->
+                                                        WhatsNewSheet.show(supportFragmentManager)
+                                                }
+                                                .setOnDismissListener {
+                                                        viewModel.markWrappedWelcomeSeen()
+                                                }
+                                                .show()
                                 }
                                 viewModel.onShowSyncMigrationBanner.observeEvent(this@MainActivity) {
                                         Snackbar.make(

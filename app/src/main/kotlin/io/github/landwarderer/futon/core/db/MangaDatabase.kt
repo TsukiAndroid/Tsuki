@@ -75,7 +75,10 @@ import io.github.landwarderer.futon.stats.data.StatsDao
 import io.github.landwarderer.futon.stats.data.StatsEntity
 import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
 import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
+import io.github.landwarderer.futon.wrapped.data.LegacyProgressEntity
+import io.github.landwarderer.futon.wrapped.data.WrappedMetaEntity
 import io.github.landwarderer.futon.wrapped.data.WrappedDao
+import io.github.landwarderer.futon.core.db.migrations.Migration36To37
 import io.github.landwarderer.futon.suggestions.data.SuggestionDao
 import io.github.landwarderer.futon.suggestions.data.SuggestionEntity
 import io.github.landwarderer.futon.tracker.data.TrackEntity
@@ -86,7 +89,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-const val DATABASE_VERSION = 36
+const val DATABASE_VERSION = 37
 
 @Database(
 	entities = [
@@ -95,6 +98,7 @@ const val DATABASE_VERSION = 36
 		TrackLogEntity::class, SuggestionEntity::class, BookmarkEntity::class, ScrobblingEntity::class,
 		MangaSourceEntity::class, StatsEntity::class, LocalMangaIndexEntity::class, ExternalExtensionRepoEntity::class,
 		WebViewSourceEntity::class, ReadingEventEntity::class, ReadingSessionEntity::class,
+        LegacyProgressEntity::class, WrappedMetaEntity::class,
 	],
 	version = DATABASE_VERSION,
 )
@@ -174,6 +178,7 @@ Migration32To33(),
 	Migration33To34(),
 	Migration34To35(),
 	Migration35To36(),
+    Migration36To37(),
 )
 
 fun MangaDatabase(context: Context): MangaDatabase = Room

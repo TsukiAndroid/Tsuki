@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
 import io.github.landwarderer.futon.core.exceptions.EmptyHistoryException
+import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.github.AppUpdateRepository
 import io.github.landwarderer.futon.core.prefs.AppMode
 import io.github.landwarderer.futon.core.prefs.AppSettings
@@ -27,6 +28,7 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
         private val historyRepository: HistoryRepository,
         private val appUpdateRepository: AppUpdateRepository,
+        private val database: MangaDatabase,
         trackingRepository: TrackingRepository,
         private val settings: AppSettings,
         readingResumeEnabledUseCase: ReadingResumeEnabledUseCase,
@@ -36,6 +38,7 @@ class MainViewModel @Inject constructor(
         val onOpenReader = MutableEventFlow<Manga>()
         val onFirstStart = MutableEventFlow<Unit>()
         val onShowWhatsNew = MutableEventFlow<Unit>()
+        val onShowWrappedWelcome = MutableEventFlow<Unit>()
         val onShowCrashConsent = MutableEventFlow<Unit>()
         val onShowSyncMigrationBanner = MutableEventFlow<Unit>()
         val onShowUpdateBanner = MutableEventFlow<Unit>()
@@ -84,7 +87,9 @@ class MainViewModel @Inject constructor(
                         }
                 }
                 launchJob(Dispatchers.IO) {
-                        if (appUpdateRepository.shouldShowWhatsNew()) {
+                        if (database.getWrappedDao().isWrappedWelcomePending()) {
+                                onShowWrappedWelcome.call(Unit)
+                        } else if (appUpdateRepository.shouldShowWhatsNew()) {
                                 onShowWhatsNew.call(Unit)
                         }
                 }
@@ -103,6 +108,13 @@ class MainViewModel @Inject constructor(
                         if (update != null) {
                                 onShowUpdateBanner.call(Unit)
                         }
+                }
+        }
+
+        fun markWrappedWelcomeSeen() {
+                launchJob(Dispatchers.IO) {
+                        database.getWrappedDao().markWrappedWelcomeShown()
+                        appUpdateRepository.markWhatsNewSeen()
                 }
         }
 

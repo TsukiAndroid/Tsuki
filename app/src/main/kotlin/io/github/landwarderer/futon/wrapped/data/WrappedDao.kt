@@ -57,6 +57,39 @@ abstract class WrappedDao {
     """)
     abstract suspend fun getSessionsForYear(startInclusive: Long, endExclusive: Long): List<ReadingSessionEntity>
 
+    /** Snapshot saved History progress once; it has no reliable chapter timestamps. */
+    @Query("""
+        INSERT OR IGNORE INTO wrapped_legacy_progress
+            (manga_id, estimated_chapters, series_title, source_title, is_nsfw, last_read_at)
+        SELECT history.manga_id,
+            CAST(ROUND(MAX(0.0, MIN(1.0, history.percent)) * MAX(history.chapters, 0)) AS INTEGER),
+            COALESCE(NULLIF(manga.title, ''), 'Unknown series'),
+            COALESCE(NULLIF(manga.source, ''), 'Unknown source'),
+            COALESCE(manga.nsfw, 0), history.updated_at
+        FROM history INNER JOIN manga ON manga.manga_id = history.manga_id
+        WHERE history.deleted_at = 0 AND history.chapters > 0 AND history.percent > 0
+          AND CAST(ROUND(MAX(0.0, MIN(1.0, history.percent)) * MAX(history.chapters, 0)) AS INTEGER) > 0
+    """)
+    abstract suspend fun importLegacyHistoryProgress()
+
+    @Query("SELECT * FROM wrapped_legacy_progress WHERE estimated_chapters > 0")
+    abstract suspend fun getLegacyProgress(): List<LegacyProgressEntity>
+
+    @Query("DELETE FROM wrapped_legacy_progress")
+    abstract suspend fun clearLegacyProgress()
+
+    @Query("DELETE FROM wrapped_legacy_progress WHERE last_read_at >= :timestamp")
+    abstract suspend fun deleteLegacyProgressAfter(timestamp: Long)
+
+    @Query("DELETE FROM wrapped_legacy_progress WHERE manga_id NOT IN (SELECT DISTINCT manga_id FROM favourites WHERE deleted_at = 0)")
+    abstract suspend fun deleteLegacyProgressForNonFavorites()
+
+    @Query("SELECT EXISTS(SELECT 1 FROM wrapped_meta WHERE `key` = 'welcome_pending' AND value = '1')")
+    abstract suspend fun isWrappedWelcomePending(): Boolean
+
+    @Query("DELETE FROM wrapped_meta WHERE `key` = 'welcome_pending'")
+    abstract suspend fun markWrappedWelcomeShown()
+
     @Query("SELECT COUNT(*) FROM wrapped_reading_events")
     abstract fun observeEventCount(): Flow<Int>
 
