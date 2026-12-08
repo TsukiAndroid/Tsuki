@@ -215,7 +215,7 @@ class MoonlogActivity : AppCompatActivity() {
         s.topGenres.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
         addSection("Your top manga")
         if (s.topManga.isEmpty()) addText("Your Moonlog is just getting started. Finish a few chapters and your favorites will appear here.", 14f)
-        s.topManga.forEachIndexed { index, manga -> addText("${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.chapters)} chapters", 15f) }
+        s.topManga.forEachIndexed { index, manga -> addText(if (s.hasTimestampHistory) "${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.chapters)} chapters" else "${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.sessions)} sessions", 15f) }
         addSection("Most revisited series")
         s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions", 14f) }
         addSection("Where you read")
@@ -579,7 +579,7 @@ class MoonlogActivity : AppCompatActivity() {
                             maxLines = 2
                         })
                         info.addView(TextView(this).apply {
-                            text = "${number(manga.chapters)} chapters"
+                            text = if (s.hasTimestampHistory) "${number(manga.chapters)} chapters" else "${number(manga.sessions)} sessions · ${formatDuration(manga.durationMs)}"
                             textSize = 12f
                             setTextColor(0xFFDCD6EF.toInt())
                         })
