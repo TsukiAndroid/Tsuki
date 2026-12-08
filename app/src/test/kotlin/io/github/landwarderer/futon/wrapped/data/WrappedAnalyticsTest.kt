@@ -1,20 +1,20 @@
-package io.github.landwarderer.futon.wrapped.data
+package io.github.landwarderer.futon.moonlog.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Calendar
 
-class WrappedAnalyticsTest {
+class MoonlogAnalyticsTest {
 
     @Test
     fun sessionDurationIsClippedToSelectedCalendarYear() {
-        assertEquals(30_000L, WrappedAnalytics.durationWithinYear(90_000L, 150_000L, 120_000L, 200_000L))
-        assertEquals(0L, WrappedAnalytics.durationWithinYear(10L, 20L, 30L, 40L))
+        assertEquals(30_000L, MoonlogAnalytics.durationWithinYear(90_000L, 150_000L, 120_000L, 200_000L))
+        assertEquals(0L, MoonlogAnalytics.durationWithinYear(10L, 20L, 30L, 40L))
     }
 
     @Test
     fun calendarYearBoundsAreHalfOpenAndUseLocalCalendarYear() {
-        val (start, end) = WrappedAnalytics.calendarYearBounds(2024)
+        val (start, end) = MoonlogAnalytics.calendarYearBounds(2024)
         val startCalendar = Calendar.getInstance().apply { timeInMillis = start }
         val endCalendar = Calendar.getInstance().apply { timeInMillis = end }
 
