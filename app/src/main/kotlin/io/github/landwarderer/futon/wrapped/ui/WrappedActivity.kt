@@ -763,12 +763,17 @@ class MoonlogActivity : AppCompatActivity() {
             // Resolve the top-manga covers before drawing the story page so exported
             // PNGs contain the same artwork as the on-screen recap when available.
             val coverDrawables = withContext(Dispatchers.IO) {
-                topManga.mapNotNull { manga ->
-                    val url = manga.coverUrl?.takeIf(String::isNotBlank) ?: return@mapNotNull null
-                    runCatching {
+                val loaded = ArrayList<android.graphics.drawable.Drawable?>(topManga.size)
+                for (manga in topManga) {
+                    val url = manga.coverUrl?.takeIf(String::isNotBlank)
+                    val drawable = if (url == null) null else try {
                         imageLoader.execute(ImageRequest.Builder(this@MoonlogActivity).data(url).build()).drawable
-                    }.getOrNull()
+                    } catch (_: Exception) {
+                        null
+                    }
+                    loaded += drawable
                 }
+                loaded
             }
             val coverViews = ArrayList<ImageView>()
             fun collectImages(view: View) {
