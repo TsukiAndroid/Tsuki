@@ -284,10 +284,16 @@ class MoonlogActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(12), dp(12), dp(8))
         }
+        moonLabel = TextView(this).apply {
+            text = "🌑"
+            textSize = 25f
+            gravity = Gravity.CENTER
+        }
+        header.addView(moonLabel, LinearLayout.LayoutParams(dp(38), dp(44)))
         val brand = TextView(this).apply {
-            text = "☾  MOONLOG"
+            text = "MOONLOG"
             textSize = 13f
-            letterSpacing = 0.12f
+            letterSpacing = 0.16f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(0xFFE9E3FF.toInt())
         }
@@ -304,23 +310,38 @@ class MoonlogActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(16), dp(4), dp(16), dp(12))
         }
-        val progressViews = (0 until pageCount).mapIndexed { index, _ ->
-            View(this).apply {
+        val progressViews = ArrayList<View>(pageCount)
+        repeat(pageCount) { index ->
+            val track = FrameLayout(this).apply {
                 background = GradientDrawable().apply {
                     cornerRadius = dp(4).toFloat()
-                    setColor(if (index == 0) 0xFFE8D9FF.toInt() else 0xFF514B68.toInt())
+                    setColor(0xFF514B68.toInt())
                 }
-            }.also { view ->
-                indicators.addView(view, LinearLayout.LayoutParams(0, dp(4), 1f).apply {
-                    if (index != pageCount - 1) marginEnd = dp(5)
-                })
             }
+            val fill = View(this).apply {
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(4).toFloat()
+                    setColor(0xFFE8D9FF.toInt())
+                }
+                pivotX = 0f
+                scaleX = 0f
+            }
+            track.addView(fill, FrameLayout.LayoutParams(-1, -1))
+            progressViews += fill
+            indicators.addView(track, LinearLayout.LayoutParams(0, dp(4), 1f).apply {
+                if (index != pageCount - 1) marginEnd = dp(5)
+            })
         }
+        storyProgressFills = progressViews
         root.addView(indicators)
 
         val pager = ViewPager2(this).apply {
             orientation = ViewPager2.ORIENTATION_HORIZONTAL
-            offscreenPageLimit = 2
+            offscreenPageLimit = 1
+            setPageTransformer { page, position ->
+                page.alpha = 1f - (abs(position) * 0.22f).coerceAtMost(0.22f)
+                page.translationX = -position * dp(18)
+            }
             adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
                     object : RecyclerView.ViewHolder(FrameLayout(parent.context).apply {
@@ -333,18 +354,19 @@ class MoonlogActivity : AppCompatActivity() {
                 override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
                     val frame = holder.itemView as FrameLayout
                     frame.removeAllViews()
-                    frame.addView(storyPage(position, summary), FrameLayout.LayoutParams(-1, -1))
+                    val page = storyPage(position, summary)
+                    page.alpha = 0f
+                    page.translationY = dp(12).toFloat()
+                    frame.addView(page, FrameLayout.LayoutParams(-1, -1))
+                    page.animate().alpha(1f).translationY(0f).setDuration(240L).start()
                 }
             }
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
-                    progressViews.forEachIndexed { index, view ->
-                        (view.background as GradientDrawable).setColor(
-                            if (index <= position) 0xFFE8D9FF.toInt() else 0xFF514B68.toInt()
-                        )
-                    }
+                    moonLabel?.text = moonPhase(position)
                     backButton?.isEnabled = position > 0
-                    nextButton?.text = if (position == pageCount - 1) "Share recap" else "Next  →"
+                    nextButton?.text = if (position == pageCount - 1) "Share Moonlog" else "Next  →"
+                    startStoryProgress(position)
                 }
             })
         }
@@ -375,13 +397,73 @@ class MoonlogActivity : AppCompatActivity() {
         footer.addView(next, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(8) })
         root.addView(footer)
         setContentView(root)
+        pager.post { startStoryProgress(pager.currentItem) }
+    }
+
+    private fun startStoryProgress(position: Int) {
+        val generation = ++storyProgressGeneration
+        storyProgressAnimator?.cancel()
+        storyProgressFills.forEachIndexed { index, fill -> fill.scaleX = if (index < position) 1f else 0f }
+        if (position >= storyProgressFills.lastIndex) return
+        val active = storyProgressFills.getOrNull(position) ?: return
+        storyProgressAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 6500L
+            addUpdateListener { active.scaleX = it.animatedValue as Float }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (generation == storyProgressGeneration && showingStory && storyPager?.currentItem == position) {
+                        storyPager?.setCurrentItem(position + 1, true)
+                    }
+                }
+            })
+            start()
+        }
+    }
+
+    private fun moonPhase(position: Int) = arrayOf("🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗")[position.coerceIn(0, 6)]
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (showingStory) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    storyDownX = event.rawX
+                    storyDownY = event.rawY
+                    storyTapCandidate = true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val slop = ViewConfiguration.get(this).scaledTouchSlop
+                    if (abs(event.rawX - storyDownX) > slop || abs(event.rawY - storyDownY) > slop) storyTapCandidate = false
+                }
+                MotionEvent.ACTION_CANCEL -> storyTapCandidate = false
+            }
+        }
+        val handled = super.dispatchTouchEvent(event)
+        if (showingStory && event.actionMasked == MotionEvent.ACTION_UP && storyTapCandidate) {
+            val pager = storyPager
+            if (pager != null) {
+                val location = IntArray(2)
+                pager.getLocationOnScreen(location)
+                if (event.rawY >= location[1] && event.rawY <= location[1] + pager.height) {
+                    if (event.rawX < resources.displayMetrics.widthPixels / 2f) {
+                        if (pager.currentItem > 0) pager.setCurrentItem(pager.currentItem - 1, true)
+                    } else if (pager.currentItem < 6) pager.setCurrentItem(pager.currentItem + 1, true)
+                }
+            }
+        }
+        if (event.actionMasked == MotionEvent.ACTION_UP) storyTapCandidate = false
+        return handled
     }
 
     private fun closeStory() {
         showingStory = false
+        storyProgressGeneration++
+        storyProgressAnimator?.cancel()
+        storyProgressAnimator = null
+        storyProgressFills = emptyList()
         storyPager = null
         backButton = null
         nextButton = null
+        moonLabel = null
         setContentView(dashboardRoot)
     }
 
