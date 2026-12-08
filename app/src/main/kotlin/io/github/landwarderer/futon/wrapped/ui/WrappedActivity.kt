@@ -1,5 +1,8 @@
 package io.github.landwarderer.futon.moonlog.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -7,10 +10,13 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.View
 import android.view.ViewGroup
 import android.graphics.drawable.GradientDrawable
 import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import android.widget.LinearLayout
@@ -19,6 +25,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
+import coil3.ImageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.button.MaterialButton
@@ -29,6 +38,8 @@ import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
 import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
 import io.github.landwarderer.futon.moonlog.data.LegacyProgressEntity
 import io.github.landwarderer.futon.moonlog.data.MoonlogAnalytics
+import io.github.landwarderer.futon.moonlog.data.MoonlogPersonality
+import io.github.landwarderer.futon.moonlog.data.MoonlogPersonalityPicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,11 +50,13 @@ import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.max
+import kotlin.math.abs
 
 @AndroidEntryPoint
 class MoonlogActivity : AppCompatActivity() {
 
     @Inject lateinit var database: MangaDatabase
+    @Inject lateinit var imageLoader: ImageLoader
 
     private var selectedYear = max(MIN_MOONLOG_YEAR, Calendar.getInstance().get(Calendar.YEAR))
     private lateinit var content: LinearLayout
@@ -56,6 +69,13 @@ class MoonlogActivity : AppCompatActivity() {
     private var showingStory = false
     private var backButton: MaterialButton? = null
     private var nextButton: MaterialButton? = null
+    private var moonLabel: TextView? = null
+    private var storyProgressFills: List<View> = emptyList()
+    private var storyProgressAnimator: ValueAnimator? = null
+    private var storyProgressGeneration = 0
+    private var storyDownX = 0f
+    private var storyDownY = 0f
+    private var storyTapCandidate = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -117,7 +137,13 @@ class MoonlogActivity : AppCompatActivity() {
                 val previous = if (selectedYear > MIN_MOONLOG_YEAR) database.getMoonlogDao().getEventsForYear(previousStart, start) else emptyList()
                 val previousSessions = if (selectedYear > MIN_MOONLOG_YEAR) database.getMoonlogDao().getSessionsForYear(previousStart, start) else emptyList()
                 val legacyProgress = database.getMoonlogDao().getLegacyProgress()
-                Summary.build(selectedYear, events, sessions, previous, previousSessions, legacyProgress)
+                val topIds = (events.map { it.mangaId } + sessions.map { it.mangaId }).distinct()
+                    .sortedByDescending { id ->
+                        val count = events.count { it.mangaId == id }
+                        if (count > 0) count else sessions.count { it.mangaId == id }
+                    }.take(5)
+                val coverUrls = topIds.associateWith { database.getMoonlogDao().getCoverUrl(it) }
+                Summary.build(selectedYear, events, sessions, previous, previousSessions, legacyProgress, coverUrls)
             }
             currentSummary = summary
             render(summary)
@@ -503,20 +529,23 @@ class MoonlogActivity : AppCompatActivity() {
 
     private companion object { const val MIN_MOONLOG_YEAR = 2026 }
 
+    private data class MoonlogTopManga(val mangaId: Long, val title: String, val chapters: Int, val sessions: Int, val durationMs: Long, val coverUrl: String?)
+
     private data class Summary(
         val year: Int, val chapters: Int, val pages: Int, val durationMs: Long, val sessions: Int,
         val mangaCount: Int, val novelCount: Int, val unknownCount: Int, val seriesCount: Int,
-        val sourceCount: Int, val topSeries: List<Pair<String, Int>>, val topSources: List<Pair<String, Int>>,
-        val longestStreak: Int, val busiestDay: String, val busiestMonth: String, val personality: String,
+        val sourceCount: Int, val topSeries: List<Pair<String, Int>>, val topManga: List<MoonlogTopManga>, val topSources: List<Pair<String, Int>>,
+        val longestStreak: Int, val busiestDay: String, val busiestMonth: String, val personality: MoonlogPersonality,
         val topGenres: List<Pair<String, Int>>, val finishedSeriesCount: Int, val abandonedSeriesCount: Int,
         val previousYearPages: Int, val previousYearDurationMs: Long,
         val importedSessionCount: Int,
         val biggestBingeMs: Long, val firstSeries: String, val lastSeries: String,
         val months: List<Pair<String, List<String>>>, val previousYearChapters: Int,
         val legacyEstimatedChapters: Int, val legacySeriesCount: Int,
+        val hasEnoughHistory: Boolean, val hasTimestampHistory: Boolean,
     ) {
         companion object {
-            fun build(year: Int, events: List<ReadingEventEntity>, sessions: List<ReadingSessionEntity>, previous: List<ReadingEventEntity>, previousSessions: List<ReadingSessionEntity>, legacyProgress: List<LegacyProgressEntity>): Summary {
+            fun build(year: Int, events: List<ReadingEventEntity>, sessions: List<ReadingSessionEntity>, previous: List<ReadingEventEntity>, previousSessions: List<ReadingSessionEntity>, legacyProgress: List<LegacyProgressEntity>, coverUrls: Map<Long, String?>): Summary {
                 val (yearStart, yearEnd) = MoonlogAnalytics.calendarYearBounds(year)
                 val series = sessions.groupingBy { it.seriesTitle }.eachCount().entries.sortedByDescending { it.value }
                 val genres = events.flatMap { it.genreTags.split(31.toChar()).map { it.trim() }.filter { it.isNotBlank() } }
@@ -545,14 +574,8 @@ class MoonlogActivity : AppCompatActivity() {
                     best = max(best, streak)
                     previousDay = day
                 }
-                val hours = sessions.groupingBy { Calendar.getInstance().apply { timeInMillis = it.startedAt }.get(Calendar.HOUR_OF_DAY) }.eachCount()
-                val peakHour = hours.maxByOrNull { it.value }?.key ?: 12
-                val personality = if (sessions.isEmpty()) "Just Getting Started" else when (peakHour) {
-                    in 5..11 -> "The Early Bird"
-                    in 12..16 -> "The Daylight Reader"
-                    in 17..21 -> "The Evening Escapee"
-                    else -> "The Midnight Voyager"
-                }
+                val seriesIds = (events.map { it.mangaId } + sessions.map { it.mangaId }).distinct()
+                val personality = MoonlogPersonalityPicker.choose(events, sessions, seriesIds.size)
                 val eventDayCounts = events.groupingBy { event ->
                     Calendar.getInstance().apply { timeInMillis = event.occurredAt }.run {
                         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0); timeInMillis
@@ -568,13 +591,31 @@ class MoonlogActivity : AppCompatActivity() {
                     }
                     monthNames[month] to cells
                 }
+                val chapterCounts = events.groupingBy { it.mangaId }.eachCount()
+                val sessionsByManga = sessions.groupBy { it.mangaId }
+                val topManga = seriesIds.map { id ->
+                    val mangaEvents = events.filter { it.mangaId == id }
+                    val mangaSessions = sessionsByManga[id].orEmpty()
+                    MoonlogTopManga(
+                        id,
+                        mangaEvents.firstOrNull()?.seriesTitle ?: mangaSessions.firstOrNull()?.seriesTitle ?: "Unknown series",
+                        chapterCounts[id] ?: 0,
+                        mangaSessions.size,
+                        mangaSessions.sumOf { it.durationMs.coerceAtLeast(0L) },
+                        coverUrls[id],
+                    )
+                }.sortedWith(
+                    compareByDescending<MoonlogTopManga> { if (events.isNotEmpty()) it.chapters else it.durationMs }
+                        .thenByDescending { it.sessions }
+                ).take(5)
+                val hasEnoughHistory = events.size >= 3 || sessions.size >= 3
                 return Summary(
                     year, events.size, sessions.sumOf { it.pagesRead },
                     sessions.sumOf { MoonlogAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) }, sessions.size,
                     events.count { it.contentType == "MANGA" }, events.count { it.contentType == "NOVEL" },
                     events.count { it.contentType == "UNKNOWN" }, (events.map { it.mangaId } + sessions.map { it.mangaId }).distinct().size,
                     (events.map { it.sourceTitle } + sessions.map { it.sourceTitle }).distinct().size,
-                    series.take(5).map { it.key to it.value }, sources.take(5).map { it.key to it.value },
+                    series.take(5).map { it.key to it.value }, topManga, sources.take(5).map { it.key to it.value },
                     best, if (dayCounts.isEmpty()) "Not yet set" else dayNames[(dayCounts.maxByOrNull { it.value }!!.key) - 1],
                     if (monthCounts.isEmpty()) "Not yet set" else monthNames[busiestMonthIndex], personality,
                     genres.take(5).map { it.key to it.value }, finishedSeries, abandonedSeries,
@@ -584,6 +625,7 @@ class MoonlogActivity : AppCompatActivity() {
                     sessions.maxOfOrNull { MoonlogAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) } ?: 0L,
                     events.firstOrNull()?.seriesTitle.orEmpty(), events.lastOrNull()?.seriesTitle.orEmpty(), monthGrid, previous.size,
                     legacyProgress.sumOf { it.estimatedChapters }, legacyProgress.size,
+                    hasEnoughHistory, events.isNotEmpty(),
                 )
             }
         }
