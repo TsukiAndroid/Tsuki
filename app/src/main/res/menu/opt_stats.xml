@@ -4,8 +4,8 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto">
 
 	<item
-		android:id="@+id/action_wrapped"
-		android:title="@string/wrapped_title"
+		android:id="@+id/action_moonlog"
+		android:title="@string/moonlog_title"
 		app:showAsAction="ifRoom" />
 
 	<item
