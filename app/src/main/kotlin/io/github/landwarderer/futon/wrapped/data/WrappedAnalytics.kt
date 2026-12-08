@@ -6,7 +6,7 @@ import java.util.Calendar
  * Date helpers deliberately use java.util.Calendar so Wrapped works on the
  * app's Android 6+ minimum without requiring newer platform date APIs.
  */
-internal object WrappedAnalytics {
+internal object MoonlogAnalytics {
     fun durationWithinYear(startedAt: Long, endedAt: Long, yearStart: Long, yearEnd: Long): Long {
         val clippedStart = maxOf(startedAt, yearStart)
         val clippedEnd = minOf(endedAt, yearEnd)
