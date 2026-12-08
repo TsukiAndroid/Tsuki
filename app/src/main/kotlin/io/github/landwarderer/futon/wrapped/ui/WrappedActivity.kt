@@ -8,6 +8,11 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.graphics.drawable.GradientDrawable
+import android.widget.FrameLayout
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -46,6 +51,11 @@ class WrappedActivity : AppCompatActivity() {
     private lateinit var nextYearButton: MaterialButton
     private lateinit var previousYearButton: MaterialButton
     private var currentSummary: Summary? = null
+    private lateinit var dashboardRoot: View
+    private var storyPager: ViewPager2? = null
+    private var showingStory = false
+    private var backButton: MaterialButton? = null
+    private var nextButton: MaterialButton? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,6 +97,7 @@ class WrappedActivity : AppCompatActivity() {
         }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        dashboardRoot = root
         setContentView(root)
         loadYear()
     }
@@ -183,6 +194,12 @@ class WrappedActivity : AppCompatActivity() {
         } else {
             addText("Chapter-level tracking begins when Wrapped is enabled. Earlier Stats sessions are imported when available.", 12f)
         }
+        val story = MaterialButton(this).apply {
+            text = "Experience your Wrapped  ✦"
+            cornerRadius = dp(18)
+            setOnClickListener { showStory(s) }
+        }
+        content.addView(story, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(20) })
         val share = MaterialButton(this).apply {
             text = getString(R.string.wrapped_share)
             cornerRadius = dp(16)
@@ -208,6 +225,211 @@ class WrappedActivity : AppCompatActivity() {
             }
         }
         content.addView(clear, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8) })
+    }
+
+
+    private fun showStory(summary: Summary) {
+        showingStory = true
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF090914.toInt())
+        }
+        val header = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(12), dp(12), dp(8))
+        }
+        val brand = TextView(this).apply {
+            text = "☾  TSUKI WRAPPED"
+            textSize = 13f
+            letterSpacing = 0.12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(0xFFE9E3FF.toInt())
+        }
+        header.addView(brand, LinearLayout.LayoutParams(0, dp(44), 1f))
+        header.addView(MaterialButton(this).apply {
+            text = "Skip"
+            cornerRadius = dp(16)
+            setOnClickListener { closeStory() }
+        }, LinearLayout.LayoutParams(-2, dp(44)))
+        root.addView(header)
+
+        val pageCount = 7
+        val indicators = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(16), dp(4), dp(16), dp(12))
+        }
+        val progressViews = (0 until pageCount).mapIndexed { index, _ ->
+            View(this).apply {
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(4).toFloat()
+                    setColor(if (index == 0) 0xFFE8D9FF.toInt() else 0xFF514B68.toInt())
+                }
+            }.also { view ->
+                indicators.addView(view, LinearLayout.LayoutParams(0, dp(4), 1f).apply {
+                    if (index != pageCount - 1) marginEnd = dp(5)
+                })
+            }
+        }
+        root.addView(indicators)
+
+        val pager = ViewPager2(this).apply {
+            orientation = ViewPager2.ORIENTATION_HORIZONTAL
+            offscreenPageLimit = 2
+            adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+                override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
+                    object : RecyclerView.ViewHolder(FrameLayout(parent.context)) {}
+                override fun getItemCount(): Int = pageCount
+                override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+                    val frame = holder.itemView as FrameLayout
+                    frame.removeAllViews()
+                    frame.addView(storyPage(position, summary), FrameLayout.LayoutParams(-1, -1))
+                }
+            }
+            registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    progressViews.forEachIndexed { index, view ->
+                        (view.background as GradientDrawable).setColor(
+                            if (index <= position) 0xFFE8D9FF.toInt() else 0xFF514B68.toInt()
+                        )
+                    }
+                    backButton?.isEnabled = position > 0
+                    nextButton?.text = if (position == pageCount - 1) "Share recap" else "Next  →"
+                }
+            })
+        }
+        storyPager = pager
+        root.addView(pager, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val footer = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(20))
+        }
+        backButton = MaterialButton(this).apply {
+            text = "←  Back"
+            cornerRadius = dp(18)
+            isEnabled = false
+            setOnClickListener { if (pager.currentItem > 0) pager.currentItem -= 1 }
+        }
+        nextButton = MaterialButton(this).apply {
+            text = "Next  →"
+            cornerRadius = dp(18)
+            setOnClickListener {
+                if (pager.currentItem < pageCount - 1) pager.currentItem += 1
+                else shareCard(summary)
+            }
+        }
+        footer.addView(backButton, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(8) })
+        footer.addView(nextButton, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(8) })
+        root.addView(footer)
+        setContentView(root)
+    }
+
+    private fun closeStory() {
+        showingStory = false
+        storyPager = null
+        backButton = null
+        nextButton = null
+        setContentView(dashboardRoot)
+    }
+
+    override fun onBackPressed() {
+        if (showingStory) closeStory() else super.onBackPressed()
+    }
+
+    private fun storyPage(index: Int, s: Summary): View {
+        val palettes = arrayOf(
+            intArrayOf(0xFF17112F.toInt(), 0xFF39245F.toInt()),
+            intArrayOf(0xFF101B35.toInt(), 0xFF354D78.toInt()),
+            intArrayOf(0xFF241331.toInt(), 0xFF633A69.toInt()),
+            intArrayOf(0xFF102A32.toInt(), 0xFF28616A.toInt()),
+            intArrayOf(0xFF241B3B.toInt(), 0xFF57416F.toInt()),
+            intArrayOf(0xFF111B35.toInt(), 0xFF344B70.toInt()),
+            intArrayOf(0xFF261A3B.toInt(), 0xFF754A72.toInt()),
+        )
+        val frame = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, palettes[index])
+        }
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(30), dp(28), dp(30), dp(36))
+        }
+        fun line(value: String, size: Float, bold: Boolean = false, color: Int = 0xFFFFFFFF.toInt()) {
+            column.addView(TextView(this).apply {
+                text = value
+                textSize = size
+                gravity = Gravity.CENTER
+                setTextColor(color)
+                if (bold) typeface = Typeface.DEFAULT_BOLD
+                setPadding(0, dp(7), 0, dp(7))
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        fun detail(value: String) = line(value, 16f, false, 0xFFDCD6EF.toInt())
+        when (index) {
+            0 -> {
+                line("✦  YOUR YEAR IN READING  ✦", 13f, true, 0xFFE8D9FF.toInt())
+                line(s.year.toString(), 68f, true)
+                line("A year written one chapter at a time.", 20f)
+                detail("Swipe through the moments that made your year.")
+                if (s.legacyEstimatedChapters > 0) detail("Approximately \${number(s.legacyEstimatedChapters)} chapters of progress carried over from your old History. This estimate is not part of this year's totals.")
+            }
+            1 -> {
+                line("LOOK AT ALL THOSE PAGES", 14f, true, 0xFFE8D9FF.toInt())
+                line(number(s.chapters), 64f, true)
+                line("chapters completed", 22f)
+                detail("\${number(s.pages)} pages viewed")
+                detail("\${formatDuration(s.durationMs)} spent reading")
+                detail("\${number(s.sessions)} reading sessions")
+                if (s.chapters == 0) detail("Your chapter count will bloom as Wrapped records completed chapters.")
+            }
+            2 -> {
+                line("WORLDS YOU VISITED", 14f, true, 0xFFE8D9FF.toInt())
+                line(number(s.seriesCount), 64f, true)
+                line("different series explored", 20f)
+                detail("Across \${number(s.sourceCount)} reading sources")
+                if (s.topSeries.isNotEmpty()) {
+                    detail("Your most revisited stories")
+                    s.topSeries.take(5).forEachIndexed { i, pair -> detail("\${i + 1}. \${safeTitle(pair.first)}  ·  \${pair.second} sessions") }
+                } else detail("Your next favorite is waiting to be discovered.")
+            }
+            3 -> {
+                line("YOUR READING MIX", 14f, true, 0xFFE8D9FF.toInt())
+                line("\${number(s.mangaCount)}", 48f, true)
+                line("manga chapters", 18f)
+                detail("\${number(s.novelCount)} light-novel chapters")
+                detail("\${number(s.unknownCount)} chapters with unknown type")
+                detail("Your genres")
+                if (s.topGenres.isEmpty()) detail("Genre discoveries will appear when sources provide tags.")
+                s.topGenres.take(5).forEachIndexed { i, pair -> detail("\${i + 1}. \${pair.first} · \${pair.second}") }
+            }
+            4 -> {
+                line("YOUR READING RHYTHM", 14f, true, 0xFFE8D9FF.toInt())
+                line(s.personality, 34f, true)
+                detail("Your longest streak: \${s.longestStreak} days")
+                detail("Your busiest day: \${s.busiestDay}")
+                detail("Your peak month: \${s.busiestMonth}")
+                detail("Biggest session: \${formatDuration(s.biggestBingeMs)}")
+            }
+            5 -> {
+                line("UNDER THE SAME MOON", 14f, true, 0xFFE8D9FF.toInt())
+                line("☾  ✦  ☽", 48f, true)
+                line("Your year, in moonlight", 24f, true)
+                detail("Each moon marks a day. Brighter moons mean more completed chapters.")
+                s.months.take(6).forEach { (month, days) -> detail("\$month  \${days.joinToString(" ")}") }
+                if (s.months.size > 6) detail("The full moon calendar is waiting in your detailed Wrapped dashboard.")
+            }
+            else -> {
+                line("UNTIL THE NEXT CHAPTER", 14f, true, 0xFFE8D9FF.toInt())
+                line("Thanks for reading with Tsuki.", 30f, true)
+                line(number(s.chapters), 58f, true)
+                line("chapters completed in \${s.year}", 18f)
+                detail("Your reader identity: \${s.personality}")
+                detail("Your next chapter is only a page away.")
+                line("✦  MADE LOCALLY WITH TSUKI  ✦", 12f, true, 0xFFE8D9FF.toInt())
+            }
+        }
+        frame.addView(column, FrameLayout.LayoutParams(-1, -1))
+        return frame
     }
 
     private fun shareCard(s: Summary) {
