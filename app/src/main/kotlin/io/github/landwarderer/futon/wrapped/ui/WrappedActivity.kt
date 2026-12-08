@@ -169,10 +169,10 @@ class MoonlogActivity : AppCompatActivity() {
             )
         }
         val stats = listOf(
-            "Chapters" to number(s.chapters),
-            "Pages" to number(s.pages),
-            "Reading time" to formatDuration(s.durationMs),
-            "Sessions" to number(s.sessions),
+            "CHAPTERS" to number(s.chapters),
+            "PAGES" to number(s.pages),
+            "READING TIME" to formatDuration(s.durationMs),
+            "SESSIONS" to number(s.sessions),
         )
         stats.chunked(2).forEach { rowStats ->
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -197,14 +197,14 @@ class MoonlogActivity : AppCompatActivity() {
             }
             content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }
-        addSection("Your reading mix")
+        addSection("YOUR READING MIX")
         addText("Manga: ${s.mangaCount} chapters   •   Light novels: ${s.novelCount}   •   Unknown: ${s.unknownCount}", 14f)
         addText("You explored ${s.seriesCount} different series across ${s.sourceCount} sources.", 14f)
         addText("Source-marked finished series: ${s.finishedSeriesCount}  •  Source-marked abandoned series: ${s.abandonedSeriesCount}", 13f)
-        addSection("Your top genres")
+        addSection("YOUR TOP GENRES")
         if (s.topGenres.isEmpty()) addText("Genre details will appear as you complete chapters from sources that provide tags.", 13f)
         s.topGenres.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
-        addSection("Your top manga")
+        addSection("YOUR TOP MANGA")
         if (s.mangaCount > 0 && s.topManga.isNotEmpty()) {
             s.topManga.forEachIndexed { index, manga -> addText("${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.chapters)} chapters", 15f) }
         } else if (s.legacyTopManga.isNotEmpty()) {
@@ -213,11 +213,11 @@ class MoonlogActivity : AppCompatActivity() {
         } else {
             addText(if (!s.hasEnoughHistory) "Your Moonlog is just getting started. Finish a few chapters and your favorites will appear here." else "Your sources have not identified any manga entries for this year yet.", 14f)
         }
-        addSection("Most revisited series")
+        addSection("MOST REVISITED SERIES")
         s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions", 14f) }
-        addSection("Where you read")
+        addSection("WHERE YOU READ")
         s.topSources.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} sessions", 14f) }
-        addSection("Your rhythm")
+        addSection("YOUR READING RHYTHM")
         addText("Longest streak: ${s.longestStreak} days", 15f)
         addText("Busiest weekday: ${s.busiestDay}", 15f)
         addText("Peak month: ${s.busiestMonth}", 15f)
@@ -228,14 +228,14 @@ class MoonlogActivity : AppCompatActivity() {
         addText("Biggest reader session: ${formatDuration(s.biggestBingeMs)}", 14f)
         addText("First completed: ${safeTitle(s.firstSeries)}", 14f)
         addText("Last completed: ${safeTitle(s.lastSeries)}", 14f)
-        addSection("Moon calendar")
+        addSection("MOON CALENDAR")
         addText("Each moon marks a day. Brighter moons mean more completed chapters.", 12f)
         s.months.forEach { (month, days) ->
             addText(month, 13f, true)
             addText(days.joinToString(" "), 14f)
         }
         if (s.year > MIN_MOONLOG_YEAR) {
-            addSection("Compared with ${s.year - 1}")
+            addSection("COMPARED WITH ${s.year - 1}")
             val delta = s.chapters - s.previousYearChapters
             addText(if (delta >= 0) "+${number(delta)} completed chapters" else "${number(delta)} completed chapters", 16f, true)
             addText("${signed(s.pages - s.previousYearPages)} pages compared with last year", 14f)
@@ -550,7 +550,7 @@ class MoonlogActivity : AppCompatActivity() {
                     detail("Your reading stats will bloom here as you complete chapters and build a little reading history.")
                 } else {
                     val chapters = line("0", 62f, true)
-                    line("chapters completed", 20f)
+                    line("CHAPTERS COMPLETED", 20f)
                     val pages = line("0 pages viewed", 16f)
                     val sessions = line("0 reading sessions", 16f)
                     detail("${formatDuration(s.durationMs)} spent reading")
@@ -621,11 +621,11 @@ class MoonlogActivity : AppCompatActivity() {
                     line("Keep reading, your Moonlog is just getting started.", 25f, true)
                 } else {
                     line("${number(s.mangaCount)}", 48f, true)
-                    line("manga chapters", 18f)
-                    detail("${number(s.novelCount)} light-novel chapters")
-                    detail("${number(s.unknownCount)} chapters with unknown type")
+                    line("MANGA CHAPTERS", 18f)
+                    detail("${number(s.novelCount)} LIGHT-NOVEL CHAPTERS")
+                    detail("${number(s.unknownCount)} CHAPTERS WITH UNKNOWN TYPE")
                     detail("You explored ${number(s.seriesCount)} different series.")
-                    detail("Your genres")
+                    detail("YOUR GENRES")
                     if (s.topGenres.isEmpty()) detail("Genre discoveries appear when sources provide tags.")
                     s.topGenres.take(4).forEachIndexed { i, pair -> detail("${i + 1}. ${pair.first} · ${pair.second}") }
                 }
@@ -702,12 +702,15 @@ class MoonlogActivity : AppCompatActivity() {
     }
 
     private fun loadCachedCover(view: ImageView, url: String?) {
+        view.setImageDrawable(null)
         if (url.isNullOrBlank()) return
         val request = ImageRequest.Builder(this)
             .data(url)
-            .memoryCachePolicy(CachePolicy.READ_ONLY)
-            .diskCachePolicy(CachePolicy.READ_ONLY)
-            .networkCachePolicy(CachePolicy.DISABLED)
+            // Covers may not have been loaded elsewhere yet. Allow Coil to fetch
+            // them once and cache the result for later Moonlog visits.
+            .memoryCachePolicy(CachePolicy.ENABLED)
+            .diskCachePolicy(CachePolicy.ENABLED)
+            .networkCachePolicy(CachePolicy.ENABLED)
             .target(ImageViewTarget(view))
             .build()
         imageLoader.enqueue(request)

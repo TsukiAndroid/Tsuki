@@ -145,7 +145,8 @@ class ReaderViewModel @Inject constructor(
     val onAskNsfwIncognito = MutableEventFlow<Unit>()
     val uiState = MutableStateFlow<ReaderUiState?>(null)
 
-    val isIncognitoMode = MutableStateFlow(savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO))
+    // Normal reader launches omit the incognito extra; treat that as non-incognito.
+    val isIncognitoMode = MutableStateFlow(savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO) ?: false)
 
     val content = MutableStateFlow(ReaderContent(emptyList(), null))
 
