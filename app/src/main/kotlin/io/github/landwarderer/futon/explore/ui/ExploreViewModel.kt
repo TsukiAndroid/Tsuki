@@ -183,7 +183,7 @@ class ExploreViewModel @Inject constructor(
 		val result = ArrayList<ListModel>(sources.size + 5)
 		result += ExploreButtons(randomLoading)
 		if (recommendation.isNotEmpty()) {
-			result += ListHeader(R.string.suggestions, R.string.more, R.id.nav_suggestions)
+			result += ListHeader(R.string.explore_for_you, R.string.more, R.id.nav_suggestions)
 			result += RecommendationsItem(recommendation.toRecommendationList())
 		}
 
