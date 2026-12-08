@@ -3,6 +3,9 @@ package io.github.landwarderer.futon.moonlog.ui
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -12,10 +15,13 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.View
 import android.view.ViewGroup
 import android.graphics.drawable.GradientDrawable
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
@@ -25,6 +31,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
+import coil3.ImageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import coil3.ImageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -40,6 +49,8 @@ import io.github.landwarderer.futon.moonlog.data.LegacyProgressEntity
 import io.github.landwarderer.futon.moonlog.data.MoonlogAnalytics
 import io.github.landwarderer.futon.moonlog.data.MoonlogPersonality
 import io.github.landwarderer.futon.moonlog.data.MoonlogPersonalityPicker
+import io.github.landwarderer.futon.moonlog.data.MoonlogPersonality
+import io.github.landwarderer.futon.moonlog.data.MoonlogPersonalityPicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,11 +62,13 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.abs
+import kotlin.math.abs
 
 @AndroidEntryPoint
 class MoonlogActivity : AppCompatActivity() {
 
     @Inject lateinit var database: MangaDatabase
+    @Inject lateinit var imageLoader: ImageLoader
     @Inject lateinit var imageLoader: ImageLoader
 
     private var selectedYear = max(MIN_MOONLOG_YEAR, Calendar.getInstance().get(Calendar.YEAR))
@@ -69,6 +82,13 @@ class MoonlogActivity : AppCompatActivity() {
     private var showingStory = false
     private var backButton: MaterialButton? = null
     private var nextButton: MaterialButton? = null
+    private var moonLabel: TextView? = null
+    private var storyProgressFills: List<View> = emptyList()
+    private var storyProgressAnimator: ValueAnimator? = null
+    private var storyProgressGeneration = 0
+    private var storyDownX = 0f
+    private var storyDownY = 0f
+    private var storyTapCandidate = false
     private var moonLabel: TextView? = null
     private var storyProgressFills: List<View> = emptyList()
     private var storyProgressAnimator: ValueAnimator? = null
