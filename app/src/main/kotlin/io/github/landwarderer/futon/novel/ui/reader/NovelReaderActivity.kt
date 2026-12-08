@@ -71,7 +71,7 @@ class NovelReaderActivity :
 	}
 
 	override fun onDestroy() {
-		if (isFinishing) viewModel.finishWrappedSession()
+		if (isFinishing) viewModel.finishMoonlogSession()
 		viewBinding.webView.destroy()
 		super.onDestroy()
 	}
@@ -268,7 +268,7 @@ class NovelReaderActivity :
 				responseHeaders[name] = response.headers.value(i)
 			}
 
-			val wrappedStream = object : FilterInputStream(body.byteStream()) {
+			val moonlogStream = object : FilterInputStream(body.byteStream()) {
 				override fun close() {
 					try {
 						super.close()
@@ -284,7 +284,7 @@ class NovelReaderActivity :
 				response.code,
 				response.message.ifBlank { "OK" },
 				responseHeaders,
-				wrappedStream,
+				moonlogStream,
 			)
 		} catch (e: Throwable) {
 			response?.close()
