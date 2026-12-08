@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.wrapped.ui
+package io.github.landwarderer.futon.moonlog.ui
 
 import android.content.Intent
 import android.graphics.Bitmap
@@ -25,10 +25,10 @@ import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.db.MangaDatabase
-import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
-import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
-import io.github.landwarderer.futon.wrapped.data.LegacyProgressEntity
-import io.github.landwarderer.futon.wrapped.data.WrappedAnalytics
+import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
+import io.github.landwarderer.futon.moonlog.data.LegacyProgressEntity
+import io.github.landwarderer.futon.moonlog.data.MoonlogAnalytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,11 +41,11 @@ import javax.inject.Inject
 import kotlin.math.max
 
 @AndroidEntryPoint
-class WrappedActivity : AppCompatActivity() {
+class MoonlogActivity : AppCompatActivity() {
 
     @Inject lateinit var database: MangaDatabase
 
-    private var selectedYear = max(MIN_WRAPPED_YEAR, Calendar.getInstance().get(Calendar.YEAR))
+    private var selectedYear = max(MIN_MOONLOG_YEAR, Calendar.getInstance().get(Calendar.YEAR))
     private lateinit var content: LinearLayout
     private lateinit var yearLabel: TextView
     private lateinit var nextYearButton: MaterialButton
@@ -64,7 +64,7 @@ class WrappedActivity : AppCompatActivity() {
             setBackgroundColor(resolveColor(com.google.android.material.R.attr.colorSurface))
         }
         val toolbar = MaterialToolbar(this).apply {
-            title = getString(R.string.wrapped_title)
+            title = getString(R.string.moonlog_title)
             setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
             setNavigationOnClickListener { finish() }
         }
@@ -76,7 +76,7 @@ class WrappedActivity : AppCompatActivity() {
         val previous = MaterialButton(this).apply {
             text = "‹"
             cornerRadius = dp(14)
-            setOnClickListener { if (selectedYear > MIN_WRAPPED_YEAR) { selectedYear--; loadYear() } }
+            setOnClickListener { if (selectedYear > MIN_MOONLOG_YEAR) { selectedYear--; loadYear() } }
         }
         previousYearButton = previous
         yearLabel = TextView(this).apply { textSize = 20f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER }
@@ -104,19 +104,19 @@ class WrappedActivity : AppCompatActivity() {
 
     private fun loadYear() {
         yearLabel.text = selectedYear.toString()
-        previousYearButton.isEnabled = selectedYear > MIN_WRAPPED_YEAR
+        previousYearButton.isEnabled = selectedYear > MIN_MOONLOG_YEAR
         nextYearButton.isEnabled = selectedYear < Calendar.getInstance().get(Calendar.YEAR)
         content.removeAllViews()
         addText("Gathering your reading year…", 16f)
         lifecycleScope.launch {
             val summary = withContext(Dispatchers.IO) {
-                val (start, end) = WrappedAnalytics.calendarYearBounds(selectedYear)
-                val previousStart = if (selectedYear > MIN_WRAPPED_YEAR) WrappedAnalytics.calendarYearBounds(selectedYear - 1).first else start
-                val events = database.getWrappedDao().getEventsForYear(start, end)
-                val sessions = database.getWrappedDao().getSessionsForYear(start, end)
-                val previous = if (selectedYear > MIN_WRAPPED_YEAR) database.getWrappedDao().getEventsForYear(previousStart, start) else emptyList()
-                val previousSessions = if (selectedYear > MIN_WRAPPED_YEAR) database.getWrappedDao().getSessionsForYear(previousStart, start) else emptyList()
-                val legacyProgress = database.getWrappedDao().getLegacyProgress()
+                val (start, end) = MoonlogAnalytics.calendarYearBounds(selectedYear)
+                val previousStart = if (selectedYear > MIN_MOONLOG_YEAR) MoonlogAnalytics.calendarYearBounds(selectedYear - 1).first else start
+                val events = database.getMoonlogDao().getEventsForYear(start, end)
+                val sessions = database.getMoonlogDao().getSessionsForYear(start, end)
+                val previous = if (selectedYear > MIN_MOONLOG_YEAR) database.getMoonlogDao().getEventsForYear(previousStart, start) else emptyList()
+                val previousSessions = if (selectedYear > MIN_MOONLOG_YEAR) database.getMoonlogDao().getSessionsForYear(previousStart, start) else emptyList()
+                val legacyProgress = database.getMoonlogDao().getLegacyProgress()
                 Summary.build(selectedYear, events, sessions, previous, previousSessions, legacyProgress)
             }
             currentSummary = summary
@@ -132,7 +132,7 @@ class WrappedActivity : AppCompatActivity() {
         if (s.chapters == 0) addText("No completed chapters have been recorded for this year yet.", 14f)
         if (s.legacyEstimatedChapters > 0) {
             addText(
-                "Before Wrapped: approximately ${number(s.legacyEstimatedChapters)} chapters reached across ${number(s.legacySeriesCount)} series (estimated from saved History progress). This one-time estimate has no reliable date and is not included in yearly totals or the moon calendar.",
+                "Before Moonlog: approximately ${number(s.legacyEstimatedChapters)} chapters reached across ${number(s.legacySeriesCount)} series (estimated from saved History progress). This one-time estimate has no reliable date and is not included in yearly totals or the moon calendar.",
                 12f,
             )
         }
@@ -160,7 +160,7 @@ class WrappedActivity : AppCompatActivity() {
         if (s.topGenres.isEmpty()) addText("Genre details will appear as you complete chapters from sources that provide tags.", 13f)
         s.topGenres.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
         addSection("Your top series")
-        if (s.topSeries.isEmpty()) addText("Your story starts here. Finish a chapter to begin your Wrapped.", 14f)
+        if (s.topSeries.isEmpty()) addText("Your story starts here. Finish a chapter to begin your Moonlog.", 14f)
         s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions", 15f) }
         addSection("Where you read")
         s.topSources.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} sessions", 14f) }
@@ -178,7 +178,7 @@ class WrappedActivity : AppCompatActivity() {
             addText(month, 13f, true)
             addText(days.joinToString(" "), 14f)
         }
-        if (s.year > MIN_WRAPPED_YEAR) {
+        if (s.year > MIN_MOONLOG_YEAR) {
             addSection("Compared with ${s.year - 1}")
             val delta = s.chapters - s.previousYearChapters
             addText(if (delta >= 0) "+${number(delta)} completed chapters" else "${number(delta)} completed chapters", 16f, true)
@@ -186,39 +186,39 @@ class WrappedActivity : AppCompatActivity() {
             addText("${signedDuration(s.durationMs - s.previousYearDurationMs)} reading time compared with last year", 14f)
         } else {
             addSection("Tsuki's first year")
-            addText("Your first Tsuki Wrapped starts in 2026. Year-over-year comparisons will appear once another calendar year of reading is available.", 13f)
+            addText("Your first Tsuki Moonlog starts in 2026. Year-over-year comparisons will appear once another calendar year of reading is available.", 13f)
         }
         addText("Pages and reading time are attributed to the year a reader session starts. Session duration is clipped at the calendar-year boundary.", 12f)
         if (s.importedSessionCount > 0) {
             addText("Imported ${number(s.importedSessionCount)} previous reading sessions from Tsuki Stats. Older chapter-completion timestamps were not available to reconstruct.", 12f)
         } else {
-            addText("Chapter-level tracking begins when Wrapped is enabled. Earlier Stats sessions are imported when available.", 12f)
+            addText("Chapter-level tracking begins when Moonlog is enabled. Earlier Stats sessions are imported when available.", 12f)
         }
         val story = MaterialButton(this).apply {
-            text = "Experience your Wrapped  ✦"
+            text = "Experience your Moonlog  ✦"
             cornerRadius = dp(18)
             setOnClickListener { showStory(s) }
         }
         content.addView(story, LinearLayout.LayoutParams(-1, dp(56)).apply { topMargin = dp(20) })
         val share = MaterialButton(this).apply {
-            text = getString(R.string.wrapped_share)
+            text = getString(R.string.moonlog_share)
             cornerRadius = dp(16)
             setOnClickListener { shareCard(s) }
         }
         content.addView(share, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(16) })
         val clear = MaterialButton(this).apply {
-            text = getString(R.string.wrapped_clear)
+            text = getString(R.string.moonlog_clear)
             cornerRadius = dp(16)
             setOnClickListener {
-                androidx.appcompat.app.AlertDialog.Builder(this@WrappedActivity)
-                    .setTitle(R.string.wrapped_clear)
-                    .setMessage(R.string.wrapped_clear_confirm)
+                androidx.appcompat.app.AlertDialog.Builder(this@MoonlogActivity)
+                    .setTitle(R.string.moonlog_clear)
+                    .setMessage(R.string.moonlog_clear_confirm)
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.clear) { _, _ ->
                         lifecycleScope.launch(Dispatchers.IO) {
-                            database.getWrappedDao().clearEvents()
-                            database.getWrappedDao().clearSessions()
-                            database.getWrappedDao().clearLegacyProgress()
+                            database.getMoonlogDao().clearEvents()
+                            database.getMoonlogDao().clearSessions()
+                            database.getMoonlogDao().clearLegacyProgress()
                             withContext(Dispatchers.Main) { loadYear() }
                         }
                     }.show()
@@ -239,7 +239,7 @@ class WrappedActivity : AppCompatActivity() {
             setPadding(dp(16), dp(12), dp(12), dp(8))
         }
         val brand = TextView(this).apply {
-            text = "☾  TSUKI WRAPPED"
+            text = "☾  MOONLOG"
             textSize = 13f
             letterSpacing = 0.12f
             typeface = Typeface.DEFAULT_BOLD
@@ -387,7 +387,7 @@ class WrappedActivity : AppCompatActivity() {
                 detail("${number(s.pages)} pages viewed")
                 detail("${formatDuration(s.durationMs)} spent reading")
                 detail("${number(s.sessions)} reading sessions")
-                if (s.chapters == 0) detail("Your chapter count will bloom as Wrapped records completed chapters.")
+                if (s.chapters == 0) detail("Your chapter count will bloom as Moonlog records completed chapters.")
             }
             2 -> {
                 line("WORLDS YOU VISITED", 14f, true, 0xFFE8D9FF.toInt())
@@ -423,7 +423,7 @@ class WrappedActivity : AppCompatActivity() {
                 line("Your year, in moonlight", 24f, true)
                 detail("Each moon marks a day. Brighter moons mean more completed chapters.")
                 s.months.take(6).forEach { (month, days) -> detail("$month  ${days.joinToString(" ")}") }
-                if (s.months.size > 6) detail("The full moon calendar is waiting in your detailed Wrapped dashboard.")
+                if (s.months.size > 6) detail("The full moon calendar is waiting in your detailed Moonlog dashboard.")
             }
             else -> {
                 line("UNTIL THE NEXT CHAPTER", 14f, true, 0xFFE8D9FF.toInt())
@@ -444,7 +444,7 @@ class WrappedActivity : AppCompatActivity() {
         val canvas = Canvas(bitmap)
         canvas.drawColor(0xFF171526.toInt())
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 46f; typeface = Typeface.DEFAULT_BOLD }
-        canvas.drawText("TSUKI WRAPPED", 84f, 170f, paint)
+        canvas.drawText("MOONLOG", 84f, 170f, paint)
         paint.textSize = 112f
         canvas.drawText(s.year.toString(), 84f, 330f, paint)
         paint.textSize = 58f
@@ -458,7 +458,7 @@ class WrappedActivity : AppCompatActivity() {
         canvas.drawText(s.personality, 84f, 1120f, paint)
         paint.textSize = 34f
         canvas.drawText("Made locally with Tsuki", 84f, 1780f, paint)
-        val file = File(cacheDir, "wrapped-${s.year}.png")
+        val file = File(cacheDir, "moonlog-${s.year}.png")
         FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
         val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
@@ -466,7 +466,7 @@ class WrappedActivity : AppCompatActivity() {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }, getString(R.string.wrapped_share)))
+        }, getString(R.string.moonlog_share)))
     }
 
     private fun addSection(value: String) = addText(value, 19f, true)
@@ -501,7 +501,7 @@ class WrappedActivity : AppCompatActivity() {
     private fun signed(value: Int) = if (value >= 0) "+${number(value)}" else number(value)
     private fun signedDuration(value: Long) = if (value == 0L) "0m" else (if (value > 0) "+" else "-") + formatDuration(kotlin.math.abs(value))
 
-    private companion object { const val MIN_WRAPPED_YEAR = 2026 }
+    private companion object { const val MIN_MOONLOG_YEAR = 2026 }
 
     private data class Summary(
         val year: Int, val chapters: Int, val pages: Int, val durationMs: Long, val sessions: Int,
@@ -517,7 +517,7 @@ class WrappedActivity : AppCompatActivity() {
     ) {
         companion object {
             fun build(year: Int, events: List<ReadingEventEntity>, sessions: List<ReadingSessionEntity>, previous: List<ReadingEventEntity>, previousSessions: List<ReadingSessionEntity>, legacyProgress: List<LegacyProgressEntity>): Summary {
-                val (yearStart, yearEnd) = WrappedAnalytics.calendarYearBounds(year)
+                val (yearStart, yearEnd) = MoonlogAnalytics.calendarYearBounds(year)
                 val series = sessions.groupingBy { it.seriesTitle }.eachCount().entries.sortedByDescending { it.value }
                 val genres = events.flatMap { it.genreTags.split(31.toChar()).map { it.trim() }.filter { it.isNotBlank() } }
                     .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }
@@ -570,7 +570,7 @@ class WrappedActivity : AppCompatActivity() {
                 }
                 return Summary(
                     year, events.size, sessions.sumOf { it.pagesRead },
-                    sessions.sumOf { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) }, sessions.size,
+                    sessions.sumOf { MoonlogAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) }, sessions.size,
                     events.count { it.contentType == "MANGA" }, events.count { it.contentType == "NOVEL" },
                     events.count { it.contentType == "UNKNOWN" }, (events.map { it.mangaId } + sessions.map { it.mangaId }).distinct().size,
                     (events.map { it.sourceTitle } + sessions.map { it.sourceTitle }).distinct().size,
@@ -579,9 +579,9 @@ class WrappedActivity : AppCompatActivity() {
                     if (monthCounts.isEmpty()) "Not yet set" else monthNames[busiestMonthIndex], personality,
                     genres.take(5).map { it.key to it.value }, finishedSeries, abandonedSeries,
                     previousSessions.sumOf { it.pagesRead },
-                    previousSessions.sumOf { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, WrappedAnalytics.calendarYearBounds(year - 1).first, yearStart) },
+                    previousSessions.sumOf { MoonlogAnalytics.durationWithinYear(it.startedAt, it.endedAt, MoonlogAnalytics.calendarYearBounds(year - 1).first, yearStart) },
                     sessions.count { it.legacyKey != null },
-                    sessions.maxOfOrNull { WrappedAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) } ?: 0L,
+                    sessions.maxOfOrNull { MoonlogAnalytics.durationWithinYear(it.startedAt, it.endedAt, yearStart, yearEnd) } ?: 0L,
                     events.firstOrNull()?.seriesTitle.orEmpty(), events.lastOrNull()?.seriesTitle.orEmpty(), monthGrid, previous.size,
                     legacyProgress.sumOf { it.estimatedChapters }, legacyProgress.size,
                 )
