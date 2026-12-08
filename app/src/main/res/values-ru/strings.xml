@@ -1196,7 +1196,7 @@
     <string name="ext_test_running">Выполняется…</string>
     <string name="ext_test_error_prefix">ОШИБКА: %s</string>
     <string name="webview_settings">Браузер WebView</string>
-    <string name="webview_settings_summary">Ad blocker, privacy &amp; reader integration</string>
+    <string name="webview_settings_summary">Блокировка рекламы, конфиденциальность и интеграция с читалкой</string>
     <string name="webview_category_general">Общие</string>
     <string name="webview_category_adblock">Блокировщик рекламы</string>
     <string name="webview_category_privacy">Приватность и безопасность</string>
