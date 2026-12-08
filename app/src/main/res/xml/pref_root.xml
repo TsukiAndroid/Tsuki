@@ -2,85 +2,87 @@
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.AppearanceSettingsFragment"
-        android:icon="@drawable/ic_appearance"
-        android:key="appearance"
-        android:title="@string/appearance" />
+    <PreferenceCategory android:title="@string/settings_personalization">
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.AppearanceSettingsFragment"
+            android:icon="@drawable/ic_appearance"
+            android:key="appearance"
+            android:title="@string/appearance" />
+    </PreferenceCategory>
 
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.sources.SourcesSettingsFragment"
-        android:icon="@drawable/ic_manga_source"
-        android:key="remote_sources"
-        android:title="@string/remote_sources" />
+    <PreferenceCategory android:title="@string/settings_reading">
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.ReaderSettingsFragment"
+            android:icon="@drawable/ic_book_page"
+            android:key="reader"
+            android:title="@string/reader_settings" />
+    </PreferenceCategory>
 
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.ReaderSettingsFragment"
-        android:icon="@drawable/ic_book_page"
-        android:key="reader"
-        android:title="@string/reader_settings" />
+    <PreferenceCategory android:title="@string/settings_sources">
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.SourcesSettingsFragment"
+            android:icon="@drawable/ic_manga_source"
+            android:key="remote_sources"
+            android:title="@string/remote_sources" />
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.ExtensionsSettingsFragment"
+            android:icon="@drawable/ic_browser_source"
+            android:key="extensions"
+            android:title="@string/ext_extensions"
+            android:summary="@string/ext_extensions_settings_summary" />
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.WebViewSettingsFragment"
+            android:icon="@drawable/ic_web"
+            android:key="webview_settings"
+            android:title="@string/webview_settings"
+            android:summary="@string/webview_settings_summary" />
+    </PreferenceCategory>
 
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.StorageAndNetworkSettingsFragment"
-        android:icon="@drawable/ic_usage"
-        android:key="network"
-        android:title="@string/storage_and_network" />
+    <PreferenceCategory android:title="@string/settings_data">
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.DownloadsSettingsFragment"
+            android:icon="@drawable/ic_download"
+            android:key="downloads"
+            android:title="@string/downloads" />
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.StorageAndNetworkSettingsFragment"
+            android:icon="@drawable/ic_usage"
+            android:key="network"
+            android:title="@string/storage_and_network" />
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.BackupsSettingsFragment"
+            android:icon="@drawable/ic_backup_restore"
+            android:key="userdata"
+            android:title="@string/backup_restore" />
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.TrackerSettingsFragment"
+            android:icon="@drawable/ic_feed"
+            android:key="tracker"
+            android:title="@string/check_for_new_chapters" />
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.ServicesSettingsFragment"
+            android:icon="@drawable/ic_services"
+            android:key="services"
+            android:title="@string/services" />
+    </PreferenceCategory>
 
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.DownloadsSettingsFragment"
-        android:icon="@drawable/ic_download"
-        android:key="downloads"
-        android:title="@string/downloads" />
-
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.tracker.TrackerSettingsFragment"
-        android:icon="@drawable/ic_feed"
-        android:key="tracker"
-        android:title="@string/check_for_new_chapters" />
-
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.ServicesSettingsFragment"
-        android:icon="@drawable/ic_services"
-        android:key="services"
-        android:title="@string/services" />
-
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.userdata.BackupsSettingsFragment"
-        android:icon="@drawable/ic_backup_restore"
-        android:key="userdata"
-        android:title="@string/backup_restore" />
-
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.PerformanceSettingsFragment"
-        android:icon="@drawable/ic_timelapse"
-        android:key="performance"
-        android:title="@string/perf_performance"
-        android:summary="@string/perf_performance_summary" />
-
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.extensions.ExtensionsSettingsFragment"
-        android:icon="@drawable/ic_browser_source"
-        android:key="extensions"
-        android:title="@string/ext_extensions"
-        android:summary="@string/ext_extensions_settings_summary" />
-
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.webview.WebViewSettingsFragment"
-        android:icon="@drawable/ic_web"
-        android:key="webview_settings"
-        android:title="@string/webview_settings"
-        android:summary="@string/webview_settings_summary" />
-
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.privacy.PrivacySettingsFragment"
-        android:icon="@drawable/ic_data_privacy"
-        android:key="privacy"
-        android:title="@string/privacy" />
-
-    <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.about.AboutSettingsFragment"
-        android:icon="@drawable/ic_info_outline"
-        android:key="about"
-        android:title="@string/about" />
+    <PreferenceCategory android:title="@string/settings_app">
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.PerformanceSettingsFragment"
+            android:icon="@drawable/ic_timelapse"
+            android:key="performance"
+            android:title="@string/perf_performance"
+            android:summary="@string/perf_performance_summary" />
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.privacy.PrivacySettingsFragment"
+            android:icon="@drawable/ic_data_privacy"
+            android:key="privacy"
+            android:title="@string/privacy" />
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.about.AboutSettingsFragment"
+            android:icon="@drawable/ic_info_outline"
+            android:key="about"
+            android:title="@string/about" />
+    </PreferenceCategory>
 
 </PreferenceScreen>

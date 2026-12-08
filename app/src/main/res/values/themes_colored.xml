@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+        <!-- Moonlight: the new default Tsuki palette. Other existing palettes remain selectable. -->
+        <style name="ThemeOverlay.Tsuki.Moonlight" parent="ThemeOverlay.Tsuki.Totoro">
+                <item name="colorPrimary">@color/moonlight_primary</item>
+                <item name="colorOnPrimary">@color/moonlight_onPrimary</item>
+                <item name="colorPrimaryContainer">@color/moonlight_primaryContainer</item>
+                <item name="colorOnPrimaryContainer">@color/moonlight_onPrimaryContainer</item>
+                <item name="colorSecondary">@color/moonlight_secondary</item>
+                <item name="colorOnSecondary">@color/moonlight_onSecondary</item>
+                <item name="colorSecondaryContainer">@color/moonlight_secondaryContainer</item>
+                <item name="colorOnSecondaryContainer">@color/moonlight_onSecondaryContainer</item>
+                <item name="colorTertiary">@color/moonlight_tertiary</item>
+                <item name="colorOnTertiary">@color/moonlight_onTertiary</item>
+                <item name="android:colorBackground">@color/moonlight_background</item>
+                <item name="colorSurface">@color/moonlight_surface</item>
+                <item name="colorOnSurface">@color/moonlight_onSurface</item>
+                <item name="colorSurfaceVariant">@color/moonlight_surfaceVariant</item>
+                <item name="colorOnSurfaceVariant">@color/moonlight_onSurfaceVariant</item>
+                <item name="colorOutline">@color/moonlight_outline</item>
+                <item name="colorOutlineVariant">@color/moonlight_outlineVariant</item>
+                <item name="colorSurfaceContainerLowest">@color/moonlight_surfaceContainerLowest</item>
+                <item name="colorSurfaceContainerLow">@color/moonlight_surfaceContainerLow</item>
+                <item name="colorSurfaceContainer">@color/moonlight_surfaceContainer</item>
+                <item name="colorSurfaceContainerHigh">@color/moonlight_surfaceContainerHigh</item>
+                <item name="colorSurfaceContainerHighest">@color/moonlight_surfaceContainerHighest</item>
+        </style>
         <!-- Totoro -->
         <style name="ThemeOverlay.Tsuki.Totoro">
                 <item name="colorPrimary">@color/totoro_primary</item>

@@ -13,6 +13,7 @@ enum class ColorScheme(
         @StringRes val titleResId: Int,
 ) {
 
+        MOONLIGHT(R.style.ThemeOverlay_Tsuki_Moonlight, R.string.theme_name_moonlight),
         DEFAULT(R.style.ThemeOverlay_Tsuki_Totoro, R.string.theme_name_totoro),
         MONET(R.style.ThemeOverlay_Tsuki_Monet, R.string.theme_name_dynamic),
         EXPRESSIVE(R.style.ThemeOverlay_Tsuki_Expressive, R.string.theme_name_expressive),
@@ -32,11 +33,7 @@ enum class ColorScheme(
         companion object {
 
                 val default: ColorScheme
-                        get() = if (DynamicColors.isDynamicColorAvailable()) {
-                                MONET
-                        } else {
-                                DEFAULT
-                        }
+                        get() = MOONLIGHT
 
                 fun getAvailableList(): List<ColorScheme> {
                         val list = ColorScheme.entries.toMutableList()

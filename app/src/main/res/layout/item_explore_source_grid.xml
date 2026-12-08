@@ -5,17 +5,17 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:background="@drawable/list_selector"
+	android:background="@drawable/explore_source_card_selector"
 	android:clipChildren="false"
 	android:gravity="center_horizontal"
 	android:orientation="vertical"
-	android:padding="@dimen/list_spacing"
+	android:padding="12dp"
 	tools:layout_width="120dp">
 
 	<io.github.landwarderer.futon.core.ui.image.FaviconView
 		android:id="@+id/imageView_icon"
-		android:layout_width="72dp"
-		android:layout_height="72dp"
+		android:layout_width="64dp"
+		android:layout_height="64dp"
 		android:background="?colorControlHighlight"
 		android:labelFor="@id/textView_title"
 		android:padding="1dp"
