@@ -88,10 +88,10 @@ abstract class MoonlogDao {
     abstract suspend fun deleteLegacyProgressForNonFavorites()
 
     @Query("SELECT EXISTS(SELECT 1 FROM wrapped_meta WHERE `key` = 'welcome_pending' AND value = '1')")
-    abstract suspend fun isWrappedWelcomePending(): Boolean
+    abstract suspend fun isMoonlogWelcomePending(): Boolean
 
     @Query("DELETE FROM wrapped_meta WHERE `key` = 'welcome_pending'")
-    abstract suspend fun markWrappedWelcomeShown()
+    abstract suspend fun markMoonlogWelcomeShown()
 
     @Query("SELECT COUNT(*) FROM wrapped_reading_events")
     abstract fun observeEventCount(): Flow<Int>
