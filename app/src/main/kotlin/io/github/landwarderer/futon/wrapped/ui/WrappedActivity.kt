@@ -147,11 +147,11 @@ class MoonlogActivity : AppCompatActivity() {
                 val previous = if (selectedYear > MIN_MOONLOG_YEAR) database.getMoonlogDao().getEventsForYear(previousStart, start) else emptyList()
                 val previousSessions = if (selectedYear > MIN_MOONLOG_YEAR) database.getMoonlogDao().getSessionsForYear(previousStart, start) else emptyList()
                 val legacyProgress = database.getMoonlogDao().getLegacyProgress()
-                val topIds = (events.map { it.mangaId } + sessions.map { it.mangaId }).distinct()
-                    .sortedByDescending { id ->
-                        val count = events.count { it.mangaId == id }
-                        if (count > 0) count else sessions.count { it.mangaId == id }
-                    }.take(5)
+                val eventCounts = events.groupingBy { it.mangaId }.eachCount()
+                val sessionCounts = sessions.groupingBy { it.mangaId }.eachCount()
+                val topIds = (eventCounts.keys + sessionCounts.keys).distinct()
+                    .sortedByDescending { id -> eventCounts[id] ?: sessionCounts[id] ?: 0 }
+                    .take(5)
                 val coverUrls = topIds.associateWith { database.getMoonlogDao().getCoverUrl(it) }
                 Summary.build(selectedYear, events, sessions, previous, previousSessions, legacyProgress, coverUrls)
             }
@@ -776,7 +776,8 @@ class MoonlogActivity : AppCompatActivity() {
                 val series = sessions.groupingBy { it.seriesTitle }.eachCount().entries.sortedByDescending { it.value }
                 val genres = events.flatMap { it.genreTags.split(31.toChar()).map { it.trim() }.filter { it.isNotBlank() } }
                     .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }
-                val seriesStates = events.groupBy { it.mangaId }.mapValues { (_, records) -> records.lastOrNull()?.seriesState ?: "UNKNOWN" }
+                val eventsByManga = events.groupBy { it.mangaId }
+                val seriesStates = eventsByManga.mapValues { (_, records) -> records.lastOrNull()?.seriesState ?: "UNKNOWN" }
                 val finishedSeries = seriesStates.values.count { it == "FINISHED" }
                 val abandonedSeries = seriesStates.values.count { it == "ABANDONED" }
                 val sources = sessions.groupingBy { it.sourceTitle }.eachCount().entries.sortedByDescending { it.value }
@@ -820,7 +821,7 @@ class MoonlogActivity : AppCompatActivity() {
                 val chapterCounts = events.groupingBy { it.mangaId }.eachCount()
                 val sessionsByManga = sessions.groupBy { it.mangaId }
                 val topManga = seriesIds.map { id ->
-                    val mangaEvents = events.filter { it.mangaId == id }
+                    val mangaEvents = eventsByManga[id].orEmpty()
                     val mangaSessions = sessionsByManga[id].orEmpty()
                     MoonlogTopManga(
                         id,
