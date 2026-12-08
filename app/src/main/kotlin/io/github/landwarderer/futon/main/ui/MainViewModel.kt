@@ -87,7 +87,7 @@ class MainViewModel @Inject constructor(
                         }
                 }
                 launchJob(Dispatchers.IO) {
-                        if (database.getWrappedDao().isWrappedWelcomePending()) {
+                        if (database.getMoonlogDao().isWrappedWelcomePending()) {
                                 onShowWrappedWelcome.call(Unit)
                         } else if (appUpdateRepository.shouldShowWhatsNew()) {
                                 onShowWhatsNew.call(Unit)
@@ -113,7 +113,7 @@ class MainViewModel @Inject constructor(
 
         fun markWrappedWelcomeSeen() {
                 launchJob(Dispatchers.IO) {
-                        database.getWrappedDao().markWrappedWelcomeShown()
+                        database.getMoonlogDao().markWrappedWelcomeShown()
                         appUpdateRepository.markWhatsNewSeen()
                 }
         }
