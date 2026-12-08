@@ -4,7 +4,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * Adds local, durable source data for Tsuki Wrapped.
+ * Adds local, durable source data for Moonlog.
  * No foreign keys are used so reading-history cleanup cannot cascade into
  * yearly recap records.
  */
