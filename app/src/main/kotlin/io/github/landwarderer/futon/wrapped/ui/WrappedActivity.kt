@@ -26,6 +26,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import coil3.ImageLoader
+import coil3.decode.BitmapFactoryDecoder
+import coil3.network.ConnectivityChecker
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.svg.SvgDecoder
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.google.android.material.appbar.MaterialToolbar
@@ -57,6 +61,22 @@ class MoonlogActivity : AppCompatActivity() {
 
     @Inject lateinit var database: MangaDatabase
     @Inject lateinit var imageLoader: ImageLoader
+    private val cachedCoverLoader: ImageLoader by lazy(LazyThreadSafetyMode.NONE) {
+        val offlineChecker = object : ConnectivityChecker {
+            override val value: Boolean = false
+            override fun isOnline(): Boolean = false
+        }
+        ImageLoader.Builder(this)
+            .memoryCache(imageLoader.memoryCache)
+            .diskCache(imageLoader.diskCache)
+            .serviceLoaderEnabled(false)
+            .components {
+                add(OkHttpNetworkFetcherFactory(connectivityChecker = { offlineChecker }))
+                add(BitmapFactoryDecoder.Factory())
+                add(SvgDecoder.Factory())
+            }
+            .build()
+    }
     @Inject lateinit var imageLoader: ImageLoader
 
     private var selectedYear = max(MIN_MOONLOG_YEAR, Calendar.getInstance().get(Calendar.YEAR))
@@ -193,7 +213,7 @@ class MoonlogActivity : AppCompatActivity() {
         addSection("Your top genres")
         if (s.topGenres.isEmpty()) addText("Genre details will appear as you complete chapters from sources that provide tags.", 13f)
         s.topGenres.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
-        addSection("Your top series")
+        addSection("Your top manga")
         if (s.topManga.isEmpty()) addText("Your Moonlog is just getting started. Finish a few chapters and your favorites will appear here.", 14f)
         s.topManga.forEachIndexed { index, manga -> addText("${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.chapters)} chapters", 15f) }
         addSection("Most revisited series")
@@ -224,7 +244,7 @@ class MoonlogActivity : AppCompatActivity() {
             addText("${signedDuration(s.durationMs - s.previousYearDurationMs)} reading time compared with last year", 14f)
         } else {
             addSection("Tsuki's first year")
-            addText("Your first Tsuki Moonlog starts in 2026. Year-over-year comparisons will appear once another calendar year of reading is available.", 13f)
+            addText("Moonlog begins in 2026. Year-over-year comparisons will appear once another calendar year of reading is available.", 13f)
         }
         addText("Pages and reading time are attributed to the year a reader session starts. Session duration is clipped at the calendar-year boundary.", 12f)
         if (s.importedSessionCount > 0) {
@@ -645,7 +665,7 @@ class MoonlogActivity : AppCompatActivity() {
             .networkCachePolicy(CachePolicy.DISABLED)
             .target(view)
             .build()
-        imageLoader.enqueue(request)
+        cachedCoverLoader.enqueue(request)
     }
 
     private fun shareCard(s: Summary) {
