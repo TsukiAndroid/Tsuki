@@ -7,7 +7,7 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-abstract class WrappedDao {
+abstract class MoonlogDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertCompletedChapter(event: ReadingEventEntity): Long
@@ -71,6 +71,9 @@ abstract class WrappedDao {
           AND CAST(ROUND(MAX(0.0, MIN(1.0, history.percent)) * MAX(history.chapters, 0)) AS INTEGER) > 0
     """)
     abstract suspend fun importLegacyHistoryProgress()
+
+    @Query("SELECT cover_url FROM manga WHERE manga_id = :mangaId LIMIT 1")
+    abstract suspend fun getCoverUrl(mangaId: Long): String?
 
     @Query("SELECT * FROM wrapped_legacy_progress WHERE estimated_chapters > 0")
     abstract suspend fun getLegacyProgress(): List<LegacyProgressEntity>
