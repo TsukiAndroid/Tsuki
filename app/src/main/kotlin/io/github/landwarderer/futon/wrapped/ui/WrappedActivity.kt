@@ -390,10 +390,10 @@ class MoonlogActivity : AppCompatActivity() {
         storyPager = pager
         pager.clipToPadding = true
         pager.clipChildren = true
-        pager.getChildAt(0)?.let { recycler ->
-            recycler.clipToPadding = true
-            recycler.clipChildren = true
-            (recycler as? RecyclerView)?.overScrollMode = View.OVER_SCROLL_NEVER
+        (pager.getChildAt(0) as? RecyclerView)?.apply {
+            clipToPadding = true
+            clipChildren = true
+            overScrollMode = View.OVER_SCROLL_NEVER
         }
         root.clipChildren = true
         root.clipToPadding = true
@@ -863,7 +863,7 @@ class MoonlogActivity : AppCompatActivity() {
                     else -> MoonlogPersonality(
                         "The Steady Reader",
                         "Your saved History shows a reading journey built across several stories, one chapter at a time.",
-                        "About ${number(estimatedChapters)} chapters estimated across ${legacyProgress.size} series.",
+                        "About ${NumberFormat.getIntegerInstance().format(estimatedChapters)} chapters estimated across ${legacyProgress.size} series.",
                     )
                 }
                 val personalityIsEstimated = events.isEmpty() && sessions.isEmpty() && legacyProgress.isNotEmpty()
