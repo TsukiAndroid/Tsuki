@@ -685,8 +685,20 @@ class MoonlogActivity : AppCompatActivity() {
         canvas.drawText("Your reading personality", 84f, 1030f, paint)
         paint.textSize = 60f
         canvas.drawText(s.personality.name, 84f, 1120f, paint)
-        paint.textSize = 32f
-        canvas.drawText(s.personality.stat.take(48), 84f, 1210f, paint)
+        paint.textSize = 30f
+        var statLine = ""
+        var statY = 1210f
+        s.personality.stat.split(" ").forEach { word ->
+            val candidate = if (statLine.isEmpty()) word else "$statLine $word"
+            if (paint.measureText(candidate) > 900f && statLine.isNotEmpty()) {
+                canvas.drawText(statLine, 84f, statY, paint)
+                statY += 42f
+                statLine = word
+            } else {
+                statLine = candidate
+            }
+        }
+        if (statLine.isNotEmpty()) canvas.drawText(statLine, 84f, statY, paint)
         paint.textSize = 34f
         canvas.drawText("Made locally with Tsuki · Moonlog", 84f, 1780f, paint)
         val file = File(cacheDir, "moonlog-${s.year}.png")
