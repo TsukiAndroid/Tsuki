@@ -277,7 +277,12 @@ class WrappedActivity : AppCompatActivity() {
             offscreenPageLimit = 2
             adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
-                    object : RecyclerView.ViewHolder(FrameLayout(parent.context)) {}
+                    object : RecyclerView.ViewHolder(FrameLayout(parent.context).apply {
+                        layoutParams = RecyclerView.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                    }) {}
                 override fun getItemCount(): Int = pageCount
                 override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
                     val frame = holder.itemView as FrameLayout
