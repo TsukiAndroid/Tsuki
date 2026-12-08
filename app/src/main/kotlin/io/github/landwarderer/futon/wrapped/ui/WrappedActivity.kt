@@ -3,9 +3,6 @@ package io.github.landwarderer.futon.moonlog.ui
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -15,13 +12,10 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewConfiguration
-import android.view.MotionEvent
-import android.view.ViewConfiguration
 import android.view.View
 import android.view.ViewGroup
 import android.graphics.drawable.GradientDrawable
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
@@ -31,9 +25,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
-import coil3.ImageLoader
-import coil3.request.CachePolicy
-import coil3.request.ImageRequest
 import coil3.ImageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -49,8 +40,6 @@ import io.github.landwarderer.futon.moonlog.data.LegacyProgressEntity
 import io.github.landwarderer.futon.moonlog.data.MoonlogAnalytics
 import io.github.landwarderer.futon.moonlog.data.MoonlogPersonality
 import io.github.landwarderer.futon.moonlog.data.MoonlogPersonalityPicker
-import io.github.landwarderer.futon.moonlog.data.MoonlogPersonality
-import io.github.landwarderer.futon.moonlog.data.MoonlogPersonalityPicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,7 +50,6 @@ import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.max
-import kotlin.math.abs
 import kotlin.math.abs
 
 @AndroidEntryPoint
@@ -172,7 +160,7 @@ class MoonlogActivity : AppCompatActivity() {
 
     private fun render(s: Summary) {
         content.removeAllViews()
-        addText("YOUR YEAR IN READING", 13f, true)
+        addText("MOONLOG · YOUR YEAR IN READING", 13f, true)
         addText("${s.year}", 42f, true)
         addText("A year written one chapter at a time.", 16f)
         if (s.chapters == 0) addText("No completed chapters have been recorded for this year yet.", 14f)
@@ -206,15 +194,19 @@ class MoonlogActivity : AppCompatActivity() {
         if (s.topGenres.isEmpty()) addText("Genre details will appear as you complete chapters from sources that provide tags.", 13f)
         s.topGenres.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
         addSection("Your top series")
-        if (s.topSeries.isEmpty()) addText("Your story starts here. Finish a chapter to begin your Moonlog.", 14f)
-        s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions", 15f) }
+        if (s.topManga.isEmpty()) addText("Your Moonlog is just getting started. Finish a few chapters and your favorites will appear here.", 14f)
+        s.topManga.forEachIndexed { index, manga -> addText("${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.chapters)} chapters", 15f) }
+        addSection("Most revisited series")
+        s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions", 14f) }
         addSection("Where you read")
         s.topSources.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} sessions", 14f) }
         addSection("Your rhythm")
         addText("Longest streak: ${s.longestStreak} days", 15f)
         addText("Busiest weekday: ${s.busiestDay}", 15f)
         addText("Peak month: ${s.busiestMonth}", 15f)
-        addText("Reading personality: ${s.personality}", 18f, true)
+        addText("Reading personality: ${s.personality.name}", 18f, true)
+        addText(s.personality.description, 14f)
+        addText(s.personality.stat, 13f)
         addText("Biggest reader session: ${formatDuration(s.biggestBingeMs)}", 14f)
         addText("First completed: ${safeTitle(s.firstSeries)}", 14f)
         addText("Last completed: ${safeTitle(s.lastSeries)}", 14f)
@@ -241,7 +233,7 @@ class MoonlogActivity : AppCompatActivity() {
             addText("Chapter-level tracking begins when Moonlog is enabled. Earlier Stats sessions are imported when available.", 12f)
         }
         val story = MaterialButton(this).apply {
-            text = "Experience your Moonlog  ✦"
+            text = "Experience your Moonlog  ☾"
             cornerRadius = dp(18)
             setOnClickListener { showStory(s) }
         }
@@ -672,9 +664,11 @@ class MoonlogActivity : AppCompatActivity() {
         canvas.drawText("${s.seriesCount} series explored", 84f, 820f, paint)
         canvas.drawText("Your reading personality", 84f, 1030f, paint)
         paint.textSize = 60f
-        canvas.drawText(s.personality, 84f, 1120f, paint)
+        canvas.drawText(s.personality.name, 84f, 1120f, paint)
+        paint.textSize = 32f
+        canvas.drawText(s.personality.stat.take(48), 84f, 1210f, paint)
         paint.textSize = 34f
-        canvas.drawText("Made locally with Tsuki", 84f, 1780f, paint)
+        canvas.drawText("Made locally with Tsuki · Moonlog", 84f, 1780f, paint)
         val file = File(cacheDir, "moonlog-${s.year}.png")
         FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
