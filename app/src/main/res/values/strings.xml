@@ -1302,11 +1302,10 @@
 
     <!-- ── Intelligent WebView ──────────────────────────────────────────────── -->
     <string name="webview_settings">WebView Browser</string>
-    <string name="webview_settings_summary">AI parsing, ad blocker, privacy &amp; reader integration</string>
+    <string name="webview_settings_summary">Ad blocker, privacy &amp; reader integration</string>
 
     <!-- Categories -->
     <string name="webview_category_general">General</string>
-    <string name="webview_category_ai_learning">AI Parser Learning</string>
     <string name="webview_category_adblock">Ad Blocker</string>
     <string name="webview_category_privacy">Privacy &amp; Security</string>
     <string name="webview_category_reader">Reader Integration</string>
@@ -1335,16 +1334,12 @@
     <string name="webview_learning_msg_2">🌙 Learning… Read a chapter</string>
     <string name="webview_learning_msg_ready">🌙 Almost done… Open one more chapter</string>
     <string name="webview_learning_generating">🌙 Generating parser…</string>
-    <string name="webview_parser_ready">🌙 Parser ready! Tap to create source</string>
     <string name="webview_checklist_list">List</string>
     <string name="webview_checklist_detail">Detail</string>
     <string name="webview_checklist_chapter">Chapter</string>
 
     <!-- Parser creation sheet -->
     <string name="webview_parser_sheet_title">Create Source from Learned Parser</string>
-    <string name="webview_parser_add_source">Add as Source</string>
-    <string name="webview_parser_edit_first">Edit Before Saving</string>
-    <string name="webview_parser_dismiss">Dismiss</string>
     <string name="webview_source_added">Source added successfully</string>
     <string name="webview_source_add_failed">Failed to add source</string>
 
