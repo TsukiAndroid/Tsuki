@@ -26,6 +26,16 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
                 addPreferencesFromResource(R.xml.pref_root)
                 addPreferencesFromResource(R.xml.pref_root_debug)
+                preferenceScreen.addPreference(
+                        Preference(requireContext()).apply {
+                                key = "settings_intro"
+                                order = Int.MIN_VALUE
+                                isSelectable = false
+                                layoutResource = R.layout.item_settings_intro
+                                title = getString(R.string.settings_intro_title)
+                                summary = getString(R.string.settings_intro_summary)
+                        },
+                )
                 bindPreferenceSummary("appearance", R.string.theme, R.string.list_mode, R.string.language)
                 bindPreferenceSummary("reader", R.string.read_mode, R.string.scale_mode, R.string.switch_pages)
                 bindPreferenceSummary("network", R.string.storage_usage, R.string.proxy, R.string.prefetch_content)
