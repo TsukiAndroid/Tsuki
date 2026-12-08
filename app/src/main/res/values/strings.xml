@@ -9,6 +9,13 @@
     <string name="keep_moonlog">Keep Moonlog data</string>
     <string name="delete_moonlog_too">Delete matching Moonlog data</string>
     <string name="local_storage">Local storage</string>
+    <string name="explore_quick_access">Quick access</string>
+    <string name="explore_quick_access_summary">Pick up where you left off</string>
+    <string name="settings_personalization">Personalization</string>
+    <string name="settings_reading">Reading</string>
+    <string name="settings_sources">Sources &amp; extensions</string>
+    <string name="settings_data">Data &amp; sync</string>
+    <string name="settings_app">App</string>
     <string name="favourites">Favorites</string>
     <string name="history">History</string>
     <string name="error_occurred">An error occurred</string>
