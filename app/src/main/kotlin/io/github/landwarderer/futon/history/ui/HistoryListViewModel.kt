@@ -147,7 +147,7 @@ class HistoryListViewModel @Inject constructor(
                                 R.string.removed_from_history
                         }
                         if (clearWrappedData) {
-                                val dao = database.getWrappedDao()
+                                val dao = database.getMoonlogDao()
                                 if (minDate == null) {
                                         dao.clearEvents()
                                         dao.clearSessions()
@@ -167,9 +167,9 @@ class HistoryListViewModel @Inject constructor(
                 launchJob(Dispatchers.IO) {
                         repository.deleteNotFavorite()
                         if (clearWrappedData) {
-                                database.getWrappedDao().deleteEventsForNonFavorites()
-                                database.getWrappedDao().deleteSessionsForNonFavorites()
-                                database.getWrappedDao().deleteLegacyProgressForNonFavorites()
+                                database.getMoonlogDao().deleteEventsForNonFavorites()
+                                database.getMoonlogDao().deleteSessionsForNonFavorites()
+                                database.getMoonlogDao().deleteLegacyProgressForNonFavorites()
                         }
                         onActionDone.call(ReversibleAction(R.string.removed_from_history, null))
                 }
