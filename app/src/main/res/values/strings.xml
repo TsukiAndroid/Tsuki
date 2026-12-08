@@ -9,6 +9,7 @@
     <string name="keep_moonlog">Keep Moonlog data</string>
     <string name="delete_moonlog_too">Delete matching Moonlog data</string>
     <string name="local_storage">Local storage</string>
+    <string name="explore_for_you">For you</string>
     <string name="explore_quick_access">Quick access</string>
     <string name="explore_quick_access_summary">Pick up where you left off</string>
     <string name="settings_personalization">Personalization</string>
