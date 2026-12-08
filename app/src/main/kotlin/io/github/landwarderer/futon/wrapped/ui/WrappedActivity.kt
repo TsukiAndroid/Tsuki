@@ -147,10 +147,10 @@ class MoonlogActivity : AppCompatActivity() {
                 val previous = if (selectedYear > MIN_MOONLOG_YEAR) database.getMoonlogDao().getEventsForYear(previousStart, start) else emptyList()
                 val previousSessions = if (selectedYear > MIN_MOONLOG_YEAR) database.getMoonlogDao().getSessionsForYear(previousStart, start) else emptyList()
                 val legacyProgress = database.getMoonlogDao().getLegacyProgress()
-                val eventCounts = events.groupingBy { it.mangaId }.eachCount()
-                val sessionCounts = sessions.groupingBy { it.mangaId }.eachCount()
-                val topIds = (eventCounts.keys + sessionCounts.keys).distinct()
-                    .sortedByDescending { id -> eventCounts[id] ?: sessionCounts[id] ?: 0 }
+                val mangaEventCounts = events.filter { it.contentType == "MANGA" }.groupingBy { it.mangaId }.eachCount()
+                val mangaSessionCounts = sessions.filter { it.contentType == "MANGA" }.groupingBy { it.mangaId }.eachCount()
+                val topIds = (mangaEventCounts.keys + mangaSessionCounts.keys).distinct()
+                    .sortedByDescending { id -> mangaEventCounts[id] ?: mangaSessionCounts[id] ?: 0 }
                     .take(5)
                 val coverUrls = mutableMapOf<Long, String?>()
                 for (mangaId in topIds) coverUrls[mangaId] = database.getMoonlogDao().getCoverUrl(mangaId)
@@ -197,8 +197,8 @@ class MoonlogActivity : AppCompatActivity() {
         if (s.topGenres.isEmpty()) addText("Genre details will appear as you complete chapters from sources that provide tags.", 13f)
         s.topGenres.forEachIndexed { index, pair -> addText("${index + 1}. ${pair.first}  ·  ${pair.second} chapters", 14f) }
         addSection("Your top manga")
-        if (s.topManga.isEmpty()) addText("Your Moonlog is just getting started. Finish a few chapters and your favorites will appear here.", 14f)
-        s.topManga.forEachIndexed { index, manga -> addText(if (s.hasTimestampHistory) "${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.chapters)} chapters" else "${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.sessions)} sessions", 15f) }
+        if (s.topManga.isEmpty()) addText(if (!s.hasEnoughHistory) "Your Moonlog is just getting started. Finish a few chapters and your favorites will appear here." else "Your sources have not identified any manga entries for this year yet.", 14f)
+        s.topManga.forEachIndexed { index, manga -> addText(if (manga.chapters > 0) "${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.chapters)} chapters" else "${index + 1}. ${safeTitle(manga.title)}  ·  ${number(manga.sessions)} sessions", 15f) }
         addSection("Most revisited series")
         s.topSeries.forEachIndexed { index, pair -> addText("${index + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions", 14f) }
         addSection("Where you read")
@@ -528,7 +528,7 @@ class MoonlogActivity : AppCompatActivity() {
                 line("YOUR TOP MANGA", 14f, true, 0xFFE8D9FF.toInt())
                 if (s.topManga.isEmpty()) {
                     line("Your Moonlog is just getting started.", 25f, true)
-                    detail("Finish a few chapters and your most-read manga will appear here.")
+                    detail(if (!s.hasEnoughHistory) "Finish a few chapters and your most-read manga will appear here." else "Your sources have not identified any manga entries for this year yet.")
                 } else {
                     val staggeredRows = ArrayList<View>()
                     s.topManga.forEachIndexed { rowIndex, manga ->
@@ -565,7 +565,7 @@ class MoonlogActivity : AppCompatActivity() {
                             maxLines = 2
                         })
                         info.addView(TextView(this).apply {
-                            text = if (s.hasTimestampHistory) "${number(manga.chapters)} chapters" else "${number(manga.sessions)} sessions · ${formatDuration(manga.durationMs)}"
+                            text = if (manga.chapters > 0) "${number(manga.chapters)} chapters" else "${number(manga.sessions)} sessions · ${formatDuration(manga.durationMs)}"
                             textSize = 12f
                             setTextColor(0xFFDCD6EF.toInt())
                         })
@@ -818,21 +818,24 @@ class MoonlogActivity : AppCompatActivity() {
                     }
                     monthNames[month] to cells
                 }
-                val chapterCounts = events.groupingBy { it.mangaId }.eachCount()
-                val sessionsByManga = sessions.groupBy { it.mangaId }
-                val topManga = seriesIds.map { id ->
-                    val mangaEvents = eventsByManga[id].orEmpty()
-                    val mangaSessions = sessionsByManga[id].orEmpty()
+                val mangaEvents = events.filter { it.contentType == "MANGA" }
+                val mangaSessionsById = sessions.filter { it.contentType == "MANGA" }.groupBy { it.mangaId }
+                val mangaEventsById = mangaEvents.groupBy { it.mangaId }
+                val chapterCounts = mangaEvents.groupingBy { it.mangaId }.eachCount()
+                val mangaIds = (mangaEventsById.keys + mangaSessionsById.keys).distinct()
+                val topManga = mangaIds.map { id ->
+                    val seriesEvents = mangaEventsById[id].orEmpty()
+                    val mangaSessions = mangaSessionsById[id].orEmpty()
                     MoonlogTopManga(
                         id,
-                        mangaEvents.firstOrNull()?.seriesTitle ?: mangaSessions.firstOrNull()?.seriesTitle ?: "Unknown series",
+                        seriesEvents.firstOrNull()?.seriesTitle ?: mangaSessions.firstOrNull()?.seriesTitle ?: "Unknown series",
                         chapterCounts[id] ?: 0,
                         mangaSessions.size,
                         mangaSessions.sumOf { it.durationMs.coerceAtLeast(0L) },
                         coverUrls[id],
                     )
                 }.sortedWith(
-                    compareByDescending<MoonlogTopManga> { if (events.isNotEmpty()) it.chapters else it.sessions }
+                    compareByDescending<MoonlogTopManga> { if (mangaEvents.isNotEmpty()) it.chapters else it.sessions }
                         .thenByDescending { it.sessions }
                 ).take(5)
                 val hasEnoughHistory = events.size >= 3 || sessions.size >= 3
