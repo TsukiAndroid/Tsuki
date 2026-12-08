@@ -56,10 +56,31 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Prepare persistent debug signing key
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [[ -z "$DEBUG_KEYSTORE_BASE64" ]]; then
+            echo "::error::Missing DEBUG_KEYSTORE_BASE64 repository secret. Configure the four Tsuki debug signing secrets before running this workflow."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/tsuki-debug-signing.jks"
+          printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          echo "DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
       - name: Build ${{ matrix.flavor_name }} debug APKs and run unit tests
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+          DEBUG_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
         run: |
+          if [[ -z "$DEBUG_KEYSTORE_PASSWORD" || -z "$DEBUG_KEY_ALIAS" || -z "$DEBUG_KEY_PASSWORD" ]]; then
+            echo "::error::One or more persistent debug signing secrets are missing."
+            exit 1
+          fi
           ./gradlew --no-daemon --max-workers=2 \
             -Dorg.gradle.parallel=false \
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \

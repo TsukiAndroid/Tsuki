@@ -58,6 +58,18 @@ android {
                 }
                 resValue 'string', 'tg_backup_bot_token', localProperties.getProperty('tg_backup_bot_token', '')
         }
+        signingConfigs {
+                // CI supplies a dedicated, persistent key for debug APK updates.
+                // Local debug builds continue using Android's standard debug keystore.
+                if (System.getenv('DEBUG_KEYSTORE_PATH')) {
+                        persistentDebug {
+                                storeFile file(System.getenv('DEBUG_KEYSTORE_PATH'))
+                                storePassword System.getenv('DEBUG_KEYSTORE_PASSWORD') ?: ''
+                                keyAlias System.getenv('DEBUG_KEY_ALIAS') ?: ''
+                                keyPassword System.getenv('DEBUG_KEY_PASSWORD') ?: ''
+                        }
+                }
+        }
         if (!fdroidBuild) {
                 signingConfigs {
                         release {
@@ -99,6 +111,11 @@ android {
         }
         buildTypes {
                 debug {
+                        // Stable signing lets new CI APKs update previous CI APKs.
+                        if (System.getenv('DEBUG_KEYSTORE_PATH')) {
+                                signingConfig signingConfigs.persistentDebug
+                        }
+                        applicationIdSuffix = '.debug'
                         buildConfigField "String", "SENTRY_DSN", '""'
                 }
                 release {
