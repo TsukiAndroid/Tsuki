@@ -137,7 +137,7 @@ class HistoryListViewModel @Inject constructor(
 
         override fun onRetry() = Unit
 
-        fun clearHistory(minDate: Instant?, clearWrappedData: Boolean = false) {
+        fun clearHistory(minDate: Instant?, clearMoonlogData: Boolean = false) {
                 launchJob(Dispatchers.IO) {
                         val stringRes = if (minDate == null) {
                                 repository.clear()
@@ -146,7 +146,7 @@ class HistoryListViewModel @Inject constructor(
                                 repository.deleteAfter(minDate.toEpochMilli())
                                 R.string.removed_from_history
                         }
-                        if (clearWrappedData) {
+                        if (clearMoonlogData) {
                                 val dao = database.getMoonlogDao()
                                 if (minDate == null) {
                                         dao.clearEvents()
@@ -163,10 +163,10 @@ class HistoryListViewModel @Inject constructor(
                 }
         }
 
-        fun removeNotFavorite(clearWrappedData: Boolean = false) {
+        fun removeNotFavorite(clearMoonlogData: Boolean = false) {
                 launchJob(Dispatchers.IO) {
                         repository.deleteNotFavorite()
-                        if (clearWrappedData) {
+                        if (clearMoonlogData) {
                                 database.getMoonlogDao().deleteEventsForNonFavorites()
                                 database.getMoonlogDao().deleteSessionsForNonFavorites()
                                 database.getMoonlogDao().deleteLegacyProgressForNonFavorites()
