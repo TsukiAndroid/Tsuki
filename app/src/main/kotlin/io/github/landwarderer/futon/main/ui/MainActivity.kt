@@ -439,6 +439,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         }
 
         private fun adjustAppbar(topFragment: Fragment) {
+                viewBinding.textViewAppTitle.text = getString(
+                        if (topFragment is ExploreFragment) R.string.explore else R.string.app_name,
+                )
                 if (topFragment is FavouritesContainerFragment) {
                         viewBinding.appbar.fitsSystemWindows = true
                         fadingAppbarMediator.bind()
