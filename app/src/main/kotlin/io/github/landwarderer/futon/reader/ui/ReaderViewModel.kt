@@ -34,7 +34,7 @@ import io.github.landwarderer.futon.bookmarks.domain.BookmarksRepository
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
 import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
-import io.github.landwarderer.futon.core.model.wrappedContentType
+import io.github.landwarderer.futon.core.model.moonlogContentType
 import io.github.landwarderer.futon.core.model.isNsfw
 import io.github.landwarderer.futon.core.exceptions.EmptyMangaException
 import io.github.landwarderer.futon.core.model.getPreferredBranch
@@ -125,14 +125,14 @@ class ReaderViewModel @Inject constructor(
     private var bookmarkJob: Job? = null
     private var stateChangeJob: Job? = null
 
-    // Wrapped session state is scoped to this reader ViewModel, so configuration
+    // Moonlog session state is scoped to this reader ViewModel, so configuration
     // changes do not split one reader visit into multiple sessions.
-    private var wrappedSessionStartedAt: Long? = null
-    private var wrappedSessionManga: Manga? = null
-    private var wrappedPagesRead = 0
-    private var wrappedChaptersCompleted = 0
-    private val wrappedReadPages = mutableSetOf<Pair<Long, Int>>()
-    private var wrappedLastCompletedChapterId: Long? = null
+    private var moonlogSessionStartedAt: Long? = null
+    private var moonlogSessionManga: Manga? = null
+    private var moonlogPagesRead = 0
+    private var moonlogChaptersCompleted = 0
+    private val moonlogReadPages = mutableSetOf<Pair<Long, Int>>()
+    private var moonlogLastCompletedChapterId: Long? = null
 
     init {
         mangaDetails.value = intent.manga?.let { MangaDetails(it) }
@@ -248,11 +248,11 @@ class ReaderViewModel @Inject constructor(
         discordRpc.clearRpc()
     }
 
-    /** Finalize the local Wrapped session when the reader is actually closed. */
-    fun finishWrappedSession() {
-        val startedAt = wrappedSessionStartedAt ?: return
-        val sessionManga = wrappedSessionManga ?: return
-        wrappedSessionStartedAt = null
+    /** Finalize the local Moonlog session when the reader is actually closed. */
+    fun finishMoonlogSession() {
+        val startedAt = moonlogSessionStartedAt ?: return
+        val sessionManga = moonlogSessionManga ?: return
+        moonlogSessionStartedAt = null
         if (!settings.isStatsEnabled || isIncognitoMode.value != false) return
         val endedAt = System.currentTimeMillis()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -263,34 +263,34 @@ class ReaderViewModel @Inject constructor(
                         startedAt = startedAt,
                         endedAt = endedAt,
                         durationMs = (endedAt - startedAt).coerceAtLeast(0L),
-                        pagesRead = wrappedPagesRead,
-                        chaptersCompleted = wrappedChaptersCompleted,
+                        pagesRead = moonlogPagesRead,
+                        chaptersCompleted = moonlogChaptersCompleted,
                         seriesTitle = sessionManga.title,
                         sourceTitle = sessionManga.source.name,
                         isNsfw = sessionManga.isNsfw(),
-                        contentType = sessionManga.wrappedContentType,
+                        contentType = sessionManga.moonlogContentType,
                     ),
                 )
             }
         }
     }
 
-    private fun recordWrappedProgress(manga: Manga, chapter: MangaChapter, state: ReaderState) {
+    private fun recordMoonlogProgress(manga: Manga, chapter: MangaChapter, state: ReaderState) {
         if (!settings.isStatsEnabled || isIncognitoMode.value != false) return
         val now = System.currentTimeMillis()
-        if (wrappedSessionStartedAt == null) {
-            wrappedSessionStartedAt = now
-            wrappedSessionManga = manga
+        if (moonlogSessionStartedAt == null) {
+            moonlogSessionStartedAt = now
+            moonlogSessionManga = manga
         }
         val pageKey = chapter.id to state.page
-        if (wrappedReadPages.add(pageKey)) {
-            wrappedPagesRead++
+        if (moonlogReadPages.add(pageKey)) {
+            moonlogPagesRead++
         }
         val pageCount = chaptersLoader.getPagesCount(chapter.id)
         val isChapterEnd = if (readerMode.value == ReaderMode.REVERSED) state.page <= 0 else state.page >= pageCount - 1
-        if (pageCount > 0 && isChapterEnd && wrappedLastCompletedChapterId != chapter.id) {
-            wrappedLastCompletedChapterId = chapter.id
-            wrappedChaptersCompleted++
+        if (pageCount > 0 && isChapterEnd && moonlogLastCompletedChapterId != chapter.id) {
+            moonlogLastCompletedChapterId = chapter.id
+            moonlogChaptersCompleted++
             val event = ReadingEventEntity(
                 mangaId = manga.id,
                 chapterId = chapter.id,
@@ -298,7 +298,7 @@ class ReaderViewModel @Inject constructor(
                 seriesTitle = manga.title,
                 sourceTitle = manga.source.name,
                 isNsfw = manga.isNsfw(),
-                contentType = manga.wrappedContentType,
+                contentType = manga.moonlogContentType,
                 chapterNumber = chapter.number,
                 genreTags = manga.tags.joinToString(separator = "\u001F") { it.title },
                 seriesState = manga.state?.name ?: "UNKNOWN",
@@ -622,7 +622,7 @@ class ReaderViewModel @Inject constructor(
         uiState.value = newState
         if (isIncognitoMode.value == false) {
             statsCollector.onStateChanged(m.id, state)
-            recordWrappedProgress(m.toManga(), chapter, state)
+            recordMoonlogProgress(m.toManga(), chapter, state)
             discordRpc.updateRpc(m.toManga(), newState)
         }
     }
