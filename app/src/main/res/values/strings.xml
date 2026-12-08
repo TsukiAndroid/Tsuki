@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Tsuki</string>
-    <string name="wrapped_title">Tsuki Wrapped</string>
-    <string name="wrapped_share">Share your year</string>
-    <string name="wrapped_clear">Clear Wrapped data</string>
-    <string name="wrapped_clear_confirm">This permanently deletes your locally saved Wrapped events and sessions. Your reading history is not affected.</string>
-    <string name="wrapped_history_prompt">Also delete the matching Tsuki Wrapped records? Choose Keep Wrapped to preserve your yearly recap.</string>
-    <string name="keep_wrapped">Keep Wrapped data</string>
-    <string name="delete_wrapped_too">Delete matching Wrapped data</string>
+    <string name="moonlog_title">Moonlog</string>
+    <string name="moonlog_share">Share your year</string>
+    <string name="moonlog_clear">Clear Moonlog data</string>
+    <string name="moonlog_clear_confirm">This permanently deletes your locally saved Moonlog events and sessions. Your reading history is not affected.</string>
+    <string name="moonlog_history_prompt">Also delete the matching Moonlog records? Choose Keep Moonlog to preserve your yearly recap.</string>
+    <string name="keep_moonlog">Keep Moonlog data</string>
+    <string name="delete_moonlog_too">Delete matching Moonlog data</string>
     <string name="local_storage">Local storage</string>
     <string name="favourites">Favorites</string>
     <string name="history">History</string>
