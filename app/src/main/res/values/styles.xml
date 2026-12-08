@@ -87,9 +87,7 @@
         <style name="Widget.Tsuki.ToggleButton" parent="Widget.Material3.Button.OutlinedButton">
                 <item name="android:checkable">true</item>
                 <item name="android:textAlignment">textStart</item>
-                <item name="iconPadding">14dp</item>
-                <item name="android:paddingStart">16dp</item>
-                <item name="android:paddingEnd">16dp</item>
+                <item name="iconPadding">16dp</item>
         </style>
 
         <style name="Widget.Tsuki.ToggleButton.Vertical">
@@ -179,6 +177,8 @@
                 <item name="android:marqueeRepeatLimit">marquee_forever</item>
                 <item name="iconSize">22dp</item>
                 <item name="iconPadding">16dp</item>
+                <item name="android:paddingStart">16dp</item>
+                <item name="android:paddingEnd">16dp</item>
                 <item name="iconGravity">start</item>
                 <item name="iconTint">?attr/colorPrimary</item>
                 <item name="android:textColor">?attr/colorPrimary</item>
