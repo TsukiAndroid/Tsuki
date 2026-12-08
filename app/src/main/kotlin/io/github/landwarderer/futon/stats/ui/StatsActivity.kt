@@ -42,7 +42,7 @@ import org.koitharu.kotatsu.parsers.model.Manga
 import io.github.landwarderer.futon.stats.domain.StatsPeriod
 import io.github.landwarderer.futon.stats.domain.StatsRecord
 import io.github.landwarderer.futon.stats.ui.views.PieChartView
-import io.github.landwarderer.futon.wrapped.ui.WrappedActivity
+import io.github.landwarderer.futon.moonlog.ui.MoonlogActivity
 
 @AndroidEntryPoint
 class StatsActivity : BaseActivity<ActivityStatsBinding>(),
@@ -152,8 +152,8 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>(),
 
 	override fun onOptionsItemSelected(item: MenuItem): Boolean {
 		return when (item.itemId) {
-			R.id.action_wrapped -> {
-				startActivity(Intent(this, WrappedActivity::class.java))
+			R.id.action_moonlog -> {
+				startActivity(Intent(this, MoonlogActivity::class.java))
 				true
 			}
 
