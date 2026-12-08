@@ -1,9 +1,6 @@
 package io.github.landwarderer.futon.settings.webview
 
 import android.os.Bundle
-import android.text.InputType
-import android.widget.Toast
-import androidx.preference.EditTextPreference
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
 import dagger.hilt.android.AndroidEntryPoint
@@ -27,37 +24,6 @@ class WebViewSettingsFragment : BasePreferenceFragment(R.string.webview_settings
         // ── General ───────────────────────────────────────────────────────────
         bindSwitch(WebViewSettingsManager.KEY_JS_ENABLED) { webViewSettings.isJavaScriptEnabled = it }
         bindSwitch(WebViewSettingsManager.KEY_DESKTOP_MODE) { webViewSettings.isDesktopMode = it }
-
-        // ── AI Parser Learning ────────────────────────────────────────────────
-        bindSwitch(WebViewSettingsManager.KEY_AI_LEARNING) { webViewSettings.isAiParserLearningEnabled = it }
-        bindSwitch(WebViewSettingsManager.KEY_LEARNING_BANNER) { webViewSettings.isLearningBannerVisible = it }
-
-        // Gemini API Key
-        findPreference<EditTextPreference>(WebViewSettingsManager.KEY_GEMINI_API_KEY)?.apply {
-            setOnBindEditTextListener { editText ->
-                editText.inputType =
-                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            }
-            text = webViewSettings.geminiApiKey
-            setOnPreferenceChangeListener { _, newValue ->
-                webViewSettings.geminiApiKey = newValue.toString()
-                summary = if (newValue.toString().isNotBlank())
-                    getString(R.string.webview_gemini_key_set)
-                else
-                    getString(R.string.webview_gemini_key_hint)
-                true
-            }
-            summary = if (webViewSettings.geminiApiKey.isNotBlank())
-                getString(R.string.webview_gemini_key_set)
-            else
-                getString(R.string.webview_gemini_key_hint)
-        }
-
-        // Clear learning cache
-        findPreference<Preference>("wv_clear_learning_cache")?.setOnPreferenceClickListener {
-            Toast.makeText(requireContext(), R.string.webview_learning_cache_cleared, Toast.LENGTH_SHORT).show()
-            true
-        }
 
         // ── Ad Blocker ────────────────────────────────────────────────────────
         bindSwitch(WebViewSettingsManager.KEY_ADBLOCK) { webViewSettings.isAdBlockEnabled = it }
