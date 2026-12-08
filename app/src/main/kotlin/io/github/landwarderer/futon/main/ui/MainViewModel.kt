@@ -38,7 +38,7 @@ class MainViewModel @Inject constructor(
         val onOpenReader = MutableEventFlow<Manga>()
         val onFirstStart = MutableEventFlow<Unit>()
         val onShowWhatsNew = MutableEventFlow<Unit>()
-        val onShowWrappedWelcome = MutableEventFlow<Unit>()
+        val onShowMoonlogWelcome = MutableEventFlow<Unit>()
         val onShowCrashConsent = MutableEventFlow<Unit>()
         val onShowSyncMigrationBanner = MutableEventFlow<Unit>()
         val onShowUpdateBanner = MutableEventFlow<Unit>()
@@ -88,7 +88,7 @@ class MainViewModel @Inject constructor(
                 }
                 launchJob(Dispatchers.IO) {
                         if (database.getMoonlogDao().isMoonlogWelcomePending()) {
-                                onShowWrappedWelcome.call(Unit)
+                                onShowMoonlogWelcome.call(Unit)
                         } else if (appUpdateRepository.shouldShowWhatsNew()) {
                                 onShowWhatsNew.call(Unit)
                         }
@@ -111,7 +111,7 @@ class MainViewModel @Inject constructor(
                 }
         }
 
-        fun markWrappedWelcomeSeen() {
+        fun markMoonlogWelcomeSeen() {
                 launchJob(Dispatchers.IO) {
                         database.getMoonlogDao().markMoonlogWelcomeShown()
                         appUpdateRepository.markWhatsNewSeen()
