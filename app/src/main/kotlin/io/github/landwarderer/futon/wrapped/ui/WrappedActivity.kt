@@ -795,7 +795,6 @@ class MoonlogActivity : AppCompatActivity() {
                 var best = 0
                 var previousDay = Long.MIN_VALUE
                 days.forEach { day ->
-                    val next = Calendar.getInstance().apply { timeInMillis = day }.run { add(Calendar.DAY_OF_YEAR, 1); timeInMillis }
                     val expectedNext = if (previousDay == Long.MIN_VALUE) Long.MIN_VALUE else Calendar.getInstance().apply { timeInMillis = previousDay; add(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
                     streak = if (previousDay == Long.MIN_VALUE || day == expectedNext) streak + 1 else 1
                     best = max(best, streak)
@@ -832,7 +831,7 @@ class MoonlogActivity : AppCompatActivity() {
                         coverUrls[id],
                     )
                 }.sortedWith(
-                    compareByDescending<MoonlogTopManga> { if (events.isNotEmpty()) it.chapters else it.durationMs }
+                    compareByDescending<MoonlogTopManga> { if (events.isNotEmpty()) it.chapters else it.sessions }
                         .thenByDescending { it.sessions }
                 ).take(5)
                 val hasEnoughHistory = events.size >= 3 || sessions.size >= 3
