@@ -77,6 +77,8 @@ class MoonlogActivity : AppCompatActivity() {
     private var storyDownX = 0f
     private var storyDownY = 0f
     private var storyTapCandidate = false
+    private var storyCountViews: List<TextView> = emptyList()
+    private var storyTopMangaRows: List<View> = emptyList()
     private var moonLabel: TextView? = null
     private var storyProgressFills: List<View> = emptyList()
     private var storyProgressAnimator: ValueAnimator? = null
@@ -359,6 +361,8 @@ class MoonlogActivity : AppCompatActivity() {
                     backButton?.isEnabled = position > 0
                     nextButton?.text = if (position == pageCount - 1) "Share Moonlog" else "Next  →"
                     startStoryProgress(position)
+                    if (position == 1) animateStoryStats(summary)
+                    if (position == 2) animateTopMangaRows()
                 }
             })
         }
@@ -456,6 +460,8 @@ class MoonlogActivity : AppCompatActivity() {
         backButton = null
         nextButton = null
         moonLabel = null
+        storyCountViews = emptyList()
+        storyTopMangaRows = emptyList()
         setContentView(dashboardRoot)
     }
 
@@ -514,9 +520,7 @@ class MoonlogActivity : AppCompatActivity() {
                     val pages = line("0 pages viewed", 16f)
                     val sessions = line("0 reading sessions", 16f)
                     detail("${formatDuration(s.durationMs)} spent reading")
-                    animateCount(chapters, s.chapters, 1050L)
-                    animateCount(pages, s.pages, 900L, " pages viewed")
-                    animateCount(sessions, s.sessions, 850L, " reading sessions")
+                    storyCountViews = listOf(chapters, pages, sessions)
                 }
             }
             2 -> {
@@ -525,6 +529,7 @@ class MoonlogActivity : AppCompatActivity() {
                     line("Your Moonlog is just getting started.", 25f, true)
                     detail("Finish a few chapters and your most-read manga will appear here.")
                 } else {
+                    val staggeredRows = ArrayList<View>()
                     s.topManga.forEachIndexed { rowIndex, manga ->
                         val large = rowIndex == 0
                         val row = LinearLayout(this).apply {
@@ -565,10 +570,9 @@ class MoonlogActivity : AppCompatActivity() {
                         })
                         row.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
                         column.addView(row, LinearLayout.LayoutParams(-1, -2))
-                        if (!large) row.postDelayed({
-                            if (row.isAttachedToWindow) row.animate().alpha(1f).translationX(0f).setDuration(230L).start()
-                        }, (rowIndex * 100L).coerceAtMost(400L))
+                        if (!large) staggeredRows += row
                     }
+                    storyTopMangaRows = staggeredRows
                 }
             }
             3 -> {
@@ -626,6 +630,25 @@ class MoonlogActivity : AppCompatActivity() {
         scroll.addView(column, ScrollView.LayoutParams(-1, -2))
         frame.addView(scroll, FrameLayout.LayoutParams(-1, -1))
         return frame
+    }
+
+    private fun animateStoryStats(s: Summary) {
+        if (storyCountViews.size < 3) return
+        storyCountViews.forEach { it.text = "0" }
+        animateCount(storyCountViews[0], s.chapters, 1050L)
+        animateCount(storyCountViews[1], s.pages, 900L, " pages viewed")
+        animateCount(storyCountViews[2], s.sessions, 850L, " reading sessions")
+    }
+
+    private fun animateTopMangaRows() {
+        storyTopMangaRows.forEachIndexed { index, row ->
+            row.animate().cancel()
+            row.alpha = 0f
+            row.translationX = dp(24).toFloat()
+            row.postDelayed({
+                if (row.isAttachedToWindow) row.animate().alpha(1f).translationX(0f).setDuration(230L).start()
+            }, (index * 100L).coerceAtMost(400L))
+        }
     }
 
     private fun animateCount(view: TextView, target: Int, duration: Long, suffix: String = "") {
