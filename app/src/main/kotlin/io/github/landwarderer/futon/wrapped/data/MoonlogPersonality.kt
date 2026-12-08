@@ -24,10 +24,10 @@ internal object MoonlogPersonalityPicker {
         if (events.isNotEmpty()) {
             val night = events.count {
                 val hour = Calendar.getInstance().apply { timeInMillis = it.occurredAt }.get(Calendar.HOUR_OF_DAY)
-                hour >= 23 || hour in 0..3
+                hour >= 23 || hour in 0..4
             }
             val afterMidnight = events.count {
-                Calendar.getInstance().apply { timeInMillis = it.occurredAt }.get(Calendar.HOUR_OF_DAY) in 0..3
+                Calendar.getInstance().apply { timeInMillis = it.occurredAt }.get(Calendar.HOUR_OF_DAY) in 0..4
             }
             val nightRatio = night.toDouble() / events.size
             if (nightRatio > 0.5) {
