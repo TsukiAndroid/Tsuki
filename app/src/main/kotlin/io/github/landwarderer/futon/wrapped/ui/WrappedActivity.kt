@@ -152,7 +152,8 @@ class MoonlogActivity : AppCompatActivity() {
                 val topIds = (eventCounts.keys + sessionCounts.keys).distinct()
                     .sortedByDescending { id -> eventCounts[id] ?: sessionCounts[id] ?: 0 }
                     .take(5)
-                val coverUrls = topIds.associateWith { database.getMoonlogDao().getCoverUrl(it) }
+                val coverUrls = mutableMapOf<Long, String?>()
+                for (mangaId in topIds) coverUrls[mangaId] = database.getMoonlogDao().getCoverUrl(mangaId)
                 Summary.build(selectedYear, events, sessions, previous, previousSessions, legacyProgress, coverUrls)
             }
             currentSummary = summary
