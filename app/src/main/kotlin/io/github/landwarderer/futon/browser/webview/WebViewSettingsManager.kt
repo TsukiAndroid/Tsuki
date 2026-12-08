@@ -22,6 +22,10 @@ class WebViewSettingsManager @Inject constructor(
             .remove("wv_gemini_key")
             .remove("wv_learning_banner")
             .apply()
+        context.getSharedPreferences("futon_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .remove("gemini_api_key")
+            .apply()
     }
 
     // ── General ───────────────────────────────────────────────────────────────
