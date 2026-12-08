@@ -32,8 +32,8 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.bookmarks.domain.Bookmark
 import io.github.landwarderer.futon.bookmarks.domain.BookmarksRepository
 import io.github.landwarderer.futon.core.db.MangaDatabase
-import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
-import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
 import io.github.landwarderer.futon.core.model.wrappedContentType
 import io.github.landwarderer.futon.core.model.isNsfw
 import io.github.landwarderer.futon.core.exceptions.EmptyMangaException
@@ -257,7 +257,7 @@ class ReaderViewModel @Inject constructor(
         val endedAt = System.currentTimeMillis()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching {
-                database.getWrappedDao().insertSession(
+                database.getMoonlogDao().insertSession(
                     ReadingSessionEntity(
                         mangaId = sessionManga.id,
                         startedAt = startedAt,
@@ -304,7 +304,7 @@ class ReaderViewModel @Inject constructor(
                 seriesState = manga.state?.name ?: "UNKNOWN",
             )
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-                database.getWrappedDao().insertCompletedChapter(event)
+                database.getMoonlogDao().insertCompletedChapter(event)
             }
         }
     }
