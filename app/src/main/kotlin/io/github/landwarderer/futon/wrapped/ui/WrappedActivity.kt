@@ -304,13 +304,14 @@ class WrappedActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(20))
         }
-        backButton = MaterialButton(this).apply {
+        val back = MaterialButton(this).apply {
             text = "←  Back"
             cornerRadius = dp(18)
             isEnabled = false
             setOnClickListener { if (pager.currentItem > 0) pager.currentItem -= 1 }
         }
-        nextButton = MaterialButton(this).apply {
+        backButton = back
+        val next = MaterialButton(this).apply {
             text = "Next  →"
             cornerRadius = dp(18)
             setOnClickListener {
@@ -318,8 +319,9 @@ class WrappedActivity : AppCompatActivity() {
                 else shareCard(summary)
             }
         }
-        footer.addView(backButton, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(8) })
-        footer.addView(nextButton, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(8) })
+        nextButton = next
+        footer.addView(back, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(8) })
+        footer.addView(next, LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(8) })
         root.addView(footer)
         setContentView(root)
     }
@@ -371,59 +373,59 @@ class WrappedActivity : AppCompatActivity() {
                 line(s.year.toString(), 68f, true)
                 line("A year written one chapter at a time.", 20f)
                 detail("Swipe through the moments that made your year.")
-                if (s.legacyEstimatedChapters > 0) detail("Approximately \${number(s.legacyEstimatedChapters)} chapters of progress carried over from your old History. This estimate is not part of this year's totals.")
+                if (s.legacyEstimatedChapters > 0) detail("Approximately ${number(s.legacyEstimatedChapters)} chapters of progress carried over from your old History. This estimate is not part of this year's totals.")
             }
             1 -> {
                 line("LOOK AT ALL THOSE PAGES", 14f, true, 0xFFE8D9FF.toInt())
                 line(number(s.chapters), 64f, true)
                 line("chapters completed", 22f)
-                detail("\${number(s.pages)} pages viewed")
-                detail("\${formatDuration(s.durationMs)} spent reading")
-                detail("\${number(s.sessions)} reading sessions")
+                detail("${number(s.pages)} pages viewed")
+                detail("${formatDuration(s.durationMs)} spent reading")
+                detail("${number(s.sessions)} reading sessions")
                 if (s.chapters == 0) detail("Your chapter count will bloom as Wrapped records completed chapters.")
             }
             2 -> {
                 line("WORLDS YOU VISITED", 14f, true, 0xFFE8D9FF.toInt())
                 line(number(s.seriesCount), 64f, true)
                 line("different series explored", 20f)
-                detail("Across \${number(s.sourceCount)} reading sources")
+                detail("Across ${number(s.sourceCount)} reading sources")
                 if (s.topSeries.isNotEmpty()) {
                     detail("Your most revisited stories")
-                    s.topSeries.take(5).forEachIndexed { i, pair -> detail("\${i + 1}. \${safeTitle(pair.first)}  ·  \${pair.second} sessions") }
+                    s.topSeries.take(5).forEachIndexed { i, pair -> detail("${i + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions") }
                 } else detail("Your next favorite is waiting to be discovered.")
             }
             3 -> {
                 line("YOUR READING MIX", 14f, true, 0xFFE8D9FF.toInt())
-                line("\${number(s.mangaCount)}", 48f, true)
+                line("${number(s.mangaCount)}", 48f, true)
                 line("manga chapters", 18f)
-                detail("\${number(s.novelCount)} light-novel chapters")
-                detail("\${number(s.unknownCount)} chapters with unknown type")
+                detail("${number(s.novelCount)} light-novel chapters")
+                detail("${number(s.unknownCount)} chapters with unknown type")
                 detail("Your genres")
                 if (s.topGenres.isEmpty()) detail("Genre discoveries will appear when sources provide tags.")
-                s.topGenres.take(5).forEachIndexed { i, pair -> detail("\${i + 1}. \${pair.first} · \${pair.second}") }
+                s.topGenres.take(5).forEachIndexed { i, pair -> detail("${i + 1}. ${pair.first} · ${pair.second}") }
             }
             4 -> {
                 line("YOUR READING RHYTHM", 14f, true, 0xFFE8D9FF.toInt())
                 line(s.personality, 34f, true)
-                detail("Your longest streak: \${s.longestStreak} days")
-                detail("Your busiest day: \${s.busiestDay}")
-                detail("Your peak month: \${s.busiestMonth}")
-                detail("Biggest session: \${formatDuration(s.biggestBingeMs)}")
+                detail("Your longest streak: ${s.longestStreak} days")
+                detail("Your busiest day: ${s.busiestDay}")
+                detail("Your peak month: ${s.busiestMonth}")
+                detail("Biggest session: ${formatDuration(s.biggestBingeMs)}")
             }
             5 -> {
                 line("UNDER THE SAME MOON", 14f, true, 0xFFE8D9FF.toInt())
                 line("☾  ✦  ☽", 48f, true)
                 line("Your year, in moonlight", 24f, true)
                 detail("Each moon marks a day. Brighter moons mean more completed chapters.")
-                s.months.take(6).forEach { (month, days) -> detail("\$month  \${days.joinToString(" ")}") }
+                s.months.take(6).forEach { (month, days) -> detail("$month  ${days.joinToString(" ")}") }
                 if (s.months.size > 6) detail("The full moon calendar is waiting in your detailed Wrapped dashboard.")
             }
             else -> {
                 line("UNTIL THE NEXT CHAPTER", 14f, true, 0xFFE8D9FF.toInt())
                 line("Thanks for reading with Tsuki.", 30f, true)
                 line(number(s.chapters), 58f, true)
-                line("chapters completed in \${s.year}", 18f)
-                detail("Your reader identity: \${s.personality}")
+                line("chapters completed in ${s.year}", 18f)
+                detail("Your reader identity: ${s.personality}")
                 detail("Your next chapter is only a page away.")
                 line("✦  MADE LOCALLY WITH TSUKI  ✦", 12f, true, 0xFFE8D9FF.toInt())
             }
