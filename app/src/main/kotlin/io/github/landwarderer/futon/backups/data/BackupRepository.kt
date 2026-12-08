@@ -166,7 +166,7 @@ class BackupRepository @Inject constructor(
                             upsertManga(it.manga)
                             getHistoryDao().upsert(it.toEntity())
                         }
-                        database.getWrappedDao().importLegacyHistoryProgress()
+                        database.getMoonlogDao().importLegacyHistoryProgress()
                         restored
                     }
 
@@ -208,7 +208,7 @@ class BackupRepository @Inject constructor(
                         }
                         // Backups restore Stats as JSON rows rather than replacing the SQLite
                         // database file, so run the idempotent import after those rows exist.
-                        database.getWrappedDao().importLegacyStats()
+                        database.getMoonlogDao().importLegacyStats()
                         restored
                     }
 
