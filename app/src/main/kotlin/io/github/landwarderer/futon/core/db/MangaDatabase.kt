@@ -73,11 +73,11 @@ import io.github.landwarderer.futon.scrobbling.common.data.ScrobblingDao
 import io.github.landwarderer.futon.scrobbling.common.data.ScrobblingEntity
 import io.github.landwarderer.futon.stats.data.StatsDao
 import io.github.landwarderer.futon.stats.data.StatsEntity
-import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
-import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
-import io.github.landwarderer.futon.wrapped.data.LegacyProgressEntity
-import io.github.landwarderer.futon.wrapped.data.WrappedMetaEntity
-import io.github.landwarderer.futon.wrapped.data.WrappedDao
+import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
+import io.github.landwarderer.futon.moonlog.data.LegacyProgressEntity
+import io.github.landwarderer.futon.moonlog.data.MoonlogMetaEntity
+import io.github.landwarderer.futon.moonlog.data.MoonlogDao
 import io.github.landwarderer.futon.core.db.migrations.Migration36To37
 import io.github.landwarderer.futon.suggestions.data.SuggestionDao
 import io.github.landwarderer.futon.suggestions.data.SuggestionEntity
@@ -98,7 +98,7 @@ const val DATABASE_VERSION = 37
 		TrackLogEntity::class, SuggestionEntity::class, BookmarkEntity::class, ScrobblingEntity::class,
 		MangaSourceEntity::class, StatsEntity::class, LocalMangaIndexEntity::class, ExternalExtensionRepoEntity::class,
 		WebViewSourceEntity::class, ReadingEventEntity::class, ReadingSessionEntity::class,
-        LegacyProgressEntity::class, WrappedMetaEntity::class,
+        LegacyProgressEntity::class, MoonlogMetaEntity::class,
 	],
 	version = DATABASE_VERSION,
 )
@@ -138,7 +138,7 @@ abstract class MangaDatabase : RoomDatabase() {
 
 	abstract fun webViewSourceDao(): WebViewSourceDao
 
-	abstract fun getWrappedDao(): WrappedDao
+	abstract fun getMoonlogDao(): MoonlogDao
 }
 
 fun getDatabaseMigrations(context: Context): Array<Migration> = arrayOf(
