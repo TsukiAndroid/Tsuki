@@ -2,7 +2,7 @@ package io.github.landwarderer.futon.moonlog.data
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-/** One-time estimate of pre-Wrapped progress, kept separate from dated chapter events. */
+/** One-time estimate of pre-Moonlog progress, kept separate from dated chapter events. */
 @Entity(tableName = "wrapped_legacy_progress")
 data class LegacyProgressEntity(
     @PrimaryKey @ColumnInfo(name = "manga_id") val mangaId: Long,
