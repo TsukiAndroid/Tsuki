@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.wrapped.data
+package io.github.landwarderer.futon.moonlog.data
 
 import java.util.Calendar
 
