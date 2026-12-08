@@ -81,14 +81,17 @@ internal object MoonlogPersonalityPicker {
             val timeBySeries = sessions.groupBy { it.mangaId }.mapValues { (_, rows) ->
                 rows.sumOf { it.durationMs.coerceAtLeast(0L) }
             }
-            val topTwoShare = timeBySeries.values.sortedDescending().take(2).sum().toDouble() / totalTime
+            val sortedTime = timeBySeries.entries.sortedByDescending { it.value }
+            val topTwoShare = sortedTime.take(2).sumOf { it.value }.toDouble() / totalTime
             if (topTwoShare >= 0.60) {
-                val topId = timeBySeries.maxByOrNull { it.value }?.key
+                val topSeries = sortedTime.firstOrNull()
+                val topId = topSeries?.key
+                val topShare = (topSeries?.value ?: 0L).toDouble() / totalTime
                 val title = sessions.firstOrNull { it.mangaId == topId }?.seriesTitle ?: "your favorite series"
                 candidates += topTwoShare to MoonlogPersonality(
                     "Loyalist",
                     "You found your story and stayed. Other series come and go, but you never miss a new chapter of your favorite.",
-                    "${(topTwoShare * 100).toInt()}% of your reading time went to $title.",
+                    "${(topShare * 100).toInt()}% of your reading time went to $title.",
                 )
             }
         }
