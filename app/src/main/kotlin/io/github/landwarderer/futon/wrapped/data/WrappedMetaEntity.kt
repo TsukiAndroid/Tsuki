@@ -1,6 +1,6 @@
-package io.github.landwarderer.futon.wrapped.data
+package io.github.landwarderer.futon.moonlog.data
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 /** Local flags for one-time Wrapped onboarding. */
 @Entity(tableName = "wrapped_meta")
-data class WrappedMetaEntity(@PrimaryKey val key: String, val value: String)
+data class MoonlogMetaEntity(@PrimaryKey val key: String, val value: String)
