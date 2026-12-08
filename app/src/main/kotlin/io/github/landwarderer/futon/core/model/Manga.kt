@@ -128,28 +128,28 @@ val Manga.isLocal: Boolean
         get() = source == LocalMangaSource || source == LocalNovelSource
 
 val MangaSource.isNovelSource: Boolean
-        get() = when (val unwrapped = unwrap()) {
+        get() = when (val unmoonlog = unwrap()) {
                 LocalNovelSource -> true
                 is io.github.landwarderer.futon.novel.data.source.NovelParserSource -> true
-                is ParserMangaSource -> unwrapped.contentType == org.koitharu.kotatsu.parsers.model.ContentType.NOVEL
+                is ParserMangaSource -> unmoonlog.contentType == org.koitharu.kotatsu.parsers.model.ContentType.NOVEL
                 is io.github.landwarderer.futon.mihon.model.MihonMangaSource ->
-                        unwrapped.contentType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.NOVEL
-                else -> io.github.landwarderer.futon.novel.data.source.NovelParserSource.fromName(unwrapped.name) != null
+                        unmoonlog.contentType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.NOVEL
+                else -> io.github.landwarderer.futon.novel.data.source.NovelParserSource.fromName(unmoonlog.name) != null
         }
 
 val Manga.isNovel: Boolean
         get() = source.isNovelSource
 
 /**
- * Wrapped uses only explicit source metadata. Sources with an OTHER or
+ * Moonlog uses only explicit source metadata. Sources with an OTHER or
  * unrecognised content type stay UNKNOWN instead of being guessed as manga.
  */
-val Manga.wrappedContentType: String
-        get() = when (val unwrapped = source.unwrap()) {
+val Manga.moonlogContentType: String
+        get() = when (val unmoonlog = source.unwrap()) {
                 LocalMangaSource -> "MANGA"
                 LocalNovelSource -> "NOVEL"
                 is io.github.landwarderer.futon.novel.data.source.NovelParserSource -> "NOVEL"
-                is ParserMangaSource -> when (unwrapped.contentType) {
+                is ParserMangaSource -> when (unmoonlog.contentType) {
                         org.koitharu.kotatsu.parsers.model.ContentType.NOVEL -> "NOVEL"
                         org.koitharu.kotatsu.parsers.model.ContentType.MANGA,
                         org.koitharu.kotatsu.parsers.model.ContentType.HENTAI,
@@ -163,7 +163,7 @@ val Manga.wrappedContentType: String
                         org.koitharu.kotatsu.parsers.model.ContentType.GAME_CG -> "MANGA"
                         org.koitharu.kotatsu.parsers.model.ContentType.OTHER -> "UNKNOWN"
                 }
-                is io.github.landwarderer.futon.mihon.model.MihonMangaSource -> when (unwrapped.contentType) {
+                is io.github.landwarderer.futon.mihon.model.MihonMangaSource -> when (unmoonlog.contentType) {
                         io.github.landwarderer.futon.mihon.parsers.model.ContentType.NOVEL,
                         io.github.landwarderer.futon.mihon.parsers.model.ContentType.HENTAI_NOVEL -> "NOVEL"
                         io.github.landwarderer.futon.mihon.parsers.model.ContentType.MANGA,
