@@ -9,8 +9,8 @@ import io.github.landwarderer.futon.core.parser.MangaDataRepository
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.model.isNsfw
 import io.github.landwarderer.futon.core.model.wrappedContentType
-import io.github.landwarderer.futon.wrapped.data.ReadingEventEntity
-import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.ui.BaseViewModel
 import io.github.landwarderer.futon.core.util.ext.MutableEventFlow
@@ -279,7 +279,7 @@ class NovelReaderViewModel @Inject constructor(
 		wrappedCompleted++
 		val now = System.currentTimeMillis()
 		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-			database.getWrappedDao().insertCompletedChapter(
+			database.getMoonlogDao().insertCompletedChapter(
 				ReadingEventEntity(
 					mangaId = current.id,
 					chapterId = chapter.id,
@@ -303,7 +303,7 @@ class NovelReaderViewModel @Inject constructor(
 		if (!settings.isStatsEnabled || settings.isIncognitoModeEnabled(current.isNsfw())) return
 		val endedAt = System.currentTimeMillis()
 		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-			database.getWrappedDao().insertSession(
+			database.getMoonlogDao().insertSession(
 				ReadingSessionEntity(
 					mangaId = current.id,
 					startedAt = startedAt,
