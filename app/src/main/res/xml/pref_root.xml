@@ -20,18 +20,18 @@
 
     <PreferenceCategory android:title="@string/settings_sources">
         <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.sources.SourcesSettingsFragment"
+            android:fragment="io.github.landwarderer.futon.settings.SourcesSettingsFragment"
             android:icon="@drawable/ic_manga_source"
             android:key="remote_sources"
             android:title="@string/remote_sources" />
         <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.extensions.ExtensionsSettingsFragment"
+            android:fragment="io.github.landwarderer.futon.settings.ExtensionsSettingsFragment"
             android:icon="@drawable/ic_browser_source"
             android:key="extensions"
             android:title="@string/ext_extensions"
             android:summary="@string/ext_extensions_settings_summary" />
         <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.webview.WebViewSettingsFragment"
+            android:fragment="io.github.landwarderer.futon.settings.WebViewSettingsFragment"
             android:icon="@drawable/ic_web"
             android:key="webview_settings"
             android:title="@string/webview_settings"
@@ -50,12 +50,12 @@
             android:key="network"
             android:title="@string/storage_and_network" />
         <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.userdata.BackupsSettingsFragment"
+            android:fragment="io.github.landwarderer.futon.settings.BackupsSettingsFragment"
             android:icon="@drawable/ic_backup_restore"
             android:key="userdata"
             android:title="@string/backup_restore" />
         <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.tracker.TrackerSettingsFragment"
+            android:fragment="io.github.landwarderer.futon.settings.TrackerSettingsFragment"
             android:icon="@drawable/ic_feed"
             android:key="tracker"
             android:title="@string/check_for_new_chapters" />
