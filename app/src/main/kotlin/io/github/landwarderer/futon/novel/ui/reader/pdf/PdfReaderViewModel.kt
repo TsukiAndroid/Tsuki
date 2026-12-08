@@ -8,7 +8,7 @@ import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.model.isNsfw
 import io.github.landwarderer.futon.core.model.wrappedContentType
 import io.github.landwarderer.futon.core.prefs.AppSettings
-import io.github.landwarderer.futon.wrapped.data.ReadingSessionEntity
+import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -227,7 +227,7 @@ class PdfReaderViewModel @Inject constructor(
 		val pagesRead = wrappedVisitedPages.size
 		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
 			runCatching {
-				database.getWrappedDao().insertSession(
+				database.getMoonlogDao().insertSession(
 					ReadingSessionEntity(
 						mangaId = current.id,
 						startedAt = startedAt,
