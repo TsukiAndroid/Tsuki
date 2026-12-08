@@ -268,7 +268,7 @@ class NovelReaderActivity :
 				responseHeaders[name] = response.headers.value(i)
 			}
 
-			val moonlogStream = object : FilterInputStream(body.byteStream()) {
+			val wrappedStream = object : FilterInputStream(body.byteStream()) {
 				override fun close() {
 					try {
 						super.close()
@@ -284,7 +284,7 @@ class NovelReaderActivity :
 				response.code,
 				response.message.ifBlank { "OK" },
 				responseHeaders,
-				moonlogStream,
+				wrappedStream,
 			)
 		} catch (e: Throwable) {
 			response?.close()
