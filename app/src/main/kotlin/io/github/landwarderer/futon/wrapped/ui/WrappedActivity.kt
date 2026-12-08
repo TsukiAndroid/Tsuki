@@ -26,10 +26,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import coil3.ImageLoader
-import coil3.decode.BitmapFactoryDecoder
-import coil3.network.ConnectivityChecker
-import coil3.network.okhttp.OkHttpNetworkFetcherFactory
-import coil3.svg.SvgDecoder
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.google.android.material.appbar.MaterialToolbar
@@ -61,22 +57,6 @@ class MoonlogActivity : AppCompatActivity() {
 
     @Inject lateinit var database: MangaDatabase
     @Inject lateinit var imageLoader: ImageLoader
-    private val cachedCoverLoader: ImageLoader by lazy(LazyThreadSafetyMode.NONE) {
-        val offlineChecker = object : ConnectivityChecker {
-            override val value: Boolean = false
-            override fun isOnline(): Boolean = false
-        }
-        ImageLoader.Builder(this)
-            .memoryCache(imageLoader.memoryCache)
-            .diskCache(imageLoader.diskCache)
-            .serviceLoaderEnabled(false)
-            .components {
-                add(OkHttpNetworkFetcherFactory(connectivityChecker = { offlineChecker }))
-                add(BitmapFactoryDecoder.Factory())
-                add(SvgDecoder.Factory())
-            }
-            .build()
-    }
     @Inject lateinit var imageLoader: ImageLoader
 
     private var selectedYear = max(MIN_MOONLOG_YEAR, Calendar.getInstance().get(Calendar.YEAR))
@@ -665,7 +645,7 @@ class MoonlogActivity : AppCompatActivity() {
             .networkCachePolicy(CachePolicy.DISABLED)
             .target(view)
             .build()
-        cachedCoverLoader.enqueue(request)
+        imageLoader.enqueue(request)
     }
 
     private fun shareCard(s: Summary) {
