@@ -1196,9 +1196,8 @@
     <string name="ext_test_running">Выполняется…</string>
     <string name="ext_test_error_prefix">ОШИБКА: %s</string>
     <string name="webview_settings">Браузер WebView</string>
-    <string name="webview_settings_summary">ИИ-парсинг, блокировщик рекламы, приватность и интеграция с читалкой</string>
+    <string name="webview_settings_summary">Ad blocker, privacy &amp; reader integration</string>
     <string name="webview_category_general">Общие</string>
-    <string name="webview_category_ai_learning">Обучение ИИ-парсера</string>
     <string name="webview_category_adblock">Блокировщик рекламы</string>
     <string name="webview_category_privacy">Приватность и безопасность</string>
     <string name="webview_category_reader">Интеграция с читалкой</string>
@@ -1221,14 +1220,10 @@
     <string name="webview_learning_msg_2">🌙 Обучение… Прочитайте главу</string>
     <string name="webview_learning_msg_ready">🌙 Почти готово… Откройте ещё одну главу</string>
     <string name="webview_learning_generating">🌙 Создание парсера…</string>
-    <string name="webview_parser_ready">🌙 Парсер готов! Нажмите, чтобы создать источник</string>
     <string name="webview_checklist_list">Список</string>
     <string name="webview_checklist_detail">Детали</string>
     <string name="webview_checklist_chapter">Глава</string>
     <string name="webview_parser_sheet_title">Создать источник из обученного парсера</string>
-    <string name="webview_parser_add_source">Добавить как источник</string>
-    <string name="webview_parser_edit_first">Отредактировать перед сохранением</string>
-    <string name="webview_parser_dismiss">Скрыть</string>
     <string name="webview_source_added">Источник успешно добавлен</string>
     <string name="webview_source_add_failed">Не удалось добавить источник</string>
     <string name="webview_adblock_title">Блокировщик рекламы</string>
