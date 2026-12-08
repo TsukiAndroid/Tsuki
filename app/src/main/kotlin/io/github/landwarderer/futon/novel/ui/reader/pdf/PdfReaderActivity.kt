@@ -41,7 +41,7 @@ class PdfReaderActivity :
 	}
 
 	override fun onDestroy() {
-		if (isFinishing) viewModel.finishWrappedSession()
+		if (isFinishing) viewModel.finishMoonlogSession()
 		super.onDestroy()
 	}
 
