@@ -87,13 +87,6 @@ class MainViewModel @Inject constructor(
                         }
                 }
                 launchJob(Dispatchers.IO) {
-                        if (database.getMoonlogDao().isMoonlogWelcomePending()) {
-                                onShowMoonlogWelcome.call(Unit)
-                        } else if (appUpdateRepository.shouldShowWhatsNew()) {
-                                onShowWhatsNew.call(Unit)
-                        }
-                }
-                launchJob(Dispatchers.IO) {
                         if (appUpdateRepository.shouldShowSyncMigrationBanner()) {
                                 appUpdateRepository.removeLegacySyncAccount()
                                 appUpdateRepository.markSyncMigrationBannerSeen()
@@ -107,6 +100,16 @@ class MainViewModel @Inject constructor(
                         val update = appUpdateRepository.fetchUpdate()
                         if (update != null) {
                                 onShowUpdateBanner.call(Unit)
+                        }
+                }
+        }
+
+        fun checkMoonlogWelcome() {
+                launchJob(Dispatchers.IO) {
+                        if (database.getMoonlogDao().isMoonlogWelcomePending()) {
+                                onShowMoonlogWelcome.call(Unit)
+                        } else if (appUpdateRepository.shouldShowWhatsNew()) {
+                                onShowWhatsNew.call(Unit)
                         }
                 }
         }

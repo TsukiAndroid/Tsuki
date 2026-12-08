@@ -4,6 +4,9 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Intent
+import android.content.ClipData
+import android.net.Uri
+import android.os.SystemClock
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -77,6 +80,9 @@ class MoonlogActivity : AppCompatActivity() {
     private var storyDownX = 0f
     private var storyDownY = 0f
     private var storyTapCandidate = false
+    private var storyTouchStartedAt = 0L
+    private var storyTouchOnPager = false
+    private var storyProgressPaused = false
     private var storyCountViews: List<TextView> = emptyList()
     private var storyTopMangaRows: List<View> = emptyList()
 
@@ -262,7 +268,7 @@ class MoonlogActivity : AppCompatActivity() {
         val share = MaterialButton(this).apply {
             text = getString(R.string.moonlog_share)
             cornerRadius = dp(16)
-            setOnClickListener { shareCard(s) }
+            setOnClickListener { shareStoryPages(s) }
         }
         content.addView(share, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(16) })
         val clear = MaterialButton(this).apply {
@@ -415,7 +421,7 @@ class MoonlogActivity : AppCompatActivity() {
             cornerRadius = dp(18)
             setOnClickListener {
                 if (pager.currentItem < pageCount - 1) pager.currentItem += 1
-                else shareCard(summary)
+                else shareStoryPages(summary)
             }
         }
         nextButton = next
@@ -454,29 +460,59 @@ class MoonlogActivity : AppCompatActivity() {
                 MotionEvent.ACTION_DOWN -> {
                     storyDownX = event.rawX
                     storyDownY = event.rawY
+                    storyTouchStartedAt = SystemClock.uptimeMillis()
                     storyTapCandidate = true
+                    val pager = storyPager
+                    val location = IntArray(2)
+                    pager?.getLocationOnScreen(location)
+                    storyTouchOnPager = pager != null &&
+                        event.rawY >= location[1] && event.rawY <= location[1] + pager.height
+                    if (storyTouchOnPager) {
+                        storyProgressAnimator?.pause()
+                        storyProgressPaused = true
+                        pager?.isUserInputEnabled = false
+                    }
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val slop = ViewConfiguration.get(this).scaledTouchSlop
-                    if (abs(event.rawX - storyDownX) > slop || abs(event.rawY - storyDownY) > slop) storyTapCandidate = false
+                    if (abs(event.rawX - storyDownX) > slop || abs(event.rawY - storyDownY) > slop) {
+                        storyTapCandidate = false
+                        // A real swipe is still allowed. A stationary long-press remains paused.
+                        if (storyProgressPaused) {
+                            storyProgressAnimator?.resume()
+                            storyProgressPaused = false
+                        }
+                        storyPager?.isUserInputEnabled = true
+                    }
                 }
-                MotionEvent.ACTION_CANCEL -> storyTapCandidate = false
+                MotionEvent.ACTION_CANCEL -> {
+                    storyTapCandidate = false
+                    if (storyProgressPaused) storyProgressAnimator?.resume()
+                    storyProgressPaused = false
+                    storyPager?.isUserInputEnabled = true
+                    storyTouchOnPager = false
+                }
             }
         }
         val handled = super.dispatchTouchEvent(event)
-        if (showingStory && event.actionMasked == MotionEvent.ACTION_UP && storyTapCandidate) {
-            val pager = storyPager
-            if (pager != null) {
-                val location = IntArray(2)
-                pager.getLocationOnScreen(location)
-                if (event.rawY >= location[1] && event.rawY <= location[1] + pager.height) {
+        if (showingStory && event.actionMasked == MotionEvent.ACTION_UP) {
+            val heldForLongPress = SystemClock.uptimeMillis() - storyTouchStartedAt >= ViewConfiguration.getLongPressTimeout()
+            storyPager?.isUserInputEnabled = true
+            if (storyProgressPaused) storyProgressAnimator?.resume()
+            storyProgressPaused = false
+            if (storyTouchOnPager && storyTapCandidate && !heldForLongPress) {
+                val pager = storyPager
+                if (pager != null) {
                     if (event.rawX < resources.displayMetrics.widthPixels / 2f) {
                         if (pager.currentItem > 0) pager.setCurrentItem(pager.currentItem - 1, true)
-                    } else if (pager.currentItem < 6) pager.setCurrentItem(pager.currentItem + 1, true)
+                    } else if (pager.currentItem < 6) {
+                        pager.setCurrentItem(pager.currentItem + 1, true)
+                    }
                 }
             }
+            storyTapCandidate = false
+            storyTouchOnPager = false
         }
-        if (event.actionMasked == MotionEvent.ACTION_UP) storyTapCandidate = false
         return handled
     }
 
@@ -485,8 +521,11 @@ class MoonlogActivity : AppCompatActivity() {
         storyProgressGeneration++
         storyProgressAnimator?.cancel()
         storyProgressAnimator = null
+        storyPager?.isUserInputEnabled = true
         storyProgressFills = emptyList()
         storyPager = null
+        storyTouchOnPager = false
+        storyProgressPaused = false
         backButton = null
         nextButton = null
         moonLabel = null
@@ -716,54 +755,67 @@ class MoonlogActivity : AppCompatActivity() {
         imageLoader.enqueue(request)
     }
 
-    private fun shareCard(s: Summary) {
-        val bitmap = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.drawColor(0xFF171526.toInt())
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 46f; typeface = Typeface.DEFAULT_BOLD }
-        canvas.drawText("MOONLOG", 84f, 170f, paint)
-        paint.textSize = 112f
-        canvas.drawText(s.year.toString(), 84f, 330f, paint)
-        paint.textSize = 58f
-        canvas.drawText("${number(s.chapters)} chapters completed", 84f, 520f, paint)
-        paint.textSize = 48f
-        canvas.drawText("${number(s.pages)} pages read", 84f, 620f, paint)
-        canvas.drawText("${formatDuration(s.durationMs)} reading time", 84f, 720f, paint)
-        canvas.drawText("${s.seriesCount} series explored", 84f, 820f, paint)
-        canvas.drawText("${number(s.sessions)} reading sessions", 84f, 920f, paint)
-        canvas.drawText("Your reading personality", 84f, 1030f, paint)
-        paint.textSize = 60f
-        canvas.drawText(s.personality.name, 84f, 1120f, paint)
-        paint.textSize = 30f
-        var statLine = ""
-        var statY = 1210f
-        shareSafePersonalityStat(s.personality).split(" ").forEach { word ->
-            val candidate = if (statLine.isEmpty()) word else "$statLine $word"
-            if (paint.measureText(candidate) > 900f && statLine.isNotEmpty()) {
-                canvas.drawText(statLine, 84f, statY, paint)
-                statY += 42f
-                statLine = word
-            } else {
-                statLine = candidate
-            }
-        }
-        if (statLine.isNotEmpty()) canvas.drawText(statLine, 84f, statY, paint)
-        paint.textSize = 34f
-        canvas.drawText("Made locally with Tsuki · Moonlog", 84f, 1780f, paint)
-        val file = File(cacheDir, "moonlog-${s.year}.png")
-        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        bitmap.recycle()
-        val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
-        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-            type = "image/png"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }, getString(R.string.moonlog_share)))
-    }
+    private fun shareStoryPages(s: Summary) {
+        lifecycleScope.launch {
+            val pages = (0 until 7).map { storyPage(it, s) }
+            val topManga = if (s.mangaCount == 0 && s.legacyTopManga.isNotEmpty()) s.legacyTopManga else s.topManga
 
-    private fun shareSafePersonalityStat(personality: MoonlogPersonality): String {
-        if (personality.name != "Loyalist") return personality.stat
-        return personality.stat.substringBefore(" went to ") + " went to your favorite series."
+            // Resolve the top-manga covers before drawing the story page so exported
+            // PNGs contain the same artwork as the on-screen recap when available.
+            val coverDrawables = withContext(Dispatchers.IO) {
+                topManga.mapNotNull { manga ->
+                    val url = manga.coverUrl?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+                    runCatching {
+                        imageLoader.execute(ImageRequest.Builder(this@MoonlogActivity).data(url).build()).drawable
+                    }.getOrNull()
+                }
+            }
+            val coverViews = ArrayList<ImageView>()
+            fun collectImages(view: View) {
+                if (view is ImageView) coverViews += view
+                if (view is ViewGroup) {
+                    for (index in 0 until view.childCount) collectImages(view.getChildAt(index))
+                }
+            }
+            pages.getOrNull(2)?.let(::collectImages)
+            withContext(Dispatchers.Main) {
+                coverViews.forEachIndexed { index, image ->
+                    image.setImageDrawable(coverDrawables.getOrNull(index))
+                }
+            }
+
+            val sharedUris = ArrayList<Uri>(pages.size)
+            pages.forEachIndexed { index, page ->
+                val bitmap = withContext(Dispatchers.Main) {
+                    val width = 1080
+                    val height = 1920
+                    page.measure(
+                        View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+                    )
+                    page.layout(0, 0, width, height)
+                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                        page.draw(Canvas(it))
+                    }
+                }
+                val file = File(cacheDir, "moonlog-${s.year}-story-${index + 1}.png")
+                withContext(Dispatchers.IO) {
+                    FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                }
+                bitmap.recycle()
+                sharedUris += FileProvider.getUriForFile(this@MoonlogActivity, "$packageName.files", file)
+            }
+
+            val sendIntent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                type = "image/png"
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, sharedUris)
+                clipData = ClipData.newUri(contentResolver, "Moonlog story pages", sharedUris.first()).apply {
+                    sharedUris.drop(1).forEach { addItem(ClipData.Item(it)) }
+                }
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(sendIntent, getString(R.string.moonlog_share)))
+        }
     }
 
     private fun addSection(value: String) = addText(value, 19f, true)
