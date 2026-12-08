@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Tsuki</string>
     <string name="moonlog_title">Moonlog</string>
-    <string name="moonlog_share">Share your year</string>
+    <string name="moonlog_share">Share Moonlog</string>
     <string name="moonlog_clear">Clear Moonlog data</string>
     <string name="moonlog_clear_confirm">This permanently deletes your locally saved Moonlog events and sessions. Your reading history is not affected.</string>
     <string name="moonlog_history_prompt">Also delete the matching Moonlog records? Choose Keep Moonlog to preserve your yearly recap.</string>
