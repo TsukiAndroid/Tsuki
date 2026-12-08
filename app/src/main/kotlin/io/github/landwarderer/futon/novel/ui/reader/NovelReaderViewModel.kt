@@ -8,7 +8,7 @@ import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.model.isNsfw
-import io.github.landwarderer.futon.core.model.wrappedContentType
+import io.github.landwarderer.futon.core.model.moonlogContentType
 import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
 import io.github.landwarderer.futon.moonlog.data.ReadingSessionEntity
 import io.github.landwarderer.futon.core.prefs.AppSettings
@@ -77,9 +77,9 @@ class NovelReaderViewModel @Inject constructor(
 
 	private var epubParser: EpubParser? = null
 	private var pdfHelper: PdfRendererHelper? = null
-	private var wrappedStartedAt: Long? = null
-	private var wrappedCompleted = 0
-	private val wrappedChapterIds = mutableSetOf<Long>()
+	private var moonlogStartedAt: Long? = null
+	private var moonlogCompleted = 0
+	private val moonlogChapterIds = mutableSetOf<Long>()
 
 	init {
 		loadNovel()
@@ -215,7 +215,7 @@ class NovelReaderViewModel @Inject constructor(
 	}
 
 	fun loadNextChapterForInfiniteScroll() {
-		recordWrappedProgress(1f)
+		recordMoonlogProgress(1f)
 		val list = _chapters.value
 		val nextIdx = _currentChapterIndex.value + 1
 		if (nextIdx !in list.indices) return
@@ -267,16 +267,16 @@ class NovelReaderViewModel @Inject constructor(
 	fun updateScrollProgress(percent: Float) {
 		_scrollProgress.value = percent
 		saveReadingProgress(percent)
-		recordWrappedProgress(percent)
+		recordMoonlogProgress(percent)
 	}
 
-	private fun recordWrappedProgress(percent: Float) {
+	private fun recordMoonlogProgress(percent: Float) {
 		val current = _manga.value ?: return
 		val chapter = _currentChapter.value ?: return
 		if (!settings.isStatsEnabled || isIncognito || settings.isIncognitoModeEnabled(current.isNsfw())) return
-		if (wrappedStartedAt == null) wrappedStartedAt = System.currentTimeMillis()
-		if (percent < 0.98f || !wrappedChapterIds.add(chapter.id)) return
-		wrappedCompleted++
+		if (moonlogStartedAt == null) moonlogStartedAt = System.currentTimeMillis()
+		if (percent < 0.98f || !moonlogChapterIds.add(chapter.id)) return
+		moonlogCompleted++
 		val now = System.currentTimeMillis()
 		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
 			database.getMoonlogDao().insertCompletedChapter(
@@ -287,7 +287,7 @@ class NovelReaderViewModel @Inject constructor(
 					seriesTitle = current.title,
 					sourceTitle = current.source.name,
 					isNsfw = current.isNsfw(),
-					contentType = current.wrappedContentType,
+					contentType = current.moonlogContentType,
 					chapterNumber = chapter.number,
 					genreTags = current.tags.joinToString(separator = "\u001F") { it.title },
 					seriesState = current.state?.name ?: "UNKNOWN",
@@ -296,10 +296,10 @@ class NovelReaderViewModel @Inject constructor(
 		}
 	}
 
-	fun finishWrappedSession() {
+	fun finishMoonlogSession() {
 		val current = _manga.value ?: return
-		val startedAt = wrappedStartedAt ?: return
-		wrappedStartedAt = null
+		val startedAt = moonlogStartedAt ?: return
+		moonlogStartedAt = null
 		if (!settings.isStatsEnabled || settings.isIncognitoModeEnabled(current.isNsfw())) return
 		val endedAt = System.currentTimeMillis()
 		CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -310,11 +310,11 @@ class NovelReaderViewModel @Inject constructor(
 					endedAt = endedAt,
 					durationMs = (endedAt - startedAt).coerceAtLeast(0L),
 					pagesRead = 0,
-					chaptersCompleted = wrappedCompleted,
+					chaptersCompleted = moonlogCompleted,
 					seriesTitle = current.title,
 					sourceTitle = current.source.name,
 					isNsfw = current.isNsfw(),
-					contentType = current.wrappedContentType,
+					contentType = current.moonlogContentType,
 				),
 			)
 		}
