@@ -5,7 +5,6 @@ import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.landwarderer.futon.core.network.BaseHttpClient
 import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
-import io.github.landwarderer.futon.customsource.data.GeminiSelectorAnalyzer
 import io.github.landwarderer.futon.customsource.data.ParserTemplateRepository
 import io.github.landwarderer.futon.customsource.data.ParserTemplateValidator
 import io.github.landwarderer.futon.customsource.domain.CustomSource
@@ -49,7 +48,6 @@ class MangaSiteDetector @Inject constructor(
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    private val geminiAnalyzer = GeminiSelectorAnalyzer()
 
     /**
      * Analyzes a freshly-loaded page's HTML for list/detail/search patterns and
@@ -101,9 +99,6 @@ class MangaSiteDetector @Inject constructor(
         recomputeConfidence(session, url)
         session.lastUpdated = System.currentTimeMillis()
 
-        if (session.promptLevel() == DetectionPromptLevel.HINT) {
-            tryGeminiRefinement(session)
-        }
 
         session
     }
@@ -280,47 +275,6 @@ class MangaSiteDetector @Inject constructor(
         session.confidence = score.coerceAtMost(140)
     }
 
-    /**
-     * When confidence lands in the "hint" band (70-99) but the template isn't
-     * complete enough to be validated yet, ask Gemini to fill in *only* the
-     * missing pieces (list or detail selectors) rather than re-analyzing the
-     * whole site -- keeps this cheap and keeps [GeminiSelectorAnalyzer] focused on
-     * gap-filling here rather than duplicating [io.github.landwarderer.futon.customsource.ui.UniversalSourceViewModel]'s
-     * full-site flow.
-     */
-    private suspend fun tryGeminiRefinement(session: DetectionSession) {
-        if (session.mangaListDetected && session.mangaDetailDetected) return
-        val apiKey = geminiApiKey() ?: return
-        if (session.listPageUrl.isBlank()) return
-
-        val html = fetchDocument(session.listPageUrl)?.outerHtml() ?: return
-        val result = runCatching {
-            geminiAnalyzer.analyze(
-                listHtml = html.takeIf { !session.mangaListDetected },
-                detailHtml = null,
-                chapterHtml = null,
-                listUrl = session.listPageUrl,
-                domain = session.domain,
-                apiKey = apiKey,
-            )
-        }.getOrNull() ?: return
-
-        if (!session.mangaListDetected && result.fields.cardSelector.isNotBlank()) {
-            session.mangaListDetected = true
-            session.mangaListSelectors = MangaListSelectors(
-                itemSelector = result.fields.cardSelector,
-                titleSelector = result.fields.titleSelector,
-                coverSelector = result.fields.coverSelector,
-            )
-            recomputeConfidence(session, session.listPageUrl)
-        }
-    }
-
-    private fun geminiApiKey(): String? =
-        context.getSharedPreferences(GEMINI_PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(GEMINI_KEY_PREF, null)
-            ?.takeIf { it.isNotBlank() }
-
     private suspend fun fetchDocument(url: String): Document? {
         if (url.isBlank()) return null
         return runCatching {
@@ -338,11 +292,6 @@ class MangaSiteDetector @Inject constructor(
         private const val TAG = "MangaSiteDetector"
         private const val PREFS_NAME = "tsuki_manga_site_detector"
         private const val KEY_NEVER_DOMAINS = "never_domains"
-        // Mirrors io.github.landwarderer.futon.browser.webview.WebViewSettingsManager's
-        // storage so the user's existing Gemini key (set once in Settings) is reused
-        // here without a second key-entry flow.
-        private const val GEMINI_PREFS_NAME = "tsuki_webview_settings"
-        private const val GEMINI_KEY_PREF = "wv_gemini_key"
         private const val MIN_VALIDATED_MANGA = 3
     }
 }

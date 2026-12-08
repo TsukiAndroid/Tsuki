@@ -1,12 +1,8 @@
 package io.github.landwarderer.futon.customsource.data
 
 import android.util.Log
-import io.github.landwarderer.futon.browser.learning.LearningSession
-import io.github.landwarderer.futon.browser.learning.PageType
-import io.github.landwarderer.futon.customsource.data.HtmlCleaner
 import io.github.landwarderer.futon.customsource.data.JsRenderFetcher
 import io.github.landwarderer.futon.customsource.data.SmartPageFetcher
-import io.github.landwarderer.futon.customsource.data.GeminiSelectorAnalyzer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
@@ -32,7 +28,6 @@ import java.util.zip.GZIPInputStream
  */
 class SiteAutoDetector(
     private val context: android.content.Context? = null,
-    private val geminiApiKey: String? = null,
     private val onProgress: ((String) -> Unit)? = null,
 ) {
 
@@ -110,8 +105,8 @@ class SiteAutoDetector(
               CmsType.KEYOAPP         -> "\uD83CDF19 Detected: Keyoapp \u2014 routing to proven parser"
               CmsType.MAD_THEME       -> "\uD83CDF19 Detected: MadTheme \u2014 routing to proven parser"
               CmsType.MMRCMS          -> "\uD83CDF19 Detected: MMRCMS \u2014 routing to proven parser"
-              CmsType.WORDPRESS_GENERIC -> "\uD83CDF19 Unknown WordPress site \u2014 analyzing with AI..."
-              CmsType.UNKNOWN         -> "\uD83CDF19 Unknown site \u2014 analyzing with AI..."
+              CmsType.WORDPRESS_GENERIC -> "\uD83CDF19 Unknown WordPress site \u2014 using generic selector detection..."
+              CmsType.UNKNOWN         -> "\uD83CDF19 Unknown site \u2014 using generic selector detection..."
           }
           onProgress?.invoke(cmsProgressMsg)
           val searchPath = detectSearchPath(homeDoc)
@@ -154,69 +149,7 @@ class SiteAutoDetector(
           // Step 8: Detect page images
           val pageImageSel = if (chapterDoc != null) detectPageImages(chapterDoc) else ""
 
-          // Step 9: Feed learning session with HtmlCleaner-stripped HTML.
-          // Scripts, styles, SVGs, comments, and inline attributes are removed and the result
-          // is capped at 15,000 chars (middle section) so Gemini sees only content-rich markup.
-          runCatching {
-              val session = LearningSession()
-              session.domain = domain
-              session.capture(PageType.MANGA_LIST, listUrl, HtmlCleaner.cleanAndCap(listHtml))
-              if (detailHtml != null && detailUrl != null)
-                  session.capture(PageType.MANGA_DETAIL, detailUrl, HtmlCleaner.cleanAndCap(detailHtml))
-              if (chapterHtml != null && chapterUrl != null)
-                  session.capture(PageType.CHAPTER_READER, chapterUrl, HtmlCleaner.cleanAndCap(chapterHtml))
-          }
-
-
-
-        // Layer 2: Gemini AI analysis for unknown/generic CMS sites
-        // Only invoked when CSS-only analysis would give low confidence.
-        val geminiResult: GeminiSelectorAnalyzer.AnalysisResult? = if (
-            (cmsType == CmsType.UNKNOWN || cmsType == CmsType.WORDPRESS_GENERIC) &&
-            !geminiApiKey.isNullOrBlank()
-        ) {
-            runCatching {
-                GeminiSelectorAnalyzer().analyze(
-                    listHtml    = listHtml,
-                    detailHtml  = detailHtml,
-                    chapterHtml = chapterHtml,
-                    listUrl     = listUrl,
-                    domain      = domain,
-                    apiKey      = geminiApiKey,
-                    onProgress  = onProgress,
-                )
-            }.onFailure { Log.w(TAG, "Gemini layer failed, using CSS fallback", it) }.getOrNull()
-        } else null
-
-        // If Gemini succeeded and produced selectors, use its result directly.
-        // Otherwise fall through to the CSS-based assembly below (Layer 3).
-        if (geminiResult != null) {
-            val conf = geminiResult.confidence
-            val doneMsg = if (conf == "low") {
-                val n = geminiResult.fields.run {
-                    listOf(cardSelector, titleSelector, coverSelector, detailTitle,
-                           description, chapterSelector, pageImageSelector)
-                        .count { it.isNotEmpty() }
-                }
-                "\u26A0\uFE0F Done with low confidence. Please review $n fields."
-            } else {
-                val n = geminiResult.fields.run {
-                    listOf(cardSelector, titleSelector, coverSelector, detailTitle,
-                           description, chapterSelector, pageImageSelector)
-                        .count { it.isNotEmpty() }
-                }
-                "\u2713 Done! $n fields detected. Parser ready."
-            }
-            onProgress?.invoke(doneMsg)
-            return@withContext geminiResult.fields.copy(
-                siteName = siteName.ifEmpty { geminiResult.fields.siteName },
-                listPath = geminiResult.fields.listPath.ifEmpty { listPath },
-                searchPath = geminiResult.fields.searchPath.ifEmpty { searchPath },
-                paginationType = if (isWP) "path" else "page",
-                cmsType = cmsType,
-            )
-        }
-        // Step 10: Assemble result
+        // Step 9: Assemble the detected selectors using local CSS heuristics.
         // Build multi-selector fallback strings — combine all patterns that match the listing
         // page, so the parser has fallbacks when the primary selector is too specific.
         val cardSel         = buildMultiSelector(listDoc, cardResult?.cardSelector)

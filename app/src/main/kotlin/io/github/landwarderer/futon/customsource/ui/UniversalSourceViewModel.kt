@@ -133,7 +133,6 @@ class UniversalSourceViewModel @Inject constructor(
             runCatching {
                 SiteAutoDetector(
                     context      = appContext,
-                    geminiApiKey = getGeminiApiKey(),
                     onProgress   = { step -> _progressStep.value = step },
                 ).detect(trimUrl)
             }
@@ -271,16 +270,6 @@ class UniversalSourceViewModel @Inject constructor(
             SiteAutoDetector.CmsType.WORDPRESS_GENERIC,
             SiteAutoDetector.CmsType.UNKNOWN         -> CustomSourceType.CUSTOM_TEMPLATE
         }
-
-    // ── Gemini API key helper ──────────────────────────────────────────────
-    /**
-     * Reads the Gemini API key from shared preferences.
-     * The key is stored by SettingsActivity under "gemini_api_key".
-     */
-    private fun getGeminiApiKey(): String? {
-        val prefs = appContext.getSharedPreferences("futon_prefs", android.content.Context.MODE_PRIVATE)
-        return prefs.getString("gemini_api_key", null)?.takeIf { it.isNotBlank() }
-    }
 
     // ── Template JSON (used only for CUSTOM_TEMPLATE fallback) ────────────────
 

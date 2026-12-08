@@ -94,12 +94,6 @@ class SettingsSearchHelper @Inject constructor(
             listOf(context.getString(R.string.services)),
             DiscordSettingsFragment::class.java,
         )
-        preferenceManager.inflateTo(
-            result,
-            R.xml.pref_sources,
-            listOf(),
-            SourcesSettingsFragment::class.java,
-        )
         return result
     }
 
@@ -126,9 +120,16 @@ class SettingsSearchHelper @Inject constructor(
         val pref = this[i]
         if (pref is PreferenceScreen) {
             val screenTitle = pref.title?.toString()
+            // Some nested settings destinations are regular Fragments rather than
+            // PreferenceFragmentCompat (for example the navigation editor). Search
+            // indexing must not crash while resolving those entries; keep the owning
+            // preference fragment as the destination in that case.
             val childFragmentClass = pref.fragment?.let { fragmentName ->
-                FragmentFactory.loadFragmentClass(context.classLoader, fragmentName)
-                    .asSubclass(PreferenceFragmentCompat::class.java)
+                runCatching {
+                    FragmentFactory.loadFragmentClass(context.classLoader, fragmentName)
+                }.getOrNull()
+                    ?.takeIf { PreferenceFragmentCompat::class.java.isAssignableFrom(it) }
+                    ?.asSubclass(PreferenceFragmentCompat::class.java)
             } ?: fragmentClass
             pref.inflateTo(
                 result = result,

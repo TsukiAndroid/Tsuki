@@ -59,7 +59,7 @@
 
     <PreferenceScreen
         android:fragment="io.github.landwarderer.futon.settings.extensions.ExtensionsSettingsFragment"
-        android:icon="@drawable/ic_plug_large"
+        android:icon="@drawable/ic_browser_source"
         android:key="extensions"
         android:title="@string/ext_extensions"
         android:summary="@string/ext_extensions_settings_summary" />

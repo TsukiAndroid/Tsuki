@@ -11,6 +11,14 @@ import io.github.landwarderer.futon.novel.data.model.NovelReadingMode
 import io.github.landwarderer.futon.novel.data.model.NovelTextAlign
 import io.github.landwarderer.futon.novel.data.model.NovelTheme
 
+private fun SharedPreferences.getFloatCompat(key: String, defaultValue: Float): Float =
+	when (val storedValue = all[key]) {
+		is Number -> storedValue.toFloat()
+		is String -> storedValue.toFloatOrNull() ?: defaultValue
+		else -> defaultValue
+	}
+
+
 data class NovelReaderSettings(
 	val fontSizeSp: Float = 18f,
 	val theme: NovelTheme = NovelTheme.DARK,
@@ -61,13 +69,13 @@ data class NovelReaderSettings(
 		fun load(context: Context): NovelReaderSettings {
 			val prefs = PreferenceManager.getDefaultSharedPreferences(context)
 			return NovelReaderSettings(
-				fontSizeSp = prefs.getFloat(KEY_FONT_SIZE, 18f),
+				fontSizeSp = prefs.getFloatCompat(KEY_FONT_SIZE, 18f),
 				theme = prefs.getEnumValue(KEY_THEME, NovelTheme.DARK),
 				customBackgroundColor = prefs.getInt(KEY_BG_COLOR, Color.parseColor("#141414")),
 				customTextColor = prefs.getInt(KEY_TEXT_COLOR, Color.parseColor("#E0E0E0")),
 				fontFamily = prefs.getString(KEY_FONT_FAMILY, "serif") ?: "serif",
-				lineSpacingMultiplier = prefs.getFloat(KEY_LINE_SPACING, 1.6f),
-				paragraphMarginEm = prefs.getFloat(KEY_PARA_MARGIN, 1.0f),
+				lineSpacingMultiplier = prefs.getFloatCompat(KEY_LINE_SPACING, 1.6f),
+				paragraphMarginEm = prefs.getFloatCompat(KEY_PARA_MARGIN, 1.0f),
 				pageMarginDp = prefs.getInt(KEY_PAGE_MARGIN, 18),
 				textAlignment = prefs.getEnumValue(KEY_TEXT_ALIGN, NovelTextAlign.LEFT),
 				readingMode = prefs.getEnumValue(KEY_READING_MODE, NovelReadingMode.CONTINUOUS_SCROLL),
