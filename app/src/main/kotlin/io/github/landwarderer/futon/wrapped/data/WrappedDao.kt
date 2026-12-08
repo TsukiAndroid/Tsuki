@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.wrapped.data
+package io.github.landwarderer.futon.moonlog.data
 
 import androidx.room.Dao
 import androidx.room.Insert
