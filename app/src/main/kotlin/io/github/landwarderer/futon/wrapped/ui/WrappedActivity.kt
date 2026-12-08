@@ -538,7 +538,7 @@ class MoonlogActivity : AppCompatActivity() {
         if (showingStory) closeStory() else super.onBackPressed()
     }
 
-    private fun storyPage(index: Int, s: Summary): View {
+    private fun storyPage(index: Int, s: Summary, forSharing: Boolean = false): View {
         val palettes = arrayOf(
             intArrayOf(0xFF17112F.toInt(), 0xFF39245F.toInt()),
             intArrayOf(0xFF101B35.toInt(), 0xFF354D78.toInt()),
@@ -622,8 +622,9 @@ class MoonlogActivity : AppCompatActivity() {
                             scaleType = ImageView.ScaleType.CENTER_CROP
                             setBackgroundColor(0x553C3557)
                         }
+                        if (forSharing) cover.visibility = View.INVISIBLE
                         row.addView(cover, LinearLayout.LayoutParams(dp(if (large) 104 else 46), dp(if (large) 142 else 60)))
-                        loadCachedCover(cover, manga.coverUrl)
+                        if (!forSharing) loadCachedCover(cover, manga.coverUrl)
                         val info = LinearLayout(this).apply {
                             orientation = LinearLayout.VERTICAL
                             gravity = Gravity.CENTER_VERTICAL
@@ -636,7 +637,7 @@ class MoonlogActivity : AppCompatActivity() {
                             setTextColor(0xFFE8D9FF.toInt())
                         })
                         info.addView(TextView(this).apply {
-                            text = safeTitle(manga.title)
+                            text = if (forSharing) "Manga #${rowIndex + 1}" else safeTitle(manga.title)
                             textSize = if (large) 18f else 14f
                             typeface = Typeface.DEFAULT_BOLD
                             setTextColor(0xFFFFFFFF.toInt())
@@ -678,7 +679,7 @@ class MoonlogActivity : AppCompatActivity() {
                 } else {
                     line(s.personality.name, 34f, true)
                     detail(s.personality.description)
-                    line(s.personality.stat, 18f, true, 0xFFE8D9FF.toInt())
+                    line(if (forSharing) shareSafePersonalityStat(s.personality) else s.personality.stat, 18f, true, 0xFFE8D9FF.toInt())
                     if (s.personalityIsEstimated) detail("An estimate based only on saved History chapter progress. Exact reading-pattern stats begin with this Moonlog.")
                 }
             }
@@ -701,7 +702,7 @@ class MoonlogActivity : AppCompatActivity() {
                 line("chapters completed in ${s.year}", 18f)
                 if (s.hasEnoughHistory || s.personalityIsEstimated) {
                     detail("Your reader identity: ${s.personality.name}")
-                    detail(s.personality.stat)
+                    detail(if (forSharing) shareSafePersonalityStat(s.personality) else s.personality.stat)
                     if (s.personalityIsEstimated) detail("Estimated from saved History progress. Exact stats start with this Moonlog.")
                 } else detail("Keep reading, your Moonlog is just getting started.")
                 line("✦  MADE LOCALLY WITH TSUKI  ✦", 12f, true, 0xFFE8D9FF.toInt())
@@ -757,38 +758,7 @@ class MoonlogActivity : AppCompatActivity() {
 
     private fun shareStoryPages(s: Summary) {
         lifecycleScope.launch {
-            val pages = (0 until 7).map { storyPage(it, s) }
-            val topManga = if (s.mangaCount == 0 && s.legacyTopManga.isNotEmpty()) s.legacyTopManga else s.topManga
-
-            // Resolve the top-manga covers before drawing the story page so exported
-            // PNGs contain the same artwork as the on-screen recap when available.
-            val coverDrawables = withContext(Dispatchers.IO) {
-                val loaded = ArrayList<android.graphics.drawable.Drawable?>(topManga.size)
-                for (manga in topManga) {
-                    val url = manga.coverUrl?.takeIf(String::isNotBlank)
-                    val drawable = if (url == null) null else try {
-                        imageLoader.execute(ImageRequest.Builder(this@MoonlogActivity).data(url).build()).drawable
-                    } catch (_: Exception) {
-                        null
-                    }
-                    loaded += drawable
-                }
-                loaded
-            }
-            val coverViews = ArrayList<ImageView>()
-            fun collectImages(view: View) {
-                if (view is ImageView) coverViews += view
-                if (view is ViewGroup) {
-                    for (index in 0 until view.childCount) collectImages(view.getChildAt(index))
-                }
-            }
-            pages.getOrNull(2)?.let(::collectImages)
-            withContext(Dispatchers.Main) {
-                coverViews.forEachIndexed { index, image ->
-                    image.setImageDrawable(coverDrawables.getOrNull(index))
-                }
-            }
-
+            val pages = (0 until 7).map { storyPage(it, s, forSharing = true) }
             val sharedUris = ArrayList<Uri>(pages.size)
             pages.forEachIndexed { index, page ->
                 val bitmap = withContext(Dispatchers.Main) {
@@ -821,6 +791,11 @@ class MoonlogActivity : AppCompatActivity() {
             }
             startActivity(Intent.createChooser(sendIntent, getString(R.string.moonlog_share)))
         }
+    }
+
+    private fun shareSafePersonalityStat(personality: MoonlogPersonality): String {
+        if (personality.name != "Loyalist") return personality.stat
+        return personality.stat.substringBefore(" went to ") + " went to your favorite series."
     }
 
     private fun addSection(value: String) = addText(value, 19f, true)
