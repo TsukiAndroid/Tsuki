@@ -150,7 +150,8 @@ class MoonlogActivity : AppCompatActivity() {
                 val mangaEventCounts = events.filter { it.contentType == "MANGA" }.groupingBy { it.mangaId }.eachCount()
                 val mangaSessionCounts = sessions.filter { it.contentType == "MANGA" }.groupingBy { it.mangaId }.eachCount()
                 val topIds = (mangaEventCounts.keys + mangaSessionCounts.keys).distinct()
-                    .sortedByDescending { id -> mangaEventCounts[id] ?: mangaSessionCounts[id] ?: 0 }
+                    .sortedWith(compareByDescending<Long> { mangaEventCounts[it] ?: 0 }
+                        .thenByDescending { mangaSessionCounts[it] ?: 0 })
                     .take(5)
                 val coverUrls = mutableMapOf<Long, String?>()
                 for (mangaId in topIds) coverUrls[mangaId] = database.getMoonlogDao().getCoverUrl(mangaId)
