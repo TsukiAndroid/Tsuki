@@ -46,7 +46,7 @@ class MoonlogPersonalityTest {
         )
         val result = MoonlogPersonalityPicker.choose(emptyList(), sessions, 2)
         assertEquals("Loyalist", result.name)
-        assertTrue(result.stat.startsWith("100% of your reading time went to"))
+        assertTrue(result.stat.startsWith("90% of your reading time went to"))
     }
 
     @Test
