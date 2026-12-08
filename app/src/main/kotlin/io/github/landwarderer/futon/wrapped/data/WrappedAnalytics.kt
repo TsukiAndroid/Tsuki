@@ -3,7 +3,7 @@ package io.github.landwarderer.futon.moonlog.data
 import java.util.Calendar
 
 /**
- * Date helpers deliberately use java.util.Calendar so Wrapped works on the
+ * Date helpers deliberately use java.util.Calendar so Moonlog works on the
  * app's Android 6+ minimum without requiring newer platform date APIs.
  */
 internal object MoonlogAnalytics {
