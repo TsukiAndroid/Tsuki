@@ -487,84 +487,173 @@ class MoonlogActivity : AppCompatActivity() {
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(30), dp(28), dp(30), dp(36))
+            setPadding(dp(24), dp(18), dp(24), dp(24))
         }
-        fun line(value: String, size: Float, bold: Boolean = false, color: Int = 0xFFFFFFFF.toInt()) {
-            column.addView(TextView(this).apply {
+        fun line(value: String, size: Float, bold: Boolean = false, color: Int = 0xFFFFFFFF.toInt()): TextView {
+            val view = TextView(this).apply {
                 text = value
                 textSize = size
                 gravity = Gravity.CENTER
                 setTextColor(color)
                 if (bold) typeface = Typeface.DEFAULT_BOLD
-                setPadding(0, dp(7), 0, dp(7))
-            }, LinearLayout.LayoutParams(-1, -2))
+                setPadding(0, dp(6), 0, dp(6))
+            }
+            column.addView(view, LinearLayout.LayoutParams(-1, -2))
+            return view
         }
-        fun detail(value: String) = line(value, 16f, false, 0xFFDCD6EF.toInt())
+        fun detail(value: String) = line(value, 15f, false, 0xFFDCD6EF.toInt())
         when (index) {
             0 -> {
                 line("✦  YOUR YEAR IN READING  ✦", 13f, true, 0xFFE8D9FF.toInt())
                 line(s.year.toString(), 68f, true)
                 line("A year written one chapter at a time.", 20f)
-                detail("Swipe through the moments that made your year.")
-                if (s.legacyEstimatedChapters > 0) detail("Approximately ${number(s.legacyEstimatedChapters)} chapters of progress carried over from your old History. This estimate is not part of this year's totals.")
+                detail("Seven little chapters from your year under the moon.")
+                if (s.legacyEstimatedChapters > 0) detail("About ${number(s.legacyEstimatedChapters)} chapters of pre-Moonlog progress carried over from History. This estimate is not part of yearly totals.")
             }
             1 -> {
-                line("LOOK AT ALL THOSE PAGES", 14f, true, 0xFFE8D9FF.toInt())
-                line(number(s.chapters), 64f, true)
-                line("chapters completed", 22f)
-                detail("${number(s.pages)} pages viewed")
-                detail("${formatDuration(s.durationMs)} spent reading")
-                detail("${number(s.sessions)} reading sessions")
-                if (s.chapters == 0) detail("Your chapter count will bloom as Moonlog records completed chapters.")
+                line("THE NUMBERS HAVE A STORY", 14f, true, 0xFFE8D9FF.toInt())
+                if (!s.hasEnoughHistory) {
+                    line("Keep reading,", 32f, true)
+                    line("your Moonlog is just getting started.", 22f, true)
+                    detail("Your reading stats will bloom here as you complete chapters and build a little reading history.")
+                } else {
+                    val chapters = line("0", 62f, true)
+                    line("chapters completed", 20f)
+                    val pages = line("0 pages viewed", 16f)
+                    val sessions = line("0 reading sessions", 16f)
+                    detail("${formatDuration(s.durationMs)} spent reading")
+                    animateCount(chapters, s.chapters, 1050L)
+                    animateCount(pages, s.pages, 900L, " pages viewed")
+                    animateCount(sessions, s.sessions, 850L, " reading sessions")
+                }
             }
             2 -> {
-                line("WORLDS YOU VISITED", 14f, true, 0xFFE8D9FF.toInt())
-                line(number(s.seriesCount), 64f, true)
-                line("different series explored", 20f)
-                detail("Across ${number(s.sourceCount)} reading sources")
-                if (s.topSeries.isNotEmpty()) {
-                    detail("Your most revisited stories")
-                    s.topSeries.take(5).forEachIndexed { i, pair -> detail("${i + 1}. ${safeTitle(pair.first)}  ·  ${pair.second} sessions") }
-                } else detail("Your next favorite is waiting to be discovered.")
+                line("YOUR TOP MANGA", 14f, true, 0xFFE8D9FF.toInt())
+                if (s.topManga.isEmpty()) {
+                    line("Your Moonlog is just getting started.", 25f, true)
+                    detail("Finish a few chapters and your most-read manga will appear here.")
+                } else {
+                    s.topManga.forEachIndexed { rowIndex, manga ->
+                        val large = rowIndex == 0
+                        val row = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            setPadding(dp(7), dp(5), dp(7), dp(5))
+                            alpha = if (large) 1f else 0f
+                            translationX = if (large) 0f else dp(24).toFloat()
+                        }
+                        val cover = ImageView(this).apply {
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            setBackgroundColor(0x553C3557)
+                        }
+                        row.addView(cover, LinearLayout.LayoutParams(dp(if (large) 104 else 46), dp(if (large) 142 else 60)))
+                        loadCachedCover(cover, manga.coverUrl)
+                        val info = LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            setPadding(dp(11), 0, 0, 0)
+                        }
+                        info.addView(TextView(this).apply {
+                            text = if (large) "#1 MOST READ" else "#${rowIndex + 1}"
+                            textSize = 11f
+                            typeface = Typeface.DEFAULT_BOLD
+                            setTextColor(0xFFE8D9FF.toInt())
+                        })
+                        info.addView(TextView(this).apply {
+                            text = safeTitle(manga.title)
+                            textSize = if (large) 18f else 14f
+                            typeface = Typeface.DEFAULT_BOLD
+                            setTextColor(0xFFFFFFFF.toInt())
+                            maxLines = 2
+                        })
+                        info.addView(TextView(this).apply {
+                            text = "${number(manga.chapters)} chapters"
+                            textSize = 12f
+                            setTextColor(0xFFDCD6EF.toInt())
+                        })
+                        row.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
+                        column.addView(row, LinearLayout.LayoutParams(-1, -2))
+                        if (!large) row.postDelayed({
+                            if (row.isAttachedToWindow) row.animate().alpha(1f).translationX(0f).setDuration(230L).start()
+                        }, (rowIndex * 100L).coerceAtMost(400L))
+                    }
+                }
             }
             3 -> {
                 line("YOUR READING MIX", 14f, true, 0xFFE8D9FF.toInt())
-                line("${number(s.mangaCount)}", 48f, true)
-                line("manga chapters", 18f)
-                detail("${number(s.novelCount)} light-novel chapters")
-                detail("${number(s.unknownCount)} chapters with unknown type")
-                detail("Your genres")
-                if (s.topGenres.isEmpty()) detail("Genre discoveries will appear when sources provide tags.")
-                s.topGenres.take(5).forEachIndexed { i, pair -> detail("${i + 1}. ${pair.first} · ${pair.second}") }
+                if (!s.hasEnoughHistory) {
+                    line("Keep reading, your Moonlog is just getting started.", 25f, true)
+                } else {
+                    line("${number(s.mangaCount)}", 48f, true)
+                    line("manga chapters", 18f)
+                    detail("${number(s.novelCount)} light-novel chapters")
+                    detail("${number(s.unknownCount)} chapters with unknown type")
+                    detail("You explored ${number(s.seriesCount)} different series.")
+                    detail("Your genres")
+                    if (s.topGenres.isEmpty()) detail("Genre discoveries appear when sources provide tags.")
+                    s.topGenres.take(4).forEachIndexed { i, pair -> detail("${i + 1}. ${pair.first} · ${pair.second}") }
+                }
             }
             4 -> {
-                line("YOUR READING RHYTHM", 14f, true, 0xFFE8D9FF.toInt())
-                line(s.personality, 34f, true)
-                detail("Your longest streak: ${s.longestStreak} days")
-                detail("Your busiest day: ${s.busiestDay}")
-                detail("Your peak month: ${s.busiestMonth}")
-                detail("Biggest session: ${formatDuration(s.biggestBingeMs)}")
+                line("YOUR READING PERSONALITY", 14f, true, 0xFFE8D9FF.toInt())
+                if (!s.hasEnoughHistory) {
+                    line("Keep reading,", 31f, true)
+                    line("your Moonlog is just getting started.", 22f, true)
+                    detail("Your reading personality will reveal itself as your local reading history grows.")
+                } else {
+                    line(s.personality.name, 34f, true)
+                    detail(s.personality.description)
+                    line(s.personality.stat, 18f, true, 0xFFE8D9FF.toInt())
+                }
             }
             5 -> {
                 line("UNDER THE SAME MOON", 14f, true, 0xFFE8D9FF.toInt())
                 line("☾  ✦  ☽", 48f, true)
                 line("Your year, in moonlight", 24f, true)
                 detail("Each moon marks a day. Brighter moons mean more completed chapters.")
-                s.months.take(6).forEach { (month, days) -> detail("$month  ${days.joinToString(" ")}") }
-                if (s.months.size > 6) detail("The full moon calendar is waiting in your detailed Moonlog dashboard.")
+                if (!s.hasTimestampHistory) {
+                    detail("Older imported sessions have timestamps, but older chapter-completion times were not recorded.")
+                } else {
+                    s.months.take(5).forEach { (month, days) -> detail("$month  ${days.joinToString(" ")}") }
+                    if (s.months.size > 5) detail("The full moon calendar is waiting in your detailed Moonlog dashboard.")
+                }
             }
             else -> {
                 line("UNTIL THE NEXT CHAPTER", 14f, true, 0xFFE8D9FF.toInt())
-                line("Thanks for reading with Tsuki.", 30f, true)
-                line(number(s.chapters), 58f, true)
+                line("Thanks for reading with Tsuki.", 28f, true)
+                line("${number(s.chapters)}", 58f, true)
                 line("chapters completed in ${s.year}", 18f)
-                detail("Your reader identity: ${s.personality}")
-                detail("Your next chapter is only a page away.")
+                if (s.hasEnoughHistory) {
+                    detail("Your reader identity: ${s.personality.name}")
+                    detail(s.personality.stat)
+                } else detail("Keep reading, your Moonlog is just getting started.")
                 line("✦  MADE LOCALLY WITH TSUKI  ✦", 12f, true, 0xFFE8D9FF.toInt())
             }
         }
-        frame.addView(column, FrameLayout.LayoutParams(-1, -1))
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        scroll.addView(column, ScrollView.LayoutParams(-1, -2))
+        frame.addView(scroll, FrameLayout.LayoutParams(-1, -1))
         return frame
+    }
+
+    private fun animateCount(view: TextView, target: Int, duration: Long, suffix: String = "") {
+        ValueAnimator.ofInt(0, target.coerceAtLeast(0)).apply {
+            this.duration = duration
+            addUpdateListener { view.text = number(it.animatedValue as Int) + suffix }
+            start()
+        }
+    }
+
+    private fun loadCachedCover(view: ImageView, url: String?) {
+        if (url.isNullOrBlank()) return
+        val request = ImageRequest.Builder(this)
+            .data(url)
+            .memoryCachePolicy(CachePolicy.READ_ONLY)
+            .diskCachePolicy(CachePolicy.READ_ONLY)
+            .networkCachePolicy(CachePolicy.DISABLED)
+            .target(view)
+            .build()
+        imageLoader.enqueue(request)
     }
 
     private fun shareCard(s: Summary) {
