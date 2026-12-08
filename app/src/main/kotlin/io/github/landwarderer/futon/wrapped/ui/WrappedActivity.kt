@@ -415,7 +415,7 @@ class MoonlogActivity : AppCompatActivity() {
     private fun startStoryProgress(position: Int) {
         val generation = ++storyProgressGeneration
         storyProgressAnimator?.cancel()
-        storyProgressFills.forEachIndexed { index, fill -> fill.scaleX = if (index < position) 1f else 0f }
+        storyProgressFills.forEachIndexed { index, fill -> fill.scaleX = if (index < position || (index == position && position == storyProgressFills.lastIndex)) 1f else 0f }
         if (position >= storyProgressFills.lastIndex) return
         val active = storyProgressFills.getOrNull(position) ?: return
         storyProgressAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
