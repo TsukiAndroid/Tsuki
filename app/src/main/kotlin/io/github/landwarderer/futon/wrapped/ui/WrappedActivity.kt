@@ -28,6 +28,7 @@ import androidx.lifecycle.lifecycleScope
 import coil3.ImageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.target.ImageViewTarget
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.button.MaterialButton
@@ -57,7 +58,6 @@ class MoonlogActivity : AppCompatActivity() {
 
     @Inject lateinit var database: MangaDatabase
     @Inject lateinit var imageLoader: ImageLoader
-    @Inject lateinit var imageLoader: ImageLoader
 
     private var selectedYear = max(MIN_MOONLOG_YEAR, Calendar.getInstance().get(Calendar.YEAR))
     private lateinit var content: LinearLayout
@@ -79,13 +79,6 @@ class MoonlogActivity : AppCompatActivity() {
     private var storyTapCandidate = false
     private var storyCountViews: List<TextView> = emptyList()
     private var storyTopMangaRows: List<View> = emptyList()
-    private var moonLabel: TextView? = null
-    private var storyProgressFills: List<View> = emptyList()
-    private var storyProgressAnimator: ValueAnimator? = null
-    private var storyProgressGeneration = 0
-    private var storyDownX = 0f
-    private var storyDownY = 0f
-    private var storyTapCandidate = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -629,7 +622,7 @@ class MoonlogActivity : AppCompatActivity() {
             }
         }
         val scroll = ScrollView(this).apply { isFillViewport = true }
-        scroll.addView(column, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(column, ViewGroup.LayoutParams(-1, -2))
         frame.addView(scroll, FrameLayout.LayoutParams(-1, -1))
         return frame
     }
@@ -668,7 +661,7 @@ class MoonlogActivity : AppCompatActivity() {
             .memoryCachePolicy(CachePolicy.READ_ONLY)
             .diskCachePolicy(CachePolicy.READ_ONLY)
             .networkCachePolicy(CachePolicy.DISABLED)
-            .target(view)
+            .target(ImageViewTarget(view))
             .build()
         imageLoader.enqueue(request)
     }
