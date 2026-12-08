@@ -217,16 +217,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                                 viewModel.onShowWhatsNew.observeEvent(this@MainActivity) {
                                         WhatsNewSheet.show(supportFragmentManager)
                                 }
-                                viewModel.onShowWrappedWelcome.observeEvent(this@MainActivity) {
+                                viewModel.onShowMoonlogWelcome.observeEvent(this@MainActivity) {
                                         MaterialAlertDialogBuilder(this@MainActivity)
-                                                .setTitle("Your Tsuki Wrapped is served! 🌙")
-                                                .setMessage("Your yearly reading recap is ready. Open Reading Stats and choose Wrapped to explore your chapters, pages, reading time, favourite series and moon calendar. Where your saved History allowed it, we also recovered a clearly labelled estimate of your pre-Wrapped progress. Estimates stay separate from yearly chapter totals.")
+                                                .setTitle("Your Tsuki Moonlog is served! 🌙")
+                                                .setMessage("Your yearly reading recap is ready. Open Reading Stats and choose Moonlog to explore your chapters, pages, reading time, favourite series and moon calendar. Where your saved History allowed it, we also recovered a clearly labelled estimate of your pre-Moonlog progress. Estimates stay separate from yearly chapter totals.")
                                                 .setPositiveButton("Got it", null)
                                                 .setNeutralButton("What's New") { _, _ ->
                                                         WhatsNewSheet.show(supportFragmentManager)
                                                 }
                                                 .setOnDismissListener {
-                                                        viewModel.markWrappedWelcomeSeen()
+                                                        viewModel.markMoonlogWelcomeSeen()
                                                 }
                                                 .show()
                                 }
