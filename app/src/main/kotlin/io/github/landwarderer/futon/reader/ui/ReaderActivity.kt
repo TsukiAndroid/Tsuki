@@ -444,7 +444,7 @@ class ReaderActivity :
         }
         viewBinding.toolbarDocked?.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(surface)
+            setColor(controlsColor)
             setStroke(stroke, outline)
             cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
         }
