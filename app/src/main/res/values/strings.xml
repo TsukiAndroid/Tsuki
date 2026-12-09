@@ -1671,4 +1671,9 @@
     <string name="moonlight_reader_edge_to_edge">Edge-to-edge bars</string>
     <string name="moonlight_library_heading">Your Library</string>
     <string name="moonlight_library_subtitle">Your saved manga, neatly grouped into collections.</string>
+    <string name="moonlight_library_summary">%1$d saved titles · %2$d visible shelves</string>
+    <string name="moonlight_library_summary_default">Your collection at a glance</string>
+    <string name="moonlight_library_manage">Manage shelves</string>
+    <string name="moonlight_library_empty_title">Your Library is ready when you are</string>
+    <string name="moonlight_library_empty_summary">Create a shelf or add manga to start building your collection.</string>
 </resources>

@@ -41,6 +41,13 @@ class FavouritesContainerViewModel @Inject constructor(
 		list.toUi(showAll)
 	}.stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, emptyList())
 
+	val libraryCounts = combine(
+		categoriesStateFlow.filterNotNull(),
+		favouritesRepository.observeMangaCount(),
+	) { visibleCategories, mangaCount ->
+		mangaCount to visibleCategories.size
+	}.stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, 0 to 0)
+
 	val isEmpty = categoriesStateFlow.map {
 		it?.isEmpty() == true
 	}.stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, false)

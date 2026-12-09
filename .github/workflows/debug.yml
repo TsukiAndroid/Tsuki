@@ -105,13 +105,33 @@ jobs:
           DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
-          ./gradlew --no-daemon --max-workers=2 \
-            -Dorg.gradle.parallel=false \
-            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
-            -Pkotlin.compiler.execution.strategy=in-process \
-            -PappIdGeneration=new \
-            ${{ matrix.gradle_task }} ${{ matrix.test_task }} \
-            --stacktrace
+          set -euo pipefail
+          MAX_ATTEMPTS=3
+          for attempt in 1 2 3; do
+            set +e
+            ./gradlew --no-daemon --max-workers=2 \
+              -Dorg.gradle.parallel=false \
+              -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+              -Pkotlin.compiler.execution.strategy=in-process \
+              -PappIdGeneration=new \
+              ${{ matrix.gradle_task }} ${{ matrix.test_task }} \
+              --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+            gradle_status=${PIPESTATUS[0]}
+            set -e
+            if [[ "$gradle_status" -eq 0 ]]; then
+              exit 0
+            fi
+            if ! grep -Eqi "Plugin .* was not found in any of the following sources|could not resolve plugin artifact|Could not resolve .*|Could not (GET|HEAD)|Read timed out|Connection reset|Temporary failure in name resolution" "$RUNNER_TEMP/gradle-build.log"; then
+              echo "::error::Build failed for a reason other than dependency or network resolution. Not retrying."
+              exit "$gradle_status"
+            fi
+            if [[ "$attempt" -lt "$MAX_ATTEMPTS" ]]; then
+              wait_seconds=$((attempt * 15))
+              echo "::warning::Gradle dependency resolution failed. Retrying in ${wait_seconds}s (attempt $((attempt + 1))/${MAX_ATTEMPTS})."
+              sleep "$wait_seconds"
+            fi
+          done
+          exit 1
 
       # Each ABI is uploaded as its own artifact. Universal APKs are deliberately
       # excluded to avoid tripling the download size with redundant binaries.
