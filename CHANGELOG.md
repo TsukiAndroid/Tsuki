@@ -1,3 +1,18 @@
+## Alpha 1.1489 (Build [#446](https://github.com/TsukiAndroid/Tsuki/actions/runs/48191432705))
+
+_2026-12-08 23:56 UTC_
+
+- chore: update total downloads badge [skip ci] (d44bddf2)
+- chore: archive alpha-latest downloads (+9) [skip ci] (0ce1af47)
+- chore: refresh GitHub APK download counter [skip ci] (f03b45aa)
+- Document persistent CI debug APK signing setup (acf5b449)
+- Use persistent signing and monotonic version codes for CI debug APKs (ab0644e2)
+- Add isolated package IDs and persistent signing for debug APKs (e4377f22)
+- chore(deps): bump kotatsu-parsers-redo 11ee619b96 → 7106b015db [auto] (49914c51)
+- chore: update total downloads badge [skip ci] (562261e6)
+- chore: archive stable-latest downloads (+387) [skip ci] (7fbd3f31)
+
+
 ## Alpha 1.1484 (Build [#445](https://github.com/TsukiAndroid/Tsuki/actions/runs/48138495145))
 
 _2026-12-08 19:08 UTC_
