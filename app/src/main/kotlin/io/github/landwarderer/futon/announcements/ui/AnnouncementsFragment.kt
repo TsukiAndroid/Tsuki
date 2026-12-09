@@ -19,7 +19,6 @@ import com.google.android.material.card.MaterialCardView
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.announcements.data.Announcement
 import io.github.landwarderer.futon.announcements.data.AnnouncementRepository
-import io.github.landwarderer.futon.main.ui.MainActivity
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -58,7 +57,6 @@ class AnnouncementsFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         repository.markAllRead()
-        (activity as? MainActivity)?.updateAnnouncementsBadge()
     }
 
     private fun refresh(force: Boolean = false) {
@@ -67,7 +65,6 @@ class AnnouncementsFragment : Fragment() {
             repository.refresh(force)
             refreshLayout.isRefreshing = false
             render(repository.announcements.value)
-            (activity as? MainActivity)?.updateAnnouncementsBadge()
         }
     }
 

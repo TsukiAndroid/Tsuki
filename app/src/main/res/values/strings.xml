@@ -1611,5 +1611,9 @@
     <string name="app_id_migration_settings_title">Tsuki app migration</string>
     <string name="app_id_migration_settings_summary">This installation will stop receiving updates after the new app is released. Download the new Tsuki app to continue receiving updates. Create a backup before switching.</string>
     <string name="announcements">Announcements</string>
-    <string name="announcements_new_message">A new Tsuki announcement just arrived</string>
+    <string name="announcements_settings_summary">News and updates from Tsuki</string>
+    <string name="announcements_unread_summary">%1$d unread announcements</string>
+    <string name="announcements_new_message">New Tsuki announcements are available</string>
+    <string name="announcements_important_message">Important: a new Tsuki announcement is available</string>
+    <string name="announcements_view">View</string>
 </resources>

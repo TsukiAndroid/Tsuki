@@ -50,9 +50,9 @@ import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserve
 import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.core.os.VoiceInputContract
 import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.settings.SettingsActivity
 import io.github.landwarderer.futon.settings.about.WhatsNewSheet
 import io.github.landwarderer.futon.settings.privacy.CrashReportingConsentDialog
-import io.github.landwarderer.futon.core.prefs.NavItem
 import io.github.landwarderer.futon.announcements.data.AnnouncementRepository
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.core.ui.util.FadingAppbarMediator
@@ -285,23 +285,19 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                 applyUiTransparency()
                 lifecycleScope.launch {
                         val fresh = announcementRepository.refresh()
-                        updateAnnouncementsBadge()
                         if (fresh.isNotEmpty()) {
-                                val snackbar = Snackbar.make(viewBinding.container, R.string.announcements_new_message, Snackbar.LENGTH_LONG)
-                                if (NavItem.ANNOUNCEMENTS in settings.mainNavItems) {
-                                        snackbar.setAction(R.string.announcements) {
-                                                viewBinding.bottomNav?.selectedItemId = R.id.nav_announcements
-                                                viewBinding.navRail?.selectedItemId = R.id.nav_announcements
-                                        }
+                                val important = fresh.any { it.category == "important" }
+                                val message = if (important) {
+                                        R.string.announcements_important_message
+                                } else {
+                                        R.string.announcements_new_message
                                 }
-                                snackbar.show()
+                                Snackbar.make(viewBinding.container, message, Snackbar.LENGTH_LONG)
+                                        .setAction(R.string.announcements_view) {
+                                                startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
+                                        }
+                                        .show()
                         }
-                }
-        }
-
-        fun updateAnnouncementsBadge() {
-                if (::navigationDelegate.isInitialized && NavItem.ANNOUNCEMENTS in settings.mainNavItems) {
-                        navigationDelegate.setCounter(NavItem.ANNOUNCEMENTS, announcementRepository.unreadCount)
                 }
         }
 
