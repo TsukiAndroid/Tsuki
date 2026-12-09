@@ -68,7 +68,7 @@ class AppUpdateActivity : BaseActivity<ActivityAppUpdateBinding>(), View.OnClick
                 }
                 val primary = MaterialColors.getColor(
                         viewBinding.root,
-                        com.google.android.material.R.attr.colorPrimary,
+                        androidx.appcompat.R.attr.colorPrimary,
                 )
                 viewBinding.progressBar.setIndicatorColor(primary)
                 viewBinding.textViewTitle.setTextColor(
