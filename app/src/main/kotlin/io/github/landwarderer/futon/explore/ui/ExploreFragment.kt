@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.view.ActionMode
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,6 +22,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
 import io.github.landwarderer.futon.main.ui.BackgroundOwner
 import javax.inject.Inject
@@ -83,6 +85,8 @@ class ExploreFragment :
 
         override fun onViewBindingCreated(binding: FragmentExploreBinding, savedInstanceState: Bundle?) {
                 super.onViewBindingCreated(binding, savedInstanceState)
+                val isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT
+                binding.moonlightExploreHeader.isVisible = isMoonlight
                 exploreAdapter = ExploreAdapter(
                         listener = this,
                         clickListener = this,
@@ -91,6 +95,7 @@ class ExploreFragment :
                         isThemeAdaptiveButtons = settings.isThemeAdaptiveExploreButtons,
                         isThemeAdaptiveButtonContent = settings.isThemeAdaptiveExploreButtonContent,
                         isTransparentButtons = settings.isTransparentExploreButtons,
+                        isMoonlight = isMoonlight,
                 )
                 sourceSelectionController = ListSelectionController(
                         appCompatDelegate = checkNotNull(findAppCompatDelegate()),
@@ -136,9 +141,15 @@ class ExploreFragment :
         override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
                 val barsInsets = insets.systemBarsInsets
                 val basePadding = v.resources.getDimensionPixelOffset(R.dimen.list_spacing_normal)
-                viewBinding?.recyclerView?.setPadding(
+                viewBinding?.moonlightExploreHeader?.takeIf { it.isVisible }?.setPadding(
                         /* left = */ barsInsets.left + basePadding,
                         /* top = */ basePadding,
+                        /* right = */ barsInsets.right + basePadding,
+                        /* bottom = */ basePadding / 2,
+                )
+                viewBinding?.recyclerView?.setPadding(
+                        /* left = */ barsInsets.left + basePadding,
+                        /* top = */ if (settings.uiInterface == UiInterface.MOONLIGHT) basePadding / 2 else basePadding,
                         /* right = */ barsInsets.right + basePadding,
                         /* bottom = */ barsInsets.bottom + basePadding,
                 )
