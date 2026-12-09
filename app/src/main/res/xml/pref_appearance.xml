@@ -4,15 +4,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/appearance">
 
-    <ListPreference
-        android:defaultValue="CLASSIC"
-        android:entries="@array/ui_interfaces"
-        android:entryValues="@array/values_ui_interfaces"
-        android:key="ui_interface"
-        android:summary="@string/ui_interface_summary"
-        android:title="@string/ui_interface"
-        app:useSimpleSummaryProvider="true" />
-
     <io.github.landwarderer.futon.settings.utils.ThemeChooserPreference
         android:key="color_theme"
         android:title="@string/color_theme" />
