@@ -77,6 +77,17 @@ class AppSettings internal constructor(
         val colorScheme: ColorScheme
                 get() = prefs.getEnumValue(KEY_COLOR_THEME, ColorScheme.default)
 
+        var uiInterface: UiInterface
+                get() = prefs.getEnumValue(KEY_UI_INTERFACE, UiInterface.CLASSIC)
+                set(value) = prefs.edit { putEnumValue(KEY_UI_INTERFACE, value) }
+
+        /**
+         * True when the user explicitly chose a color scheme. Moonlight can then use
+         * its own palette by default without overriding a user's existing theme choice.
+         */
+        val hasExplicitColorScheme: Boolean
+                get() = prefs.contains(KEY_COLOR_THEME)
+
         val isAmoledTheme: Boolean
                 get() = prefs.getBoolean(KEY_THEME_AMOLED, false)
 
@@ -878,6 +889,7 @@ class AppSettings internal constructor(
                 const val KEY_LIST_MODE_SUGGESTIONS = "list_mode_suggestions"
                 const val KEY_THEME = "theme"
                 const val KEY_COLOR_THEME = "color_theme"
+                const val KEY_UI_INTERFACE = "ui_interface"
                 const val KEY_THEME_AMOLED = "amoled_theme"
                 const val KEY_OFFLINE_DISABLED = "no_offline"
                 const val KEY_PAGES_CACHE_CLEAR = "pages_cache_clear"
