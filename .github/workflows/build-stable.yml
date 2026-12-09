@@ -283,7 +283,7 @@ jobs:
             || echo "Badge push skipped due to rebase conflict"
 
       - name: Notify Discord — Stable release
-        if: success() && steps.version.outputs.TAG_NAME != ''
+        if: success() && github.event.inputs.draft == 'false'
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_STABLE_WEBHOOK }}
           VERSION: ${{ steps.version.outputs.VERSION_NAME }}
