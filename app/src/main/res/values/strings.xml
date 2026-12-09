@@ -1635,4 +1635,17 @@
         <item>CLASSIC</item>
         <item>MOONLIGHT</item>
     </string-array>
+
+    <string name="home_dashboard">Home</string>
+    <string name="home_welcome_back">Welcome back</string>
+    <string name="home_dashboard_subtitle">Your manga corner, ready when you are.</string>
+    <string name="home_continue_reading">Continue reading</string>
+    <string name="home_continue_reading_summary">Pick up where you left off.</string>
+    <string name="home_quick_access">Your library and discovery</string>
+    <string name="home_explore_title">Discover manga</string>
+    <string name="home_explore_summary">Find your next favourite series.</string>
+    <string name="home_favourites_title">Favourites</string>
+    <string name="home_favourites_summary">Return to the series you saved.</string>
+    <string name="home_history_title">Reading history</string>
+    <string name="home_history_summary">See what you have been reading.</string>
 </resources>
