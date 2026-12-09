@@ -61,7 +61,7 @@ jobs:
 
       - name: Determine internal Alpha version code
         run: |
-          VERSION_CODE=$((1000000000 + $(date +%s) / 60 + GITHUB_RUN_NUMBER))
+          VERSION_CODE=$((1000000000 + GITHUB_RUN_NUMBER))
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
 
       - name: Build Alpha APK
