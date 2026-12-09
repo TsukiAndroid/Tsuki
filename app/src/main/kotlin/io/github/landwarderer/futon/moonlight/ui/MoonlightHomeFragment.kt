@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.main.ui.MainActivity
 import io.github.landwarderer.futon.main.ui.MainViewModel
 import kotlinx.coroutines.launch
@@ -47,6 +48,12 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 }
                 view.findViewById<View>(R.id.card_history).setOnClickListener {
                         (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_history)
+                }
+                view.findViewById<View>(R.id.card_bookmarks).setOnClickListener {
+                        router.openBookmarks()
+                }
+                view.findViewById<View>(R.id.card_downloads).setOnClickListener {
+                        router.openDownloads()
                 }
         }
 }
