@@ -35,6 +35,9 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
                 bindPreferenceSummary("services", R.string.suggestions, R.string.sync, R.string.tracking)
                 bindPreferenceSummary("privacy", R.string.crash_reporting)
                 findPreference<Preference>("about")?.summary = getString(R.string.app_version, BuildConfig.VERSION_NAME)
+                // The notice belongs only to legacy installations; hide it in the new app IDs.
+                findPreference<Preference>("application_id_migration")?.isVisible =
+                        !BuildConfig.APPLICATION_ID.startsWith("app.tsuki")
         }
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

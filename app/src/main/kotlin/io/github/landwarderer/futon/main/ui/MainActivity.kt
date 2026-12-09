@@ -265,6 +265,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                                 searchSuggestionViewModel.isIncognitoModeEnabled.observe(this@MainActivity, this@MainActivity::onIncognitoModeChanged)
                                 initSearch()
                                 applyUiTransparency()
+                                if (savedInstanceState == null) showApplicationIdMigrationNoticeIfNeeded()
                         }
                 }
         }
@@ -436,6 +437,35 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                 }
         } catch (e: IllegalStateException) {
                 e.printStackTraceDebug("MainActivity::onFirstStart")
+        }
+
+        /**
+         * Announces the upcoming application ID migration while this legacy package is
+         * still installed and can receive a normal in-place update.
+         */
+        private fun showApplicationIdMigrationNoticeIfNeeded() {
+                val migrationPrefs = getSharedPreferences("application_id_migration", MODE_PRIVATE)
+                if (migrationPrefs.getBoolean("notice_dismissed", false)) return
+
+                val now = System.currentTimeMillis()
+                val lastShown = migrationPrefs.getLong("notice_last_shown_at", 0L)
+                val reminderInterval = 7L * 24L * 60L * 60L * 1000L
+                if (now - lastShown < reminderInterval) return
+
+                // Save before displaying so rotation/recreation cannot immediately repeat it.
+                migrationPrefs.edit().putLong("notice_last_shown_at", now).apply()
+
+                MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.app_id_migration_title)
+                        .setMessage(R.string.app_id_migration_message)
+                        .setPositiveButton(R.string.app_id_migration_open_settings) { _, _ ->
+                                router.openSettings()
+                        }
+                        .setNegativeButton(R.string.app_id_migration_remind_later, null)
+                        .setNeutralButton(R.string.app_id_migration_dont_show_again) { _, _ ->
+                                migrationPrefs.edit().putBoolean("notice_dismissed", true).apply()
+                        }
+                        .show()
         }
 
         private fun adjustAppbar(topFragment: Fragment) {
