@@ -56,11 +56,15 @@ jobs:
             echo "KEY_PASSWORD=$KEY_PASSWORD_SECRET"
           } >> "$GITHUB_ENV"
 
+      - name: Determine internal Alpha version code
+        run: |
+          VERSION_CODE=$((1000000000 + $(date +%s) / 60 + GITHUB_RUN_NUMBER))
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+
       - name: Build Alpha APK
         run: ./gradlew assembleAlphaRelease --stacktrace --no-configuration-cache
         env:
           VERSION_NAME: 2.0.0
-          VERSION_CODE: ${{ 1000000000 + (github.run_number) }}
           KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
           KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ env.KEY_ALIAS }}
