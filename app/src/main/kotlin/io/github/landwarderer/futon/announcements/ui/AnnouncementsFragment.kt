@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.announcements.data.Announcement
 import io.github.landwarderer.futon.announcements.data.AnnouncementRepository
@@ -82,19 +83,29 @@ class AnnouncementsFragment : Fragment() {
             radius = 20f * density
             cardElevation = 0f
             strokeWidth = (1 * density).toInt()
+            setCardBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh))
+            strokeColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant)
             setContentPadding((18 * density).toInt(), (16 * density).toInt(), (18 * density).toInt(), (12 * density).toInt())
         }
         val column = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
         val title = TextView(requireContext()).apply {
             text = getString(R.string.announcements_check_frequency)
             textSize = 16f
+            setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurface))
             setTypeface(typeface, Typeface.BOLD)
         }
-        val value = TextView(requireContext()).apply { textSize = 14f; alpha = 0.78f }
+        val value = TextView(requireContext()).apply {
+            textSize = 14f
+            alpha = 0.9f
+            setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurfaceVariant))
+        }
         val seekBar = SeekBar(requireContext()).apply {
             max = AnnouncementRepository.MAX_REFRESH_INTERVAL_MINUTES - 1
             progress = repository.refreshIntervalMinutes - 1
             contentDescription = getString(R.string.announcements_check_frequency)
+            val accent = MaterialColors.getColor(card, com.google.android.material.R.attr.colorPrimary)
+            progressTintList = android.content.res.ColorStateList.valueOf(accent)
+            thumbTintList = android.content.res.ColorStateList.valueOf(accent)
         }
         fun formatInterval(minutes: Int): String {
             if (minutes < 60) return getString(R.string.announcements_frequency_minutes, minutes)
@@ -113,7 +124,7 @@ class AnnouncementsFragment : Fragment() {
         column.addView(TextView(requireContext()).apply {
             text = getString(R.string.announcements_check_frequency_summary)
             textSize = 13f
-            alpha = 0.7f
+            setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurfaceVariant))
         })
         column.addView(value)
         column.addView(seekBar)
@@ -128,9 +139,10 @@ class AnnouncementsFragment : Fragment() {
         })
         if (items.isEmpty()) {
             content.addView(TextView(requireContext()).apply {
-                text = "You're all caught up. New Tsuki announcements will appear here."
+                text = getString(R.string.announcements_empty_state)
                 textSize = 16f
                 gravity = Gravity.CENTER
+                setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
                 setPadding(24)
             }, LinearLayout.LayoutParams(-1, -1))
             return
@@ -147,6 +159,8 @@ class AnnouncementsFragment : Fragment() {
             radius = 20f * resources.displayMetrics.density
             cardElevation = 0f
             strokeWidth = (1 * resources.displayMetrics.density).toInt()
+            setCardBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh))
+            strokeColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant)
             val inset = (18 * resources.displayMetrics.density).toInt()
             setContentPadding(inset, inset, inset, inset)
         }
@@ -155,24 +169,28 @@ class AnnouncementsFragment : Fragment() {
             text = item.category.replaceFirstChar { it.uppercase() }
             textSize = 12f
             setTypeface(typeface, Typeface.BOLD)
-            alpha = 0.72f
+            alpha = 0.9f
+            setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorPrimary))
         })
         column.addView(TextView(requireContext()).apply {
             text = item.title
             textSize = 19f
+            setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurface))
             setTypeface(typeface, Typeface.BOLD)
             setPadding(0, 8, 0, 6)
         })
         column.addView(TextView(requireContext()).apply {
             text = item.body
             textSize = 15f
+            setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurface))
             setLineSpacing(2f, 1.08f)
         })
         if (item.publishedAt.isNotBlank()) {
             column.addView(TextView(requireContext()).apply {
                 text = item.publishedAt.take(10)
                 textSize = 12f
-                alpha = 0.65f
+                alpha = 0.9f
+                setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurfaceVariant))
                 setPadding(0, 12, 0, 0)
             })
         }
