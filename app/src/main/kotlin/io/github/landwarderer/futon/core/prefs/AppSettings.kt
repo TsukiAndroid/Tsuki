@@ -351,6 +351,10 @@ class AppSettings internal constructor(
                 get() = prefs.getBoolean(KEY_READER_TRANSPARENT, false)
                 set(value) = prefs.edit { putBoolean(KEY_READER_TRANSPARENT, value) }
 
+        var moonlightReaderControlsLayout: MoonlightReaderControlsLayout
+                get() = prefs.getEnumValue(KEY_MOONLIGHT_READER_LAYOUT, MoonlightReaderControlsLayout.FLOATING)
+                set(value) = prefs.edit { putEnumValue(KEY_MOONLIGHT_READER_LAYOUT, value) }
+
         val isReaderFullscreenEnabled: Boolean
                 get() = prefs.getBoolean(KEY_READER_FULLSCREEN, true)
 
@@ -941,6 +945,7 @@ class AppSettings internal constructor(
                 const val KEY_NOTIFICATIONS_INFO = "tracker_notifications_info"
                 const val KEY_READER_ANIMATION = "reader_animation2"
                 const val KEY_READER_CONTROLS = "reader_controls"
+                const val KEY_MOONLIGHT_READER_LAYOUT = "moonlight_reader_layout"
                 const val KEY_READER_MODE = "reader_mode"
                 const val KEY_READER_MODE_DETECT = "reader_mode_detect"
                 const val KEY_READER_CROP = "reader_crop"

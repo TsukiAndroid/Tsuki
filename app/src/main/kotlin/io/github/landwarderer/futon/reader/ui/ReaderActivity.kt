@@ -51,6 +51,7 @@ import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.prefs.ReaderMode
+import io.github.landwarderer.futon.core.prefs.MoonlightReaderControlsLayout
 import io.github.landwarderer.futon.core.ui.BaseFullscreenActivity
 import io.github.landwarderer.futon.core.ui.dialog.buildAlertDialog
 import io.github.landwarderer.futon.core.ui.dialog.setCheckbox
@@ -431,34 +432,37 @@ class ReaderActivity :
     }
 
     /** Floating, outlined Moonlight controls without changing reader input or rendering. */
+    /** Floating or edge-to-edge Moonlight controls; reader gestures and rendering stay unchanged. */
     private fun applyMoonlightReaderChrome(controlsColor: Int) {
         val density = resources.displayMetrics.density
-        val radius = 22f * density
-        val stroke = density.toInt().coerceAtLeast(1)
+        val isFloating = settings.moonlightReaderControlsLayout == MoonlightReaderControlsLayout.FLOATING
+        val radius = if (isFloating) 22f * density else 0f
+        val stroke = if (isFloating) density.toInt().coerceAtLeast(1) else 0
         val outline = MaterialColors.getColor(viewBinding.appbarTop, com.google.android.material.R.attr.colorOutlineVariant)
+
         viewBinding.appbarTop.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(controlsColor)
-            setStroke(stroke, outline)
+            if (stroke > 0) setStroke(stroke, outline)
             cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, radius, radius, radius, radius)
         }
         viewBinding.toolbarDocked?.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(controlsColor)
-            setStroke(stroke, outline)
+            if (stroke > 0) setStroke(stroke, outline)
             cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
         }
         viewBinding.appbarTop.elevation = 0f
         viewBinding.toolbarDocked?.elevation = 0f
         viewBinding.appbarTop.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            marginStart = (10f * density).toInt()
-            marginEnd = (10f * density).toInt()
-            topMargin = (8f * density).toInt()
+            marginStart = if (isFloating) (10f * density).toInt() else 0
+            marginEnd = if (isFloating) (10f * density).toInt() else 0
+            topMargin = if (isFloating) (8f * density).toInt() else 0
         }
         viewBinding.toolbarDocked?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            marginStart = (10f * density).toInt()
-            marginEnd = (10f * density).toInt()
-            bottomMargin = (8f * density).toInt()
+            marginStart = if (isFloating) (10f * density).toInt() else 0
+            marginEnd = if (isFloating) (10f * density).toInt() else 0
+            bottomMargin = if (isFloating) (8f * density).toInt() else 0
         }
     }
 

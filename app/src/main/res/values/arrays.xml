@@ -191,4 +191,12 @@
                 <item>bookmarks</item>
                 <item>downloads</item>
         </string-array>
+        <string-array name="moonlight_reader_layouts" translatable="false">
+                <item>@string/moonlight_reader_floating</item>
+                <item>@string/moonlight_reader_edge_to_edge</item>
+        </string-array>
+        <string-array name="values_moonlight_reader_layouts" translatable="false">
+                <item>FLOATING</item>
+                <item>EDGE_TO_EDGE</item>
+        </string-array>
 </resources>

@@ -51,6 +51,15 @@
                 android:summary="@string/webtoon_gaps_summary"
                 android:title="@string/webtoon_gaps" />
 
+        <ListPreference
+                android:defaultValue="FLOATING"
+                android:entries="@array/moonlight_reader_layouts"
+                android:entryValues="@array/values_moonlight_reader_layouts"
+                android:key="moonlight_reader_layout"
+                android:summary="@string/moonlight_reader_layout_summary"
+                android:title="@string/moonlight_reader_layout"
+                app:useSimpleSummaryProvider="true" />
+
         <MultiSelectListPreference
                 android:entries="@array/reader_controls"
                 android:key="reader_controls"
