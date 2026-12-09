@@ -49,8 +49,8 @@
 			<com.google.android.material.card.MaterialCardView
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
-				android:layout_gravity="bottom|start"
-				android:layout_marginStart="20dp"
+				android:layout_gravity="bottom|end"
+				android:layout_marginEnd="20dp"
 				android:layout_marginBottom="18dp"
 				app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
 				app:cardCornerRadius="18dp"
@@ -62,6 +62,7 @@
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:maxLines="1"
+					android:maxWidth="220dp"
 					android:ellipsize="end"
 					android:paddingHorizontal="14dp"
 					android:paddingVertical="9dp"

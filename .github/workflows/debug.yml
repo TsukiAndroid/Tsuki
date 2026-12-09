@@ -201,6 +201,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   fdroid-smoke:
+    needs: build
     name: F-Droid Stable release smoke test
     runs-on: ubuntu-latest
     steps:
