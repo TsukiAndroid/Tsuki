@@ -1605,6 +1605,7 @@
     <!-- Application ID migration notice. This ships on the legacy IDs before the package switch. -->
     <string name="app_id_migration_title">Important: Tsuki is changing its app identity</string>
     <string name="app_id_migration_message">Tsuki is moving to new application IDs. After the new apps are released, this installation will no longer receive updates. To keep getting updates, you will need to download the new Tsuki app.\n\nCreate a backup now using Settings → Backup &amp; Restore. You will restore that backup in the new app. Do not uninstall this installation until you have successfully restored your backup in the replacement app.\n\nYour backup is your bridge between the two installations. Please create one before the migration.</string>
+    <string name="app_id_migration_open_settings">Open Settings</string>
     <string name="app_id_migration_remind_later">Remind me in 7 days</string>
     <string name="app_id_migration_dont_show_again">Don\'t show again</string>
     <string name="app_id_migration_settings_title">Tsuki app migration</string>
