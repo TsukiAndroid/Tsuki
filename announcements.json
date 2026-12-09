@@ -1,6 +1,16 @@
 {
   "announcements": [
     {
+      "id": "stable-announcement-1",
+      "title": "New Application ID",
+      "body": "Important: Tsuki Stable Update  We're preparing a new Tsuki Stable release with an updated application ID.  Please note: Android will treat this as a separate app, so the new APK won't update your existing installation automatically.  Before installing the new version: 1. Create a backup using Tsuki's backup feature. 2. Keep your current installation until you've confirmed your backup is safe. 3. Install the new Stable APK and restore your backup if needed.  Thank you for being part of Tsuki ! Tap on this announcement to to go to the download page for the new version of Tsuki Stable.",
+      "category": "important",
+      "audience": "stable",
+      "published_at": "2026-12-09T09:40:35.591733Z",
+      "expires_at": null,
+      "url": "https://github.com/TsukiAndroid/Tsuki/releases/tag/stable-new-v2.0.0"
+    },
+    {
       "id": "beta-announcement-1",
       "title": "New Application ID",
       "body": "Important: Tsuki Beta Update  We're preparing a new Tsuki Beta release with an updated application ID.  Please note: Android will treat this as a separate app, so the new APK won't update your existing installation automatically.  Before installing the new version: 1. Create a backup using Tsuki's backup feature. 2. Keep your current installation until you've confirmed your backup is safe. 3. Install the new Beta APK and restore your backup if needed.  Thank you for being part of Tsuki Beta! Tap on this message to get to the download page of the new version.",
