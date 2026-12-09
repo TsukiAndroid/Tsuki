@@ -49,12 +49,12 @@ jobs:
             TAG="$GITHUB_REF_NAME"
           fi
 
-          if [[ "$TAG" =~ ^stable-(legacy|new)-v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$ ]]; then
+          if [[ "$TAG" =~ ^stable-(legacy|new)-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             GENERATION="${BASH_REMATCH[1]}"
             MAJOR="${BASH_REMATCH[2]}"
             MINOR="${BASH_REMATCH[3]}"
             PATCH="${BASH_REMATCH[4]}"
-          elif [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$ ]]; then
+          elif [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             GENERATION="unspecified"
             MAJOR="${BASH_REMATCH[1]}"
             MINOR="${BASH_REMATCH[2]}"
