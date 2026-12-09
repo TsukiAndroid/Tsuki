@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.preference.Preference
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.backups.domain.BackupUtils
 import io.github.landwarderer.futon.backups.ui.backup.BackupService
@@ -45,6 +46,8 @@ class BackupsSettingsFragment : BasePreferenceFragment(R.string.backup_restore),
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_backups)
+        findPreference<Preference>("application_id_migration_backup_notice")?.isVisible =
+            !BuildConfig.APPLICATION_ID.startsWith("app.tsuki")
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
