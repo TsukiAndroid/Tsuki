@@ -27,8 +27,6 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.exceptions.resolve.ExceptionResolver
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.prefs.AppSettings
-import io.github.landwarderer.futon.core.prefs.ColorScheme
-import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.util.ActionModeDelegate
 import io.github.landwarderer.futon.core.ui.util.SystemUiController
 import io.github.landwarderer.futon.core.util.ext.isWebViewUnavailable
@@ -83,15 +81,7 @@ abstract class BaseActivity<B : ViewBinding> :
         override fun onCreate(savedInstanceState: Bundle?) {
                 val settings = entryPoint.settings
                 isAmoledTheme = settings.isAmoledTheme
-                val colorScheme = if (
-                        settings.uiInterface == UiInterface.MOONLIGHT &&
-                        !settings.hasExplicitColorScheme
-                ) {
-                        ColorScheme.MOONLIGHT
-                } else {
-                        settings.colorScheme
-                }
-                setTheme(colorScheme.styleResId)
+                setTheme(settings.colorScheme.styleResId)
                 if (isAmoledTheme) {
                         setTheme(R.style.ThemeOverlay_Tsuki_Amoled)
                 }
