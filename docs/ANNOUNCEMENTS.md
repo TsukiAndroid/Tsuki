@@ -1,10 +1,10 @@
 # Tsuki announcements
 
-Tsuki reads the public `announcements.json` feed from the repository's `devel` branch. The app checks it when the app opens or returns to the foreground, with a six-hour throttle. It does not schedule background polling and does not post Android notifications while the app is closed.
+Tsuki reads the public `announcements.json` feed from the dedicated `announcements-feed` branch. The app checks it when the app opens or returns to the foreground, with a six-hour throttle. It does not schedule background polling and does not post Android notifications while the app is closed.
 
 ## Publishing
 
-The `Publish Tsuki Announcement` GitHub Actions workflow supports creating, updating, and deleting entries. It writes the feed on `devel`; no APK rebuild is needed.
+The `Publish Tsuki Announcement` GitHub Actions workflow supports creating, updating, and deleting entries. It writes the feed on `announcements-feed`; no APK rebuild is needed.
 
 The workflow must also be present on the repository's default branch before GitHub exposes its `workflow_dispatch` entry in the Actions UI. After the workflow is available there:
 

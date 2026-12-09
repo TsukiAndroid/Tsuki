@@ -47,7 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: devel
+          ref: announcements-feed
       - name: Validate and update feed
         env:
           ACTION: ${{ inputs.action }}
@@ -97,7 +97,7 @@ jobs:
           items.sort(key=lambda item: item.get("published_at", ""), reverse=True)
           with open(path, "w", encoding="utf-8") as f:
               json.dump(data, f, ensure_ascii=False, indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
       - name: Commit announcement feed
         run: |
@@ -105,4 +105,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add announcements.json
           git commit -m "Publish Tsuki announcement: ${{ inputs.id }}"
-          git push origin HEAD:devel
+          git push origin HEAD:announcements-feed
