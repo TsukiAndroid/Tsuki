@@ -59,11 +59,18 @@ jobs:
           if [[ -z "$VER" ]]; then
             VER="1.6.2"
           fi
-          if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          if [[ ! "$VER" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             echo "::error::Stable versions must use MAJOR.MINOR.PATCH (example: 2.0.0)."
             exit 1
           fi
-          VERSION_CODE=$((1000000000 + $(date +%s) / 60 + GITHUB_RUN_NUMBER))
+          MAJOR=${BASH_REMATCH[1]}
+          MINOR=${BASH_REMATCH[2]}
+          PATCH=${BASH_REMATCH[3]}
+          if (( MAJOR > 210 || MINOR > 99 || PATCH > 99 )); then
+            echo "::error::Version exceeds the supported Android versionCode range (major <= 210, minor/patch <= 99)."
+            exit 1
+          fi
+          VERSION_CODE=$((MAJOR * 10000000 + MINOR * 100000 + PATCH * 1000))
           echo "VERSION_NAME=$VER" >> "$GITHUB_OUTPUT"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_OUTPUT"
 
