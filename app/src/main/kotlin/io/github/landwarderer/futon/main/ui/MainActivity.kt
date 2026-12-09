@@ -53,6 +53,7 @@ import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.settings.about.WhatsNewSheet
 import io.github.landwarderer.futon.settings.privacy.CrashReportingConsentDialog
 import io.github.landwarderer.futon.core.prefs.NavItem
+import io.github.landwarderer.futon.announcements.data.AnnouncementRepository
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.core.ui.util.FadingAppbarMediator
 import io.github.landwarderer.futon.core.ui.util.MenuInvalidator
@@ -115,6 +116,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
         @Inject
         lateinit var settings: AppSettings
+
+        @Inject
+        lateinit var announcementRepository: AnnouncementRepository
 
         @Inject
         lateinit var coil: ImageLoader
@@ -279,6 +283,23 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         override fun onResume() {
                 super.onResume()
                 applyUiTransparency()
+                lifecycleScope.launch {
+                        val fresh = announcementRepository.refresh()
+                        updateAnnouncementsBadge()
+                        if (fresh.isNotEmpty()) {
+                                Snackbar.make(viewBinding.container, R.string.announcements_new_message, Snackbar.LENGTH_LONG)
+                                        .setAction(R.string.announcements) {
+                                                viewBinding.bottomNav?.selectedItemId = R.id.nav_announcements
+                                                viewBinding.navRail?.selectedItemId = R.id.nav_announcements
+                                        }.show()
+                        }
+                }
+        }
+
+        fun updateAnnouncementsBadge() {
+                if (::navigationDelegate.isInitialized) {
+                        navigationDelegate.setCounter(NavItem.ANNOUNCEMENTS, announcementRepository.unreadCount)
+                }
         }
 
         override fun onFragmentChanged(fragment: Fragment, fromUser: Boolean) {

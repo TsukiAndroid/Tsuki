@@ -84,7 +84,7 @@ class AppSettings internal constructor(
                 get() {
                         val raw = prefs.getString(KEY_NAV_MAIN, null)?.split(',')
                         return if (raw.isNullOrEmpty()) {
-                                listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.FEED)
+                                listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.FEED, NavItem.ANNOUNCEMENTS)
                         } else {
                                 raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) }
                         }
