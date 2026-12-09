@@ -17,6 +17,7 @@ import io.github.landwarderer.futon.core.util.ext.setProgressIcon
 import io.github.landwarderer.futon.core.util.ext.setTooltipCompat
 import io.github.landwarderer.futon.core.util.ext.textAndVisible
 import io.github.landwarderer.futon.databinding.ItemExploreButtonsBinding
+import io.github.landwarderer.futon.databinding.ItemMoonlightExploreButtonsBinding
 import io.github.landwarderer.futon.databinding.ItemExploreSourceGridBinding
 import io.github.landwarderer.futon.databinding.ItemExploreSourceListBinding
 import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceGridBinding
@@ -245,5 +246,43 @@ fun moonlightExploreSourceGridItemAD(
                 binding.textViewTitle.text = title
                 binding.textViewTitle.drawableStart = if (item.source.isPinned) iconPinned else null
                 binding.imageViewIcon.setImageAsync(item.source)
+        }
+}
+
+
+fun moonlightExploreButtonsAD(
+        clickListener: View.OnClickListener,
+        isGlassy: Boolean = false,
+        isThemeAdaptive: Boolean = false,
+        isThemeAdaptiveContent: Boolean = false,
+        isTransparent: Boolean = false,
+) = adapterDelegateViewBinding<ExploreButtons, ListModel, ItemMoonlightExploreButtonsBinding>(
+        { layoutInflater, parent ->
+                ItemMoonlightExploreButtonsBinding.inflate(layoutInflater, parent, false)
+        },
+) {
+        binding.buttonBookmarks.setOnClickListener(clickListener)
+        binding.buttonDownloads.setOnClickListener(clickListener)
+        binding.buttonLocal.setOnClickListener(clickListener)
+        binding.buttonRandom.setOnClickListener(clickListener)
+
+        listOf(binding.buttonLocal, binding.buttonBookmarks, binding.buttonRandom, binding.buttonDownloads)
+                .forEach { button ->
+                        applyExploreButtonStyle(
+                                button,
+                                isGlassy,
+                                isThemeAdaptive,
+                                isThemeAdaptiveContent,
+                                isTransparent,
+                        )
+                }
+
+        bind {
+                if (item.isRandomLoading) {
+                        binding.buttonRandom.setProgressIcon()
+                } else {
+                        binding.buttonRandom.setIconResource(R.drawable.ic_dice)
+                }
+                binding.buttonRandom.isClickable = !item.isRandomLoading
         }
 }
