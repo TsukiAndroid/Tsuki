@@ -174,8 +174,9 @@ jobs:
           echo "Production signing key configured."
 
       - name: Build Stable Release APK
-        run: ./gradlew assembleStableRelease --stacktrace --no-configuration-cache
+        run: ./gradlew assembleStableRelease -PappIdGeneration=${{ steps.version.outputs.GENERATION }} --stacktrace --no-configuration-cache
         env:
+          APP_ID_GENERATION: ${{ steps.version.outputs.GENERATION }}
           VERSION_NAME: ${{ steps.version.outputs.VERSION_NAME }}
           VERSION_CODE: ${{ steps.version.outputs.VERSION_CODE }}
           KEYSTORE_FILE: keystore.jks
