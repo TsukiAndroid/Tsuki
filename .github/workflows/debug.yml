@@ -166,7 +166,7 @@ jobs:
           ./gradlew --no-daemon --max-workers=2 \
             -Dorg.gradle.parallel=false \
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
-            -PfdroidBuild=true assembleStableRelease --stacktrace
+            -PfdroidBuild=true assembleStableRelease --stacktrace --info
 
   report:
     name: Report debug artifacts
