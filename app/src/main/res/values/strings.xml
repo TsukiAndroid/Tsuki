@@ -1650,4 +1650,8 @@
     <string name="home_history_summary">See what you have been reading.</string>
     <string name="explore_moonlight_title">Explore</string>
     <string name="explore_moonlight_subtitle">Browse sources, discover new series, and find your next read.</string>
+    <string name="home_bookmarks_title">Bookmarks</string>
+    <string name="home_bookmarks_summary">Open manga you have bookmarked.</string>
+    <string name="home_downloads_title">Downloads</string>
+    <string name="home_downloads_summary">Read your saved chapters offline.</string>
 </resources>
