@@ -8,7 +8,7 @@ Tsuki is preparing to move to shorter application IDs:
 | Alpha | `com.space4414.tsuki.alpha` | `app.tsuki.alpha` |
 | Beta | `com.space4414.tsuki.beta` | `app.tsuki.beta` |
 
-Debug builds keep their separate `.debug` suffix. The exact final IDs must be verified from the Gradle variant output when the package-switch change is prepared.
+Debug builds keep their separate `.debug` suffix. The generation-aware Gradle configuration now selects these IDs for release builds. Debug builds append `.debug` to each variant ID.
 
 Release version formats and the staged Stable/Beta/Alpha workflow are documented in [RELEASING.md](RELEASING.md).
 
@@ -47,7 +47,8 @@ Do not promise that every device-only item or downloaded file will migrate unles
 - [ ] Confirm postponing the popup works and it returns after seven days.
 - [ ] Confirm permanent dismissal hides only the popup, not the Settings reminders.
 - [ ] Confirm backup creation and restore work across old-to-new package IDs on Android 6 through 16.
-- [ ] Confirm the replacement app IDs and debug suffixes in built APK manifests.
+- [ ] Confirm the replacement app IDs and `.debug` suffixes in built APK manifests.
+- [ ] Confirm sync account types and content-provider authorities use the matching package generation.
 - [ ] Confirm each old variant points users to the correct replacement download.
 - [ ] Keep legacy releases available during the transition.
 - [ ] Do not tell users to uninstall the old app until they have verified their restored data.
