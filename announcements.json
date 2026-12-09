@@ -3,10 +3,10 @@
     {
       "id": "beta-announcement-1",
       "title": "New Application ID",
-      "body": "### 🌙 Important: Tsuki Beta Update  We're preparing a new Tsuki Beta release with an updated application ID.  **Please note:** Android will treat this as a separate app, so the new APK won't update your existing installation automatically.  Before installing the new version: 1. Create a backup using Tsuki's backup feature. 2. Keep your current installation until you've confirmed your backup is safe. 3. Install the new Beta APK and restore your backup if needed.  Thank you for being part of Tsuki Beta!",
+      "body": "Important: Tsuki Beta Update  We're preparing a new Tsuki Beta release with an updated application ID.  Please note: Android will treat this as a separate app, so the new APK won't update your existing installation automatically.  Before installing the new version: 1. Create a backup using Tsuki's backup feature. 2. Keep your current installation until you've confirmed your backup is safe. 3. Install the new Beta APK and restore your backup if needed.  Thank you for being part of Tsuki Beta! Tap on this message to get to the download page of the new version.",
       "category": "important",
       "audience": "beta",
-      "published_at": "2026-12-09T08:15:14.500418Z",
+      "published_at": "2026-12-09T08:21:59.273862Z",
       "expires_at": null,
       "url": "https://github.com/TsukiAndroid/Tsuki/releases/tag/beta-new-v2.0.0-beta.2"
     }
