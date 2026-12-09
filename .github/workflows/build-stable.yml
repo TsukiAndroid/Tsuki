@@ -167,7 +167,7 @@ jobs:
             echo "::error::Production signing secrets are required for GitHub releases. No debug-key fallback is permitted."
             exit 1
           fi
-          printf '%s' "$KEYSTORE_FILE_B64" | base64 --decode > "$GITHUB_WORKSPACE/keystore.jks"
+          printf '%s' "$KEYSTORE_FILE_B64" | base64 --decode > "$GITHUB_WORKSPACE/app/keystore.jks"
           echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD_SECRET" >> "$GITHUB_ENV"
           echo "KEY_ALIAS=$KEY_ALIAS_SECRET" >> "$GITHUB_ENV"
           echo "KEY_PASSWORD=$KEY_PASSWORD_SECRET" >> "$GITHUB_ENV"
@@ -285,7 +285,7 @@ jobs:
 
       - name: Clean up signing key
         if: always()
-        run: rm -f "$GITHUB_WORKSPACE/keystore.jks"
+        run: rm -f "$GITHUB_WORKSPACE/app/keystore.jks"
 
       - name: Notify Discord — Stable release
         if: success() && github.event.inputs.draft == 'false'
