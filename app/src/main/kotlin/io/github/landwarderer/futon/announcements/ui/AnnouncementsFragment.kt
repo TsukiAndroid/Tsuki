@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
@@ -28,14 +29,19 @@ class AnnouncementsFragment : Fragment() {
     @Inject lateinit var repository: AnnouncementRepository
     private lateinit var content: LinearLayout
     private lateinit var refreshLayout: SwipeRefreshLayout
+    private lateinit var scrollView: ScrollView
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         content = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((16 * resources.displayMetrics.density).toInt())
         }
-        refreshLayout = SwipeRefreshLayout(requireContext()).apply {
+        scrollView = ScrollView(requireContext()).apply {
+            isFillViewport = true
             addView(content)
+        }
+        refreshLayout = SwipeRefreshLayout(requireContext()).apply {
+            addView(scrollView)
             setOnRefreshListener { refresh(force = true) }
         }
         return refreshLayout
@@ -89,7 +95,8 @@ class AnnouncementsFragment : Fragment() {
             radius = 20f * resources.displayMetrics.density
             cardElevation = 0f
             strokeWidth = (1 * resources.displayMetrics.density).toInt()
-            setContentPadding(18, 16, 18, 16)
+            val inset = (18 * resources.displayMetrics.density).toInt()
+            setContentPadding(inset, inset, inset, inset)
         }
         val column = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
         column.addView(TextView(requireContext()).apply {
