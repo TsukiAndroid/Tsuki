@@ -1644,8 +1644,8 @@
     <string name="home_quick_access">Your library and discovery</string>
     <string name="home_explore_title">Discover manga</string>
     <string name="home_explore_summary">Find your next favourite series.</string>
-    <string name="home_favourites_title">Favourites</string>
-    <string name="home_favourites_summary">Return to the series you saved.</string>
+    <string name="home_favourites_title">Your Library</string>
+    <string name="home_favourites_summary">Your saved manga, all in one place.</string>
     <string name="home_history_title">Reading history</string>
     <string name="home_history_summary">See what you have been reading.</string>
     <string name="explore_moonlight_title">Explore</string>
@@ -1654,4 +1654,5 @@
     <string name="home_bookmarks_summary">Open manga you have bookmarked.</string>
     <string name="home_downloads_title">Downloads</string>
     <string name="home_downloads_summary">Read your saved chapters offline.</string>
+    <string name="moonlight_library">Library</string>
 </resources>
