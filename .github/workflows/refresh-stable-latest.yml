@@ -1,10 +1,18 @@
-name: Refresh Stable Latest Alias
+name: Refresh Latest Download Alias
 
 on:
   workflow_dispatch:
     inputs:
+      channel:
+        description: 'Which public download alias should be refreshed?'
+        required: true
+        type: choice
+        options:
+          - stable
+          - beta
+        default: stable
       release_tag:
-        description: 'Published new-ID Stable release tag (example: stable-new-v2.0.1)'
+        description: 'Published new-ID versioned release tag (for example stable-new-v2.0.1 or beta-new-v2.0.0-beta.2)'
         required: true
         type: string
 
@@ -13,7 +21,7 @@ permissions:
 
 jobs:
   refresh-alias:
-    name: Refresh stable-latest without rebuilding
+    name: Refresh ${{ inputs.channel }}-latest without rebuilding
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -24,33 +32,55 @@ jobs:
       - name: Validate release and download its APKs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHANNEL: ${{ inputs.channel }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
 
-          if [[ ! "$RELEASE_TAG" =~ ^stable-new-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Only versioned new-ID Stable tags are accepted (stable-new-vMAJOR.MINOR.PATCH)."
-            exit 1
-          fi
+          case "$CHANNEL" in
+            stable)
+              ALIAS_TAG="stable-latest"
+              EXPECTED_PREFIX="stable-new-v"
+              if [[ ! "$RELEASE_TAG" =~ ^stable-new-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "::error::Stable tags must use stable-new-vMAJOR.MINOR.PATCH."
+                exit 1
+              fi
+              APK_PREFIX="Tsuki-stable"
+              ;;
+            beta)
+              ALIAS_TAG="beta-latest"
+              EXPECTED_PREFIX="beta-new-v"
+              if [[ ! "$RELEASE_TAG" =~ ^beta-new-v[0-9]+\.[0-9]+\.[0-9]+-beta\.[1-9][0-9]*$ ]]; then
+                echo "::error::Beta tags must use beta-new-vMAJOR.MINOR.PATCH-beta.N."
+                exit 1
+              fi
+              APK_PREFIX="Tsuki-beta"
+              ;;
+            *)
+              echo "::error::Unsupported channel: $CHANNEL"
+              exit 1
+              ;;
+          esac
 
-          RELEASE_JSON="$(gh release view "$RELEASE_TAG" --json isDraft,tagName,assets)"
-          echo "$RELEASE_JSON" | jq -e '
+          RELEASE_JSON="$(gh release view "$RELEASE_TAG" --json isDraft,isPrerelease,tagName,assets)"
+          echo "$RELEASE_JSON" | jq -e --arg prefix "$EXPECTED_PREFIX" --arg channel "$CHANNEL" '
             .isDraft == false and
-            (.tagName | startswith("stable-new-v"))
+            (.tagName | startswith($prefix)) and
+            (if $channel == "beta" then .isPrerelease == true else .isPrerelease == false end)
           ' >/dev/null || {
-            echo "::error::The requested release does not exist, is still a draft, or is not a new-ID Stable release."
+            echo "::error::The requested release is missing, is still a draft, or does not match the selected channel."
             exit 1
           }
 
-          APK_DIR="$RUNNER_TEMP/stable-apks"
+          APK_DIR="$RUNNER_TEMP/tsuki-apks"
           mkdir -p "$APK_DIR"
           gh release download "$RELEASE_TAG" --dir "$APK_DIR"
 
           APK_FILES=(
-            "Tsuki-stable-arm32-release.apk"
-            "Tsuki-stable-arm64-release.apk"
-            "Tsuki-stable-universal-release.apk"
-            "Tsuki-stable-x86_64-release.apk"
+            "$APK_PREFIX-arm32-release.apk"
+            "$APK_PREFIX-arm64-release.apk"
+            "$APK_PREFIX-universal-release.apk"
+            "$APK_PREFIX-x86_64-release.apk"
           )
           for apk in "${APK_FILES[@]}"; do
             if [[ ! -s "$APK_DIR/$apk" ]]; then
@@ -61,55 +91,59 @@ jobs:
 
           git fetch --force origin "+refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
           TARGET_SHA="$(git rev-parse "$RELEASE_TAG^{commit}")"
-          VERSION="${RELEASE_TAG#stable-new-v}"
+          VERSION="${RELEASE_TAG#"$EXPECTED_PREFIX"}"
 
           {
             echo "APK_DIR=$APK_DIR"
+            echo "APK_PREFIX=$APK_PREFIX"
+            echo "ALIAS_TAG=$ALIAS_TAG"
             echo "TARGET_SHA=$TARGET_SHA"
             echo "VERSION=$VERSION"
+            echo "CHANNEL=$CHANNEL"
           } >> "$GITHUB_ENV"
 
-      - name: Update stable-latest release and tag
+      - name: Update latest release and tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
 
           APK_FILES=(
-            "$APK_DIR/Tsuki-stable-arm32-release.apk"
-            "$APK_DIR/Tsuki-stable-arm64-release.apk"
-            "$APK_DIR/Tsuki-stable-universal-release.apk"
-            "$APK_DIR/Tsuki-stable-x86_64-release.apk"
+            "$APK_DIR/$APK_PREFIX-arm32-release.apk"
+            "$APK_DIR/$APK_PREFIX-arm64-release.apk"
+            "$APK_DIR/$APK_PREFIX-universal-release.apk"
+            "$APK_DIR/$APK_PREFIX-x86_64-release.apk"
           )
 
-          NOTES_FILE="$RUNNER_TEMP/stable-latest-notes.md"
+          CHANNEL_TITLE="${CHANNEL^}"
+          NOTES_FILE="$RUNNER_TEMP/$ALIAS_TAG-notes.md"
           cat > "$NOTES_FILE" <<EOF
-          ## Tsuki Stable ${VERSION}
+          ## Tsuki ${CHANNEL_TITLE} ${VERSION}
 
-          This moving download alias points to the latest published new-ID Stable release (`app.tsuki`).
+          This moving download alias points to the latest published new-ID ${CHANNEL_TITLE} release (`app.tsuki${CHANNEL == "beta" && ".beta" || ""}`).
 
-          Version-specific release: [Tsuki Stable ${VERSION}](https://github.com/TsukiAndroid/Tsuki/releases/tag/stable-new-v${VERSION}).
+          Version-specific release: [Tsuki ${CHANNEL_TITLE} ${VERSION}](https://github.com/TsukiAndroid/Tsuki/releases/tag=${RELEASE_TAG}).
           Updated by [workflow run #${GITHUB_RUN_NUMBER}](https://github.com/TsukiAndroid/Tsuki/actions/runs/${GITHUB_RUN_ID}).
           EOF
 
-          # Retarget the moving tag to the exact commit used by the selected versioned release.
-          git tag -f stable-latest "$TARGET_SHA"
-          git push --force origin refs/tags/stable-latest
+          git tag -f "$ALIAS_TAG" "$TARGET_SHA"
+          git push --force origin "refs/tags/$ALIAS_TAG"
 
-          if gh release view stable-latest >/dev/null 2>&1; then
-            gh release upload stable-latest "${APK_FILES[@]}" --clobber
-            gh release edit stable-latest \
-              --title "Tsuki Stable Latest (v${VERSION})" \
-              --notes-file "$NOTES_FILE"
-            RELEASE_ID="$(gh release view stable-latest --json databaseId --jq '.databaseId')"
-            gh api "repos/TsukiAndroid/Tsuki/releases/$RELEASE_ID" \
-              --method PATCH \
-              --field make_latest=false
+          if gh release view "$ALIAS_TAG" >/dev/null 2>&1; then
+            gh release upload "$ALIAS_TAG" "${APK_FILES[@]}" --clobber
+            gh release edit "$ALIAS_TAG" --title "Tsuki ${CHANNEL_TITLE} Latest (v${VERSION})" --notes-file "$NOTES_FILE"
+            RELEASE_ID="$(gh release view "$ALIAS_TAG" --json databaseId --jq '.databaseId')"
+            if [[ "$CHANNEL" == "beta" ]]; then
+              gh api "repos/TsukiAndroid/Tsuki/releases/$RELEASE_ID" --method PATCH --field prerelease=true --field make_latest=false
+            else
+              gh api "repos/TsukiAndroid/Tsuki/releases/$RELEASE_ID" --method PATCH --field prerelease=false --field make_latest=false
+            fi
           else
-            gh release create stable-latest "${APK_FILES[@]}" \
-              --title "Tsuki Stable Latest (v${VERSION})" \
-              --notes-file "$NOTES_FILE" \
-              --latest=false
+            if [[ "$CHANNEL" == "beta" ]]; then
+              gh release create "$ALIAS_TAG" "${APK_FILES[@]}" --title "Tsuki Beta Latest (v${VERSION})" --notes-file "$NOTES_FILE" --prerelease --latest=false
+            else
+              gh release create "$ALIAS_TAG" "${APK_FILES[@]}" --title "Tsuki Stable Latest (v${VERSION})" --notes-file "$NOTES_FILE" --latest=false
+            fi
           fi
 
-          echo "Updated stable-latest to Stable ${VERSION} ($TARGET_SHA)."
+          echo "Updated $ALIAS_TAG to $RELEASE_TAG ($TARGET_SHA)."
