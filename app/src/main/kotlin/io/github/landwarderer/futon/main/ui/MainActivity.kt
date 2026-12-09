@@ -31,6 +31,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withResumed
 import androidx.recyclerview.widget.ItemTouchHelper
 import com.google.android.material.appbar.AppBarLayout
@@ -94,6 +95,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import android.animation.ObjectAnimator
@@ -150,6 +153,23 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityMainBinding.inflate(layoutInflater))
                 setSupportActionBar(viewBinding.searchBar)
+                lifecycleScope.launch {
+                        repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                                while (isActive) {
+                                        val fresh = announcementRepository.refresh()
+                                        if (fresh.isNotEmpty()) {
+                                                val important = fresh.any { it.category == "important" }
+                                                val message = if (important) R.string.announcements_important_message else R.string.announcements_new_message
+                                                Snackbar.make(viewBinding.container, message, Snackbar.LENGTH_LONG)
+                                                        .setAction(R.string.announcements_view) {
+                                                                startActivity(Intent(this@MainActivity, SettingsActivity::class.java).setAction(SettingsActivity.ACTION_ANNOUNCEMENTS))
+                                                        }
+                                                        .show()
+                                        }
+                                        delay(announcementRepository.refreshIntervalMinutes * 60_000L)
+                                }
+                        }
+                }
 
                 viewBinding.fab?.setOnClickListener(this)
                 viewBinding.navRail?.headerView?.findViewById<View>(R.id.railFab)?.setOnClickListener(this)
@@ -284,22 +304,6 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         override fun onResume() {
                 super.onResume()
                 applyUiTransparency()
-                lifecycleScope.launch {
-                        val fresh = announcementRepository.refresh()
-                        if (fresh.isNotEmpty()) {
-                                val important = fresh.any { it.category == "important" }
-                                val message = if (important) {
-                                        R.string.announcements_important_message
-                                } else {
-                                        R.string.announcements_new_message
-                                }
-                                Snackbar.make(viewBinding.container, message, Snackbar.LENGTH_LONG)
-                                        .setAction(R.string.announcements_view) {
-                                                startActivity(Intent(this@MainActivity, SettingsActivity::class.java).setAction(SettingsActivity.ACTION_ANNOUNCEMENTS))
-                                        }
-                                        .show()
-                        }
-                }
         }
 
         override fun onFragmentChanged(fragment: Fragment, fromUser: Boolean) {
