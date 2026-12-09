@@ -76,8 +76,17 @@ jobs:
             fi
           fi
 
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[1-9][0-9]*$ ]]; then
+          if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-beta\.([1-9][0-9]*)$ ]]; then
             echo "::error::Beta versions must use MAJOR.MINOR.PATCH-beta.N (example: 2.0.0-beta.1)."
+            exit 1
+          fi
+
+          MAJOR=${BASH_REMATCH[1]}
+          MINOR=${BASH_REMATCH[2]}
+          PATCH=${BASH_REMATCH[3]}
+          PRE_RELEASE=${BASH_REMATCH[4]}
+          if (( MAJOR > 210 || MINOR > 99 || PATCH > 99 || PRE_RELEASE > 999 )); then
+            echo "::error::Version exceeds the supported Android versionCode range (major <= 210, minor/patch <= 99, beta number <= 999)."
             exit 1
           fi
 
@@ -87,7 +96,7 @@ jobs:
             exit 1
           fi
 
-          VERSION_CODE=$((1000000000 + $(date +%s) / 60 + GITHUB_RUN_NUMBER))
+          VERSION_CODE=$((MAJOR * 10000000 + MINOR * 100000 + PATCH * 1000 + PRE_RELEASE))
           {
             echo "VERSION_NAME=$VERSION"
             echo "VERSION_CODE=$VERSION_CODE"
