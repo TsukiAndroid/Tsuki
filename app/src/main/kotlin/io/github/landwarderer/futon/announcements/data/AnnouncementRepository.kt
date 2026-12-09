@@ -20,7 +20,7 @@ class AnnouncementRepository @Inject constructor(
     @ApplicationContext context: Context,
 ) {
     private val prefs = context.getSharedPreferences("tsuki_announcements", Context.MODE_PRIVATE)
-    private val feedUrl = "https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/announcements.json"
+    private val feedUrl = "https://raw.githubusercontent.com/TsukiAndroid/Tsuki/announcements-feed/announcements.json"
     private val mutableAnnouncements = MutableStateFlow(loadCached())
     val announcements = mutableAnnouncements.asStateFlow()
 
