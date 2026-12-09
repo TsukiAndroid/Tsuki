@@ -21,6 +21,12 @@ def appVersionFile = rootProject.file('app/version.properties')
 if (appVersionFile.exists()) appVersionFile.withInputStream { appVersionProperties.load(it) }
 def appVersionCode = System.getenv('VERSION_CODE') ?: appVersionProperties.getProperty('VERSION_CODE', '1')
 def appVersionName = System.getenv('VERSION_NAME') ?: appVersionProperties.getProperty('VERSION_NAME', 'Alpha-1.1')
+// Keep local builds on the legacy ID unless a release workflow explicitly selects a generation.
+def appIdGeneration = providers.gradleProperty('appIdGeneration').getOrElse(System.getenv('APP_ID_GENERATION') ?: 'legacy')
+if (!(appIdGeneration in ['legacy', 'new'])) {
+        throw new GradleException("Invalid appIdGeneration '${appIdGeneration}'. Use 'legacy' or 'new'.")
+}
+def baseApplicationId = appIdGeneration == 'new' ? 'app.tsuki' : 'com.space4414.tsuki'
 
 
 android {
@@ -36,7 +42,7 @@ android {
         }
 
         defaultConfig {
-                applicationId 'com.space4414.tsuki'
+                applicationId baseApplicationId
                 minSdk = 23
                 targetSdk = 36
                 versionCode appVersionCode.toInteger()
@@ -87,7 +93,7 @@ android {
         productFlavors {
                 alpha {
                         dimension "release"
-                        applicationId "com.space4414.tsuki.alpha"
+                        applicationId "${baseApplicationId}.alpha"
                         versionNameSuffix "-alpha"
                         buildConfigField "String", "UPDATE_CHANNEL", '"alpha"'
                         buildConfigField "String", "RELEASES_URL", '"https://api.github.com/repos/TsukiAndroid/Tsuki/releases"'
@@ -95,7 +101,7 @@ android {
                 }
                 beta {
                         dimension "release"
-                        applicationId "com.space4414.tsuki.beta"
+                        applicationId "${baseApplicationId}.beta"
                         versionNameSuffix(appVersionName.contains("-beta.") ? "" : "-beta")
                         buildConfigField "String", "UPDATE_CHANNEL", '"beta"'
                         buildConfigField "String", "RELEASES_URL", '"https://api.github.com/repos/TsukiAndroid/Tsuki/releases"'
@@ -103,7 +109,7 @@ android {
                 }
                 stable {
                         dimension "release"
-                        applicationId "com.space4414.tsuki"
+                        applicationId baseApplicationId
                         buildConfigField "String", "UPDATE_CHANNEL", '"stable"'
                         buildConfigField "String", "RELEASES_URL", '"https://api.github.com/repos/TsukiAndroid/Tsuki/releases"'
                         buildConfigField "String", "LEGACY_SYNC_ACCOUNT_TYPE", '"io.github.landwarderer.futon.sync"'
