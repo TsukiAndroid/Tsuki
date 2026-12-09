@@ -8,6 +8,14 @@ on:
         required: false
         type: string
         default: ''
+      app_id_generation:
+        description: 'Which installed app generation is this Beta release for?'
+        required: true
+        type: choice
+        options:
+          - legacy
+          - new
+        default: legacy
       release_notes:
         description: 'Optional notes to include in the Beta release'
         required: false
@@ -56,6 +64,7 @@ jobs:
         env:
           VERSION_OVERRIDE: ${{ inputs.version_name }}
           TEST_ONLY: ${{ inputs.test_only }}
+          GENERATION: ${{ inputs.app_id_generation }}
         run: |
           set -euo pipefail
           git fetch --tags --force
@@ -63,11 +72,15 @@ jobs:
           if [[ -n "$VERSION_OVERRIDE" ]]; then
             VERSION="$VERSION_OVERRIDE"
           else
-            LATEST_TAG=$(git tag --list 'beta-v*-beta.*' --sort=-version:refname | head -n 1)
+            if [[ "$GENERATION" != "legacy" && "$GENERATION" != "new" ]]; then
+              echo "::error::Choose either legacy or new for the application ID generation."
+              exit 1
+            fi
+            LATEST_TAG=$(git tag --list "beta-${GENERATION}-v*-beta.*" --sort=-version:refname | head -n 1)
             if [[ -z "$LATEST_TAG" ]]; then
-              VERSION="2.0.0-beta.1"
+              if [[ "$GENERATION" == "legacy" ]]; then VERSION="1.7.1-beta.1"; else VERSION="2.0.0-beta.1"; fi
             else
-              LATEST_VERSION="${LATEST_TAG#beta-v}"
+              LATEST_VERSION="${LATEST_TAG#beta-${GENERATION}-v}"
               if [[ ! "$LATEST_VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-beta\.([1-9][0-9]*)$ ]]; then
                 echo "::error::Latest Beta tag '$LATEST_TAG' does not follow beta-vMAJOR.MINOR.PATCH-beta.N."
                 exit 1
@@ -90,7 +103,7 @@ jobs:
             exit 1
           fi
 
-          TAG="beta-v$VERSION"
+          TAG="beta-${GENERATION}-v$VERSION"
           if [[ "$TEST_ONLY" != "true" ]] && git rev-parse --verify --quiet "refs/tags/$TAG" >/dev/null; then
             echo "::error::The Beta tag '$TAG' already exists. Choose another version or leave the version override blank."
             exit 1
@@ -101,6 +114,7 @@ jobs:
             echo "VERSION_NAME=$VERSION"
             echo "VERSION_CODE=$VERSION_CODE"
             echo "RELEASE_TAG=$TAG"
+            echo "APP_ID_GENERATION=$GENERATION"
           } >> "$GITHUB_OUTPUT"
 
           echo "Selected Beta version: $VERSION"
@@ -129,8 +143,9 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Build Beta Release APK
-        run: ./gradlew assembleBetaRelease --stacktrace --no-configuration-cache
+        run: ./gradlew assembleBetaRelease -PappIdGeneration=${{ steps.version.outputs.APP_ID_GENERATION }} --stacktrace --no-configuration-cache
         env:
+          APP_ID_GENERATION: ${{ steps.version.outputs.APP_ID_GENERATION }}
           VERSION_NAME: ${{ steps.version.outputs.VERSION_NAME }}
           VERSION_CODE: ${{ steps.version.outputs.VERSION_CODE }}
           KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
@@ -151,11 +166,12 @@ jobs:
         env:
           RELEASE_NOTES: ${{ inputs.release_notes }}
           VERSION: ${{ steps.version.outputs.VERSION_NAME }}
+          APP_ID_GENERATION: ${{ steps.version.outputs.APP_ID_GENERATION }}
         run: |
           set -euo pipefail
-          PREVIOUS_TAG=$(git tag --list 'beta-v*-beta.*' --sort=-version:refname | head -n 1)
+          PREVIOUS_TAG=$(git tag --list "beta-${{ steps.version.outputs.APP_ID_GENERATION }}-v*-beta.*" --sort=-version:refname | head -n 1)
           {
-            echo "## Tsuki Beta $VERSION"
+            echo "## Tsuki Beta $VERSION (${APP_ID_GENERATION^} App ID)"
             echo
             echo "### What's new"
             echo
@@ -179,7 +195,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.RELEASE_TAG }}
-          name: "Tsuki Beta ${{ steps.version.outputs.VERSION_NAME }}"
+          name: "Tsuki Beta ${{ steps.version.outputs.VERSION_NAME }} · ${{ steps.version.outputs.APP_ID_GENERATION == 'legacy' && 'Legacy App ID' || 'New App ID' }}"
           body_path: beta-changelog.md
           files: app/build/outputs/apk/beta/release/*.apk
           prerelease: true
