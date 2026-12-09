@@ -1,3 +1,12 @@
+## Stable 2.0.1 (Build [#25](https://github.com/TsukiAndroid/Tsuki/actions/runs/48286094768))
+
+_2026-12-09 10:55 UTC_
+
+- fix(release): exclude download aliases from totals (72e765f7)
+- ci(release): publish beta-latest download alias (888e8013)
+- ci(release): publish stable-latest download alias (11593e86)
+
+
 ## Stable 2.0.0 (Build [#24](https://github.com/TsukiAndroid/Tsuki/actions/runs/48270002451))
 
 _2026-12-09 09:22 UTC_
