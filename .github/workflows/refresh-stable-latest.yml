@@ -105,6 +105,7 @@ jobs:
       - name: Update latest release and tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
 
@@ -116,13 +117,14 @@ jobs:
           )
 
           CHANNEL_TITLE="${CHANNEL^}"
+          if [[ "$CHANNEL" == "beta" ]]; then APP_ID="app.tsuki.beta"; else APP_ID="app.tsuki"; fi
           NOTES_FILE="$RUNNER_TEMP/$ALIAS_TAG-notes.md"
           cat > "$NOTES_FILE" <<EOF
           ## Tsuki ${CHANNEL_TITLE} ${VERSION}
 
-          This moving download alias points to the latest published new-ID ${CHANNEL_TITLE} release (`app.tsuki${CHANNEL == "beta" && ".beta" || ""}`).
+          This moving download alias points to the latest published new-ID ${CHANNEL_TITLE} release (`$APP_ID`).
 
-          Version-specific release: [Tsuki ${CHANNEL_TITLE} ${VERSION}](https://github.com/TsukiAndroid/Tsuki/releases/tag=${RELEASE_TAG}).
+          Version-specific release: [Tsuki ${CHANNEL_TITLE} ${VERSION}](https://github.com/TsukiAndroid/Tsuki/releases/tag/${RELEASE_TAG}).
           Updated by [workflow run #${GITHUB_RUN_NUMBER}](https://github.com/TsukiAndroid/Tsuki/actions/runs/${GITHUB_RUN_ID}).
           EOF
 
