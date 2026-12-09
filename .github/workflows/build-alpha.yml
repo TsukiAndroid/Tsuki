@@ -7,7 +7,7 @@ on:
       - 'CHANGELOG.md'
       - '.github/download-history.json'
       - '.github/badge-downloads.json'
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 concurrency:
   group: build-alpha
