@@ -63,6 +63,7 @@ class AnnouncementsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             refreshLayout.isRefreshing = true
             repository.refresh(force)
+            if (isResumed) repository.markAllRead()
             refreshLayout.isRefreshing = false
             render(repository.announcements.value)
         }
