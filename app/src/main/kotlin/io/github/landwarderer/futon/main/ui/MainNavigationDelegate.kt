@@ -290,10 +290,14 @@ class MainNavigationDelegate(
 	private fun createMoonlightMenu(menu: Menu) {
 		menu.add(Menu.NONE, R.id.nav_home, Menu.NONE, R.string.home_dashboard)
 			.setIcon(R.drawable.ic_home_selector)
-		createMenu(
-			listOf(NavItem.EXPLORE, NavItem.FAVORITES, NavItem.HISTORY, NavItem.UPDATED),
-			menu,
-		)
+		menu.add(Menu.NONE, R.id.nav_explore, Menu.NONE, R.string.explore)
+			.setIcon(NavItem.EXPLORE.icon)
+		menu.add(Menu.NONE, R.id.nav_favorites, Menu.NONE, R.string.moonlight_library)
+			.setIcon(NavItem.FAVORITES.icon)
+		menu.add(Menu.NONE, R.id.nav_history, Menu.NONE, R.string.history)
+			.setIcon(NavItem.HISTORY.icon)
+		menu.add(Menu.NONE, R.id.nav_updated, Menu.NONE, R.string.updates)
+			.setIcon(NavItem.UPDATED.icon)
 	}
 
 	private fun createMenu(items: List<NavItem>, menu: Menu) {
