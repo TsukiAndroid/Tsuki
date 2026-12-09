@@ -1612,4 +1612,17 @@
     <string name="browser_source_site_unknown">Website</string>
 <string name="reader_transparent_controls">Transparent reader controls</string>
 <string name="reader_controls_opacity">Controls opacity</string>
+
+    <string name="ui_interface">Interface</string>
+    <string name="ui_interface_summary">Choose the familiar Classic interface or preview the optional Moonlight 2.0 redesign.</string>
+    <string name="classic_interface">Classic</string>
+    <string name="moonlight_interface">Moonlight 2.0</string>
+    <string-array name="ui_interfaces">
+        <item>@string/classic_interface</item>
+        <item>@string/moonlight_interface</item>
+    </string-array>
+    <string-array name="values_ui_interfaces">
+        <item>CLASSIC</item>
+        <item>MOONLIGHT</item>
+    </string-array>
 </resources>
