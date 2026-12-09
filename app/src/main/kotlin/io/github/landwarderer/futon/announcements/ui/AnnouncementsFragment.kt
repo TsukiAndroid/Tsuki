@@ -103,7 +103,7 @@ class AnnouncementsFragment : Fragment() {
             max = AnnouncementRepository.MAX_REFRESH_INTERVAL_MINUTES - 1
             progress = repository.refreshIntervalMinutes - 1
             contentDescription = getString(R.string.announcements_check_frequency)
-            val accent = MaterialColors.getColor(card, com.google.android.material.R.attr.colorPrimary)
+            val accent = MaterialColors.getColor(card, androidx.appcompat.R.attr.colorPrimary)
             progressTintList = android.content.res.ColorStateList.valueOf(accent)
             thumbTintList = android.content.res.ColorStateList.valueOf(accent)
         }
@@ -170,7 +170,7 @@ class AnnouncementsFragment : Fragment() {
             textSize = 12f
             setTypeface(typeface, Typeface.BOLD)
             alpha = 0.9f
-            setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorPrimary))
+            setTextColor(MaterialColors.getColor(card, androidx.appcompat.R.attr.colorPrimary))
         })
         column.addView(TextView(requireContext()).apply {
             text = item.title
