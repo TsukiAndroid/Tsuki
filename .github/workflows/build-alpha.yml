@@ -34,6 +34,9 @@ jobs:
           java-version: '21'
           cache: gradle
 
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
       - name: Configure production signing key
         env:
           KEYSTORE_FILE_B64: ${{ secrets.KEYSTORE_FILE }}
