@@ -5,6 +5,7 @@ Tsuki uses semantic versions for user-facing Stable and Beta releases. Alpha is 
 ## Stable
 
 - Format: `MAJOR.MINOR.PATCH`
+- The Stable workflow creates a **draft GitHub Release by default**. Review the generated changelog, edit the release description, and publish it manually when ready. You can turn off the Draft option when dispatching the workflow if you intentionally want an immediate public release.
 - The Stable workflow defaults to `1.6.2` for the legacy-application-ID migration notice.
 - Enter `2.0.0` when publishing the first Stable build with the new application ID.
 - The separate tagged-release workflow accepts tags such as `v2.0.0`.
