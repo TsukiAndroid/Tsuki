@@ -149,6 +149,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         override val bottomNav: SlidingBottomNavigationView?
                 get() = viewBinding.bottomNav
 
+        fun selectMoonlightDestination(itemId: Int) {
+                val nav = bottomNav ?: viewBinding.navRail ?: return
+                if (nav.menu.findItem(itemId) != null) {
+                        nav.selectedItemId = itemId
+                }
+        }
+
         override fun onCreate(savedInstanceState: Bundle?) {
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityMainBinding.inflate(layoutInflater))
