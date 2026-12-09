@@ -18,6 +18,7 @@ class ExploreAdapter(
         isThemeAdaptiveButtons: Boolean = false,
         isThemeAdaptiveButtonContent: Boolean = false,
         isTransparentButtons: Boolean = false,
+        isMoonlight: Boolean = false,
 ) : BaseListAdapter<ListModel>() {
 
         init {
@@ -27,8 +28,13 @@ class ExploreAdapter(
                         exploreRecommendationItemAD(mangaClickListener),
                 )
                 addDelegate(ListItemType.HEADER, listHeaderAD(listener))
-                addDelegate(ListItemType.EXPLORE_SOURCE_LIST, exploreSourceListItemAD(clickListener))
-                addDelegate(ListItemType.EXPLORE_SOURCE_GRID, exploreSourceGridItemAD(clickListener))
+                if (isMoonlight) {
+                        addDelegate(ListItemType.EXPLORE_SOURCE_LIST, moonlightExploreSourceListItemAD(clickListener))
+                        addDelegate(ListItemType.EXPLORE_SOURCE_GRID, moonlightExploreSourceGridItemAD(clickListener))
+                } else {
+                        addDelegate(ListItemType.EXPLORE_SOURCE_LIST, exploreSourceListItemAD(clickListener))
+                        addDelegate(ListItemType.EXPLORE_SOURCE_GRID, exploreSourceGridItemAD(clickListener))
+                }
                 addDelegate(ListItemType.HINT_EMPTY, emptyHintAD(listener))
                 addDelegate(ListItemType.STATE_LOADING, loadingStateAD())
         }
