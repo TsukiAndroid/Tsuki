@@ -56,18 +56,46 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Prepare persistent debug signing key
+      - name: Configure debug signing
+        id: debug-signing
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+          DEBUG_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
         run: |
-          if [[ -z "$DEBUG_KEYSTORE_BASE64" ]]; then
-            echo "::error::Missing DEBUG_KEYSTORE_BASE64 repository secret. Configure the four Tsuki debug signing secrets before running this workflow."
+          set -euo pipefail
+          KEY_PARTS=("${DEBUG_KEYSTORE_BASE64}" "${DEBUG_KEYSTORE_PASSWORD}" "${DEBUG_KEY_ALIAS}" "${DEBUG_KEY_PASSWORD}")
+          PRESENT=0
+          for value in "${KEY_PARTS[@]}"; do
+            [[ -n "$value" ]] && PRESENT=$((PRESENT + 1))
+          done
+
+          if [[ "$PRESENT" -eq 0 ]]; then
+            echo "::warning::Persistent debug signing secrets are not configured. This run will use the runner's default Android debug key; APKs may not update APKs from earlier CI runs."
+            echo "persistent=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Debug APK signing"
+              echo "Persistent debug signing secrets were not available. These APKs use a runner-generated debug key and may not install as updates over APKs from previous CI runs."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if [[ "$PRESENT" -ne 4 ]]; then
+            echo "::error::Debug signing is only partially configured. Add all four secrets: DEBUG_KEYSTORE_BASE64, DEBUG_KEYSTORE_PASSWORD, DEBUG_KEY_ALIAS and DEBUG_KEY_PASSWORD."
             exit 1
           fi
+
           KEYSTORE_PATH="$RUNNER_TEMP/tsuki-debug-signing.jks"
           printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$DEBUG_KEYSTORE_PASSWORD" -alias "$DEBUG_KEY_ALIAS" >/dev/null
           echo "DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "persistent=true" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Debug APK signing"
+            echo "Persistent Tsuki debug signing key configured. Debug APKs from this workflow can update previous APKs signed with the same key."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build ${{ matrix.flavor_name }} debug APKs and run unit tests
         env:
@@ -77,10 +105,6 @@ jobs:
           DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
-          if [[ -z "$DEBUG_KEYSTORE_PASSWORD" || -z "$DEBUG_KEY_ALIAS" || -z "$DEBUG_KEY_PASSWORD" ]]; then
-            echo "::error::One or more persistent debug signing secrets are missing."
-            exit 1
-          fi
           ./gradlew --no-daemon --max-workers=2 \
             -Dorg.gradle.parallel=false \
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
