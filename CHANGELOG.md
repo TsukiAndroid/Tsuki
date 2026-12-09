@@ -1,3 +1,24 @@
+## Alpha 1.1504 (Build [#447](https://github.com/TsukiAndroid/Tsuki/actions/runs/48196915265))
+
+_2026-12-09 00:32 UTC_
+
+- copy: clarify update requirement in migration reminders (9b94c3bd)
+- feat: add migration popup settings action (dfbc2a39)
+- feat: add shortcut to migration backup instructions (86502d68)
+- docs: clarify backup migration coverage (8e79387b)
+- docs: document staged Tsuki app ID migration (348d7265)
+- feat: add migration warning to backup settings (7bdeca50)
+- feat: show migration reminder above backup controls (424e10b3)
+- feat: keep migration notice limited to legacy app IDs (d16e058e)
+- feat: add persistent app migration backup entry (7f207230)
+- feat: add app migration notice copy (d5fb7f69)
+- feat: announce upcoming Tsuki app ID migration (86161315)
+- chore: update total downloads badge [skip ci] (8c42b1ce)
+- chore: archive alpha-latest downloads (+4) [skip ci] (640d3cd3)
+- chore: update total downloads badge [skip ci] (d44bddf2)
+- chore(deps): bump kotatsu-parsers-redo 11ee619b96 → 7106b015db [auto] (49914c51)
+
+
 ## Alpha 1.1489 (Build [#446](https://github.com/TsukiAndroid/Tsuki/actions/runs/48191432705))
 
 _2026-12-08 23:56 UTC_
