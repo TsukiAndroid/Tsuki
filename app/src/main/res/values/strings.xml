@@ -1624,7 +1624,7 @@
     <string name="announcements_frequency_hours">Every %1$d hr</string>
 
     <string name="ui_interface">Interface</string>
-    <string name="ui_interface_summary">Choose Classic or preview Moonlight\\'s new visual foundation. More redesigned screens will arrive in later phases.</string>
+    <string name="ui_interface_summary">Choose Classic or preview Moonlight\'s new visual foundation. More redesigned screens will arrive in later phases.</string>
     <string name="classic_interface">Classic</string>
     <string name="moonlight_interface">Moonlight 2.0 (Preview)</string>
     <string-array name="ui_interfaces">
