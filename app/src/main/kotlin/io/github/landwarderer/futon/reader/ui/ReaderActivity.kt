@@ -422,7 +422,7 @@ class ReaderActivity :
             color
         }
         if (settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT) {
-            applyMoonlightReaderChrome()
+            applyMoonlightReaderChrome(controlsColor)
         } else {
             viewBinding.appbarTop.setBackgroundColor(controlsColor)
             viewBinding.toolbarDocked?.setBackgroundColor(controlsColor)
@@ -431,15 +431,14 @@ class ReaderActivity :
     }
 
     /** Floating, outlined Moonlight controls without changing reader input or rendering. */
-    private fun applyMoonlightReaderChrome() {
+    private fun applyMoonlightReaderChrome(controlsColor: Int) {
         val density = resources.displayMetrics.density
         val radius = 22f * density
         val stroke = density.toInt().coerceAtLeast(1)
-        val surface = MaterialColors.getColor(viewBinding.appbarTop, com.google.android.material.R.attr.colorSurfaceContainerHigh)
         val outline = MaterialColors.getColor(viewBinding.appbarTop, com.google.android.material.R.attr.colorOutlineVariant)
         viewBinding.appbarTop.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(surface)
+            setColor(controlsColor)
             setStroke(stroke, outline)
             cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, radius, radius, radius, radius)
         }
