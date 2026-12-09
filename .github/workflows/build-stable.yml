@@ -242,6 +242,31 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Public download websites use this moving alias for the current new-ID Stable APKs.
+      # Keep it untouched for drafts and legacy-ID releases.
+      - name: Update stable-latest download alias
+        if: ${{ success() && inputs.draft == false && steps.version.outputs.GENERATION == 'new' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.VERSION_NAME }}
+        run: |
+          set -euo pipefail
+          gh release delete stable-latest --yes 2>/dev/null || true
+          git push origin :refs/tags/stable-latest 2>/dev/null || true
+          git tag -f stable-latest "$GITHUB_SHA"
+          git push --force origin refs/tags/stable-latest
+          cat > stable-latest-notes.md <<EOF
+          ## Tsuki Stable ${VERSION}
+
+          This moving download alias always points to the latest **published Stable release using the new application ID** (`app.tsuki`).
+
+          For version-specific details, see the [versioned release](https://github.com/TsukiAndroid/Tsuki/releases/tag/stable-new-v${VERSION}).
+          EOF
+          gh release create stable-latest app/build/outputs/apk/stable/release/*.apk \\
+            --title "Tsuki Stable Latest (v${VERSION})" \\
+            --notes-file stable-latest-notes.md \\
+            --latest=false
+
       # --- NEW STEP: recompute the all-time badge JSON ---
       - name: Update total-downloads badge
         env:
