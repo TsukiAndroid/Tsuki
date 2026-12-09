@@ -35,13 +35,13 @@ To produce the base64 value:
 - macOS/Linux: `base64 -w 0 tsuki-debug-signing.jks` (on macOS, use `base64 tsuki-debug-signing.jks | tr -d '\\n'`)
 - PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("tsuki-debug-signing.jks"))`
 
-The debug workflow intentionally fails early if these secrets are missing. The same key is used for Alpha, Beta, and Stable debug builds; their package IDs remain separate.
+The debug workflow intentionally fails early if these secrets are missing. The same key is used for Alpha, Beta, and Stable debug builds; their package IDs remain separate. CI debug builds use the new application-ID generation.
 
 ## Debug package IDs
 
-- Alpha Debug: `com.space4414.tsuki.alpha.debug`
-- Beta Debug: `com.space4414.tsuki.beta.debug`
-- Stable Debug: `com.space4414.tsuki.debug`
+- Alpha Debug: `app.tsuki.alpha.debug`
+- Beta Debug: `app.tsuki.beta.debug`
+- Stable Debug: `app.tsuki.debug`
 
 Debug APK version codes use the GitHub Actions workflow run number, which increases between runs so Android can install each build as an update.
 
