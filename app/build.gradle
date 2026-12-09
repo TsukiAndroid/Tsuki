@@ -96,7 +96,7 @@ android {
                 beta {
                         dimension "release"
                         applicationId "com.space4414.tsuki.beta"
-                        versionNameSuffix "-beta"
+                        versionNameSuffix(appVersionName.contains("-beta.") ? "" : "-beta")
                         buildConfigField "String", "UPDATE_CHANNEL", '"beta"'
                         buildConfigField "String", "RELEASES_URL", '"https://api.github.com/repos/TsukiAndroid/Tsuki/releases"'
                         buildConfigField "String", "LEGACY_SYNC_ACCOUNT_TYPE", '""'

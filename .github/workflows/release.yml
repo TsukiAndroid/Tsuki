@@ -1,91 +1,89 @@
-name: Release Build
+name: Publish Tagged Stable Release
 
 on:
   push:
     tags:
+      - 'stable-*-v[0-9]*'
       - 'v[0-9]*'
-      - 'alpha-[0-9]*'
-      - 'beta-[0-9]*'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v1.60.0, alpha-1.2, beta-1.2)'
+        description: 'Stable release tag (e.g. stable-new-v2.0.0)'
         required: true
+        type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: tsuki-tagged-stable-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
-    name: Build Release APK
+    name: Build Tagged Stable APK
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
+      - name: Check out source
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: '21'
-          distribution: 'temurin'
+          cache: gradle
 
-      - name: Cache Gradle packages
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: ${{ runner.os }}-gradle-
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Determine flavor from tag
-        id: flavor
+      - name: Determine Stable version and app ID generation
+        id: version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ github.event.inputs.tag }}"
+          set -euo pipefail
+          if [[ -n "$INPUT_TAG" ]]; then
+            TAG="$INPUT_TAG"
           else
-            TAG="${GITHUB_REF#refs/tags/}"
-          fi
-          echo "TAG_NAME=${TAG}" >> $GITHUB_OUTPUT
-
-          if [[ "$TAG" == alpha-* ]]; then
-            echo "FLAVOR=alpha"          >> $GITHUB_OUTPUT
-            echo "FLAVOR_LABEL=Alpha"    >> $GITHUB_OUTPUT
-            echo "TASK=assembleAlphaRelease"                      >> $GITHUB_OUTPUT
-            echo "APK_PATH=app/build/outputs/apk/alpha/release"   >> $GITHUB_OUTPUT
-            echo "PRERELEASE=true"       >> $GITHUB_OUTPUT
-            VERSION="${TAG#alpha-}"
-          elif [[ "$TAG" == beta-* ]]; then
-            echo "FLAVOR=beta"           >> $GITHUB_OUTPUT
-            echo "FLAVOR_LABEL=Beta"     >> $GITHUB_OUTPUT
-            echo "TASK=assembleBetaRelease"                       >> $GITHUB_OUTPUT
-            echo "APK_PATH=app/build/outputs/apk/beta/release"    >> $GITHUB_OUTPUT
-            echo "PRERELEASE=true"       >> $GITHUB_OUTPUT
-            VERSION="${TAG#beta-}"
-          else
-            echo "FLAVOR=stable"         >> $GITHUB_OUTPUT
-            echo "FLAVOR_LABEL=Stable"   >> $GITHUB_OUTPUT
-            echo "TASK=assembleStableRelease"                      >> $GITHUB_OUTPUT
-            echo "APK_PATH=app/build/outputs/apk/stable/release"  >> $GITHUB_OUTPUT
-            echo "PRERELEASE=false"      >> $GITHUB_OUTPUT
-            VERSION="${TAG#v}"
+            TAG="$GITHUB_REF_NAME"
           fi
 
-          MAJOR=$(echo "$VERSION" | cut -d. -f1)
-          MINOR=$(echo "$VERSION" | cut -d. -f2)
-          PATCH=$(echo "$VERSION" | cut -d. -f3)
-          PATCH=${PATCH:-0}
-          CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
-          echo "VERSION_NAME=$VERSION"  >> $GITHUB_OUTPUT
-          echo "VERSION_CODE=$CODE"     >> $GITHUB_OUTPUT
+          if [[ "$TAG" =~ ^stable-(legacy|new)-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            GENERATION="${BASH_REMATCH[1]}"
+            MAJOR="${BASH_REMATCH[2]}"
+            MINOR="${BASH_REMATCH[3]}"
+            PATCH="${BASH_REMATCH[4]}"
+          elif [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            GENERATION="unspecified"
+            MAJOR="${BASH_REMATCH[1]}"
+            MINOR="${BASH_REMATCH[2]}"
+            PATCH="${BASH_REMATCH[3]}"
+          else
+            echo "::error::Use stable-legacy-vX.Y.Z or stable-new-vX.Y.Z (legacy vX.Y.Z tags are also accepted)."
+            exit 1
+          fi
 
-      - name: Set up production signing key
+          if (( MAJOR > 210 || MINOR > 99 || PATCH > 99 )); then
+            echo "::error::Version exceeds the supported Android versionCode range."
+            exit 1
+          fi
+          VERSION="${MAJOR}.${MINOR}.${PATCH}"
+          VERSION_CODE=$((MAJOR * 10000000 + MINOR * 100000 + PATCH * 1000))
+          case "$GENERATION" in
+            legacy) RELEASE_LABEL="Legacy App ID" ;;
+            new) RELEASE_LABEL="New App ID" ;;
+            *) RELEASE_LABEL="Application ID not specified" ;;
+          esac
+          {
+            echo "TAG_NAME=$TAG"
+            echo "VERSION_NAME=$VERSION"
+            echo "VERSION_CODE=$VERSION_CODE"
+            echo "GENERATION=$GENERATION"
+            echo "RELEASE_LABEL=$RELEASE_LABEL"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Configure production signing key
         env:
           KEYSTORE_FILE_B64: ${{ secrets.KEYSTORE_FILE }}
           KEYSTORE_PASSWORD_SECRET: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -93,47 +91,63 @@ jobs:
           KEY_PASSWORD_SECRET: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [[ -z "$KEYSTORE_FILE_B64" || -z "$KEYSTORE_PASSWORD_SECRET" || -z "$KEY_ALIAS_SECRET" || -z "$KEY_PASSWORD_SECRET" ]]; then
-            echo "::error::Production signing secrets are required for GitHub releases. No debug-key fallback is permitted."
-            exit 1
-          fi
-          printf '%s' "$KEYSTORE_FILE_B64" | base64 --decode > ${{ github.workspace }}/keystore.jks
-          echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD_SECRET" >> "$GITHUB_ENV"
-          echo "KEY_ALIAS=$KEY_ALIAS_SECRET" >> "$GITHUB_ENV"
-          echo "KEY_PASSWORD=$KEY_PASSWORD_SECRET" >> "$GITHUB_ENV"
-          echo "Production signing key configured."
+          for name in KEYSTORE_FILE_B64 KEYSTORE_PASSWORD_SECRET KEY_ALIAS_SECRET KEY_PASSWORD_SECRET; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required production signing secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_FILE_B64" | base64 --decode > "$GITHUB_WORKSPACE/keystore.jks"
+          {
+            echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/keystore.jks"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD_SECRET"
+            echo "KEY_ALIAS=$KEY_ALIAS_SECRET"
+            echo "KEY_PASSWORD=$KEY_PASSWORD_SECRET"
+          } >> "$GITHUB_ENV"
 
-      - name: Build ${{ steps.flavor.outputs.FLAVOR_LABEL }} Release APK
+      - name: Build Stable APK
+        run: ./gradlew assembleStableRelease --stacktrace --no-configuration-cache
         env:
-          VERSION_NAME:      ${{ steps.flavor.outputs.VERSION_NAME }}
-          VERSION_CODE:      ${{ steps.flavor.outputs.VERSION_CODE }}
-          KEYSTORE_FILE:     ${{ github.workspace }}/keystore.jks
+          VERSION_NAME: ${{ steps.version.outputs.VERSION_NAME }}
+          VERSION_CODE: ${{ steps.version.outputs.VERSION_CODE }}
+          KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
           KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
-          KEY_ALIAS:         ${{ env.KEY_ALIAS }}
-          KEY_PASSWORD:      ${{ env.KEY_PASSWORD }}
-        run: ./gradlew ${{ steps.flavor.outputs.TASK }} --stacktrace --no-configuration-cache
+          KEY_ALIAS: ${{ env.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
 
-      - name: Create ${{ steps.flavor.outputs.FLAVOR_LABEL }} GitHub Release
+      - name: Upload Stable APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tsuki-stable-${{ steps.version.outputs.VERSION_NAME }}-build-${{ github.run_number }}
+          path: app/build/outputs/apk/stable/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create versioned Stable draft release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.flavor.outputs.TAG_NAME }}
-          name: "Tsuki ${{ steps.flavor.outputs.FLAVOR_LABEL }} ${{ steps.flavor.outputs.VERSION_NAME }}"
+          tag_name: ${{ steps.version.outputs.TAG_NAME }}
+          name: "Tsuki Stable ${{ steps.version.outputs.VERSION_NAME }} · ${{ steps.version.outputs.RELEASE_LABEL }}"
           body: |
-            ## Tsuki ${{ steps.flavor.outputs.FLAVOR_LABEL }} ${{ steps.flavor.outputs.VERSION_NAME }}
+            ## Tsuki Stable ${{ steps.version.outputs.VERSION_NAME }}
+
+            **Application ID generation:** ${{ steps.version.outputs.RELEASE_LABEL }}
+            **Release tag:** `${{ steps.version.outputs.TAG_NAME }}`
 
             ### 📱 Pick the right APK for your device:
             | APK filename | Best for |
             |--------------|----------|
-            | `Tsuki-*-arm64-release.apk` | Most modern phones (2017+) ✅ recommended |
-            | `Tsuki-*-arm32-release.apk` | Older 32-bit Android phones|
+            | `Tsuki-*-arm64-release.apk` | Most modern phones (2017+) recommended |
+            | `Tsuki-*-arm32-release.apk` | Older 32-bit Android phones |
             | `Tsuki-*-x86_64-release.apk` | Emulators / rare Intel phones |
-            | `Tsuki-*-universal-release.apk` | Not sure? Grab this one |
-          files: ${{ steps.flavor.outputs.APK_PATH }}/*.apk
-          prerelease: ${{ steps.flavor.outputs.PRERELEASE }}
-          draft: false
+            | `Tsuki-*-universal-release.apk` | Not sure? Grab the universal APK |
+          files: app/build/outputs/apk/stable/release/*.apk
+          prerelease: false
+          draft: true
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Clean up keystore
+      - name: Clean up signing key
         if: always()
-        run: rm -f ${{ github.workspace }}/keystore.jks
+        run: rm -f "$GITHUB_WORKSPACE/keystore.jks"

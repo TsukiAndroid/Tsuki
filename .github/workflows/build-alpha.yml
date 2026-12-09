@@ -1,16 +1,13 @@
-name: Build Alpha APK
+name: Build Internal Alpha APK
 
 on:
   push:
     branches: [ devel, main ]
     paths-ignore:
       - 'CHANGELOG.md'
-  workflow_dispatch:
-    inputs:
-      version_name:
-        description: 'Version name (e.g. 1.5.0-alpha) — leave blank to auto-generate from commit count'
-        required: false
-        default: ''
+      - '.github/download-history.json'
+      - '.github/badge-downloads.json'
+  workflow_dispatch: {}
 
 concurrency:
   group: build-alpha
@@ -21,10 +18,10 @@ permissions:
 
 jobs:
   build:
-    name: Build Alpha APK
+    name: Build Internal Alpha APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Check out source
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -33,86 +30,14 @@ jobs:
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: '21'
-          distribution: 'temurin'
+          cache: gradle
 
-      - name: Cache Gradle packages
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: ${{ runner.os }}-gradle-
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Generate version name
-        id: version
-        run: |
-          COMMIT_COUNT=$(git rev-list --count HEAD)
-          if [ -n "${{ github.event.inputs.version_name }}" ]; then
-            VER="${{ github.event.inputs.version_name }}"
-          else
-            VER="1.${COMMIT_COUNT}"
-          fi
-          echo "VERSION_NAME=${VER}" >> $GITHUB_OUTPUT
-          echo "VERSION_CODE=${COMMIT_COUNT}" >> $GITHUB_OUTPUT
-
-      - name: Generate changelog
-        id: changelog
-        run: |
-          set -e
-          PREV_TAG="alpha-latest-prev"
-          if git rev-parse --verify "refs/tags/${PREV_TAG}" >/dev/null 2>&1; then
-            RANGE="${PREV_TAG}..HEAD"
-          else
-            RANGE="-50"
-          fi
-          VERSION="${{ steps.version.outputs.VERSION_NAME }}"
-          BUILD_LINK="[#${{ github.run_number }}](https://github.com/TsukiAndroid/Tsuki/actions/runs/${{ github.run_id }})"
-          HEADER="## Alpha ${VERSION} (Build ${BUILD_LINK})"
-          DATE="$(date -u +'%Y-%m-%d %H:%M UTC')"
-
-          # If CHANGELOG.md starts with ## [Unreleased], use those hand-written notes
-          if [ -f CHANGELOG.md ] && head -1 CHANGELOG.md | grep -q '^\#\# \[Unreleased\]'; then
-            MANUAL="$(awk 'NR==1{next} /^\#\# /{exit} {print}' CHANGELOG.md)"
-            printf '%s\n\n_%s_\n\n%s\n\n' "${HEADER}" "${DATE}" "${MANUAL}" > NEW_ENTRY.md
-            # Drop the consumed [Unreleased] section so it isn't duplicated
-            awk '/^\#\# \[Unreleased\]/{skip=1;next} /^\#\# / && skip{skip=0} !skip{print}' \
-              CHANGELOG.md > CHANGELOG.tmp && mv CHANGELOG.tmp CHANGELOG.md
-          else
-            # Auto-generate from git log
-            {
-              echo "${HEADER}"
-              echo ""
-              echo "_${DATE}_"
-              echo ""
-              git log "$RANGE" --pretty=format:'- %s (%h)' --no-merges \
-                | grep -viE '^- (chore|ci|docs)\(?(changelog|ci|build)\)?:|^- Update CHANGELOG' \
-                | head -n 100 || true
-              echo ""
-              echo ""
-            } > NEW_ENTRY.md
-          fi
-
-          if [ -f CHANGELOG.md ]; then
-            cat NEW_ENTRY.md CHANGELOG.md > CHANGELOG.md.tmp
-            mv CHANGELOG.md.tmp CHANGELOG.md
-          else
-            echo "# Changelog" > CHANGELOG.md
-            echo "" >> CHANGELOG.md
-            cat NEW_ENTRY.md >> CHANGELOG.md
-          fi
-
-          {
-            echo 'BODY<<__EOF__'
-            cat NEW_ENTRY.md
-            echo '__EOF__'
-          } >> $GITHUB_OUTPUT
-
-      - name: Set up production signing key
+      - name: Configure production signing key
         env:
           KEYSTORE_FILE_B64: ${{ secrets.KEYSTORE_FILE }}
           KEYSTORE_PASSWORD_SECRET: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -120,190 +45,83 @@ jobs:
           KEY_PASSWORD_SECRET: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [[ -z "$KEYSTORE_FILE_B64" || -z "$KEYSTORE_PASSWORD_SECRET" || -z "$KEY_ALIAS_SECRET" || -z "$KEY_PASSWORD_SECRET" ]]; then
-            echo "::error::Production signing secrets are required for GitHub releases. No debug-key fallback is permitted."
-            exit 1
-          fi
-          printf '%s' "$KEYSTORE_FILE_B64" | base64 --decode > app/keystore.jks
-          echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD_SECRET" >> "$GITHUB_ENV"
-          echo "KEY_ALIAS=$KEY_ALIAS_SECRET" >> "$GITHUB_ENV"
-          echo "KEY_PASSWORD=$KEY_PASSWORD_SECRET" >> "$GITHUB_ENV"
-          echo "Production signing key configured."
+          for name in KEYSTORE_FILE_B64 KEYSTORE_PASSWORD_SECRET KEY_ALIAS_SECRET KEY_PASSWORD_SECRET; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required production signing secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_FILE_B64" | base64 --decode > "$GITHUB_WORKSPACE/keystore.jks"
+          {
+            echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/keystore.jks"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD_SECRET"
+            echo "KEY_ALIAS=$KEY_ALIAS_SECRET"
+            echo "KEY_PASSWORD=$KEY_PASSWORD_SECRET"
+          } >> "$GITHUB_ENV"
 
-      - name: Build Alpha Release APK
+      - name: Determine internal Alpha version code
+        run: |
+          VERSION_CODE=$((1000000000 + GITHUB_RUN_NUMBER))
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+
+      - name: Build Alpha APK
         run: ./gradlew assembleAlphaRelease --stacktrace --no-configuration-cache
         env:
-          VERSION_NAME: ${{ steps.version.outputs.VERSION_NAME }}
-          VERSION_CODE: ${{ steps.version.outputs.VERSION_CODE }}
-          KEYSTORE_FILE: keystore.jks
+          VERSION_NAME: 2.0.0
+          KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
           KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ env.KEY_ALIAS }}
           KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
 
-      - name: Upload Alpha APK (Actions artifact)
+      - name: Upload internal Alpha artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Tsuki-alpha-${{ github.run_number }}
+          name: Tsuki-alpha-internal-build-${{ github.run_number }}
           path: app/build/outputs/apk/alpha/release/*.apk
+          if-no-files-found: error
           retention-days: 30
 
-      - name: Snapshot previous alpha-latest tag for next diff
-        run: |
-          git fetch --tags --force
-          if git rev-parse --verify refs/tags/alpha-latest >/dev/null 2>&1; then
-            PREV_SHA=$(git rev-list -n 1 refs/tags/alpha-latest)
-            git tag -f alpha-latest-prev "$PREV_SHA"
-            git push -f origin refs/tags/alpha-latest-prev || true
-          fi
-
-      # --- NEW STEP: archive the download count before it gets wiped ---
-      - name: Archive alpha-latest downloads before deletion
+      # Preserve the existing download total before retiring the old public Alpha release.
+      - name: Archive legacy public Alpha downloads
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
+          set -euo pipefail
           HISTORY_FILE=".github/download-history.json"
           mkdir -p .github
-
-          if [ ! -f "$HISTORY_FILE" ]; then
+          if [[ ! -f "$HISTORY_FILE" ]]; then
             echo '{"stable": 0, "alpha": 0, "beta": 0}' > "$HISTORY_FILE"
           fi
 
-          CURRENT=$(gh release view "alpha-latest" --json assets \
-            --jq '[.assets[].downloadCount] | add // 0' 2>/dev/null || echo 0)
-
-          PREV=$(grep -o '"alpha": *[0-9]*' "$HISTORY_FILE" | grep -o '[0-9]*$' || echo 0)
-          NEW_TOTAL=$((PREV + CURRENT))
-
-          python3 -c "
+          CURRENT=$(gh release view "alpha-latest" --json assets --jq '[.assets[].downloadCount] | add // 0' 2>/dev/null || echo 0)
+          if [[ "$CURRENT" =~ ^[0-9]+$ ]] && (( CURRENT > 0 )); then
+            python3 - "$HISTORY_FILE" "$CURRENT" <<'PY'
           import json
-          with open('$HISTORY_FILE') as f:
-              data = json.load(f)
-          data['alpha'] = $NEW_TOTAL
-          with open('$HISTORY_FILE', 'w') as f:
-              json.dump(data, f, indent=2)
-          "
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$HISTORY_FILE"
-          git diff --quiet --cached || git commit -m "chore: archive alpha-latest downloads (+${CURRENT}) [skip ci]"
-          git pull --rebase --no-edit origin ${{ github.ref_name }} \
-            && git push origin HEAD:${{ github.ref_name }} \
-            || echo "Download-history push skipped due to rebase conflict"
-
-      - name: Delete old alpha-latest release
-        run: gh release delete "alpha-latest" --yes || true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Delete old alpha-latest tag
-        run: git push origin :refs/tags/alpha-latest || true
-
-      - name: Commit updated CHANGELOG.md
-        continue-on-error: true
-        run: |
-          if git diff --quiet CHANGELOG.md; then
-            echo "No changelog changes to commit"
-            exit 0
+          import sys
+          path, current = sys.argv[1], int(sys.argv[2])
+          with open(path, encoding="utf-8") as source:
+              data = json.load(source)
+          data["alpha"] = int(data.get("alpha", 0)) + current
+          with open(path, "w", encoding="utf-8") as target:
+              json.dump(data, target, indent=2)
+              target.write("\n")
+          PY
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$HISTORY_FILE"
+            if ! git diff --quiet --cached; then
+              git commit -m "chore: archive legacy Alpha downloads (+$CURRENT) [skip ci]"
+              git push origin "HEAD:$GITHUB_REF_NAME"
+            fi
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add CHANGELOG.md
-          git commit -m "docs(changelog): update alpha for build #${{ github.run_number }} [skip ci]"
-          git pull --rebase --no-edit origin ${{ github.ref_name }} \
-            && git push origin HEAD:${{ github.ref_name }} \
-            || (git rebase --abort 2>/dev/null || true; echo "Changelog push skipped due to rebase conflict")
 
-      - name: Create Alpha Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: alpha-latest
-          name: "Tsuki Alpha ${{ steps.version.outputs.VERSION_NAME }} (Build #${{ github.run_number }})"
-          body: |
-            ## 🌙 Tsuki Alpha ${{ steps.version.outputs.VERSION_NAME }}
-
-            > Auto-built from latest commit · [Build #${{ github.run_number }}](https://github.com/TsukiAndroid/Tsuki/actions/runs/${{ github.run_id }})
-
-            ### What's new
-
-            ${{ steps.changelog.outputs.BODY }}
-
-            ### 📱 Pick the right APK for your device:
-
-            | APK filename | Best for |
-            |--------------|----------|
-            | `Tsuki-alpha-arm64-release.apk` | Most modern phones (2017+) ✅ recommended |
-            | `Tsuki-alpha-arm32-release.apk` | Older 32-bit Android phones |
-            | `Tsuki-alpha-x86_64-release.apk` | Emulators / rare Intel phones |
-            | `Tsuki-alpha-universal-release.apk` | Not sure? Grab this one |
-
-            ---
-            🌙 **[Tsuki Project](https://github.com/TsukiAndroid/Tsuki)** — open-source manga reader for Android
-          files: app/build/outputs/apk/alpha/release/*.apk
-          prerelease: true
-          draft: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # --- NEW STEP: recompute the all-time badge JSON ---
-      - name: Update total-downloads badge
+      - name: Retire legacy public Alpha release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
-          HISTORY_FILE=".github/download-history.json"
-          BADGE_FILE=".github/badge-downloads.json"
+          gh release delete "alpha-latest" --yes || true
+          git push origin :refs/tags/alpha-latest || true
 
-          HIST_STABLE=$(grep -o '"stable": *[0-9]*' "$HISTORY_FILE" | grep -o '[0-9]*$' || echo 0)
-          HIST_ALPHA=$(grep -o '"alpha": *[0-9]*' "$HISTORY_FILE" | grep -o '[0-9]*$' || echo 0)
-          HIST_BETA=$(grep -o '"beta": *[0-9]*' "$HISTORY_FILE" | grep -o '[0-9]*$' || echo 0)
-
-          LIVE_TOTAL=0
-          for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName'); do
-            COUNT=$(gh release view "$tag" --json assets --jq '[.assets[].downloadCount] | add // 0')
-            LIVE_TOTAL=$((LIVE_TOTAL + COUNT))
-          done
-
-          GRAND_TOTAL=$((HIST_STABLE + HIST_ALPHA + HIST_BETA + LIVE_TOTAL))
-
-          python3 -c "
-          import json
-          badge = {
-              'schemaVersion': 1,
-              'label': 'GitHub APK Downloads',
-              'message': f'{$GRAND_TOTAL:,}',
-              'color': 'c8b8ff'
-          }
-          with open('$BADGE_FILE', 'w') as f:
-              json.dump(badge, f, indent=2)
-          "
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$BADGE_FILE"
-          git diff --quiet --cached || git commit -m "chore: update total downloads badge [skip ci]"
-          git pull --rebase --no-edit origin ${{ github.ref_name }} \
-            && git push origin HEAD:${{ github.ref_name }} \
-            || echo "Badge push skipped due to rebase conflict"
-
-      - name: Notify Discord — Alpha release
-        if: success() && startsWith('alpha-latest', 'alpha-')
-        env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_ALPHA_WEBHOOK }}
-          VERSION: ${{ steps.version.outputs.VERSION_NAME }}
-          ALPHA_ROLE_ID: ${{ secrets.DISCORD_ALPHA_ROLE_ID }}
-        run: |
-          curl -fsSL -X POST "$DISCORD_WEBHOOK" \
-            -H "Content-Type: application/json" \
-            -d "{
-              \"embeds\": [{
-                \"title\": \"🔴 New Alpha Release\",
-                \"description\": \"<@&${ALPHA_ROLE_ID}>\\nNew alpha build is available!\\nVersion: ${VERSION}\",
-                \"color\": 15158332,
-                \"fields\": [{
-                  \"name\": \"Download\",
-                  \"value\": \"Get it from [GitHub Releases](https://github.com/TsukiAndroid/Tsuki/releases/tag/alpha-latest)\"
-                }]
-              }]
-            }"
+      - name: Clean up signing key
+        if: always()
+        run: rm -f "$GITHUB_WORKSPACE/keystore.jks"
