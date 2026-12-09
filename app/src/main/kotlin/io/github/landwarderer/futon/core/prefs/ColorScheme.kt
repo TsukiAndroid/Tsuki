@@ -33,7 +33,11 @@ enum class ColorScheme(
         companion object {
 
                 val default: ColorScheme
-                        get() = MOONLIGHT
+                        get() = if (DynamicColors.isDynamicColorAvailable()) {
+                                MONET
+                        } else {
+                                DEFAULT
+                        }
 
                 fun getAvailableList(): List<ColorScheme> {
                         val list = ColorScheme.entries.toMutableList()
