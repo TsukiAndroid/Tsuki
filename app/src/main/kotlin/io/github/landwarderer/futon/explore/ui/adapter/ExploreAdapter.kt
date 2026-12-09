@@ -22,7 +22,11 @@ class ExploreAdapter(
 ) : BaseListAdapter<ListModel>() {
 
         init {
-                addDelegate(ListItemType.EXPLORE_BUTTONS, exploreButtonsAD(listener, isGlassyButtons, isThemeAdaptiveButtons, isThemeAdaptiveButtonContent, isTransparentButtons))
+                if (isMoonlight) {
+                        addDelegate(ListItemType.EXPLORE_BUTTONS, moonlightExploreButtonsAD(listener, isGlassyButtons, isThemeAdaptiveButtons, isThemeAdaptiveButtonContent, isTransparentButtons))
+                } else {
+                        addDelegate(ListItemType.EXPLORE_BUTTONS, exploreButtonsAD(listener, isGlassyButtons, isThemeAdaptiveButtons, isThemeAdaptiveButtonContent, isTransparentButtons))
+                }
                 addDelegate(
                         ListItemType.EXPLORE_SUGGESTION,
                         exploreRecommendationItemAD(mangaClickListener),
