@@ -100,8 +100,11 @@ jobs:
             gh release upload stable-latest "${APK_FILES[@]}" --clobber
             gh release edit stable-latest \
               --title "Tsuki Stable Latest (v${VERSION})" \
-              --notes-file "$NOTES_FILE" \
-              --latest=false
+              --notes-file "$NOTES_FILE"
+            RELEASE_ID="$(gh release view stable-latest --json databaseId --jq '.databaseId')"
+            gh api "repos/TsukiAndroid/Tsuki/releases/$RELEASE_ID" \
+              --method PATCH \
+              --field make_latest=false
           else
             gh release create stable-latest "${APK_FILES[@]}" \
               --title "Tsuki Stable Latest (v${VERSION})" \
