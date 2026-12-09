@@ -30,6 +30,7 @@ import coil3.request.transformations
 import coil3.size.Precision
 import coil3.transform.RoundedCornersTransformation
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +53,7 @@ import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.core.os.AppShortcutManager
 import io.github.landwarderer.futon.core.parser.favicon.faviconUri
 import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.core.ui.BaseListAdapter
 import io.github.landwarderer.futon.core.ui.dialog.buildAlertDialog
@@ -143,6 +145,7 @@ class DetailsActivity :
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityDetailsBinding.inflate(layoutInflater))
                 infoBinding = LayoutDetailsTableBinding.bind(viewBinding.root)
+                applyMoonlightDetailsStyle()
                 setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
                 supportActionBar?.setDisplayShowTitleEnabled(false)
                 viewBinding.chipFavorite.setOnClickListener(this)
@@ -209,6 +212,41 @@ class DetailsActivity :
                         appShortcutManager = shortcutManager,
                 )
                 addMenuProvider(menuProvider)
+        }
+
+        /**
+         * Give the existing details panels Moonlight surfaces without changing
+         * the chapter layout, cover treatment, or any Classic presentation.
+         */
+        private fun applyMoonlightDetailsStyle() {
+                if (settings.uiInterface != UiInterface.MOONLIGHT) return
+
+                val density = resources.displayMetrics.density
+                val surfaceColor = MaterialColors.getColor(
+                        viewBinding.root,
+                        materialR.attr.colorSurfaceContainerHigh,
+                )
+                val outlineColor = MaterialColors.getColor(
+                        viewBinding.root,
+                        materialR.attr.colorOutlineVariant,
+                )
+                val primaryColor = MaterialColors.getColor(
+                        viewBinding.root,
+                        materialR.attr.colorPrimary,
+                )
+
+                listOfNotNull(
+                        infoBinding.cardDetails,
+                        viewBinding.cardChapters,
+                        viewBinding.containerBottomSheet as? com.google.android.material.card.MaterialCardView,
+                ).forEach { card ->
+                        card.setCardBackgroundColor(surfaceColor)
+                        card.setStrokeColor(outlineColor)
+                        card.strokeWidth = density.roundToInt()
+                        card.radius = 20f * density
+                        card.cardElevation = 0f
+                }
+                infoBinding.progress.setIndicatorColor(primaryColor)
         }
 
         override fun onProvideAssistContent(outContent: AssistContent) {
