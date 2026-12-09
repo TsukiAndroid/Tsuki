@@ -458,8 +458,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                 MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.app_id_migration_title)
                         .setMessage(R.string.app_id_migration_message)
-                        .setPositiveButton(R.string.app_id_migration_remind_later, null)
-                        .setNegativeButton(R.string.app_id_migration_dont_show_again) { _, _ ->
+                        .setPositiveButton(R.string.app_id_migration_open_settings) { _, _ ->
+                                router.openSettings()
+                        }
+                        .setNegativeButton(R.string.app_id_migration_remind_later, null)
+                        .setNeutralButton(R.string.app_id_migration_dont_show_again) { _, _ ->
                                 migrationPrefs.edit().putBoolean("notice_dismissed", true).apply()
                         }
                         .show()
