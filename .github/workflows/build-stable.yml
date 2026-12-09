@@ -15,7 +15,7 @@ on:
         description: 'Publish as draft? (review before going public)'
         required: false
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
