@@ -49,3 +49,9 @@ Do not promise that every device-only item or downloaded file will migrate unles
 - [ ] Confirm each old variant points users to the correct replacement download.
 - [ ] Keep legacy releases available during the transition.
 - [ ] Do not tell users to uninstall the old app until they have verified their restored data.
+
+## Data included in the existing in-app backup
+
+The current backup implementation serializes these sections: reading history, favorite categories, favorites, app settings, reader tap-grid settings, bookmarks, enabled sources, enabled scrobbling integrations, statistics, and saved filters. The restore flow reads these sections from the ZIP backup without requiring the original package ID.
+
+Downloaded chapter files, caches, and other arbitrary app-private files are not represented by those backup sections. Users should keep the old installation until they have checked their restored library and progress, and should be prepared to download chapters again where necessary.
