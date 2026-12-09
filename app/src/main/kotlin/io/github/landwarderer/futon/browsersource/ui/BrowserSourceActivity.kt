@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
@@ -21,7 +22,10 @@ import io.github.landwarderer.futon.browser.cloudflare.CloudflareDetector
 import io.github.landwarderer.futon.browser.cloudflare.CloudflareWebView
 import androidx.activity.OnBackPressedCallback
 import io.github.landwarderer.futon.core.ui.BaseActivity
+import io.github.landwarderer.futon.core.util.ext.consumeAll
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -189,6 +193,22 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
                 }
             }
         }
+    }
+
+    override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
+        val type = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+        val barsInsets = insets.getInsets(type)
+        binding.webView.updatePadding(
+            left = barsInsets.left,
+            right = barsInsets.right,
+            bottom = barsInsets.bottom,
+        )
+        binding.appbar.updatePadding(
+            left = barsInsets.left,
+            right = barsInsets.right,
+            top = barsInsets.top,
+        )
+        return insets.consumeAll(type)
     }
 
     // ── Options menu (overflow ⋮) ─────────────────────────────────────────────
