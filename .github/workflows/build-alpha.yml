@@ -65,8 +65,9 @@ jobs:
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
 
       - name: Build Alpha APK
-        run: ./gradlew assembleAlphaRelease --stacktrace --no-configuration-cache
+        run: ./gradlew assembleAlphaRelease -PappIdGeneration=new --stacktrace --no-configuration-cache
         env:
+          APP_ID_GENERATION: new
           VERSION_NAME: 2.0.0
           KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
           KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}

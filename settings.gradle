@@ -1,5 +1,19 @@
 pluginManagement {
+	// Resolve Hilt directly from its published Maven Central module.
+	// Keep Maven Central explicit and first so clean F-Droid builds do not
+	// depend on plugin-portal marker lookup or repository redirection.
+	resolutionStrategy {
+		eachPlugin {
+			if (requested.id.id == "com.google.dagger.hilt.android") {
+				useModule("com.google.dagger:hilt-android-gradle-plugin:${requested.version}")
+			}
+		}
+	}
 	repositories {
+		maven {
+			name = "MavenCentralDirect"
+			url = uri("https://repo.maven.apache.org/maven2")
+		}
 		google {
 			content {
 				includeGroupByRegex("com\\.android.*")

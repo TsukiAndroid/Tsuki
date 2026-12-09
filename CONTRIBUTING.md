@@ -83,9 +83,11 @@ Join our Discord for questions and dev discussion!
 ---
 
 ## ⚡ Release Channels
-- **Alpha** `com.space4414.tsuki.alpha` — developer testing
-- **Beta** `com.space4414.tsuki.beta` — public testing
-- **Stable** `com.space4414.tsuki` — production release
+- **Alpha** `app.tsuki.alpha` — developer testing
+- **Beta** `app.tsuki.beta` — public testing
+- **Stable** `app.tsuki` — production release
+
+Legacy installations retain the previous `com.space4414.tsuki...` IDs and receive migration guidance before the replacement packages are published.
 
 ---
 
