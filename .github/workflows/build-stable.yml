@@ -282,6 +282,10 @@ jobs:
 
           LIVE_TOTAL=0
           for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName'); do
+            # Moving aliases duplicate the versioned APK assets; exclude them from lifetime totals.
+            if [[ "$tag" == "stable-latest" || "$tag" == "beta-latest" ]]; then
+              continue
+            fi
             COUNT=$(gh release view "$tag" --json assets --jq '[.assets[].downloadCount] | add // 0')
             LIVE_TOTAL=$((LIVE_TOTAL + COUNT))
           done
