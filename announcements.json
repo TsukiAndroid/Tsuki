@@ -1,6 +1,16 @@
 {
   "announcements": [
     {
+      "id": "test-announcement-003",
+      "title": "Welcome to Tsuki !",
+      "body": "This is a test announcement from the Tsuki development team. We're testing the new in-app announcement system. Thank you for helping us make Tsuki better!",
+      "category": "important",
+      "audience": "stable",
+      "published_at": "2026-12-09T06:13:13.512672Z",
+      "expires_at": null,
+      "url": null
+    },
+    {
       "id": "test-announcement-2",
       "title": "Tsuki Stable",
       "body": "This is a test announcement from the Tsuki development team. We're testing the new in-app announcement system. Thank you for helping us make Tsuki better!",
