@@ -1609,5 +1609,5 @@
     <string name="app_id_migration_remind_later">Remind me in 7 days</string>
     <string name="app_id_migration_dont_show_again">Don\'t show again</string>
     <string name="app_id_migration_settings_title">Tsuki app migration</string>
-    <string name="app_id_migration_settings_summary">This installation will stop receiving updates after the new app is released. Create a backup before switching to the new Tsuki app.</string>
+    <string name="app_id_migration_settings_summary">This installation will stop receiving updates after the new app is released. Download the new Tsuki app to continue receiving updates. Create a backup before switching.</string>
 </resources>
