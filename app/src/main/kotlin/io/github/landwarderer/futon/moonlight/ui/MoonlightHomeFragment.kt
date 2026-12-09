@@ -2,7 +2,13 @@ package io.github.landwarderer.futon.moonlight.ui
 
 import android.os.Bundle
 import android.view.View
+import android.graphics.Typeface
+import android.util.TypedValue
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.isVisible
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -14,6 +20,7 @@ import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.main.ui.MainActivity
 import io.github.landwarderer.futon.main.ui.MainViewModel
 import kotlinx.coroutines.launch
+import org.koitharu.kotatsu.parsers.model.Manga
 
 /**
  * First Moonlight dashboard slice. It reuses the main ViewModel and existing
@@ -40,6 +47,13 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         }
                 }
 
+
+                viewLifecycleOwner.lifecycleScope.launch {
+                        viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                                mainViewModel.recentManga.collect(::renderRecentManga)
+                        }
+                }
+
                 view.findViewById<View>(R.id.card_explore).setOnClickListener {
                         (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_explore)
                 }
@@ -56,4 +70,42 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         router.openDownloads()
                 }
         }
+ 
+        private fun renderRecentManga(manga: List<Manga>) {
+                val root = view ?: return
+                val title = root.findViewById<TextView>(R.id.textView_recent_manga_title)
+                val shelf = root.findViewById<View>(R.id.scroll_recent_manga)
+                val container = root.findViewById<LinearLayout>(R.id.recent_manga_container)
+                title.isVisible = manga.isNotEmpty()
+                shelf.isVisible = manga.isNotEmpty()
+                container.removeAllViews()
+                manga.forEach { item ->
+                        val card = MaterialCardView(requireContext()).apply {
+                                radius = dp(18).toFloat()
+                                cardElevation = 0f
+                                strokeWidth = dp(1)
+                                setCardBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh))
+                                setStrokeColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant))
+                                isClickable = true
+                                isFocusable = true
+                                contentDescription = item.title
+                        }
+                        val label = TextView(requireContext()).apply {
+                                text = item.title
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                                setTypeface(typeface, Typeface.BOLD)
+                                setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurface))
+                                maxLines = 3
+                                ellipsize = android.text.TextUtils.TruncateAt.END
+                        }
+                        card.addView(label, LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                        ).apply { setMargins(dp(14), dp(14), dp(14), dp(14)) })
+                        card.setOnClickListener { router.openDetails(item) }
+                        container.addView(card, LinearLayout.LayoutParams(dp(164), dp(112)).apply { marginEnd = dp(10) })
+                }
+        }
+
+        private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

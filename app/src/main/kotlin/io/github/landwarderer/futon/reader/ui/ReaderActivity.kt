@@ -5,6 +5,7 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -420,9 +421,46 @@ class ReaderActivity :
         } else {
             color
         }
-        viewBinding.appbarTop.setBackgroundColor(controlsColor)
-        viewBinding.toolbarDocked?.setBackgroundColor(controlsColor)
+        if (settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT) {
+            applyMoonlightReaderChrome()
+        } else {
+            viewBinding.appbarTop.setBackgroundColor(controlsColor)
+            viewBinding.toolbarDocked?.setBackgroundColor(controlsColor)
+        }
         ViewCompat.requestApplyInsets(viewBinding.root)
+    }
+
+    /** Floating, outlined Moonlight controls without changing reader input or rendering. */
+    private fun applyMoonlightReaderChrome() {
+        val density = resources.displayMetrics.density
+        val radius = 22f * density
+        val stroke = density.toInt().coerceAtLeast(1)
+        val surface = MaterialColors.getColor(viewBinding.appbarTop, com.google.android.material.R.attr.colorSurfaceContainerHigh)
+        val outline = MaterialColors.getColor(viewBinding.appbarTop, com.google.android.material.R.attr.colorOutlineVariant)
+        viewBinding.appbarTop.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(surface)
+            setStroke(stroke, outline)
+            cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, radius, radius, radius, radius)
+        }
+        viewBinding.toolbarDocked?.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(surface)
+            setStroke(stroke, outline)
+            cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+        }
+        viewBinding.appbarTop.elevation = 0f
+        viewBinding.toolbarDocked?.elevation = 0f
+        viewBinding.appbarTop.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            marginStart = (10f * density).toInt()
+            marginEnd = (10f * density).toInt()
+            topMargin = (8f * density).toInt()
+        }
+        viewBinding.toolbarDocked?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            marginStart = (10f * density).toInt()
+            marginEnd = (10f * density).toInt()
+            bottomMargin = (8f * density).toInt()
+        }
     }
 
     override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {

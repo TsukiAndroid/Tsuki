@@ -247,6 +247,13 @@ class DetailsActivity :
                         card.cardElevation = 0f
                 }
                 infoBinding.progress.setIndicatorColor(primaryColor)
+                val onSurfaceColor = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnSurface)
+                val onSurfaceVariantColor = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnSurfaceVariant)
+                viewBinding.textViewTitle.setTextColor(onSurfaceColor)
+                viewBinding.textViewSubtitle.setTextColor(onSurfaceVariantColor)
+                viewBinding.chipFavorite.setTextColor(primaryColor)
+                viewBinding.root.findViewById<android.widget.TextView>(R.id.textView_description_title)?.setTextColor(onSurfaceColor)
+                viewBinding.root.findViewById<android.widget.TextView>(R.id.textView_scrobbling_title)?.setTextColor(onSurfaceColor)
         }
 
         override fun onProvideAssistContent(outContent: AssistContent) {

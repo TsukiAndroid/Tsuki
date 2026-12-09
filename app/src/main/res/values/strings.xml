@@ -1641,6 +1641,7 @@
     <string name="home_dashboard_subtitle">Your manga corner, ready when you are.</string>
     <string name="home_continue_reading">Continue reading</string>
     <string name="home_continue_reading_summary">Pick up where you left off.</string>
+    <string name="home_recent_manga">Pick up where you left off</string>
     <string name="home_quick_access">Your library and discovery</string>
     <string name="home_explore_title">Discover manga</string>
     <string name="home_explore_summary">Find your next favourite series.</string>
