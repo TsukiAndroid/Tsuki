@@ -1,0 +1,108 @@
+name: Publish Tsuki Announcement
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Create, update, or delete an announcement
+        required: true
+        type: choice
+        options: [create, update, delete]
+      id:
+        description: Stable unique ID, e.g. 2026-12-release-notes
+        required: true
+        type: string
+      title:
+        description: Announcement title (required for create/update)
+        required: false
+        type: string
+      body:
+        description: Announcement message (plain text)
+        required: false
+        type: string
+      category:
+        description: Announcement category
+        required: false
+        type: choice
+        options: [important, general, update, maintenance]
+      published_at:
+        description: Optional ISO-8601 timestamp (defaults to now)
+        required: false
+        type: string
+      expires_at:
+        description: Optional ISO-8601 expiry timestamp
+        required: false
+        type: string
+      url:
+        description: Optional HTTPS link
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: devel
+      - name: Validate and update feed
+        env:
+          ACTION: ${{ inputs.action }}
+          ANNOUNCEMENT_ID: ${{ inputs.id }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          CATEGORY: ${{ inputs.category }}
+          PUBLISHED_AT: ${{ inputs.published_at }}
+          EXPIRES_AT: ${{ inputs.expires_at }}
+          URL: ${{ inputs.url }}
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from datetime import datetime, timezone
+
+          path = "announcements.json"
+          with open(path, encoding="utf-8") as f:
+              data = json.load(f)
+          items = data.setdefault("announcements", [])
+          action = os.environ["ACTION"]
+          item_id = os.environ["ANNOUNCEMENT_ID"].strip()
+          if not re.fullmatch(r"[A-Za-z0-9._-]{3,100}", item_id):
+              raise SystemExit("ID must be 3-100 letters, numbers, dots, underscores or hyphens")
+          matches = [i for i, item in enumerate(items) if item.get("id") == item_id]
+          if action == "delete":
+              if not matches:
+                  raise SystemExit("Announcement ID was not found")
+              items.pop(matches[0])
+          else:
+              title, body = os.environ["TITLE"].strip(), os.environ["BODY"].strip()
+              if not title or not body:
+                  raise SystemExit("Title and body are required")
+              url = os.environ["URL"].strip()
+              if url and not url.startswith("https://"):
+                  raise SystemExit("Only HTTPS links are allowed")
+              published = os.environ["PUBLISHED_AT"].strip() or datetime.now(timezone.utc).isoformat()
+              expiry = os.environ["EXPIRES_AT"].strip() or None
+              entry = {
+                  "id": item_id, "title": title, "body": body,
+                  "category": os.environ["CATEGORY"] or "general",
+                  "published_at": published, "expires_at": expiry, "url": url or None
+              }
+              if matches:
+                  items[matches[0]] = entry
+              else:
+                  items.append(entry)
+          items.sort(key=lambda item: item.get("published_at", ""), reverse=True)
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write("\\n")
+          PY
+      - name: Commit announcement feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add announcements.json
+          git commit -m "Publish Tsuki announcement: ${{ inputs.id }}"
+          git push origin HEAD:devel
