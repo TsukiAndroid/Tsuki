@@ -85,6 +85,7 @@ jobs:
             -Dorg.gradle.parallel=false \
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             -Pkotlin.compiler.execution.strategy=in-process \
+            -PappIdGeneration=new \
             ${{ matrix.gradle_task }} ${{ matrix.test_task }} \
             --stacktrace
 
