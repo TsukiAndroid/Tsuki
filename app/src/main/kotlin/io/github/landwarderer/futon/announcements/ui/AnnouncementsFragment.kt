@@ -19,6 +19,7 @@ import com.google.android.material.card.MaterialCardView
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.announcements.data.Announcement
 import io.github.landwarderer.futon.announcements.data.AnnouncementRepository
+import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.settings.SettingsActivity
 import kotlinx.coroutines.launch
 import javax.inject.Inject
