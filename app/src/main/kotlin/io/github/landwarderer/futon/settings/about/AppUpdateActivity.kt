@@ -13,12 +13,14 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.color.MaterialColors
 import dagger.hilt.android.AndroidEntryPoint
 import io.noties.markwon.Markwon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.github.AppVersion
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.core.util.ext.consumeAllSystemBarsInsets
 import io.github.landwarderer.futon.core.util.ext.setTextAndVisible
@@ -35,6 +37,7 @@ class AppUpdateActivity : BaseActivity<ActivityAppUpdateBinding>(), View.OnClick
         override fun onCreate(savedInstanceState: Bundle?) {
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityAppUpdateBinding.inflate(layoutInflater))
+                applyMoonlightUpdateStyle()
                 viewBinding.buttonUpdate.setText(R.string.download_apk)
                 viewModel.nextVersion.observe(this, ::onNextVersionChanged)
                 viewBinding.buttonCancel.setOnClickListener(this)
@@ -44,6 +47,33 @@ class AppUpdateActivity : BaseActivity<ActivityAppUpdateBinding>(), View.OnClick
                                 viewModel.nextVersion.value != null && !isLoading
                 }
                 viewModel.onError.observeEvent(this, ::onError)
+        }
+
+
+        private fun applyMoonlightUpdateStyle() {
+                if (baseSettings.uiInterface != UiInterface.MOONLIGHT) return
+                val density = resources.displayMetrics.density
+                viewBinding.cardReleaseNotes.apply {
+                        setCardBackgroundColor(
+                                MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh),
+                        )
+                        strokeColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant)
+                        strokeWidth = density.toInt().coerceAtLeast(1)
+                        radius = 20f * density
+                        cardElevation = 0f
+                        updateLayoutParams<MarginLayoutParams> {
+                                marginStart = (16f * density).toInt()
+                                marginEnd = (16f * density).toInt()
+                        }
+                }
+                val primary = MaterialColors.getColor(
+                        viewBinding.root,
+                        com.google.android.material.R.attr.colorPrimary,
+                )
+                viewBinding.progressBar.setIndicatorColor(primary)
+                viewBinding.textViewTitle.setTextColor(
+                        MaterialColors.getColor(viewBinding.root, com.google.android.material.R.attr.colorOnSurface),
+                )
         }
 
         override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
