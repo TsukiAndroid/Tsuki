@@ -287,17 +287,20 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                         val fresh = announcementRepository.refresh()
                         updateAnnouncementsBadge()
                         if (fresh.isNotEmpty()) {
-                                Snackbar.make(viewBinding.container, R.string.announcements_new_message, Snackbar.LENGTH_LONG)
-                                        .setAction(R.string.announcements) {
+                                val snackbar = Snackbar.make(viewBinding.container, R.string.announcements_new_message, Snackbar.LENGTH_LONG)
+                                if (NavItem.ANNOUNCEMENTS in settings.mainNavItems) {
+                                        snackbar.setAction(R.string.announcements) {
                                                 viewBinding.bottomNav?.selectedItemId = R.id.nav_announcements
                                                 viewBinding.navRail?.selectedItemId = R.id.nav_announcements
-                                        }.show()
+                                        }
+                                }
+                                snackbar.show()
                         }
                 }
         }
 
         fun updateAnnouncementsBadge() {
-                if (::navigationDelegate.isInitialized) {
+                if (::navigationDelegate.isInitialized && NavItem.ANNOUNCEMENTS in settings.mainNavItems) {
                         navigationDelegate.setCounter(NavItem.ANNOUNCEMENTS, announcementRepository.unreadCount)
                 }
         }
