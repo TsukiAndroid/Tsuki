@@ -1676,4 +1676,6 @@
     <string name="moonlight_library_manage">Manage shelves</string>
     <string name="moonlight_library_empty_title">Your Library is ready when you are</string>
     <string name="moonlight_library_empty_summary">Create a shelf or add manga to start building your collection.</string>
+    <string name="moonlight_tracker_not_connected">Connect an account to sync your manga progress</string>
+    <string name="moonlight_tracker_connected">Progress syncing with %1$s</string>
 </resources>

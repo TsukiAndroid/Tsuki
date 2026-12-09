@@ -5,12 +5,14 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.landwarderer.futon.core.nav.router
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.core.ui.list.OnListItemClickListener
 import io.github.landwarderer.futon.core.util.ext.consumeAllSystemBarsInsets
@@ -34,6 +36,7 @@ class ScrobblerConfigActivity : BaseActivity<ActivityScrobblerConfigBinding>(),
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		setContentView(ActivityScrobblerConfigBinding.inflate(layoutInflater))
+		viewBinding.textAccountStatus.isVisible = baseSettings.uiInterface == UiInterface.MOONLIGHT
 		setTitle(viewModel.titleResId)
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
 
@@ -104,9 +107,11 @@ class ScrobblerConfigActivity : BaseActivity<ActivityScrobblerConfigBinding>(),
 		if (user == null) {
 			viewBinding.imageViewAvatar.disposeImage()
 			viewBinding.imageViewAvatar.setImageResource(appcompatR.drawable.abc_ic_menu_overflow_material)
+			viewBinding.textAccountStatus.text = getString(R.string.moonlight_tracker_not_connected)
 			return
 		}
 		viewBinding.imageViewAvatar.setImageAsync(user.avatar)
+		viewBinding.textAccountStatus.text = getString(R.string.moonlight_tracker_connected, user.nickname)
 	}
 
 	private fun onLoadingStateChanged(isLoading: Boolean) {

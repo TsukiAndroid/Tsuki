@@ -20,7 +20,7 @@ import io.github.landwarderer.futon.browser.cloudflare.CloudflareBypassManager
 import io.github.landwarderer.futon.browser.cloudflare.CloudflareDetector
 import io.github.landwarderer.futon.browser.cloudflare.CloudflareWebView
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
+import io.github.landwarderer.futon.core.ui.BaseActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
@@ -79,7 +79,7 @@ import kotlin.coroutines.resume
  *  - Persistent website cookies through Android's CookieManager
  */
 @AndroidEntryPoint
-class BrowserSourceActivity : AppCompatActivity() {
+class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
 
     @Inject lateinit var adBlock: AdBlock
     @Inject lateinit var webViewSettings: WebViewSettingsManager
@@ -135,7 +135,7 @@ class BrowserSourceActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityBrowserSourceBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentView(binding)
 
         sourceId = intent.getLongExtra(KEY_SOURCE_ID, -1L)
         sourceName = intent.getStringExtra(KEY_SOURCE_NAME) ?: ""
@@ -279,7 +279,7 @@ class BrowserSourceActivity : AppCompatActivity() {
     // ── Toolbar ───────────────────────────────────────────────────────────────
 
     private fun setupToolbar() {
-        setSupportActionBar(binding.toolbar)
+        // BaseActivity installs this toolbar after applying the selected interface theme.
         supportActionBar?.setDisplayShowTitleEnabled(false)
 
         binding.btnBack.setOnClickListener { if (binding.webView.canGoBack()) binding.webView.goBack() }
