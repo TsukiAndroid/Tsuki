@@ -47,6 +47,13 @@
     <PreferenceScreen
         android:fragment="io.github.landwarderer.futon.settings.userdata.BackupsSettingsFragment"
         android:icon="@drawable/ic_backup_restore"
+        android:key="application_id_migration"
+        android:title="@string/app_id_migration_settings_title"
+        android:summary="@string/app_id_migration_settings_summary" />
+
+    <PreferenceScreen
+        android:fragment="io.github.landwarderer.futon.settings.userdata.BackupsSettingsFragment"
+        android:icon="@drawable/ic_backup_restore"
         android:key="userdata"
         android:title="@string/backup_restore" />
 
