@@ -1669,4 +1669,6 @@
     <string name="moonlight_reader_layout_summary">Choose floating panels or edge-to-edge control bars. Applies only to Moonlight 2.0.</string>
     <string name="moonlight_reader_floating">Floating panels</string>
     <string name="moonlight_reader_edge_to_edge">Edge-to-edge bars</string>
+    <string name="moonlight_library_heading">Your Library</string>
+    <string name="moonlight_library_subtitle">Your saved manga, neatly grouped into collections.</string>
 </resources>
