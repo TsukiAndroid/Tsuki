@@ -204,6 +204,32 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Public download websites use this moving alias for the current new-ID Beta APKs.
+      # Keep it untouched for drafts, test-only builds, and legacy-ID releases.
+      - name: Update beta-latest download alias
+        if: ${{ success() && !inputs.test_only && inputs.draft == false && steps.version.outputs.APP_ID_GENERATION == 'new' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.VERSION_NAME }}
+        run: |
+          set -euo pipefail
+          gh release delete beta-latest --yes 2>/dev/null || true
+          git push origin :refs/tags/beta-latest 2>/dev/null || true
+          git tag -f beta-latest "$GITHUB_SHA"
+          git push --force origin refs/tags/beta-latest
+          cat > beta-latest-notes.md <<EOF
+          ## Tsuki Beta ${VERSION}
+
+          This moving download alias always points to the latest **published Beta release using the new application ID** (`app.tsuki.beta`).
+
+          For version-specific details, see the [versioned release](https://github.com/TsukiAndroid/Tsuki/releases/tag/beta-new-v${VERSION}).
+          EOF
+          gh release create beta-latest app/build/outputs/apk/beta/release/*.apk \\
+            --title "Tsuki Beta Latest (v${VERSION})" \\
+            --notes-file beta-latest-notes.md \\
+            --prerelease \\
+            --latest=false
+
       - name: Clean up signing key
         if: always()
         run: rm -f "$GITHUB_WORKSPACE/keystore.jks"
