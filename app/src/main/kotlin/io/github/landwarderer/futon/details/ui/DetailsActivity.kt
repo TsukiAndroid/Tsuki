@@ -232,7 +232,7 @@ class DetailsActivity :
                 )
                 val primaryColor = MaterialColors.getColor(
                         viewBinding.root,
-                        materialR.attr.colorPrimary,
+                        androidx.appcompat.R.attr.colorPrimary,
                 )
 
                 listOfNotNull(
