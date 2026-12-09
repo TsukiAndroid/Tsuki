@@ -1,16 +1,6 @@
 {
   "announcements": [
     {
-      "id": "stable-announcement-1",
-      "title": "New Application ID",
-      "body": "## ⚠️ Important: Application ID Migration  Tsuki is moving to new application IDs in an upcoming release. This is necessary for the app's next stage, but it means the new version will be installed as a **separate app** rather than updating your existing installation.  **Before updating, please create a backup!**  1. Open your current Tsuki installation. 2. Go to the backup/restore section in the app's settings. 3. Create a new backup and make sure it has finished successfully. 4. Keep the backup file somewhere safe and accessible.  When the new Tsuki version is released:  1. Download the new version for your channel. 2. Install it alongside your existing Tsuki installation. 3. Open the new app and restore the backup you created. 4. Check that your library, reading progress, and other backed-up data are present.  **Please do not uninstall your old Tsuki installation until you've successfully restored and checked your data in the new one.**  **A note about downloads:** Downloaded manga chapters, cached images, and other app-private files may not be included in your backup. You might need to download chapters again after migrating.  The old application IDs will no longer receive updates after the migration. Please make sure you move to the new installation to continue receiving updates.  Thank you for sticking with Tsuki! 💙",
-      "category": "important",
-      "audience": "all",
-      "published_at": "2026-12-09T09:34:03.503014Z",
-      "expires_at": null,
-      "url": null
-    },
-    {
       "id": "beta-announcement-1",
       "title": "New Application ID",
       "body": "Important: Tsuki Beta Update  We're preparing a new Tsuki Beta release with an updated application ID.  Please note: Android will treat this as a separate app, so the new APK won't update your existing installation automatically.  Before installing the new version: 1. Create a backup using Tsuki's backup feature. 2. Keep your current installation until you've confirmed your backup is safe. 3. Install the new Beta APK and restore your backup if needed.  Thank you for being part of Tsuki Beta! Tap on this message to get to the download page of the new version.",
