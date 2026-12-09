@@ -123,6 +123,9 @@ class AnnouncementsFragment : Fragment() {
     private fun render(items: List<Announcement>) {
         if (!isAdded || !::content.isInitialized) return
         content.removeAllViews()
+        content.addView(createFrequencyControl(), LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = (16 * resources.displayMetrics.density).toInt()
+        })
         if (items.isEmpty()) {
             content.addView(TextView(requireContext()).apply {
                 text = "You're all caught up. New Tsuki announcements will appear here."
