@@ -1648,4 +1648,6 @@
     <string name="home_favourites_summary">Return to the series you saved.</string>
     <string name="home_history_title">Reading history</string>
     <string name="home_history_summary">See what you have been reading.</string>
+    <string name="explore_moonlight_title">Explore</string>
+    <string name="explore_moonlight_subtitle">Browse sources, discover new series, and find your next read.</string>
 </resources>
