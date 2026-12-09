@@ -7,6 +7,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -20,13 +22,14 @@ class AnnouncementRepository @Inject constructor(
     @ApplicationContext context: Context,
 ) {
     private val prefs = context.getSharedPreferences("tsuki_announcements", Context.MODE_PRIVATE)
+    private val refreshMutex = Mutex()
     private val feedUrl = "https://raw.githubusercontent.com/TsukiAndroid/Tsuki/announcements-feed/announcements.json"
     private val mutableAnnouncements = MutableStateFlow(loadCached())
     val announcements = mutableAnnouncements.asStateFlow()
 
     private fun loadCached(): List<Announcement> = runCatching {
         val raw = prefs.getString("cached_feed", null) ?: return emptyList()
-        parse(raw)
+        parse(raw).filterNot(::isExpired)
     }.getOrDefault(emptyList())
 
     val unreadCount: Int
@@ -35,7 +38,8 @@ class AnnouncementRepository @Inject constructor(
             return mutableAnnouncements.value.count { it.id !in read }
         }
 
-    suspend fun refresh(force: Boolean = false): List<Announcement> = withContext(Dispatchers.IO) {
+    suspend fun refresh(force: Boolean = false): List<Announcement> = refreshMutex.withLock {
+        withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         if (!force && now - prefs.getLong("last_check", 0L) < CHECK_INTERVAL_MS) {
             return@withContext emptyList()
@@ -47,10 +51,7 @@ class AnnouncementRepository @Inject constructor(
                 response.body?.string() ?: error("Announcement feed was empty")
             }
         }.mapCatching { raw ->
-            val items = parse(raw).filterNot { item ->
-                val expiry = item.expiresAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
-                expiry != null && expiry.isBefore(Instant.now())
-            }.sortedByDescending { it.publishedAt }
+            val items = parse(raw).filterNot(::isExpired).sortedByDescending { it.publishedAt }
             val known = prefs.getStringSet("known_ids", null)
             val fresh = if (known == null) emptyList() else items.filter { it.id !in known }
             prefs.edit()
@@ -61,6 +62,12 @@ class AnnouncementRepository @Inject constructor(
             mutableAnnouncements.value = items
             fresh
         }.getOrElse { emptyList() }
+        }
+    }
+
+    private fun isExpired(item: Announcement): Boolean {
+        val expiry = item.expiresAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+        return expiry?.isBefore(Instant.now()) == true
     }
 
     fun markRead(id: String) {
