@@ -83,10 +83,11 @@ class AppSettings internal constructor(
         var mainNavItems: List<NavItem>
                 get() {
                         val raw = prefs.getString(KEY_NAV_MAIN, null)?.split(',')
-                        return if (raw.isNullOrEmpty()) {
-                                listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.FEED, NavItem.ANNOUNCEMENTS)
-                        } else {
-                                raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) }
+                        val configured = raw.orEmpty().mapNotNull { x -> NavItem.entries.find(x) }
+                        return when {
+                                configured.isEmpty() -> listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.FEED, NavItem.ANNOUNCEMENTS)
+                                NavItem.ANNOUNCEMENTS !in configured && configured.size < 6 -> configured + NavItem.ANNOUNCEMENTS
+                                else -> configured
                         }
                 }
                 set(value) {
