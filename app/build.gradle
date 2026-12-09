@@ -98,9 +98,6 @@ android {
                         buildConfigField "String", "UPDATE_CHANNEL", '"alpha"'
                         buildConfigField "String", "RELEASES_URL", '"https://api.github.com/repos/TsukiAndroid/Tsuki/releases"'
                         buildConfigField "String", "LEGACY_SYNC_ACCOUNT_TYPE", '""'
-                        resValue "string", "account_type_sync", "${baseApplicationId}.alpha.sync"
-                        resValue "string", "sync_authority_history", "${baseApplicationId}.alpha.history"
-                        resValue "string", "sync_authority_favourites", "${baseApplicationId}.alpha.favourites"
                 }
                 beta {
                         dimension "release"
@@ -109,9 +106,6 @@ android {
                         buildConfigField "String", "UPDATE_CHANNEL", '"beta"'
                         buildConfigField "String", "RELEASES_URL", '"https://api.github.com/repos/TsukiAndroid/Tsuki/releases"'
                         buildConfigField "String", "LEGACY_SYNC_ACCOUNT_TYPE", '""'
-                        resValue "string", "account_type_sync", "${baseApplicationId}.beta.sync"
-                        resValue "string", "sync_authority_history", "${baseApplicationId}.beta.history"
-                        resValue "string", "sync_authority_favourites", "${baseApplicationId}.beta.favourites"
                 }
                 stable {
                         dimension "release"
@@ -119,9 +113,6 @@ android {
                         buildConfigField "String", "UPDATE_CHANNEL", '"stable"'
                         buildConfigField "String", "RELEASES_URL", '"https://api.github.com/repos/TsukiAndroid/Tsuki/releases"'
                         buildConfigField "String", "LEGACY_SYNC_ACCOUNT_TYPE", '"io.github.landwarderer.futon.sync"'
-                        resValue "string", "account_type_sync", "${baseApplicationId}.sync"
-                        resValue "string", "sync_authority_history", "${baseApplicationId}.history"
-                        resValue "string", "sync_authority_favourites", "${baseApplicationId}.favourites"
                 }
         }
         buildTypes {
@@ -258,6 +249,27 @@ android {
                 }
         }
 }
+
+// Generate sync account and provider identifiers from the final variant application ID.
+// This keeps Stable/Beta/Alpha and their Debug/Nightly variants isolated when installed together.
+androidComponents {
+        onVariants(selector().all()) { variant ->
+                def variantApplicationId = variant.applicationId.get()
+                variant.resValues.put(
+                        variant.makeResValueKey("string", "account_type_sync"),
+                        new com.android.build.api.variant.ResValue("${variantApplicationId}.sync", "Unique sync account type for ${variant.name}")
+                )
+                variant.resValues.put(
+                        variant.makeResValueKey("string", "sync_authority_history"),
+                        new com.android.build.api.variant.ResValue("${variantApplicationId}.history", "Unique history sync authority for ${variant.name}")
+                )
+                variant.resValues.put(
+                        variant.makeResValueKey("string", "sync_authority_favourites"),
+                        new com.android.build.api.variant.ResValue("${variantApplicationId}.favourites", "Unique favourites sync authority for ${variant.name}")
+                )
+        }
+}
+
 dependencies {
         def parsersVersion = libs.versions.parsers.get()
         if (System.properties.containsKey('parsersVersionOverride')) {
