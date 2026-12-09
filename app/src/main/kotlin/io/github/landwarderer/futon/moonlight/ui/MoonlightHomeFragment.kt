@@ -21,6 +21,8 @@ import io.github.landwarderer.futon.main.ui.MainActivity
 import io.github.landwarderer.futon.main.ui.MainViewModel
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.parsers.model.Manga
+import io.github.landwarderer.futon.core.prefs.AppSettings
+import javax.inject.Inject
 
 /**
  * First Moonlight dashboard slice. It reuses the main ViewModel and existing
@@ -30,6 +32,11 @@ import org.koitharu.kotatsu.parsers.model.Manga
 class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
 
         private val mainViewModel by activityViewModels<MainViewModel>()
+
+        @Inject
+        lateinit var settings: AppSettings
+
+        private var canResumeReading = false
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
                 super.onViewCreated(view, savedInstanceState)
@@ -42,7 +49,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 viewLifecycleOwner.lifecycleScope.launch {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                                 mainViewModel.isResumeEnabled.collect { isEnabled ->
-                                        continueCard.isVisible = isEnabled
+                                        canResumeReading = isEnabled
+                                        applyDashboardSections()
                                 }
                         }
                 }
@@ -53,6 +61,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                                 mainViewModel.recentManga.collect(::renderRecentManga)
                         }
                 }
+
+                applyDashboardSections()
 
                 view.findViewById<View>(R.id.card_explore).setOnClickListener {
                         (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_explore)
@@ -76,8 +86,9 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 val title = root.findViewById<TextView>(R.id.textView_recent_manga_title)
                 val shelf = root.findViewById<View>(R.id.scroll_recent_manga)
                 val container = root.findViewById<LinearLayout>(R.id.recent_manga_container)
-                title.isVisible = manga.isNotEmpty()
-                shelf.isVisible = manga.isNotEmpty()
+                val showRecent = manga.isNotEmpty() && "recent_manga" in settings.homeDashboardSections
+                title.isVisible = showRecent
+                shelf.isVisible = showRecent
                 container.removeAllViews()
                 manga.forEach { item ->
                         val card = MaterialCardView(requireContext()).apply {
@@ -105,6 +116,35 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         card.setOnClickListener { router.openDetails(item) }
                         container.addView(card, LinearLayout.LayoutParams(dp(164), dp(112)).apply { marginEnd = dp(10) })
                 }
+        }
+
+        override fun onResume() {
+                super.onResume()
+                applyDashboardSections()
+        }
+
+        private fun applyDashboardSections() {
+                val root = view ?: return
+                val sections = settings.homeDashboardSections
+                root.findViewById<View>(R.id.card_continue_reading).isVisible =
+                        canResumeReading && "continue_reading" in sections
+                root.findViewById<View>(R.id.textView_recent_manga_title).isVisible =
+                        "recent_manga" in sections && root.findViewById<LinearLayout>(R.id.recent_manga_container).childCount > 0
+                root.findViewById<View>(R.id.scroll_recent_manga).isVisible =
+                        "recent_manga" in sections && root.findViewById<LinearLayout>(R.id.recent_manga_container).childCount > 0
+
+                val quickItems = listOf(
+                        R.id.card_explore to "explore",
+                        R.id.card_favourites to "library",
+                        R.id.card_history to "history",
+                        R.id.card_bookmarks to "bookmarks",
+                        R.id.card_downloads to "downloads",
+                )
+                quickItems.forEach { (id, key) ->
+                        root.findViewById<View>(id).isVisible = key in sections
+                }
+                root.findViewById<View>(R.id.textView_quick_access_title).isVisible =
+                        quickItems.any { it.second in sections }
         }
 
         private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

@@ -97,6 +97,10 @@ class AppearanceSettingsFragment :
             pref.summaryProvider = MultiSummaryProvider(R.string.none)
             pref.values = settings.searchSuggestionTypes.mapToSet { it.name }
         }
+        findPreference<MultiSelectListPreference>(AppSettings.KEY_HOME_DASHBOARD_SECTIONS)?.run {
+            values = settings.homeDashboardSections
+            summaryProvider = MultiSummaryProvider(R.string.none)
+        }
         bindNavSummary()
     }
 

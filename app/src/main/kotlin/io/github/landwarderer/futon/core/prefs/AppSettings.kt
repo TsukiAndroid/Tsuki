@@ -81,6 +81,11 @@ class AppSettings internal constructor(
                 get() = prefs.getEnumValue(KEY_UI_INTERFACE, UiInterface.CLASSIC)
                 set(value) = prefs.edit { putEnumValue(KEY_UI_INTERFACE, value) }
 
+        var homeDashboardSections: Set<String>
+                get() = prefs.getStringSet(KEY_HOME_DASHBOARD_SECTIONS, DEFAULT_HOME_DASHBOARD_SECTIONS)
+                        ?.toSet() ?: DEFAULT_HOME_DASHBOARD_SECTIONS
+                set(value) = prefs.edit { putStringSet(KEY_HOME_DASHBOARD_SECTIONS, value) }
+
         /**
          * Whether the user has explicitly selected a color scheme. Moonlight uses its
          * own palette by default only when no existing theme choice needs preserving.
@@ -890,6 +895,7 @@ class AppSettings internal constructor(
                 const val KEY_THEME = "theme"
                 const val KEY_COLOR_THEME = "color_theme"
                 const val KEY_UI_INTERFACE = "ui_interface"
+                const val KEY_HOME_DASHBOARD_SECTIONS = "home_dashboard_sections"
                 const val KEY_THEME_AMOLED = "amoled_theme"
                 const val KEY_OFFLINE_DISABLED = "no_offline"
                 const val KEY_PAGES_CACHE_CLEAR = "pages_cache_clear"
@@ -1095,6 +1101,16 @@ class AppSettings internal constructor(
                 const val KEY_CRASH_ANALYTICS_ENABLED = "crash_analytics_enabled"
                 const val KEY_CRASH_CONSENT_SHOWN = "crash_consent_shown"
                 const val KEY_GITHUB_MIRROR = "github_mirror"
+
+                private val DEFAULT_HOME_DASHBOARD_SECTIONS = setOf(
+                        "continue_reading",
+                        "recent_manga",
+                        "explore",
+                        "library",
+                        "history",
+                        "bookmarks",
+                        "downloads",
+                )
 
                 // keys for non-persistent preferences
                 const val KEY_APP_VERSION = "app_version"

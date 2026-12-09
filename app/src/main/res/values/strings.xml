@@ -1656,4 +1656,13 @@
     <string name="home_downloads_title">Downloads</string>
     <string name="home_downloads_summary">Read your saved chapters offline.</string>
     <string name="moonlight_library">Library</string>
+    <string name="home_dashboard_sections_title">Home dashboard sections</string>
+    <string name="home_dashboard_sections_summary">Choose which sections appear on your Moonlight Home screen.</string>
+    <string name="home_section_continue">Continue reading</string>
+    <string name="home_section_recent">Recent reading</string>
+    <string name="home_section_explore">Explore shortcut</string>
+    <string name="home_section_library">Library shortcut</string>
+    <string name="home_section_history">History shortcut</string>
+    <string name="home_section_bookmarks">Bookmarks shortcut</string>
+    <string name="home_section_downloads">Downloads shortcut</string>
 </resources>

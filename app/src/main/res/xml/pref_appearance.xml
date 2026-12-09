@@ -110,6 +110,14 @@
             android:key="search_suggest_types"
             android:title="@string/search_suggestions" />
 
+        <MultiSelectListPreference
+            android:defaultValue="@array/values_home_dashboard_sections"
+            android:entries="@array/home_dashboard_sections"
+            android:entryValues="@array/values_home_dashboard_sections"
+            android:key="home_dashboard_sections"
+            android:summary="@string/home_dashboard_sections_summary"
+            android:title="@string/home_dashboard_sections_title" />
+
         <PreferenceScreen
             android:fragment="io.github.landwarderer.futon.settings.nav.NavConfigFragment"
             android:key="nav_main"
