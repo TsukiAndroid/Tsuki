@@ -291,8 +291,7 @@ class MainNavigationDelegate(
 		menu.add(Menu.NONE, R.id.nav_home, Menu.NONE, R.string.home_dashboard)
 			.setIcon(R.drawable.ic_home_selector)
 		createMenu(
-			listOf(NavItem.EXPLORE, NavItem.FAVORITES, NavItem.HISTORY, NavItem.UPDATED)
-				.filter { it != NavItem.UPDATED || settings.isTrackerEnabled },
+			listOf(NavItem.EXPLORE, NavItem.FAVORITES, NavItem.HISTORY, NavItem.UPDATED),
 			menu,
 		)
 	}
