@@ -3,11 +3,12 @@ name: Publish Tagged Stable Release
 on:
   push:
     tags:
+      - 'stable-*-v[0-9]*'
       - 'v[0-9]*'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Stable release tag (e.g. v2.0.0)'
+        description: 'Stable release tag (e.g. stable-new-v2.0.0)'
         required: true
         type: string
 
@@ -36,7 +37,7 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Determine stable version
+      - name: Determine Stable version and app ID generation
         id: version
         env:
           INPUT_TAG: ${{ inputs.tag }}
@@ -47,23 +48,39 @@ jobs:
           else
             TAG="$GITHUB_REF_NAME"
           fi
-          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::Stable tags must use vMAJOR.MINOR.PATCH (example: v2.0.0)."
+
+          if [[ "$TAG" =~ ^stable-(legacy|new)-v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$ ]]; then
+            GENERATION="${BASH_REMATCH[1]}"
+            MAJOR="${BASH_REMATCH[2]}"
+            MINOR="${BASH_REMATCH[3]}"
+            PATCH="${BASH_REMATCH[4]}"
+          elif [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$ ]]; then
+            GENERATION="unspecified"
+            MAJOR="${BASH_REMATCH[1]}"
+            MINOR="${BASH_REMATCH[2]}"
+            PATCH="${BASH_REMATCH[3]}"
+          else
+            echo "::error::Use stable-legacy-vX.Y.Z or stable-new-vX.Y.Z (legacy vX.Y.Z tags are also accepted)."
             exit 1
           fi
-          VERSION="${TAG#v}"
-          MAJOR=${BASH_REMATCH[1]}
-          MINOR=${BASH_REMATCH[2]}
-          PATCH=${BASH_REMATCH[3]}
+
           if (( MAJOR > 210 || MINOR > 99 || PATCH > 99 )); then
-            echo "::error::Version exceeds the supported Android versionCode range (major <= 210, minor/patch <= 99)."
+            echo "::error::Version exceeds the supported Android versionCode range."
             exit 1
           fi
+          VERSION="${MAJOR}.${MINOR}.${PATCH}"
           VERSION_CODE=$((MAJOR * 10000000 + MINOR * 100000 + PATCH * 1000))
+          case "$GENERATION" in
+            legacy) RELEASE_LABEL="Legacy App ID" ;;
+            new) RELEASE_LABEL="New App ID" ;;
+            *) RELEASE_LABEL="Application ID not specified" ;;
+          esac
           {
             echo "TAG_NAME=$TAG"
             echo "VERSION_NAME=$VERSION"
             echo "VERSION_CODE=$VERSION_CODE"
+            echo "GENERATION=$GENERATION"
+            echo "RELEASE_LABEL=$RELEASE_LABEL"
           } >> "$GITHUB_OUTPUT"
 
       - name: Configure production signing key
@@ -106,13 +123,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish Stable GitHub Release
+      - name: Create versioned Stable draft release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.TAG_NAME }}
-          name: "Tsuki ${{ steps.version.outputs.VERSION_NAME }}"
+          name: "Tsuki Stable ${{ steps.version.outputs.VERSION_NAME }} · ${{ steps.version.outputs.RELEASE_LABEL }}"
           body: |
-            ## Tsuki ${{ steps.version.outputs.VERSION_NAME }}
+            ## Tsuki Stable ${{ steps.version.outputs.VERSION_NAME }}
+
+            **Application ID generation:** ${{ steps.version.outputs.RELEASE_LABEL }}
+            **Release tag:** `${{ steps.version.outputs.TAG_NAME }}`
 
             ### 📱 Pick the right APK for your device:
             | APK filename | Best for |
@@ -120,10 +140,10 @@ jobs:
             | `Tsuki-*-arm64-release.apk` | Most modern phones (2017+) recommended |
             | `Tsuki-*-arm32-release.apk` | Older 32-bit Android phones |
             | `Tsuki-*-x86_64-release.apk` | Emulators / rare Intel phones |
-            | `Tsuki-*-universal-release.apk` | Not sure? Grab this one |
+            | `Tsuki-*-universal-release.apk` | Not sure? Grab the universal APK |
           files: app/build/outputs/apk/stable/release/*.apk
           prerelease: false
-          draft: false
+          draft: true
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
