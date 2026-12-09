@@ -10,6 +10,8 @@ Tsuki is preparing to move to shorter application IDs:
 
 Debug builds keep their separate `.debug` suffix. The exact final IDs must be verified from the Gradle variant output when the package-switch change is prepared.
 
+Release version formats and the staged Stable/Beta/Alpha workflow are documented in [RELEASING.md](RELEASING.md).
+
 ## Important: this is a two-stage rollout
 
 **Do not change the application IDs in the same release that first introduces this notice.**
