@@ -3,6 +3,13 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <PreferenceScreen
+        android:fragment="io.github.landwarderer.futon.announcements.ui.AnnouncementsFragment"
+        android:icon="@drawable/ic_announcements"
+        android:key="announcements"
+        android:title="@string/announcements"
+        android:summary="@string/announcements_settings_summary" />
+
+    <PreferenceScreen
         android:fragment="io.github.landwarderer.futon.settings.AppearanceSettingsFragment"
         android:icon="@drawable/ic_appearance"
         android:key="appearance"

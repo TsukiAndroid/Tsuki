@@ -1,0 +1,172 @@
+name: Publish Tsuki Announcement
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Create, update, or delete an announcement
+        required: true
+        type: choice
+        options: [create, update, delete]
+      id:
+        description: Stable unique ID, e.g. 2026-12-release-notes
+        required: true
+        type: string
+      title:
+        description: Announcement title (required for create/update)
+        required: false
+        type: string
+      body:
+        description: Announcement message (plain text, max 8000 characters)
+        required: false
+        type: string
+      category:
+        description: Announcement category
+        required: false
+        type: choice
+        options: [important, general, update, maintenance]
+      published_at:
+        description: Optional timezone-aware ISO-8601 timestamp (defaults to now)
+        required: false
+        type: string
+      expires_at:
+        description: Optional timezone-aware ISO-8601 expiry timestamp
+        required: false
+        type: string
+      url:
+        description: Optional HTTPS link
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tsuki-announcement-feed
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: announcements-feed
+          fetch-depth: 0
+
+      - name: Validate and update feed
+        env:
+          ACTION: ${{ inputs.action }}
+          ANNOUNCEMENT_ID: ${{ inputs.id }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          CATEGORY: ${{ inputs.category }}
+          PUBLISHED_AT: ${{ inputs.published_at }}
+          EXPIRES_AT: ${{ inputs.expires_at }}
+          URL: ${{ inputs.url }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from datetime import datetime, timezone
+          from urllib.parse import urlsplit
+
+          path = "announcements.json"
+          with open(path, encoding="utf-8") as file:
+              data = json.load(file)
+
+          if not isinstance(data, dict) or not isinstance(data.get("announcements"), list):
+              raise SystemExit("Feed must contain an announcements array")
+
+          items = data["announcements"]
+          action = os.environ["ACTION"]
+          item_id = os.environ["ANNOUNCEMENT_ID"].strip()
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{2,99}", item_id):
+              raise SystemExit("ID must be 3-100 characters and use letters, numbers, dots, underscores or hyphens")
+
+          matches = [i for i, item in enumerate(items) if item.get("id") == item_id]
+          if len(matches) > 1:
+              raise SystemExit("Feed already contains duplicate IDs")
+
+          def parse_timestamp(value, field):
+              try:
+                  parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+              except ValueError:
+                  raise SystemExit(f"{field} must be a valid ISO-8601 timestamp")
+              if parsed.tzinfo is None or parsed.utcoffset() is None:
+                  raise SystemExit(f"{field} must include a timezone, such as Z or +06:00")
+              return parsed.astimezone(timezone.utc)
+
+          if action == "delete":
+              if not matches:
+                  raise SystemExit("Announcement ID was not found; nothing was deleted")
+              items.pop(matches[0])
+          elif action in ("create", "update"):
+              if action == "create" and matches:
+                  raise SystemExit("This ID already exists. Use update instead.")
+              if action == "update" and not matches:
+                  raise SystemExit("This ID does not exist. Use create instead.")
+
+              title = os.environ["TITLE"].strip()
+              body = os.environ["BODY"].strip()
+              if not title or len(title) > 160:
+                  raise SystemExit("Title is required and must be 160 characters or fewer")
+              if not body or len(body) > 8000:
+                  raise SystemExit("Body is required and must be 8000 characters or fewer")
+
+              category = os.environ["CATEGORY"].strip() or "general"
+              if category not in {"important", "general", "update", "maintenance"}:
+                  raise SystemExit("Unsupported category")
+
+              published_input = os.environ["PUBLISHED_AT"].strip()
+              published = parse_timestamp(published_input, "published_at") if published_input else datetime.now(timezone.utc)
+              expiry_input = os.environ["EXPIRES_AT"].strip()
+              expiry = parse_timestamp(expiry_input, "expires_at") if expiry_input else None
+              if expiry and expiry <= published:
+                  raise SystemExit("expires_at must be later than published_at")
+
+              url = os.environ["URL"].strip()
+              if url:
+                  parsed_url = urlsplit(url)
+                  if parsed_url.scheme != "https" or not parsed_url.hostname or parsed_url.username or parsed_url.password:
+                      raise SystemExit("URL must be a valid HTTPS link without embedded credentials")
+                  if any(ord(char) < 32 for char in url):
+                      raise SystemExit("URL contains invalid control characters")
+
+              entry = {
+                  "id": item_id,
+                  "title": title,
+                  "body": body,
+                  "category": category,
+                  "published_at": published.isoformat().replace("+00:00", "Z"),
+                  "expires_at": expiry.isoformat().replace("+00:00", "Z") if expiry else None,
+                  "url": url or None,
+              }
+              if action == "update":
+                  items[matches[0]] = entry
+              else:
+                  items.append(entry)
+          else:
+              raise SystemExit("Unsupported action")
+
+          items.sort(key=lambda item: item.get("published_at", ""), reverse=True)
+          with open(path, "w", encoding="utf-8") as file:
+              json.dump(data, file, ensure_ascii=False, indent=2)
+              file.write("\n")
+          PY
+
+      - name: Commit and publish feed
+        env:
+          ANNOUNCEMENT_ID: ${{ inputs.id }}
+        run: |
+          test "$(git branch --show-current)" = "announcements-feed"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add announcements.json
+          if git diff --cached --quiet; then
+            echo "The feed is already up to date; no commit is needed."
+            exit 0
+          fi
+          git commit -m "Update Tsuki announcement: ${ANNOUNCEMENT_ID}"
+          git push origin HEAD:refs/heads/announcements-feed

@@ -8,6 +8,8 @@ import androidx.fragment.app.viewModels
 import androidx.preference.Preference
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.BuildConfig
+import io.github.landwarderer.futon.announcements.data.AnnouncementRepository
+import javax.inject.Inject
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.ui.BasePreferenceFragment
@@ -19,6 +21,9 @@ import io.github.landwarderer.futon.settings.search.SettingsSearchViewModel
 
 @AndroidEntryPoint
 class RootSettingsFragment : BasePreferenceFragment(0) {
+
+        @Inject
+        lateinit var announcementRepository: AnnouncementRepository
 
         private val viewModel: RootSettingsViewModel by viewModels()
         private val activityViewModel: SettingsSearchViewModel by activityViewModels()
@@ -38,6 +43,14 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
                 // The notice belongs only to legacy installations; hide it in the new app IDs.
                 findPreference<Preference>("application_id_migration")?.isVisible =
                         !BuildConfig.APPLICATION_ID.startsWith("app.tsuki")
+        }
+
+        override fun onResume() {
+                super.onResume()
+                findPreference<Preference>("announcements")?.summary = announcementRepository.unreadCount
+                        .takeIf { it > 0 }
+                        ?.let { getString(R.string.announcements_unread_summary, it) }
+                        ?: getString(R.string.announcements_settings_summary)
         }
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

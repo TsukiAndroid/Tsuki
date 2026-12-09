@@ -50,9 +50,11 @@ import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserve
 import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.core.os.VoiceInputContract
 import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.core.prefs.NavItem
+import io.github.landwarderer.futon.settings.SettingsActivity
 import io.github.landwarderer.futon.settings.about.WhatsNewSheet
 import io.github.landwarderer.futon.settings.privacy.CrashReportingConsentDialog
-import io.github.landwarderer.futon.core.prefs.NavItem
+import io.github.landwarderer.futon.announcements.data.AnnouncementRepository
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.core.ui.util.FadingAppbarMediator
 import io.github.landwarderer.futon.core.ui.util.MenuInvalidator
@@ -115,6 +117,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
         @Inject
         lateinit var settings: AppSettings
+
+        @Inject
+        lateinit var announcementRepository: AnnouncementRepository
 
         @Inject
         lateinit var coil: ImageLoader
@@ -279,6 +284,22 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         override fun onResume() {
                 super.onResume()
                 applyUiTransparency()
+                lifecycleScope.launch {
+                        val fresh = announcementRepository.refresh()
+                        if (fresh.isNotEmpty()) {
+                                val important = fresh.any { it.category == "important" }
+                                val message = if (important) {
+                                        R.string.announcements_important_message
+                                } else {
+                                        R.string.announcements_new_message
+                                }
+                                Snackbar.make(viewBinding.container, message, Snackbar.LENGTH_LONG)
+                                        .setAction(R.string.announcements_view) {
+                                                startActivity(Intent(this@MainActivity, SettingsActivity::class.java).setAction(SettingsActivity.ACTION_ANNOUNCEMENTS))
+                                        }
+                                        .show()
+                        }
+                }
         }
 
         override fun onFragmentChanged(fragment: Fragment, fromUser: Boolean) {
