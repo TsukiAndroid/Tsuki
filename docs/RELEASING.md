@@ -6,9 +6,10 @@ Tsuki uses semantic versions for user-facing Stable and Beta releases. Alpha is 
 
 - Format: `MAJOR.MINOR.PATCH`
 - The Stable workflow creates a **draft GitHub Release by default**. Review the generated changelog, edit the release description, and publish it manually when ready. You can turn off the Draft option when dispatching the workflow if you intentionally want an immediate public release.
-- The Stable workflow defaults to `1.6.2` for the legacy-application-ID migration notice.
-- Enter `2.0.0` when publishing the first Stable build with the new application ID.
-- The separate tagged-release workflow accepts tags such as `v2.0.0`.
+- Select the application ID generation when dispatching: `legacy` for existing installations or `new` for the new package ID.
+- Stable release tags are permanent and generation-specific: `stable-legacy-v1.6.2` and `stable-new-v2.0.0`. Release titles also identify the generation.
+- The workflow defaults to version `1.6.2` and generation `legacy` for the migration-notice release. Select `new` and enter `2.0.0` for the first release using the new application ID.
+- The tagged-release workflow accepts both `stable-legacy-vX.Y.Z` and `stable-new-vX.Y.Z` tags (older `vX.Y.Z` tags remain supported). Every tagged Stable release is created as a draft.
 
 ## Beta
 
@@ -41,4 +42,4 @@ The local Gradle fallback in `app/version.properties` is `2.0.0` / `20000000`. C
 2. Allow users time to back up and verify their data.
 3. Change application IDs in a separate migration PR.
 4. Publish the first new-ID Stable as `2.0.0`; start the new-ID Beta sequence at `2.0.0-beta.1`.
-5. Keep old downloads available during the transition. Alpha remains internal.
+5. Keep old downloads available during the transition. Each Stable version receives its own GitHub Release and tag; publishing a new version never deletes or replaces an earlier release. The old and new application-ID generations remain together on the repository Releases page, with their labels identifying which APK belongs to which installation. Alpha remains internal.
