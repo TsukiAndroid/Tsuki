@@ -122,7 +122,7 @@ jobs:
           cat > "$NOTES_FILE" <<EOF
           ## Tsuki ${CHANNEL_TITLE} ${VERSION}
 
-          This moving download alias points to the latest published new-ID ${CHANNEL_TITLE} release (`$APP_ID`).
+          This moving download alias points to the latest published new-ID ${CHANNEL_TITLE} release (\`$APP_ID\`).
 
           Version-specific release: [Tsuki ${CHANNEL_TITLE} ${VERSION}](https://github.com/TsukiAndroid/Tsuki/releases/tag/${RELEASE_TAG}).
           Updated by [workflow run #${GITHUB_RUN_NUMBER}](https://github.com/TsukiAndroid/Tsuki/actions/runs/${GITHUB_RUN_ID}).
