@@ -55,7 +55,7 @@ jobs:
             MINOR="${BASH_REMATCH[3]}"
             PATCH="${BASH_REMATCH[4]}"
           elif [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            GENERATION="unspecified"
+            GENERATION="legacy"
             MAJOR="${BASH_REMATCH[1]}"
             MINOR="${BASH_REMATCH[2]}"
             PATCH="${BASH_REMATCH[3]}"
@@ -73,7 +73,7 @@ jobs:
           case "$GENERATION" in
             legacy) RELEASE_LABEL="Legacy App ID" ;;
             new) RELEASE_LABEL="New App ID" ;;
-            *) RELEASE_LABEL="Application ID not specified" ;;
+            *) RELEASE_LABEL="Legacy App ID" ;;
           esac
           {
             echo "TAG_NAME=$TAG"
@@ -106,8 +106,9 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Build Stable APK
-        run: ./gradlew assembleStableRelease --stacktrace --no-configuration-cache
+        run: ./gradlew assembleStableRelease -PappIdGeneration=${{ steps.version.outputs.GENERATION }} --stacktrace --no-configuration-cache
         env:
+          APP_ID_GENERATION: ${{ steps.version.outputs.GENERATION }}
           VERSION_NAME: ${{ steps.version.outputs.VERSION_NAME }}
           VERSION_CODE: ${{ steps.version.outputs.VERSION_CODE }}
           KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
