@@ -30,7 +30,7 @@ Beta tags use the form `beta-v2.0.0-beta.1`. The Gradle Beta flavor preserves th
 
 ## Android version codes
 
-Release workflows generate monotonically increasing Android version codes from UTC epoch minutes plus the workflow run number. This avoids the old commit-count-based version codes and keeps new APKs installable over older builds of the same application ID.
+Stable and Beta version codes are derived from the semantic version, so the code increases with each patch or Beta prerelease number. The encoding reserves 1,000 code points per patch: Stable `2.0.0` is `20000000`, Beta `2.0.0-beta.1` is `20000001`, and Beta `2.0.0-beta.2` is `20000002`. The supported bounds are major <= 210, minor/patch <= 99, and Beta prerelease number <= 999. Alpha uses its dedicated workflow run number because it is an internal build stream. This replaces the old commit-count-based codes and keeps upgrades monotonic for each application ID.
 
 The local Gradle fallback in `app/version.properties` is `2.0.0` / `2000000`. CI release workflows override it for every published build.
 
