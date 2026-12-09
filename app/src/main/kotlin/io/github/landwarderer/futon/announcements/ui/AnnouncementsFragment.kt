@@ -19,6 +19,7 @@ import com.google.android.material.card.MaterialCardView
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.announcements.data.Announcement
 import io.github.landwarderer.futon.announcements.data.AnnouncementRepository
+import io.github.landwarderer.futon.settings.SettingsActivity
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -57,6 +58,7 @@ class AnnouncementsFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         repository.markAllRead()
+        (activity as? SettingsActivity)?.setSectionTitle(getString(R.string.announcements))
     }
 
     private fun refresh(force: Boolean = false) {

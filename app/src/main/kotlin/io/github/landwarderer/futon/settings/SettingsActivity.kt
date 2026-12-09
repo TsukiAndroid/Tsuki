@@ -30,6 +30,7 @@ import io.github.landwarderer.futon.core.util.ext.start
 import io.github.landwarderer.futon.core.util.ext.textAndVisible
 import io.github.landwarderer.futon.databinding.ActivitySettingsBinding
 import io.github.landwarderer.futon.main.ui.owners.AppBarOwner
+import io.github.landwarderer.futon.announcements.ui.AnnouncementsFragment
 import io.github.landwarderer.futon.settings.about.AboutSettingsFragment
 import io.github.landwarderer.futon.settings.discord.DiscordSettingsFragment
 import io.github.landwarderer.futon.settings.search.SettingsItem
@@ -144,6 +145,7 @@ class SettingsActivity :
 
 	private fun openDefaultFragment() {
 		val fragment = when (intent?.action) {
+			ACTION_ANNOUNCEMENTS -> AnnouncementsFragment()
 			AppRouter.ACTION_READER -> ReaderSettingsFragment()
 			AppRouter.ACTION_SUGGESTIONS -> SuggestionsSettingsFragment()
 			AppRouter.ACTION_HISTORY -> BackupsSettingsFragment()
@@ -183,6 +185,7 @@ class SettingsActivity :
 
 	companion object {
 
+		const val ACTION_ANNOUNCEMENTS = "io.github.landwarderer.futon.action.ANNOUNCEMENTS"
 		private const val HOST_ABOUT = "about"
 		private const val HOST_SYNC_SETTINGS = "sync-settings"
 		const val ARG_PREF_KEY = "pref_key"

@@ -294,7 +294,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                                 }
                                 Snackbar.make(viewBinding.container, message, Snackbar.LENGTH_LONG)
                                         .setAction(R.string.announcements_view) {
-                                                startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
+                                                startActivity(Intent(this@MainActivity, SettingsActivity::class.java).setAction(SettingsActivity.ACTION_ANNOUNCEMENTS))
                                         }
                                         .show()
                         }
