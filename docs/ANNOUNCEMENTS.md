@@ -41,4 +41,4 @@ Older feed entries without an `audience` field are treated as `all`. The app cac
 
 ## Checking frequency
 
-The interval is stored locally on each device and defaults to 360 minutes (6 hours). Users can choose any whole-minute interval from 1 to 1440 minutes (24 hours). A check happens when Tsuki opens or returns to the foreground and the selected interval has elapsed. Pull-to-refresh in the Announcements screen always forces a check.
+The interval is stored locally on each device and defaults to 360 minutes (6 hours). Users can choose any whole-minute interval from 1 to 1440 minutes (24 hours). While Tsuki is in the foreground, it checks again at the selected interval. Returning to the foreground starts the checking loop again. Pull-to-refresh in the Announcements screen always forces a check.
