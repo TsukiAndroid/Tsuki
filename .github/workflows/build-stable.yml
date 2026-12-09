@@ -7,6 +7,14 @@ on:
         description: 'Stable version in MAJOR.MINOR.PATCH format (default: 1.6.2 for the migration notice)'
         required: false
         default: '1.6.2'
+      app_id_generation:
+        description: 'Which installed app generation is this release for?'
+        required: true
+        type: choice
+        options:
+          - legacy
+          - new
+        default: legacy
       release_notes:
         description: 'Release notes — shown at the top of the GitHub release (optional)'
         required: false
@@ -71,15 +79,36 @@ jobs:
             exit 1
           fi
           VERSION_CODE=$((MAJOR * 10000000 + MINOR * 100000 + PATCH * 1000))
-          echo "VERSION_NAME=$VER" >> "$GITHUB_OUTPUT"
-          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          GENERATION="${{ inputs.app_id_generation }}"
+          if [[ "$GENERATION" != "legacy" && "$GENERATION" != "new" ]]; then
+            echo "::error::Choose either legacy or new for the application ID generation."
+            exit 1
+          fi
+          TAG_NAME="stable-${GENERATION}-v${VER}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG_NAME}" >/dev/null 2>&1; then
+            echo "::error::Release tag ${TAG_NAME} already exists. Choose a new version; existing releases are never overwritten."
+            exit 1
+          fi
+          if [[ "$GENERATION" == "legacy" ]]; then
+            RELEASE_LABEL="Legacy App ID"
+          else
+            RELEASE_LABEL="New App ID"
+          fi
+          {
+            echo "VERSION_NAME=$VER"
+            echo "VERSION_CODE=$VERSION_CODE"
+            echo "TAG_NAME=$TAG_NAME"
+            echo "GENERATION=$GENERATION"
+            echo "RELEASE_LABEL=$RELEASE_LABEL"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Generate changelog
         id: changelog
         run: |
           set -e
-          PREV_TAG="stable-latest-prev"
-          if git rev-parse --verify "refs/tags/${PREV_TAG}" >/dev/null 2>&1; then
+          GENERATION="${{ steps.version.outputs.GENERATION }}"
+          PREV_TAG=$(git tag --list "stable-${GENERATION}-v*" --sort=-version:refname | head -n 1)
+          if [[ -n "$PREV_TAG" ]]; then
             RANGE="${PREV_TAG}..HEAD"
           else
             RANGE="-50"
@@ -161,59 +190,6 @@ jobs:
           path: app/build/outputs/apk/stable/release/*.apk
           retention-days: 30
 
-      - name: Snapshot previous stable-latest tag for next diff
-        run: |
-          git fetch --tags --force
-          if git rev-parse --verify refs/tags/stable-latest >/dev/null 2>&1; then
-            PREV_SHA=$(git rev-list -n 1 refs/tags/stable-latest)
-            git tag -f stable-latest-prev "$PREV_SHA"
-            git push -f origin refs/tags/stable-latest-prev || true
-          fi
-
-      # --- NEW STEP: archive the download count before it gets wiped ---
-      - name: Archive stable-latest downloads before deletion
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          HISTORY_FILE=".github/download-history.json"
-          mkdir -p .github
-
-          if [ ! -f "$HISTORY_FILE" ]; then
-            echo '{"stable": 0, "alpha": 0, "beta": 0}' > "$HISTORY_FILE"
-          fi
-
-          CURRENT=$(gh release view "stable-latest" --json assets \
-            --jq '[.assets[].downloadCount] | add // 0' 2>/dev/null || echo 0)
-
-          PREV=$(grep -o '"stable": *[0-9]*' "$HISTORY_FILE" | grep -o '[0-9]*$' || echo 0)
-          NEW_TOTAL=$((PREV + CURRENT))
-
-          python3 -c "
-          import json
-          with open('$HISTORY_FILE') as f:
-              data = json.load(f)
-          data['stable'] = $NEW_TOTAL
-          with open('$HISTORY_FILE', 'w') as f:
-              json.dump(data, f, indent=2)
-          "
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$HISTORY_FILE"
-          git diff --quiet --cached || git commit -m "chore: archive stable-latest downloads (+${CURRENT}) [skip ci]"
-          git pull --rebase --no-edit origin ${{ github.ref_name }} \
-            && git push origin HEAD:${{ github.ref_name }} \
-            || echo "Download-history push skipped due to rebase conflict"
-
-      - name: Delete old stable-latest release
-        run: gh release delete "stable-latest" --yes || true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Delete old stable-latest tag
-        run: git push origin :refs/tags/stable-latest || true
-
       - name: Commit updated CHANGELOG.md
         continue-on-error: true
         run: |
@@ -232,10 +208,13 @@ jobs:
       - name: Create Stable Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: stable-latest
-          name: "Tsuki Stable ${{ steps.version.outputs.VERSION_NAME }} (Build #${{ github.run_number }})"
+          tag_name: ${{ steps.version.outputs.TAG_NAME }}
+          name: "Tsuki Stable ${{ steps.version.outputs.VERSION_NAME }} · ${{ steps.version.outputs.RELEASE_LABEL }}"
           body: |
             ## 🌙 Tsuki Stable ${{ steps.version.outputs.VERSION_NAME }}
+
+            **Application ID generation:** ${{ steps.version.outputs.RELEASE_LABEL }}
+            **Release tag:** `${{ steps.version.outputs.TAG_NAME }}`
 
             > Manually released · [Build #${{ github.run_number }}](https://github.com/TsukiAndroid/Tsuki/actions/runs/${{ github.run_id }})
 
@@ -304,7 +283,7 @@ jobs:
             || echo "Badge push skipped due to rebase conflict"
 
       - name: Notify Discord — Stable release
-        if: success() && startsWith('stable-latest', 'stable-')
+        if: success() && steps.version.outputs.TAG_NAME != ''
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_STABLE_WEBHOOK }}
           VERSION: ${{ steps.version.outputs.VERSION_NAME }}
@@ -319,7 +298,7 @@ jobs:
                 \"color\": 65280,
                 \"fields\": [{
                   \"name\": \"Download\",
-                  \"value\": \"Get it from [GitHub Releases](https://github.com/TsukiAndroid/Tsuki/releases/tag/stable-latest)\"
+                  \"value\": \"Get it from [GitHub Releases](https://github.com/TsukiAndroid/Tsuki/releases/tag/${{ steps.version.outputs.TAG_NAME }})\"
                 }]
               }]
             }"
