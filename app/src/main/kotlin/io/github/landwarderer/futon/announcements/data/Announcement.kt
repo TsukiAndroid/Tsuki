@@ -10,6 +10,7 @@ data class Announcement(
     val publishedAt: String,
     val expiresAt: String?,
     val url: String?,
+    val audience: String,
 ) {
     companion object {
         fun fromJson(json: JSONObject) = Announcement(
@@ -20,6 +21,7 @@ data class Announcement(
             publishedAt = json.optString("published_at"),
             expiresAt = json.optString("expires_at").takeIf { it.isNotBlank() },
             url = json.optString("url").takeIf { it.isNotBlank() },
+            audience = json.optString("audience", "all").lowercase().takeIf { it in setOf("all", "stable", "beta", "alpha") } ?: "all",
         )
     }
 }

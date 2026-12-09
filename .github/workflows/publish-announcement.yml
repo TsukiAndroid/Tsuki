@@ -25,6 +25,11 @@ on:
         required: false
         type: choice
         options: [important, general, update, maintenance]
+      audience:
+        description: Which Tsuki builds should receive this announcement?
+        required: true
+        type: choice
+        options: [all, stable, beta, alpha]
       published_at:
         description: Optional timezone-aware ISO-8601 timestamp (defaults to now)
         required: false
@@ -61,6 +66,7 @@ jobs:
           TITLE: ${{ inputs.title }}
           BODY: ${{ inputs.body }}
           CATEGORY: ${{ inputs.category }}
+          AUDIENCE: ${{ inputs.audience }}
           PUBLISHED_AT: ${{ inputs.published_at }}
           EXPIRES_AT: ${{ inputs.expires_at }}
           URL: ${{ inputs.url }}
@@ -119,6 +125,10 @@ jobs:
               if category not in {"important", "general", "update", "maintenance"}:
                   raise SystemExit("Unsupported category")
 
+              audience = os.environ["AUDIENCE"].strip() or "all"
+              if audience not in {"all", "stable", "beta", "alpha"}:
+                  raise SystemExit("Unsupported audience")
+
               published_input = os.environ["PUBLISHED_AT"].strip()
               published = parse_timestamp(published_input, "published_at") if published_input else datetime.now(timezone.utc)
               expiry_input = os.environ["EXPIRES_AT"].strip()
@@ -139,6 +149,7 @@ jobs:
                   "title": title,
                   "body": body,
                   "category": category,
+                  "audience": audience,
                   "published_at": published.isoformat().replace("+00:00", "Z"),
                   "expires_at": expiry.isoformat().replace("+00:00", "Z") if expiry else None,
                   "url": url or None,

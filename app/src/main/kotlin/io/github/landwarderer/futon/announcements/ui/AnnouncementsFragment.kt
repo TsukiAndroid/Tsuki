@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
@@ -36,6 +37,9 @@ class AnnouncementsFragment : Fragment() {
         content = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((16 * resources.displayMetrics.density).toInt())
+            addView(createFrequencyControl(), LinearLayout.LayoutParams(-1, -2).apply {
+                bottomMargin = (16 * resources.displayMetrics.density).toInt()
+            })
         }
         scrollView = ScrollView(requireContext()).apply {
             isFillViewport = true
@@ -72,6 +76,50 @@ class AnnouncementsFragment : Fragment() {
         }
     }
 
+    private fun createFrequencyControl(): View {
+        val density = resources.displayMetrics.density
+        val card = MaterialCardView(requireContext()).apply {
+            radius = 20f * density
+            cardElevation = 0f
+            strokeWidth = (1 * density).toInt()
+            setContentPadding((18 * density).toInt(), (16 * density).toInt(), (18 * density).toInt(), (12 * density).toInt())
+        }
+        val column = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        val title = TextView(requireContext()).apply {
+            text = getString(R.string.announcements_check_frequency)
+            textSize = 16f
+            setTypeface(typeface, Typeface.BOLD)
+        }
+        val value = TextView(requireContext()).apply { textSize = 14f; alpha = 0.78f }
+        val seekBar = SeekBar(requireContext()).apply {
+            max = AnnouncementRepository.MAX_REFRESH_INTERVAL_MINUTES - 1
+            progress = repository.refreshIntervalMinutes - 1
+            contentDescription = getString(R.string.announcements_check_frequency)
+        }
+        fun formatInterval(minutes: Int): String {
+            if (minutes < 60) return getString(R.string.announcements_frequency_minutes, minutes)
+            val hours = minutes / 60
+            val remainder = minutes % 60
+            return if (remainder == 0) getString(R.string.announcements_frequency_hours, hours)
+            else getString(R.string.announcements_frequency_hours_minutes, hours, remainder)
+        }
+        value.text = formatInterval(seekBar.progress + 1)
+        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) { value.text = formatInterval(progress + 1) }
+            override fun onStartTrackingTouch(bar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(bar: SeekBar?) { repository.refreshIntervalMinutes = (bar?.progress ?: 0) + 1 }
+        })
+        column.addView(title)
+        column.addView(TextView(requireContext()).apply {
+            text = getString(R.string.announcements_check_frequency_summary)
+            textSize = 13f
+            alpha = 0.7f
+        })
+        column.addView(value)
+        column.addView(seekBar)
+        card.addView(column)
+        return card
+    }
     private fun render(items: List<Announcement>) {
         if (!isAdded || !::content.isInitialized) return
         content.removeAllViews()

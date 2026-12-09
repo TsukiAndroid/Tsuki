@@ -1616,4 +1616,9 @@
     <string name="announcements_new_message">New Tsuki announcements are available</string>
     <string name="announcements_important_message">Important: a new Tsuki announcement is available</string>
     <string name="announcements_view">View</string>
+    <string name="announcements_check_frequency">Announcement check frequency</string>
+    <string name="announcements_check_frequency_summary">Check for new announcements when Tsuki is opened or returns to the foreground.</string>
+    <string name="announcements_frequency_hours_minutes">Every %1$d hr %2$d min</string>
+    <string name="announcements_frequency_minutes">Every %1$d min</string>
+    <string name="announcements_frequency_hours">Every %1$d hr</string>
 </resources>
