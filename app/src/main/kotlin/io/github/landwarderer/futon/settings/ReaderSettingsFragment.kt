@@ -16,6 +16,7 @@ import io.github.landwarderer.futon.core.prefs.ReaderAnimation
 import io.github.landwarderer.futon.core.prefs.ReaderBackground
 import io.github.landwarderer.futon.core.prefs.ReaderControl
 import io.github.landwarderer.futon.core.prefs.ReaderMode
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BasePreferenceFragment
 import io.github.landwarderer.futon.core.util.ext.setDefaultValueCompat
 import org.koitharu.kotatsu.parsers.util.mapToSet
@@ -66,6 +67,7 @@ class ReaderSettingsFragment :
 		}
 		findPreference<SliderPreference>(AppSettings.KEY_WEBTOON_ZOOM_OUT)?.summaryProvider = PercentSummaryProvider()
 		updateReaderModeDependency()
+		updateMoonlightPreferenceVisibility()
 	}
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -92,7 +94,13 @@ class ReaderSettingsFragment :
 	override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
 		when (key) {
 			AppSettings.KEY_READER_MODE -> updateReaderModeDependency()
+			AppSettings.KEY_UI_INTERFACE -> updateMoonlightPreferenceVisibility()
 		}
+	}
+
+	private fun updateMoonlightPreferenceVisibility() {
+		findPreference<Preference>(AppSettings.KEY_MOONLIGHT_READER_LAYOUT)?.isVisible =
+			settings.uiInterface == UiInterface.MOONLIGHT
 	}
 
 	private fun updateReaderModeDependency() {
