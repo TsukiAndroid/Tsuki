@@ -108,6 +108,10 @@ class AppSettings internal constructor(
                         prefs.edit { putString(KEY_HOME_QUICK_ACCESS_ORDER, normalized.joinToString(",")) }
                 }
 
+        var homeWelcomeHeaderVisible: Boolean
+                get() = prefs.getBoolean(KEY_HOME_WELCOME_HEADER_VISIBLE, true)
+                set(value) = prefs.edit { putBoolean(KEY_HOME_WELCOME_HEADER_VISIBLE, value) }
+
         var homeQuickAccessCompact: Boolean
                 get() = prefs.getBoolean(KEY_HOME_QUICK_ACCESS_COMPACT, false)
                 set(value) = prefs.edit { putBoolean(KEY_HOME_QUICK_ACCESS_COMPACT, value) }
@@ -929,6 +933,7 @@ class AppSettings internal constructor(
                 const val KEY_HOME_DASHBOARD_ORDER = "home_dashboard_order"
                 const val KEY_HOME_QUICK_ACCESS_ORDER = "home_quick_access_order"
                 const val KEY_HOME_QUICK_ACCESS_COMPACT = "home_quick_access_compact"
+                const val KEY_HOME_WELCOME_HEADER_VISIBLE = "home_welcome_header_visible"
                 const val KEY_THEME_AMOLED = "amoled_theme"
                 const val KEY_OFFLINE_DISABLED = "no_offline"
                 const val KEY_PAGES_CACHE_CLEAR = "pages_cache_clear"
