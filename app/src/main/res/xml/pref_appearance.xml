@@ -120,6 +120,12 @@
             android:title="@string/home_quick_access_order_title"
             android:summary="@string/home_quick_access_order_summary" />
 
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="home_quick_access_compact"
+            android:summary="@string/home_quick_access_compact_summary"
+            android:title="@string/home_quick_access_compact_title" />
+
         <MultiSelectListPreference
             android:defaultValue="@array/values_home_dashboard_sections"
             android:entries="@array/home_dashboard_sections"
