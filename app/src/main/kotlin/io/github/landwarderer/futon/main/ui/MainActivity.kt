@@ -52,6 +52,7 @@ import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.core.os.VoiceInputContract
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.prefs.NavItem
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.settings.SettingsActivity
 import io.github.landwarderer.futon.settings.about.WhatsNewSheet
 import io.github.landwarderer.futon.settings.privacy.CrashReportingConsentDialog
