@@ -9,6 +9,7 @@ import io.github.landwarderer.futon.core.LocalizedAppContext
 import io.github.landwarderer.futon.core.db.TABLE_SOURCES
 import io.github.landwarderer.futon.core.model.getTitle
 import io.github.landwarderer.futon.core.model.isNsfw
+import io.github.landwarderer.futon.core.model.isNovelSource
 import io.github.landwarderer.futon.core.model.unwrap
 import io.github.landwarderer.futon.customsource.domain.CustomMangaSource
 import io.github.landwarderer.futon.customsource.domain.CustomSourceType
@@ -83,11 +84,11 @@ class SourcesListProducer @Inject constructor(
 
         private suspend fun buildList(): List<SourceConfigItem> {
                 val allEnabledSources = repository.getEnabledSources()
-                val enabledSources = allEnabledSources.filter { source ->
+                val enabledSources = allEnabledSources.sortedBy { it.name !in pinned }.filter { source ->
                         when (sourceFilter) {
                                 SourceFilter.ALL -> true
                                 SourceFilter.KEIYOUSHI -> source.unwrap() is ExtensionMangaSource
-                                SourceFilter.NOVEL -> source.unwrap() is NovelParserSource
+                                SourceFilter.NOVEL -> source.isNovelSource
                                 SourceFilter.BROWSER -> (source.unwrap() as? CustomMangaSource)?.source?.type == CustomSourceType.BROWSER_SOURCE
                         }
                 }
