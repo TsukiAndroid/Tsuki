@@ -55,11 +55,12 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
                 findPreference<Preference>("moonlight_brand")?.isVisible = true
 
                 val groups = listOf(
-                        R.string.settings_group_personalize to listOf("appearance", "announcements"),
+                        R.string.settings_group_personalize to listOf("appearance"),
                         R.string.settings_group_reading to listOf("reader"),
                         R.string.settings_group_sources to listOf("remote_sources", "extensions", "webview_settings"),
-                        R.string.settings_group_data to listOf("downloads", "network", "userdata", "application_id_migration"),
-                        R.string.settings_group_tracking to listOf("tracker", "services"),
+                        R.string.settings_group_data to listOf("downloads", "network"),
+                        R.string.settings_group_tracking to listOf("announcements", "tracker", "services"),
+                        R.string.settings_group_backup to listOf("userdata", "application_id_migration"),
                         R.string.settings_group_privacy to listOf("privacy"),
                         R.string.settings_group_performance to listOf("performance"),
                         R.string.settings_group_about to listOf("about"),
