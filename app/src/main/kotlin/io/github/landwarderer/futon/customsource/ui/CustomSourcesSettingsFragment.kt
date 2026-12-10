@@ -102,7 +102,10 @@ class CustomSourcesSettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        (activity as? SettingsActivity)?.setSectionTitle(getString(R.string.custom_sources))
+        val browserSourcesOnly = arguments?.getBoolean(ARG_BROWSER_SOURCES_ONLY) == true
+        (activity as? SettingsActivity)?.setSectionTitle(
+            getString(if (browserSourcesOnly) R.string.browser_sources else R.string.custom_sources),
+        )
 
         recyclerView = view.findViewById<RecyclerView>(R.id.recycler_custom_sources).apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -148,7 +151,9 @@ class CustomSourcesSettingsFragment : Fragment() {
         }, viewLifecycleOwner)
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.sources.collectLatest { sources -> render(sources) }
+            viewModel.sources.collectLatest { sources ->
+                render(if (browserSourcesOnly) sources.filter { it.type == CustomSourceType.BROWSER_SOURCE } else sources)
+            }
         }
     }
 
