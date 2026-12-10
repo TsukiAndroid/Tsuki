@@ -105,7 +105,8 @@ class ExploreFragment :
                 with(binding.recyclerView) {
                         adapter = exploreAdapter
                         setHasFixedSize(true)
-                        SpanSizeResolver(this, resources.getDimensionPixelSize(R.dimen.explore_grid_width)).attach()
+                        val sourceGridWidth = if (isMoonlight) R.dimen.moonlight_explore_grid_width else R.dimen.explore_grid_width
+                        SpanSizeResolver(this, resources.getDimensionPixelSize(sourceGridWidth)).attach()
                         addItemDecoration(TypedListSpacingDecoration(context, false))
                         checkNotNull(sourceSelectionController).attachToRecyclerView(this)
                 }
@@ -177,6 +178,8 @@ class ExploreFragment :
                         R.id.button_more -> router.openSuggestions()
                         R.id.button_downloads -> router.openDownloads()
                         R.id.button_random -> viewModel.openRandom()
+                        R.id.button_plugins -> router.openManagePlugins()
+                        R.id.button_more_sources -> router.openSourcesCatalog()
                 }
         }
 
