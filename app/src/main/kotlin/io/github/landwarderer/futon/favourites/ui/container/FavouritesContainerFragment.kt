@@ -63,7 +63,7 @@ class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBind
 		TabLayoutMediator(
 			binding.tabs,
 			binding.pager,
-			FavouritesTabConfigurationStrategy(pagerAdapter, viewModel, router),
+			FavouritesTabConfigurationStrategy(pagerAdapter, viewModel, router, settings.uiInterface == UiInterface.MOONLIGHT),
 		).attach()
 		binding.stubEmpty.setOnInflateListener(this)
 		actionModeDelegate.addListener(this)
