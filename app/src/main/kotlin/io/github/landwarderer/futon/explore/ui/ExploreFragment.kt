@@ -178,15 +178,7 @@ class ExploreFragment :
                         R.id.button_more -> router.openSuggestions()
                         R.id.button_downloads -> router.openDownloads()
                         R.id.button_random -> viewModel.openRandom()
-                        R.id.button_browser_sources -> startActivity(
-                                Intent(requireContext(), io.github.landwarderer.futon.settings.SettingsActivity::class.java)
-                                        .setAction(io.github.landwarderer.futon.settings.SettingsActivity.ACTION_BROWSER_SOURCES),
-                        )
-                        R.id.button_plugins -> router.openManagePlugins()
-                        R.id.button_extensions -> startActivity(
-                                Intent(requireContext(), io.github.landwarderer.futon.extensions.ui.ExtensionsActivity::class.java),
-                        )
-                        R.id.button_more_sources -> router.openSourcesCatalog(expandSearch = true)
+                        R.id.button_more_sources -> router.openSourcesSettings()
                 }
         }
 
