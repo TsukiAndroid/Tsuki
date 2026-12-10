@@ -17,7 +17,7 @@ class FavouritesTabConfigurationStrategy(
 		val item = adapter.getItem(position)
 		val context = tab.view.context
 		val title = item.title ?: context.getString(R.string.all_favourites)
-		tab.text = if (isMoonlight && item.id != 0L) {
+		tab.text = if (isMoonlight) {
 			context.getString(R.string.moonlight_library_shelf_tab, title, item.mangaCount)
 		} else {
 			title
