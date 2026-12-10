@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
+import dagger.hilt.android.EntryPointAccessors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import io.noties.markwon.Markwon
@@ -16,6 +17,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.util.ext.observe
+import io.github.landwarderer.futon.core.prefs.UiInterface
+import io.github.landwarderer.futon.core.ui.BaseActivityEntryPoint
+import io.github.landwarderer.futon.core.ui.dialog.applyMoonlightDialogStyle
 import io.github.landwarderer.futon.databinding.FragmentWhatsNewBinding
 
 /**
@@ -59,6 +63,14 @@ class WhatsNewSheet : DialogFragment() {
                         .setView(binding.root)
                         .setPositiveButton(R.string.whats_new_close) { _, _ -> dismiss() }
                         .create()
+                        .also { dialog ->
+                                val settings = EntryPointAccessors.fromApplication<BaseActivityEntryPoint>(
+                                        requireContext().applicationContext,
+                                ).settings
+                                dialog.applyMoonlightDialogStyle(
+                                        isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT,
+                                )
+                        }
         }
 
         override fun onDestroyView() {
