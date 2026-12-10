@@ -1,6 +1,7 @@
 package io.github.landwarderer.futon.favourites.ui.categories.edit
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.Editable
 import android.view.View
@@ -10,6 +11,8 @@ import android.widget.Filter
 import androidx.activity.viewModels
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import com.google.android.material.R as materialR
+import com.google.android.material.color.MaterialColors
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.model.FavouriteCategory
@@ -45,10 +48,25 @@ class FavouritesCategoryEditActivity :
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = true)
 		if (baseSettings.uiInterface == UiInterface.MOONLIGHT) {
 			val density = resources.displayMetrics.density
+			val primary = MaterialColors.getColor(viewBinding.root, androidx.appcompat.R.attr.colorPrimary)
+			val onSurface = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnSurface)
+			val onSurfaceVariant = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnSurfaceVariant)
+			listOf(viewBinding.layoutName, viewBinding.layoutSort).forEach { input ->
+				input.boxStrokeColor = primary
+				input.hintTextColor = ColorStateList.valueOf(onSurfaceVariant)
+				input.setBoxCornerRadii(
+					16 * density,
+					16 * density,
+					16 * density,
+					16 * density,
+				)
+			}
+			viewBinding.editName.setTextColor(onSurface)
+			viewBinding.editSort.setTextColor(onSurface)
 			listOf(viewBinding.switchTracker, viewBinding.switchShelf).forEach { switch ->
 				switch.applyMoonlightLibrarySurface()
 				switch.setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
-				 switch.minHeight = (56 * density).toInt()
+				switch.minHeight = (56 * density).toInt()
 			}
 		}
 		initSortSpinner()
