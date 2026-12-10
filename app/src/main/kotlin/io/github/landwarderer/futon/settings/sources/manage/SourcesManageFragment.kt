@@ -71,6 +71,9 @@ class SourcesManageFragment :
 		savedInstanceState: Bundle?,
 	) {
 		super.onViewBindingCreated(binding, savedInstanceState)
+		val filterContainer = binding.root.findViewById<View>(R.id.source_filter_container)
+		val showMoonlightFilters = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
+		filterContainer.isVisible = showMoonlightFilters
 		val filterGroup = binding.root.findViewById<com.google.android.material.chip.ChipGroup>(R.id.source_filter_group)
 		val manageKeiyoushi = binding.root.findViewById<com.google.android.material.button.MaterialButton>(R.id.button_manage_keiyoushi)
 		filterGroup.setOnCheckedStateChangeListener { _, checkedIds ->
