@@ -32,6 +32,8 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
                 addPreferencesFromResource(R.xml.pref_root)
                 addPreferencesFromResource(R.xml.pref_root_debug)
+                findPreference<Preference>("moonlight_brand")?.isVisible =
+                        settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
                 if (settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT) {
                         applyMoonlightSettingsLayout()
                 }
