@@ -205,7 +205,6 @@ class ExploreViewModel @Inject constructor(
 				}.thenBy { it.name },
 			).take(2)
 			featuredSources.mapTo(result) { MangaSourceItem(it, true) }
-			val remainingSources = regularSources.size - featuredSources.size
 			result += ExploreSourceGroupItem(
 				titleRes = R.string.browser_sources,
 				summary = "Manage browser sources",
