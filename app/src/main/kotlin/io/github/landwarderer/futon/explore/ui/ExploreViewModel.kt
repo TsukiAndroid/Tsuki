@@ -204,27 +204,9 @@ class ExploreViewModel @Inject constructor(
 			).take(2)
 			featuredSources.mapTo(result) { MangaSourceItem(it, true) }
 			result += ExploreSourceGroupItem(
-				titleRes = R.string.browser_sources,
-				summary = "Manage browser sources",
-				iconRes = R.drawable.ic_browser_source,
-				actionId = R.id.button_browser_sources,
-			)
-			result += ExploreSourceGroupItem(
-				titleRes = R.string.plugin_sources,
-				summary = "${pluginSources.size} enabled",
-				iconRes = R.drawable.ic_manga_source,
-				actionId = R.id.button_plugins,
-			)
-			result += ExploreSourceGroupItem(
-				titleRes = R.string.ext_extensions,
-				summary = "Keiyoushi Extensions",
-				iconRes = R.drawable.ic_web,
-				actionId = R.id.button_extensions,
-			)
-			result += ExploreSourceGroupItem(
 				titleRes = R.string.moonlight_more_sources,
-				summary = "Kotatsu parser library",
-				iconRes = R.drawable.ic_web,
+				summary = "${sources.size} enabled sources",
+				iconRes = R.drawable.ic_manga_source,
 				actionId = R.id.button_more_sources,
 			)
 			if (regularSources.isEmpty() && pluginSources.isEmpty()) {
