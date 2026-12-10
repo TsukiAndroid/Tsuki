@@ -106,8 +106,8 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           set -euo pipefail
-          MAX_ATTEMPTS=3
-          for attempt in 1 2 3; do
+          MAX_ATTEMPTS=5
+          for attempt in 1 2 3 4 5; do
             set +e
             ./gradlew --no-daemon --max-workers=2 \
               -Dorg.gradle.parallel=false \
@@ -126,7 +126,7 @@ jobs:
               exit "$gradle_status"
             fi
             if [[ "$attempt" -lt "$MAX_ATTEMPTS" ]]; then
-              wait_seconds=$((attempt * 15))
+              wait_seconds=$((attempt * 20))
               echo "::warning::Gradle dependency resolution failed. Retrying in ${wait_seconds}s (attempt $((attempt + 1))/${MAX_ATTEMPTS})."
               sleep "$wait_seconds"
             fi
