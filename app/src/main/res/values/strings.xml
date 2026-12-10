@@ -1672,6 +1672,8 @@
     <string name="home_quick_access_order_summary">Choose the order of shortcuts on the Moonlight Home screen.</string>
     <string name="home_quick_access_compact_title">Compact Quick Access</string>
     <string name="home_quick_access_compact_summary">Show shortcuts in a single-column list instead of a two-column grid.</string>
+    <string name="home_recent_manga_compact_title">Compact Recent Reading cards</string>
+    <string name="home_recent_manga_compact_summary">Use smaller manga covers to fit more titles in the Recent Reading shelf.</string>
     <string name="home_welcome_header_title">Show welcome header</string>
     <string name="home_welcome_header_summary">Show or hide the greeting and subtitle at the top of Moonlight Home.</string>
     <string name="home_quick_access_order_help">Move shortcuts up or down. Hidden shortcuts keep their saved position.</string>
