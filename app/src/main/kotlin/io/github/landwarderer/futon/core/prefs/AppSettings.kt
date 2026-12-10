@@ -97,6 +97,17 @@ class AppSettings internal constructor(
                         prefs.edit { putString(KEY_HOME_DASHBOARD_ORDER, normalized.joinToString(",")) }
                 }
 
+                var homeQuickAccessOrder: List<String>
+                get() {
+                        val saved = prefs.getString(KEY_HOME_QUICK_ACCESS_ORDER, null)
+                                ?.split(',')?.filter { it in HOME_QUICK_ACCESS_KEYS }.orEmpty()
+                        return (saved + DEFAULT_HOME_QUICK_ACCESS_ORDER).distinct()
+                }
+                set(value) {
+                        val normalized = (value.filter { it in HOME_QUICK_ACCESS_KEYS } + DEFAULT_HOME_QUICK_ACCESS_ORDER).distinct()
+                        prefs.edit { putString(KEY_HOME_QUICK_ACCESS_ORDER, normalized.joinToString(",")) }
+                }
+
         /**
          * Whether the user has explicitly selected a color scheme. Moonlight uses its
          * own palette by default only when no existing theme choice needs preserving.
@@ -912,6 +923,7 @@ class AppSettings internal constructor(
                 const val KEY_UI_INTERFACE = "ui_interface"
                 const val KEY_HOME_DASHBOARD_SECTIONS = "home_dashboard_sections"
                 const val KEY_HOME_DASHBOARD_ORDER = "home_dashboard_order"
+                const val KEY_HOME_QUICK_ACCESS_ORDER = "home_quick_access_order"
                 const val KEY_THEME_AMOLED = "amoled_theme"
                 const val KEY_OFFLINE_DISABLED = "no_offline"
                 const val KEY_PAGES_CACHE_CLEAR = "pages_cache_clear"
@@ -1121,6 +1133,8 @@ class AppSettings internal constructor(
 
                 private val HOME_DASHBOARD_ORDER_KEYS = setOf("continue_reading", "recent_manga", "quick_access")
                 private val DEFAULT_HOME_DASHBOARD_ORDER = listOf("continue_reading", "recent_manga", "quick_access")
+                private val HOME_QUICK_ACCESS_KEYS = setOf("explore", "library", "history", "bookmarks", "downloads")
+                private val DEFAULT_HOME_QUICK_ACCESS_ORDER = listOf("explore", "library", "history", "bookmarks", "downloads")
 
                 private val DEFAULT_HOME_DASHBOARD_SECTIONS = setOf(
                         "continue_reading",
