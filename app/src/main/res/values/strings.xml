@@ -1694,4 +1694,11 @@
     <string name="moonlight_tracker_not_connected">Connect an account to sync your manga progress</string>
     <string name="moonlight_tracker_connected">Progress syncing with %1$s</string>
     <string name="announcements_empty_state">You\'re all caught up. New Tsuki announcements will appear here.</string>
+
+    <string name="moonlight_settings_brand_summary">Make reading yours</string>
+    <string name="settings_group_personalize">Personalize</string>
+    <string name="settings_group_reading">Reading</string>
+    <string name="settings_group_sources">Sources &amp; Extensions</string>
+    <string name="settings_group_data">Downloads &amp; Storage</string>
+    <string name="settings_group_app">More</string>
 </resources>
