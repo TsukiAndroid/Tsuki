@@ -21,7 +21,9 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.backups.ui.periodical.PeriodicalBackupSettingsFragment
 import io.github.landwarderer.futon.core.model.MangaSource
 import io.github.landwarderer.futon.core.nav.AppRouter
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
+import io.github.landwarderer.futon.core.ui.applyMoonlightAppBarStyle
 import io.github.landwarderer.futon.core.util.ext.buildBundle
 import io.github.landwarderer.futon.core.util.ext.end
 import io.github.landwarderer.futon.core.util.ext.observe
@@ -60,6 +62,11 @@ class SettingsActivity :
 		super.onCreate(savedInstanceState)
 		setContentView(ActivitySettingsBinding.inflate(layoutInflater))
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+		viewBinding.appbar.applyMoonlightAppBarStyle(
+			isMoonlight = baseSettings.uiInterface == UiInterface.MOONLIGHT,
+			collapsingToolbar = null,
+			toolbar = viewBinding.toolbar,
+		)
 		val fm = supportFragmentManager
 		val currentFragment = fm.findFragmentById(R.id.container)
 		if (currentFragment == null || (isMasterDetails && currentFragment is RootSettingsFragment)) {
