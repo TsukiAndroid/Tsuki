@@ -13,6 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.list.ListSelectionController
 import io.github.landwarderer.futon.core.util.ext.observe
 import io.github.landwarderer.futon.core.util.ext.sortedByOrdinal
@@ -113,13 +114,30 @@ class FavouritesListFragment : MangaListFragment(), PopupMenu.OnMenuItemClickLis
         override fun onEmptyActionClick() = viewModel.clearFilter()
 
         override fun onFilterClick(view: View?) {
-                val menu = PopupMenu(view?.context ?: return, view)
-                menu.setOnMenuItemClickListener(this)
+                val context = view?.context ?: return
                 val orders = ListSortOrder.FAVORITES.sortedByOrdinal()
-                for ((i, item) in orders.withIndex()) {
-                        menu.menu.add(Menu.NONE, Menu.NONE, i, item.titleResId)
+                if (settings.uiInterface == UiInterface.MOONLIGHT) {
+                        val selectedOrder = viewModel.sortOrder.value ?: ListSortOrder.NEWEST
+                        val selectedIndex = orders.indexOf(selectedOrder).coerceAtLeast(0)
+                        MaterialAlertDialogBuilder(context)
+                                .setTitle(R.string.sort_by)
+                                .setSingleChoiceItems(
+                                        orders.map { context.getString(it.titleResId) }.toTypedArray(),
+                                        selectedIndex,
+                                ) { dialog, which ->
+                                        orders.getOrNull(which)?.let(viewModel::setSortOrder)
+                                        dialog.dismiss()
+                                }
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show()
+                } else {
+                        val menu = PopupMenu(context, view)
+                        menu.setOnMenuItemClickListener(this)
+                        for ((i, item) in orders.withIndex()) {
+                                menu.menu.add(Menu.NONE, Menu.NONE, i, item.titleResId)
+                        }
+                        menu.show()
                 }
-                menu.show()
         }
 
         override fun onMenuItemClick(item: MenuItem): Boolean {
