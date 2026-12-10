@@ -136,6 +136,9 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 root.findViewById<View>(R.id.textView_recent_manga_title).isVisible = showRecentReading
                 root.findViewById<View>(R.id.scroll_recent_manga).isVisible = showRecentReading
 
+                val quickAccessGrid = root.findViewById<android.widget.GridLayout>(R.id.grid_quick_access)
+                quickAccessGrid.columnCount = if (settings.homeQuickAccessCompact) 1 else 2
+
                 val quickItems = listOf(
                         R.id.card_explore to "explore",
                         R.id.card_favourites to "library",
