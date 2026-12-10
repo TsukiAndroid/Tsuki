@@ -86,10 +86,6 @@ class ExploreFragment :
         override fun onViewBindingCreated(binding: FragmentExploreBinding, savedInstanceState: Bundle?) {
                 super.onViewBindingCreated(binding, savedInstanceState)
                 val isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT
-                binding.moonlightExploreHeader.isVisible = isMoonlight
-                binding.moonlightSearch.setOnClickListener {
-                        router.openSearch("")
-                }
                 exploreAdapter = ExploreAdapter(
                         listener = this,
                         clickListener = this,
@@ -321,7 +317,7 @@ class ExploreFragment :
 
         private fun onGridModeChanged(isGrid: Boolean) {
                 requireViewBinding().recyclerView.layoutManager = if (isGrid) {
-                        GridLayoutManager(requireContext(), 4).also { lm ->
+                        GridLayoutManager(requireContext(), if (settings.uiInterface == UiInterface.MOONLIGHT) 2 else 4).also { lm ->
                                 lm.spanSizeLookup = ExploreGridSpanSizeLookup(checkNotNull(exploreAdapter), lm)
                         }
                 } else {
