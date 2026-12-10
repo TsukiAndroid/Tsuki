@@ -117,6 +117,11 @@ fun exploreRecommendationItemAD(
                 adapter.addDelegate(ListItemType.MANGA_LIST, recommendationMangaItemAD(itemClickListener))
         }
         binding.pager.adapter = adapter
+        if (isMoonlight) {
+                binding.pager.layoutParams = binding.pager.layoutParams.apply {
+                        height = context.resources.getDimensionPixelSize(R.dimen.moonlight_recommendation_item_height)
+                }
+        }
         binding.pager.recyclerView?.isNestedScrollingEnabled = false
         binding.dots.bindToViewPager(binding.pager)
 
