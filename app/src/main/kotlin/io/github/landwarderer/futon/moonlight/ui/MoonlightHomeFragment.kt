@@ -3,10 +3,15 @@ package io.github.landwarderer.futon.moonlight.ui
 import android.os.Bundle
 import android.view.View
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.view.Gravity
 import android.util.TypedValue
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.core.graphics.ColorUtils
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import androidx.fragment.app.Fragment
@@ -19,6 +24,7 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.main.ui.MainActivity
 import io.github.landwarderer.futon.main.ui.MainViewModel
+import io.github.landwarderer.futon.image.ui.CoverImageView
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.parsers.model.Manga
 import io.github.landwarderer.futon.core.prefs.AppSettings
@@ -92,7 +98,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 container.removeAllViews()
                 manga.forEach { item ->
                         val card = MaterialCardView(requireContext()).apply {
-                                radius = dp(18).toFloat()
+                                radius = dp(16).toFloat()
                                 cardElevation = 0f
                                 strokeWidth = dp(1)
                                 setCardBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh))
@@ -100,21 +106,42 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                                 isClickable = true
                                 isFocusable = true
                                 contentDescription = item.title
+                                clipToOutline = true
                         }
+                        val content = FrameLayout(requireContext())
+                        val cover = CoverImageView(requireContext()).apply {
+                                scaleType = ImageView.ScaleType.CENTER_CROP
+                                contentDescription = null
+                                setImageAsync(item.coverUrl, item)
+                        }
+                        content.addView(cover, FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT,
+                                FrameLayout.LayoutParams.MATCH_PARENT,
+                        ))
                         val label = TextView(requireContext()).apply {
                                 text = item.title
-                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                                 setTypeface(typeface, Typeface.BOLD)
                                 setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurface))
-                                maxLines = 3
+                                setPadding(dp(10), dp(9), dp(10), dp(9))
+                                maxLines = 2
                                 ellipsize = android.text.TextUtils.TruncateAt.END
+                                background = ColorDrawable(ColorUtils.setAlphaComponent(
+                                        MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurface),
+                                        232,
+                                ))
                         }
-                        card.addView(label, LinearLayout.LayoutParams(
-                                LinearLayout.LayoutParams.MATCH_PARENT,
-                                LinearLayout.LayoutParams.MATCH_PARENT,
-                        ).apply { setMargins(dp(14), dp(14), dp(14), dp(14)) })
+                        content.addView(label, FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT,
+                                FrameLayout.LayoutParams.WRAP_CONTENT,
+                                Gravity.BOTTOM,
+                        ))
+                        card.addView(content, MaterialCardView.LayoutParams(
+                                MaterialCardView.LayoutParams.MATCH_PARENT,
+                                MaterialCardView.LayoutParams.MATCH_PARENT,
+                        ))
                         card.setOnClickListener { router.openDetails(item) }
-                        container.addView(card, LinearLayout.LayoutParams(dp(164), dp(112)).apply { marginEnd = dp(10) })
+                        container.addView(card, LinearLayout.LayoutParams(dp(124), dp(176)).apply { marginEnd = dp(10) })
                 }
         }
 
