@@ -11,7 +11,7 @@ import com.google.android.material.R as materialR
  */
 fun AppBarLayout.applyMoonlightAppBarStyle(
     isMoonlight: Boolean,
-    collapsingToolbar: CollapsingToolbarLayout,
+    collapsingToolbar: CollapsingToolbarLayout?,
     toolbar: com.google.android.material.appbar.MaterialToolbar,
 ) {
     if (!isMoonlight) return
