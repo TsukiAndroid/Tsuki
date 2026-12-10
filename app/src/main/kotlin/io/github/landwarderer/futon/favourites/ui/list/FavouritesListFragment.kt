@@ -174,7 +174,9 @@ class FavouritesListFragment : MangaListFragment(), PopupMenu.OnMenuItemClickLis
                                         .setPositiveButton(android.R.string.ok) { _, _ ->
                                                 viewModel.markAsRead(itemsSnapshot)
                                                 mode?.finish()
-                                        }.show()
+                                        }.show().applyMoonlightDialogStyle(
+                                                isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT,
+                                        )
                                 true
                         }
 
