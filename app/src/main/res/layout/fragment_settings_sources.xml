@@ -9,6 +9,7 @@
     android:background="?android:colorBackground">
 
     <HorizontalScrollView
+        android:id="@+id/source_filter_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fillViewport="true"
@@ -32,28 +33,28 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="All sources" />
+                android:text="@string/all_sources" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/filter_extensions"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Keiyoushi" />
+                android:text="@string/keiyoushi_extensions" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/filter_novels"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Novel" />
+                android:text="@string/content_type_novel" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/filter_browser"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Browser" />
+                android:text="@string/browser_sources" />
 
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
@@ -65,7 +66,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="end"
         android:layout_marginEnd="16dp"
-        android:text="Manage Keiyoushi Extensions"
+        android:text="@string/manage_keiyoushi_extensions"
         android:visibility="gone"
         app:icon="@drawable/ic_settings"
         app:iconGravity="textStart" />
