@@ -182,16 +182,24 @@ class ExploreViewModel @Inject constructor(
 		}
 
 		val result = ArrayList<ListModel>(sources.size + 5)
-		result += ExploreButtons(randomLoading)
-		if (recommendation.isNotEmpty()) {
-			result += ListHeader(R.string.suggestions, R.string.more, R.id.nav_suggestions)
-			result += RecommendationsItem(recommendation.toRecommendationList())
+		val isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT
+		if (isMoonlight) {
+			if (recommendation.isNotEmpty()) {
+				result += RecommendationsItem(recommendation.toRecommendationList())
+			}
+			result += ExploreButtons(randomLoading)
+		} else {
+			result += ExploreButtons(randomLoading)
+			if (recommendation.isNotEmpty()) {
+				result += ListHeader(R.string.suggestions, R.string.more, R.id.nav_suggestions)
+				result += RecommendationsItem(recommendation.toRecommendationList())
+			}
 		}
 
 		// ── Built-in / external sources section ──────────────────────────────────
 		if (regularSources.isNotEmpty()) {
 			result += ListHeader(
-				textRes = R.string.remote_sources,
+				textRes = if (isMoonlight) R.string.moonlight_discover_sources else R.string.remote_sources,
 				buttonTextRes = if (allSourcesEnabled) R.string.manage else R.string.catalog,
 				badge = if (!allSourcesEnabled && hasNewSources) "" else null,
 			)
