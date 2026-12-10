@@ -195,13 +195,21 @@ class ExploreViewModel @Inject constructor(
 			}
 			// Keep two familiar, real sources visible. Everything else stays available
 			// through compact grouped destinations instead of flooding the screen.
-			val featuredSources = regularSources.sortedBy { it.name }.take(2)
+			val featuredSources = regularSources.sortedWith(
+				compareBy<MangaSourceInfo> {
+					when {
+						it.name.contains("mangadex", ignoreCase = true) -> 0
+						it.name.contains("mangafire", ignoreCase = true) -> 1
+						else -> 2
+					}
+				}.thenBy { it.name },
+			).take(2)
 			featuredSources.mapTo(result) { MangaSourceItem(it, true) }
 			val remainingSources = regularSources.size - featuredSources.size
 			if (pluginSources.isNotEmpty()) {
 				result += ExploreSourceGroupItem(
 					titleRes = R.string.plugin_sources,
-					summary = "Extensions & plugins",
+					summary = "${pluginSources.size} enabled",
 					iconRes = R.drawable.ic_manga_source,
 					actionId = R.id.button_plugins,
 				)
