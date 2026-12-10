@@ -204,7 +204,7 @@ class ExploreViewModel @Inject constructor(
 			).take(2)
 			featuredSources.mapTo(result) { MangaSourceItem(it, true) }
 			result += ExploreSourceGroupItem(
-				titleRes = R.string.moonlight_more_sources,
+				titleRes = R.string.all_sources,
 				summary = "${sources.size} enabled sources",
 				iconRes = R.drawable.ic_manga_source,
 				actionId = R.id.button_more_sources,
