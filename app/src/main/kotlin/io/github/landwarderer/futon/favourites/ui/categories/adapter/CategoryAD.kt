@@ -30,7 +30,7 @@ fun categoryAD(
 ) {
 	if (isMoonlight) {
 		itemView.applyMoonlightLibrarySurface()
-		val density = resources.displayMetrics.density
+		val density = context.resources.displayMetrics.density
 		binding.coversView.setCoverSize(3.8f * density)
 		binding.textViewTitle.setTextColor(MaterialColors.getColor(itemView, materialR.attr.colorOnSurface))
 		binding.textViewSubtitle.setTextColor(MaterialColors.getColor(itemView, materialR.attr.colorOnSurfaceVariant))
