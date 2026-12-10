@@ -206,18 +206,28 @@ class ExploreViewModel @Inject constructor(
 			).take(2)
 			featuredSources.mapTo(result) { MangaSourceItem(it, true) }
 			val remainingSources = regularSources.size - featuredSources.size
-			if (pluginSources.isNotEmpty()) {
-				result += ExploreSourceGroupItem(
-					titleRes = R.string.plugin_sources,
-					summary = "${pluginSources.size} enabled",
-					iconRes = R.drawable.ic_manga_source,
-					actionId = R.id.button_plugins,
-				)
-			}
+			result += ExploreSourceGroupItem(
+				titleRes = R.string.browser_sources,
+				summary = "Manage browser sources",
+				iconRes = R.drawable.ic_browser_source,
+				actionId = R.id.button_browser_sources,
+			)
+			result += ExploreSourceGroupItem(
+				titleRes = R.string.plugin_sources,
+				summary = "${pluginSources.size} enabled",
+				iconRes = R.drawable.ic_manga_source,
+				actionId = R.id.button_plugins,
+			)
+			result += ExploreSourceGroupItem(
+				titleRes = R.string.ext_extensions,
+				summary = "Keiyoushi Extensions",
+				iconRes = R.drawable.ic_web,
+				actionId = R.id.button_extensions,
+			)
 			if (remainingSources > 0) {
 				result += ExploreSourceGroupItem(
 					titleRes = R.string.moonlight_more_sources,
-					summary = "$remainingSources more sources",
+					summary = "Browse built-in sources",
 					iconRes = R.drawable.ic_web,
 					actionId = R.id.button_more_sources,
 				)
