@@ -112,9 +112,10 @@ abstract class BaseAdaptiveSheet<B : ViewBinding> : AppCompatDialogFragment(),
 
 	override fun onStart() {
 		super.onStart()
-		if (!isMoonlightInterface || dialog !is BottomSheetDialog) return
+		if (!isMoonlightInterface) return
+		val bottomSheetDialog = dialog as? BottomSheetDialog ?: return
 
-		val sheet = dialog?.findViewById<View>(materialR.id.design_bottom_sheet) ?: return
+		val sheet = bottomSheetDialog.findViewById<View>(materialR.id.design_bottom_sheet) ?: return
 		val density = sheet.resources.displayMetrics.density
 		val surfaceColor = MaterialColors.getColor(
 			sheet,
