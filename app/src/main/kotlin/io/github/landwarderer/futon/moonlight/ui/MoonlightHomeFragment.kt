@@ -48,6 +48,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 super.onViewCreated(view, savedInstanceState)
 
                 val continueCard = view.findViewById<View>(R.id.card_continue_reading)
+                continueCard.contentDescription = getString(R.string.home_continue_reading) +
+                        ". " + getString(R.string.home_continue_reading_summary)
                 continueCard.setOnClickListener {
                         mainViewModel.openLastReader()
                 }
@@ -200,8 +202,19 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         R.id.card_bookmarks to "bookmarks",
                         R.id.card_downloads to "downloads",
                 )
+                val quickAccessDescriptions = mapOf(
+                        "explore" to (R.string.home_explore_title to R.string.home_explore_summary),
+                        "library" to (R.string.home_favourites_title to R.string.home_favourites_summary),
+                        "history" to (R.string.home_history_title to R.string.home_history_summary),
+                        "bookmarks" to (R.string.home_bookmarks_title to R.string.home_bookmarks_summary),
+                        "downloads" to (R.string.home_downloads_title to R.string.home_downloads_summary),
+                )
                 quickItems.forEach { (id, key) ->
-                        root.findViewById<View>(id).isVisible = key in sections
+                        val card = root.findViewById<View>(id)
+                        card.isVisible = key in sections
+                        quickAccessDescriptions[key]?.let { (title, summary) ->
+                                card.contentDescription = getString(title) + ". " + getString(summary)
+                        }
                 }
                 applyQuickAccessOrder(root, quickItems)
                 val hasQuickAccessItems = quickItems.any { it.second in sections }
