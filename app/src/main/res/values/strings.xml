@@ -1706,4 +1706,6 @@
     <string name="settings_group_privacy">Privacy &amp; Security</string>
     <string name="settings_group_performance">Performance</string>
     <string name="settings_group_about">About Tsuki</string>
+
+    <string name="moonlight_recommended">Recommended</string>
 </resources>
