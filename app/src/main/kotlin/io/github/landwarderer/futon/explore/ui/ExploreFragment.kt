@@ -186,7 +186,7 @@ class ExploreFragment :
                         R.id.button_extensions -> startActivity(
                                 Intent(requireContext(), io.github.landwarderer.futon.extensions.ui.ExtensionsActivity::class.java),
                         )
-                        R.id.button_more_sources -> router.openSourcesCatalog()
+                        R.id.button_more_sources -> router.openSourcesCatalog(expandSearch = true)
                 }
         }
 
