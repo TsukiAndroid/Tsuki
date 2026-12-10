@@ -19,8 +19,8 @@ fun AppBarLayout.applyMoonlightAppBarStyle(
     val surface = MaterialColors.getColor(this, materialR.attr.colorSurfaceContainerLow)
     val onSurface = MaterialColors.getColor(this, materialR.attr.colorOnSurface)
     setBackgroundColor(surface)
-    collapsingToolbar.setContentScrimColor(surface)
-    collapsingToolbar.setStatusBarScrimColor(surface)
+    collapsingToolbar?.setContentScrimColor(surface)
+    collapsingToolbar?.setStatusBarScrimColor(surface)
     toolbar.setTitleTextColor(onSurface)
     toolbar.navigationIcon?.mutate()?.setTint(onSurface)
 }
