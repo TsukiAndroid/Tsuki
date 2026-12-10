@@ -15,9 +15,9 @@ import com.google.android.material.R as materialR
  */
 fun View.applyMoonlightLibrarySurface() {
     val density = resources.displayMetrics.density
-    val surface = MaterialColors.getColor(this, materialR.attr.colorSurfaceContainerHigh, "colorSurfaceContainerHigh")
-    val outline = MaterialColors.getColor(this, materialR.attr.colorOutlineVariant, "colorOutlineVariant")
-    val primary = MaterialColors.getColor(this, materialR.attr.colorPrimary, "colorPrimary")
+    val surface = MaterialColors.getColor(this, materialR.attr.colorSurfaceContainerHigh)
+    val outline = MaterialColors.getColor(this, materialR.attr.colorOutlineVariant)
+    val primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
     val shape = MaterialShapeDrawable(
         ShapeAppearanceModel.builder()
             .setAllCornerSizes(18f * density)
