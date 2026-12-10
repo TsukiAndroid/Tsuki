@@ -40,6 +40,7 @@ import io.github.landwarderer.futon.settings.search.SettingsSearchFragment
 import io.github.landwarderer.futon.settings.search.SettingsSearchViewModel
 import io.github.landwarderer.futon.settings.sources.SourceSettingsFragment
 import io.github.landwarderer.futon.settings.sources.SourcesSettingsFragment
+import io.github.landwarderer.futon.customsource.ui.CustomSourcesSettingsFragment
 import io.github.landwarderer.futon.settings.sources.manage.SourcesManageFragment
 import io.github.landwarderer.futon.settings.tracker.TrackerSettingsFragment
 import io.github.landwarderer.futon.settings.userdata.BackupsSettingsFragment
@@ -159,6 +160,7 @@ class SettingsActivity :
 			AppRouter.ACTION_TRACKER -> TrackerSettingsFragment()
 			AppRouter.ACTION_PERIODIC_BACKUP -> PeriodicalBackupSettingsFragment()
 			AppRouter.ACTION_SOURCES -> SourcesSettingsFragment()
+			ACTION_BROWSER_SOURCES -> CustomSourcesSettingsFragment.newInstance(browserSourcesOnly = true)
 			AppRouter.ACTION_MANAGE_DISCORD -> DiscordSettingsFragment()
 			AppRouter.ACTION_PROXY -> ProxySettingsFragment()
 			AppRouter.ACTION_MANAGE_DOWNLOADS -> DownloadsSettingsFragment()
@@ -193,6 +195,7 @@ class SettingsActivity :
 	companion object {
 
 		const val ACTION_ANNOUNCEMENTS = "io.github.landwarderer.futon.action.ANNOUNCEMENTS"
+		const val ACTION_BROWSER_SOURCES = "io.github.landwarderer.futon.action.BROWSER_SOURCES"
 		private const val HOST_ABOUT = "about"
 		private const val HOST_SYNC_SETTINGS = "sync-settings"
 		const val ARG_PREF_KEY = "pref_key"
