@@ -135,7 +135,7 @@
         android:id="@+id/flow"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:constraint_referenced_ids="button_local,button_bookmarks,button_random,button_downloads"
+        app:constraint_referenced_ids="button_local,button_bookmarks,button_downloads,button_random"
         app:flow_horizontalGap="8dp"
         app:flow_maxElementsWrap="4"
         app:flow_verticalGap="8dp"
