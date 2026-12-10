@@ -110,6 +110,10 @@ class AppearanceSettingsFragment :
             isVisible = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
             summary = dashboardOrderSummary()
         }
+        findPreference<Preference>(AppSettings.KEY_HOME_QUICK_ACCESS_ORDER)?.run {
+            isVisible = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
+            summary = quickAccessOrderSummary()
+        }
         bindNavSummary()
     }
 
@@ -137,6 +141,8 @@ class AppearanceSettingsFragment :
             AppSettings.KEY_UI_INTERFACE -> {
                 findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.isVisible =
                     settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
+                findPreference<Preference>(AppSettings.KEY_HOME_QUICK_ACCESS_ORDER)?.isVisible =
+                    settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
                 postRestart()
             }
 
@@ -159,6 +165,11 @@ class AppearanceSettingsFragment :
         return when (preference.key) {
             AppSettings.KEY_HOME_DASHBOARD_ORDER -> {
                 showDashboardOrderDialog()
+                true
+            }
+
+            AppSettings.KEY_HOME_QUICK_ACCESS_ORDER -> {
+                showQuickAccessOrderDialog()
                 true
             }
 
@@ -269,6 +280,80 @@ class AppearanceSettingsFragment :
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 settings.homeDashboardOrder = order
                 findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.summary = dashboardOrderSummary()
+            }
+            .show()
+    }
+
+
+    private fun quickAccessOrderSummary(): String = settings.homeQuickAccessOrder.joinToString("  →  ") { key ->
+        getString(when (key) {
+            "explore" -> R.string.home_section_explore
+            "library" -> R.string.home_section_library
+            "history" -> R.string.home_section_history
+            "bookmarks" -> R.string.home_section_bookmarks
+            else -> R.string.home_section_downloads
+        })
+    }
+
+    private fun showQuickAccessOrderDialog() {
+        val order = settings.homeQuickAccessOrder.toMutableList()
+        val labels = mapOf(
+            "explore" to R.string.home_section_explore,
+            "library" to R.string.home_section_library,
+            "history" to R.string.home_section_history,
+            "bookmarks" to R.string.home_section_bookmarks,
+            "downloads" to R.string.home_section_downloads,
+        )
+        val container = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(8))
+        }
+        fun renderRows() {
+            container.removeAllViews()
+            order.forEachIndexed { index, key ->
+                val row = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(6), 0, dp(6))
+                }
+                val label = TextView(requireContext()).apply {
+                    text = getString(labels.getValue(key))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    setTextColor(com.google.android.material.color.MaterialColors.getColor(container, com.google.android.material.R.attr.colorOnSurface))
+                }
+                row.addView(label, LinearLayout.LayoutParams(0, dp(48), 1f))
+                row.addView(Button(requireContext()).apply {
+                    text = "↑"
+                    contentDescription = getString(R.string.move_up)
+                    isEnabled = index > 0
+                    setOnClickListener {
+                        val item = order.removeAt(index)
+                        order.add(index - 1, item)
+                        renderRows()
+                    }
+                })
+                row.addView(Button(requireContext()).apply {
+                    text = "↓"
+                    contentDescription = getString(R.string.move_down)
+                    isEnabled = index < order.lastIndex
+                    setOnClickListener {
+                        val item = order.removeAt(index)
+                        order.add(index + 1, item)
+                        renderRows()
+                    }
+                })
+                container.addView(row)
+            }
+        }
+        renderRows()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.home_quick_access_order_title)
+            .setMessage(R.string.home_quick_access_order_help)
+            .setView(container)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                settings.homeQuickAccessOrder = order
+                findPreference<Preference>(AppSettings.KEY_HOME_QUICK_ACCESS_ORDER)?.summary = quickAccessOrderSummary()
             }
             .show()
     }
