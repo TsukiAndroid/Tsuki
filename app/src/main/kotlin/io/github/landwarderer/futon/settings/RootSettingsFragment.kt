@@ -72,12 +72,14 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
                         }
                         val entries = keys.mapNotNull { findPreference<Preference>(it) }
                         if (entries.isNotEmpty()) {
+                                // A PreferenceGroup must be attached to the screen first so it
+                                // inherits the PreferenceManager before child preferences are added.
+                                screen.addPreference(category)
                                 entries.forEach { entry ->
                                         screen.removePreference(entry)
                                         entry.layoutResource = R.layout.preference_moonlight_root
                                         category.addPreference(entry)
                                 }
-                                screen.addPreference(category)
                         }
                 }
         }
