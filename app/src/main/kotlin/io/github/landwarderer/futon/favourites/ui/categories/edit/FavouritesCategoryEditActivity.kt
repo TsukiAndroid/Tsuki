@@ -67,7 +67,7 @@ class FavouritesCategoryEditActivity :
 			viewBinding.toolbar.setBackgroundColor(MaterialColors.getColor(viewBinding.root, materialR.attr.colorSurface))
 			viewBinding.buttonDone.backgroundTintList = ColorStateList.valueOf(primary)
 			viewBinding.buttonDone.setTextColor(onPrimary)
-			viewBinding.textViewError.setTextColor(MaterialColors.getColor(viewBinding.root, materialR.attr.colorError))
+			viewBinding.textViewError.setTextColor(MaterialColors.getColor(viewBinding.root, androidx.appcompat.R.attr.colorError))
 			listOf(viewBinding.switchTracker, viewBinding.switchShelf).forEach { switch ->
 				switch.applyMoonlightLibrarySurface()
 				switch.setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
