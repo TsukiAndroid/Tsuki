@@ -186,6 +186,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 root.findViewById<View>(R.id.textView_recent_manga_title).isVisible = showRecentReading
                 root.findViewById<View>(R.id.scroll_recent_manga).isVisible = showRecentReading
 
+                val recentContainer = root.findViewById<LinearLayout>(R.id.recent_manga_container)
                 applyRecentMangaCardSize(recentContainer)
 
                 val quickAccessGrid = root.findViewById<android.widget.GridLayout>(R.id.grid_quick_access)
