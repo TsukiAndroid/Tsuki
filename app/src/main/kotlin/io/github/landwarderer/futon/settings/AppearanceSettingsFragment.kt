@@ -21,6 +21,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.os.AppShortcutManager
 import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.core.ui.dialog.applyMoonlightDialogStyle
 import io.github.landwarderer.futon.core.prefs.ListMode
 import io.github.landwarderer.futon.core.prefs.ProgressIndicatorMode
 import io.github.landwarderer.futon.core.prefs.ScreenshotsPolicy
@@ -281,7 +282,9 @@ class AppearanceSettingsFragment :
                 settings.homeDashboardOrder = order
                 findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.summary = dashboardOrderSummary()
             }
-            .show()
+            .show().applyMoonlightDialogStyle(
+                isMoonlight = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT,
+            )
     }
 
 
@@ -355,7 +358,9 @@ class AppearanceSettingsFragment :
                 settings.homeQuickAccessOrder = order
                 findPreference<Preference>(AppSettings.KEY_HOME_QUICK_ACCESS_ORDER)?.summary = quickAccessOrderSummary()
             }
-            .show()
+            .show().applyMoonlightDialogStyle(
+                isMoonlight = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT,
+            )
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
