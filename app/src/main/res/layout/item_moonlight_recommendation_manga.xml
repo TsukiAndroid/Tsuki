@@ -78,7 +78,7 @@
                 android:layout_height="40dp"
                 android:layout_marginTop="12dp"
                 android:minHeight="40dp"
-                android:text="@string/view"
+                android:text="@string/moonlight_view_details"
                 android:textColor="?attr/colorOnPrimary"
                 app:backgroundTint="?attr/colorPrimary"
                 app:cornerRadius="20dp"
