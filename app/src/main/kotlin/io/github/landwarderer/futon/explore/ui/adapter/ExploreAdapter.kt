@@ -29,7 +29,7 @@ class ExploreAdapter(
                 }
                 addDelegate(
                         ListItemType.EXPLORE_SUGGESTION,
-                        exploreRecommendationItemAD(mangaClickListener),
+                        exploreRecommendationItemAD(mangaClickListener, isMoonlight),
                 )
                 addDelegate(ListItemType.HEADER, listHeaderAD(listener))
                 if (isMoonlight) {
