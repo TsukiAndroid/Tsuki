@@ -130,15 +130,14 @@ class AppearanceSettingsFragment :
             }
 
             AppSettings.KEY_COLOR_THEME,
-            AppSettings.KEY_THEME_AMOLED,
-            AppSettings.KEY_UI_INTERFACE,
-                -> {
+            AppSettings.KEY_THEME_AMOLED -> {
                 postRestart()
             }
 
             AppSettings.KEY_UI_INTERFACE -> {
                 findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.isVisible =
                     settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
+                postRestart()
             }
 
             AppSettings.KEY_APP_LOCALE -> {

@@ -32,11 +32,6 @@
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
-        <LinearLayout
-            android:id="@+id/section_continue_reading"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_continue_reading"
             android:layout_width="match_parent"
@@ -90,13 +85,7 @@
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/section_recent_manga"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
         <TextView
             android:id="@+id/textView_recent_manga_title"
             android:layout_width="match_parent"
@@ -123,13 +112,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />
         </HorizontalScrollView>
-        </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/section_quick_access"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -417,7 +400,6 @@
         </com.google.android.material.card.MaterialCardView>
 
         </GridLayout>
-        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>

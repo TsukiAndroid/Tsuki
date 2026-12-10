@@ -110,11 +110,6 @@
             android:key="search_suggest_types"
             android:title="@string/search_suggestions" />
 
-        <Preference
-            android:key="home_dashboard_order"
-            android:title="@string/home_dashboard_order_title"
-            android:summary="@string/home_dashboard_order_summary" />
-
         <MultiSelectListPreference
             android:defaultValue="@array/values_home_dashboard_sections"
             android:entries="@array/home_dashboard_sections"

@@ -126,7 +126,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         private fun applyDashboardSections() {
                 val root = view ?: return
                 val sections = settings.homeDashboardSections
-                applyDashboardOrder(root)
                 root.findViewById<View>(R.id.card_continue_reading).isVisible =
                         canResumeReading && "continue_reading" in sections
                 root.findViewById<View>(R.id.textView_recent_manga_title).isVisible =
@@ -146,19 +145,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 }
                 root.findViewById<View>(R.id.textView_quick_access_title).isVisible =
                         quickItems.any { it.second in sections }
-        }
-
-        private fun applyDashboardOrder(root: View) {
-                val container = (root as? android.view.ViewGroup)?.getChildAt(0) as? LinearLayout ?: return
-                val sectionViews = mapOf(
-                        "continue_reading" to root.findViewById<View>(R.id.section_continue_reading),
-                        "recent_manga" to root.findViewById<View>(R.id.section_recent_manga),
-                        "quick_access" to root.findViewById<View>(R.id.section_quick_access),
-                )
-                sectionViews.values.forEach(container::removeView)
-                settings.homeDashboardOrder.forEachIndexed { index, key ->
-                        sectionViews[key]?.let { container.addView(it, index + 2) }
-                }
         }
 
         private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
