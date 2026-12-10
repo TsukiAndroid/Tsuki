@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Filter
+import android.content.res.ColorStateList
 import androidx.activity.viewModels
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -51,6 +52,7 @@ class FavouritesCategoryEditActivity :
 			val primary = MaterialColors.getColor(viewBinding.root, androidx.appcompat.R.attr.colorPrimary)
 			val onSurface = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnSurface)
 			val onSurfaceVariant = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnSurfaceVariant)
+			val onPrimary = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnPrimary)
 			listOf(viewBinding.layoutName, viewBinding.layoutSort).forEach { input ->
 				input.boxStrokeColor = primary
 				input.hintTextColor = ColorStateList.valueOf(onSurfaceVariant)
@@ -63,6 +65,10 @@ class FavouritesCategoryEditActivity :
 			}
 			viewBinding.editName.setTextColor(onSurface)
 			viewBinding.editSort.setTextColor(onSurface)
+			viewBinding.toolbar.setBackgroundColor(MaterialColors.getColor(viewBinding.root, materialR.attr.colorSurface))
+			viewBinding.buttonDone.backgroundTintList = ColorStateList.valueOf(primary)
+			viewBinding.buttonDone.setTextColor(onPrimary)
+			viewBinding.textViewError.setTextColor(MaterialColors.getColor(viewBinding.root, materialR.attr.colorError))
 			listOf(viewBinding.switchTracker, viewBinding.switchShelf).forEach { switch ->
 				switch.applyMoonlightLibrarySurface()
 				switch.setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
