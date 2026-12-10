@@ -187,6 +187,7 @@ class AppearanceSettingsFragment :
         findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.isVisible = isMoonlight
         findPreference<Preference>(AppSettings.KEY_HOME_QUICK_ACCESS_ORDER)?.isVisible = isMoonlight
         findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_QUICK_ACCESS_COMPACT)?.isVisible = isMoonlight
+        findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_WELCOME_HEADER_VISIBLE)?.isVisible = isMoonlight
     }
 
     private fun postRestart() {
