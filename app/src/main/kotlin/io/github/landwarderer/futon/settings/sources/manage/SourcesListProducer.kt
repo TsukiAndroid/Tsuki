@@ -84,6 +84,7 @@ class SourcesListProducer @Inject constructor(
 
         private suspend fun buildList(): List<SourceConfigItem> {
                 val allEnabledSources = repository.getEnabledSources()
+                val pinned = repository.getPinnedSources().mapToSet { it.name }
                 val enabledSources = allEnabledSources.sortedBy { it.name !in pinned }.filter { source ->
                         when (sourceFilter) {
                                 SourceFilter.ALL -> true
@@ -92,7 +93,6 @@ class SourcesListProducer @Inject constructor(
                                 SourceFilter.BROWSER -> (source.unwrap() as? CustomMangaSource)?.source?.type == CustomSourceType.BROWSER_SOURCE
                         }
                 }
-                val pinned = repository.getPinnedSources().mapToSet { it.name }
                 val isNsfwDisabled = settings.isNsfwContentDisabled
                 val isReorderAvailable = settings.sourcesSortOrder == SourcesSortOrder.MANUAL
                 val isDisableAvailable = !settings.isAllSourcesEnabled
