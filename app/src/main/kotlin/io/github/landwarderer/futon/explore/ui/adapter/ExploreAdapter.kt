@@ -35,6 +35,7 @@ class ExploreAdapter(
                 if (isMoonlight) {
                         addDelegate(ListItemType.EXPLORE_SOURCE_LIST, moonlightExploreSourceListItemAD(clickListener))
                         addDelegate(ListItemType.EXPLORE_SOURCE_GRID, moonlightExploreSourceGridItemAD(clickListener))
+                        addDelegate(ListItemType.INFO, moonlightExploreSourceGroupAD(listener))
                 } else {
                         addDelegate(ListItemType.EXPLORE_SOURCE_LIST, exploreSourceListItemAD(clickListener))
                         addDelegate(ListItemType.EXPLORE_SOURCE_GRID, exploreSourceGridItemAD(clickListener))
