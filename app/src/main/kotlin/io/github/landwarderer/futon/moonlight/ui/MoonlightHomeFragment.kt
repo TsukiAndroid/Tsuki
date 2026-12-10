@@ -126,6 +126,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         private fun applyDashboardSections() {
                 val root = view ?: return
                 val sections = settings.homeDashboardSections
+                root.findViewById<View>(R.id.home_welcome_header).isVisible = settings.homeWelcomeHeaderVisible
                 applyDashboardOrder(root)
                 val showContinueReading = canResumeReading && "continue_reading" in sections
                 root.findViewById<View>(R.id.section_continue_reading).isVisible = showContinueReading
