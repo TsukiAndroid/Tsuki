@@ -1715,4 +1715,5 @@
     <string name="moonlight_view_details">View</string>
     <string name="moonlight_local_short">Local</string>
     <string name="settings_group_backup">Backup &amp; Sync</string>
+    <string name="moonlight_more_sources">More sources</string>
 </resources>
