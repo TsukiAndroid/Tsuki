@@ -123,11 +123,18 @@
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_explore"
+        <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:columnCount="2"
+            android:alignmentMode="alignMargins"
+            android:useDefaultMargins="false">
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_explore"
+            android:layout_width="0dp"
+            android:layout_columnWeight="1"
+            android:layout_margin="5dp"
+            android:layout_height="wrap_content"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -178,9 +185,10 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_favourites"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_columnWeight="1"
+            android:layout_margin="5dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -231,7 +239,9 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_history"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_columnWeight="1"
+            android:layout_margin="5dp"
             android:layout_height="wrap_content"
             android:clickable="true"
             android:focusable="true"
@@ -283,9 +293,10 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_bookmarks"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_columnWeight="1"
+            android:layout_margin="5dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -336,9 +347,10 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_downloads"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_columnWeight="1"
+            android:layout_margin="5dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
@@ -386,6 +398,8 @@
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        </GridLayout>
 
     </LinearLayout>
 </ScrollView>
