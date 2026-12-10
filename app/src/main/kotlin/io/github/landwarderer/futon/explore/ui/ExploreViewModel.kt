@@ -224,14 +224,12 @@ class ExploreViewModel @Inject constructor(
 				iconRes = R.drawable.ic_web,
 				actionId = R.id.button_extensions,
 			)
-			if (remainingSources > 0) {
-				result += ExploreSourceGroupItem(
-					titleRes = R.string.moonlight_more_sources,
-					summary = "Browse built-in sources",
-					iconRes = R.drawable.ic_web,
-					actionId = R.id.button_more_sources,
-				)
-			}
+			result += ExploreSourceGroupItem(
+				titleRes = R.string.moonlight_more_sources,
+				summary = "Browse built-in sources",
+				iconRes = R.drawable.ic_web,
+				actionId = R.id.button_more_sources,
+			)
 			if (regularSources.isEmpty() && pluginSources.isEmpty()) {
 				result += EmptyHint(
 					icon = R.drawable.ic_empty_common,
