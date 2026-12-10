@@ -285,4 +285,12 @@ class CustomSourcesSettingsFragment : Fragment() {
             }
         }
     }
+
+    companion object {
+        private const val ARG_BROWSER_SOURCES_ONLY = "browser_sources_only"
+
+        fun newInstance(browserSourcesOnly: Boolean = false) = CustomSourcesSettingsFragment().apply {
+            arguments = Bundle().apply { putBoolean(ARG_BROWSER_SOURCES_ONLY, browserSourcesOnly) }
+        }
+    }
 }
