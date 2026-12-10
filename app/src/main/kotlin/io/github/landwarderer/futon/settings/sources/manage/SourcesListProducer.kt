@@ -14,7 +14,6 @@ import io.github.landwarderer.futon.core.model.unwrap
 import io.github.landwarderer.futon.customsource.domain.CustomMangaSource
 import io.github.landwarderer.futon.customsource.domain.CustomSourceType
 import io.github.landwarderer.futon.extensions.data.ExtensionMangaSource
-import io.github.landwarderer.futon.novel.data.source.NovelParserSource
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.util.ext.lifecycleScope
 import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
@@ -45,6 +44,8 @@ class SourcesListProducer @Inject constructor(
 
         private val scope = lifecycle.lifecycleScope
         private var query: String = ""
+        enum class SourceFilter { ALL, KEIYOUSHI, NOVEL, BROWSER }
+
         private var sourceFilter: SourceFilter = SourceFilter.ALL
         val list = MutableStateFlow(emptyList<SourceConfigItem>())
 
@@ -142,6 +143,5 @@ class SourcesListProducer @Inject constructor(
 
                 const val TIP_REORDER = "src_reorder"
 
-                enum class SourceFilter { ALL, KEIYOUSHI, NOVEL, BROWSER }
         }
 }
