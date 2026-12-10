@@ -107,14 +107,9 @@ class AppearanceSettingsFragment :
             values = settings.homeDashboardSections
             summaryProvider = MultiSummaryProvider(R.string.none)
         }
-        findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.run {
-            isVisible = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
-            summary = dashboardOrderSummary()
-        }
-        findPreference<Preference>(AppSettings.KEY_HOME_QUICK_ACCESS_ORDER)?.run {
-            isVisible = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
-            summary = quickAccessOrderSummary()
-        }
+        findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.summary = dashboardOrderSummary()
+        findPreference<Preference>(AppSettings.KEY_HOME_QUICK_ACCESS_ORDER)?.summary = quickAccessOrderSummary()
+        updateMoonlightHomePreferenceVisibility()
         bindNavSummary()
     }
 
@@ -140,10 +135,7 @@ class AppearanceSettingsFragment :
             }
 
             AppSettings.KEY_UI_INTERFACE -> {
-                findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.isVisible =
-                    settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
-                findPreference<Preference>(AppSettings.KEY_HOME_QUICK_ACCESS_ORDER)?.isVisible =
-                    settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
+                updateMoonlightHomePreferenceVisibility()
                 postRestart()
             }
 
@@ -187,6 +179,13 @@ class AppearanceSettingsFragment :
 
             else -> super.onPreferenceTreeClick(preference)
         }
+    }
+
+    private fun updateMoonlightHomePreferenceVisibility() {
+        val isMoonlight = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
+        findPreference<MultiSelectListPreference>(AppSettings.KEY_HOME_DASHBOARD_SECTIONS)?.isVisible = isMoonlight
+        findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.isVisible = isMoonlight
+        findPreference<Preference>(AppSettings.KEY_HOME_QUICK_ACCESS_ORDER)?.isVisible = isMoonlight
     }
 
     private fun postRestart() {
