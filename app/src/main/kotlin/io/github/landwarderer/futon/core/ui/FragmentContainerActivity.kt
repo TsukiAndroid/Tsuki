@@ -10,6 +10,7 @@ import androidx.fragment.app.commit
 import com.google.android.material.appbar.AppBarLayout
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.util.ext.consumeSystemBarsInsets
 import io.github.landwarderer.futon.databinding.ActivityContainerBinding
 import io.github.landwarderer.futon.main.ui.owners.AppBarOwner
@@ -31,6 +32,11 @@ abstract class FragmentContainerActivity(private val fragmentClass: Class<out Fr
 		super.onCreate(savedInstanceState)
 		setContentView(ActivityContainerBinding.inflate(layoutInflater))
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+		viewBinding.appbar.applyMoonlightAppBarStyle(
+			baseSettings.uiInterface == UiInterface.MOONLIGHT,
+			viewBinding.collapsingToolbarLayout,
+			viewBinding.toolbar,
+		)
 		val fm = supportFragmentManager
 		if (fm.findFragmentById(R.id.container) == null) {
 			fm.commit {
