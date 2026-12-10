@@ -96,6 +96,11 @@ class FavouritesRepository @Inject constructor(
 			.distinctUntilChanged()
 	}
 
+	fun observeMangaCount(categoryId: Long): Flow<Int> {
+		return db.getFavouritesDao().observeMangaCount(categoryId)
+			.distinctUntilChanged()
+	}
+
 	fun observeCategories(): Flow<List<FavouriteCategory>> {
 		return db.getFavouriteCategoriesDao().observeAll().mapItems {
 			it.toFavouriteCategory()
