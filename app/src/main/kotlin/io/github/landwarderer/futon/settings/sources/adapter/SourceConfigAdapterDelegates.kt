@@ -37,6 +37,7 @@ fun sourceConfigItemDelegate2(
 			R.id.imageView_menu -> showSourceMenu(v, item, listener)
 		}
 	}
+	binding.root.setOnClickListener { listener.onItemClick(item) }
 	binding.imageViewRemove.setOnClickListener(eventListener)
 	binding.imageViewAdd.setOnClickListener(eventListener)
 	binding.imageViewMenu.setOnClickListener(eventListener)
