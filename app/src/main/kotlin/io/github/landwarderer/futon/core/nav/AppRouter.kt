@@ -208,7 +208,13 @@ class AppRouter private constructor(
         startActivity(suggestionsIntent(contextOrNull() ?: return))
     }
 
-    fun openSourcesCatalog() = startActivity(SourcesCatalogActivity::class.java)
+    fun openSourcesCatalog(expandSearch: Boolean = false) {
+        val context = contextOrNull() ?: return
+        startActivity(
+            Intent(context, SourcesCatalogActivity::class.java)
+                .putExtra(SourcesCatalogActivity.EXTRA_EXPAND_SEARCH, expandSearch),
+        )
+    }
 
     fun openExtensionDownloader() = startActivity(ExtensionDownloaderActivity::class.java)
 
