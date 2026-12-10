@@ -116,6 +116,10 @@ class AppSettings internal constructor(
                 get() = prefs.getBoolean(KEY_HOME_QUICK_ACCESS_COMPACT, false)
                 set(value) = prefs.edit { putBoolean(KEY_HOME_QUICK_ACCESS_COMPACT, value) }
 
+        var homeRecentMangaCompact: Boolean
+                get() = prefs.getBoolean(KEY_HOME_RECENT_MANGA_COMPACT, false)
+                set(value) = prefs.edit { putBoolean(KEY_HOME_RECENT_MANGA_COMPACT, value) }
+
         /**
          * Whether the user has explicitly selected a color scheme. Moonlight uses its
          * own palette by default only when no existing theme choice needs preserving.
