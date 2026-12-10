@@ -144,8 +144,25 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 quickItems.forEach { (id, key) ->
                         root.findViewById<View>(id).isVisible = key in sections
                 }
+                applyQuickAccessOrder(root, quickItems)
                 root.findViewById<View>(R.id.textView_quick_access_title).isVisible =
                         quickItems.any { it.second in sections }
+        }
+
+        private fun applyQuickAccessOrder(
+                root: View,
+                quickItems: List<Pair<Int, String>>,
+        ) {
+                val grid = root.findViewById<android.widget.GridLayout>(R.id.grid_quick_access)
+                val viewsByKey = quickItems.associate { (id, key) -> key to root.findViewById<View>(id) }
+                val orderedViews = settings.homeQuickAccessOrder.mapNotNull(viewsByKey::get)
+                orderedViews.forEach { child ->
+                        val currentIndex = grid.indexOfChild(child)
+                        if (currentIndex >= 0) {
+                                grid.removeViewAt(currentIndex)
+                                grid.addView(child)
+                        }
+                }
         }
 
         private fun applyDashboardOrder(root: View) {
