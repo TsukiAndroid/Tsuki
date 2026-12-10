@@ -141,6 +141,7 @@
             android:textStyle="bold" />
 
         <GridLayout
+            android:id="@+id/grid_quick_access"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:columnCount="2"
