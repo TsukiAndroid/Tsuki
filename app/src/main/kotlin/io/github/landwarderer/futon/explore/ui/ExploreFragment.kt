@@ -87,6 +87,9 @@ class ExploreFragment :
                 super.onViewBindingCreated(binding, savedInstanceState)
                 val isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT
                 binding.moonlightExploreHeader.isVisible = isMoonlight
+                binding.moonlightSearch.setOnClickListener {
+                        router.openSearch("")
+                }
                 exploreAdapter = ExploreAdapter(
                         listener = this,
                         clickListener = this,
