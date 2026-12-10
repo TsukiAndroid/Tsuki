@@ -115,6 +115,11 @@
             android:title="@string/home_dashboard_order_title"
             android:summary="@string/home_dashboard_order_summary" />
 
+        <Preference
+            android:key="home_quick_access_order"
+            android:title="@string/home_quick_access_order_title"
+            android:summary="@string/home_quick_access_order_summary" />
+
         <MultiSelectListPreference
             android:defaultValue="@array/values_home_dashboard_sections"
             android:entries="@array/home_dashboard_sections"
