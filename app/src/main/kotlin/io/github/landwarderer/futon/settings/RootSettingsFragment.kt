@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.announcements.data.AnnouncementRepository
@@ -31,6 +32,9 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
                 addPreferencesFromResource(R.xml.pref_root)
                 addPreferencesFromResource(R.xml.pref_root_debug)
+                if (settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT) {
+                        applyMoonlightSettingsLayout()
+                }
                 bindPreferenceSummary("appearance", R.string.theme, R.string.list_mode, R.string.language)
                 bindPreferenceSummary("reader", R.string.read_mode, R.string.scale_mode, R.string.switch_pages)
                 bindPreferenceSummary("network", R.string.storage_usage, R.string.proxy, R.string.prefetch_content)
@@ -43,6 +47,36 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
                 // The notice belongs only to legacy installations; hide it in the new app IDs.
                 findPreference<Preference>("application_id_migration")?.isVisible =
                         !BuildConfig.APPLICATION_ID.startsWith("app.tsuki")
+        }
+
+        private fun applyMoonlightSettingsLayout() {
+                findPreference<Preference>("moonlight_brand")?.isVisible = true
+
+                val groups = listOf(
+                        R.string.settings_group_personalize to listOf("appearance", "announcements"),
+                        R.string.settings_group_reading to listOf("reader"),
+                        R.string.settings_group_sources to listOf("remote_sources", "extensions", "webview_settings"),
+                        R.string.settings_group_data to listOf("downloads", "network", "userdata", "application_id_migration"),
+                        R.string.settings_group_tracking to listOf("tracker", "services"),
+                        R.string.settings_group_privacy to listOf("privacy"),
+                        R.string.settings_group_performance to listOf("performance"),
+                        R.string.settings_group_about to listOf("about"),
+                )
+                val screen = preferenceScreen
+                groups.forEach { (titleRes, keys) ->
+                        val category = PreferenceCategory(requireContext()).apply {
+                                title = getString(titleRes)
+                        }
+                        val entries = keys.mapNotNull { findPreference<Preference>(it) }
+                        if (entries.isNotEmpty()) {
+                                entries.forEach { entry ->
+                                        screen.removePreference(entry)
+                                        entry.layoutResource = R.layout.preference_moonlight_root
+                                        category.addPreference(entry)
+                                }
+                                screen.addPreference(category)
+                        }
+                }
         }
 
         override fun onResume() {
