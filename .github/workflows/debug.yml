@@ -121,7 +121,7 @@ jobs:
             if [[ "$gradle_status" -eq 0 ]]; then
               exit 0
             fi
-            if ! grep -Eqi "Plugin .* was not found in any of the following sources|could not resolve plugin artifact|Could not resolve .*|Could not (GET|HEAD)|Read timed out|Connection reset|Temporary failure in name resolution" "$RUNNER_TEMP/gradle-build.log"; then
+            if ! grep -Eqi "Plugin .* was not found in any of the following sources|could not resolve plugin artifact|Could not resolve .*|Could not (GET|HEAD)|429 Too Many Requests|HTTP.*429|status code 429|Read timed out|Connection reset|Temporary failure in name resolution" "$RUNNER_TEMP/gradle-build.log"; then
               echo "::error::Build failed for a reason other than dependency or network resolution. Not retrying."
               exit "$gradle_status"
             fi
@@ -183,10 +183,30 @@ jobs:
 
       - name: Smoke-test unsigned F-Droid Stable build
         run: |
-          ./gradlew --no-daemon --max-workers=2 \
-            -Dorg.gradle.parallel=false \
-            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
-            -PfdroidBuild=true assembleStableRelease --stacktrace --info
+          set -euo pipefail
+          MAX_ATTEMPTS=3
+          for attempt in 1 2 3; do
+            set +e
+            ./gradlew --no-daemon --max-workers=2 \
+              -Dorg.gradle.parallel=false \
+              -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+              -PfdroidBuild=true assembleStableRelease --stacktrace --info 2>&1 | tee "$RUNNER_TEMP/fdroid-build.log"
+            gradle_status=${PIPESTATUS[0]}
+            set -e
+            if [[ "$gradle_status" -eq 0 ]]; then
+              exit 0
+            fi
+            if ! grep -Eqi "Plugin .* was not found in any of the following sources|could not resolve plugin artifact|Could not resolve .*|Could not (GET|HEAD)|429 Too Many Requests|HTTP.*429|status code 429|Read timed out|Connection reset|Temporary failure in name resolution" "$RUNNER_TEMP/fdroid-build.log"; then
+              echo "::error::F-Droid build failed for a reason other than dependency or network resolution. Not retrying."
+              exit "$gradle_status"
+            fi
+            if [[ "$attempt" -lt "$MAX_ATTEMPTS" ]]; then
+              wait_seconds=$((attempt * 20))
+              echo "::warning::F-Droid dependency resolution was rate-limited or unavailable. Retrying in ${wait_seconds}s (attempt $((attempt + 1))/${MAX_ATTEMPTS})."
+              sleep "$wait_seconds"
+            fi
+          done
+          exit 1
 
   report:
     name: Report debug artifacts
