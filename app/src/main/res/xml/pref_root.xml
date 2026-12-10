@@ -7,8 +7,6 @@
         android:selectable="false"
         android:layout="@layout/preference_moonlight_brand" />
 
-    <PreferenceCategory android:title="@string/settings_group_personalize">
-
     <PreferenceScreen
         android:fragment="io.github.landwarderer.futon.announcements.ui.AnnouncementsFragment"
         android:icon="@drawable/ic_announcements"
@@ -22,9 +20,6 @@
         android:key="appearance"
         android:title="@string/appearance" />
 
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/settings_group_reading">
     <PreferenceScreen
         android:fragment="io.github.landwarderer.futon.settings.sources.SourcesSettingsFragment"
         android:icon="@drawable/ic_manga_source"
@@ -37,9 +32,6 @@
         android:key="reader"
         android:title="@string/reader_settings" />
 
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/settings_group_sources">
     <PreferenceScreen
         android:fragment="io.github.landwarderer.futon.settings.StorageAndNetworkSettingsFragment"
         android:icon="@drawable/ic_usage"
@@ -64,9 +56,6 @@
         android:key="services"
         android:title="@string/services" />
 
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/settings_group_data">
     <PreferenceScreen
         android:fragment="io.github.landwarderer.futon.settings.userdata.BackupsSettingsFragment"
         android:icon="@drawable/ic_backup_restore"
@@ -80,9 +69,6 @@
         android:key="userdata"
         android:title="@string/backup_restore" />
 
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/settings_group_app">
     <PreferenceScreen
         android:fragment="io.github.landwarderer.futon.settings.PerformanceSettingsFragment"
         android:icon="@drawable/ic_timelapse"
@@ -116,5 +102,4 @@
         android:key="about"
         android:title="@string/about" />
 
-    </PreferenceCategory>
 </PreferenceScreen>
