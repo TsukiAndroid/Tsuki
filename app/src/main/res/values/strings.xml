@@ -1670,6 +1670,8 @@
     <string name="home_dashboard_order_summary">Move sections up or down to choose their order on the Moonlight Home screen.</string>
     <string name="home_quick_access_order_title">Arrange Quick Access</string>
     <string name="home_quick_access_order_summary">Choose the order of shortcuts on the Moonlight Home screen.</string>
+    <string name="home_quick_access_compact_title">Compact Quick Access</string>
+    <string name="home_quick_access_compact_summary">Show shortcuts in a single-column list instead of a two-column grid.</string>
     <string name="home_quick_access_order_help">Move shortcuts up or down. Hidden shortcuts keep their saved position.</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
