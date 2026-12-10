@@ -189,7 +189,7 @@ class ExploreViewModel @Inject constructor(
 			if (regularSources.isNotEmpty() || pluginSources.isNotEmpty()) {
 				result += ListHeader(
 					textRes = R.string.moonlight_discover_sources,
-					buttonTextRes = R.string.manage,
+					buttonTextRes = if (allSourcesEnabled) R.string.manage else R.string.catalog,
 					badge = if (!allSourcesEnabled && hasNewSources) "" else null,
 				)
 			}
