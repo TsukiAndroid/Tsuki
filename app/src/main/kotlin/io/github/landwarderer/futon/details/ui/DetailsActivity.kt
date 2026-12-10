@@ -251,9 +251,54 @@ class DetailsActivity :
                 val onSurfaceVariantColor = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnSurfaceVariant)
                 viewBinding.textViewTitle.setTextColor(onSurfaceColor)
                 viewBinding.textViewSubtitle.setTextColor(onSurfaceVariantColor)
+
+                // Keep the favourite control visually connected to the new surface palette.
                 viewBinding.chipFavorite.setTextColor(primaryColor)
-                viewBinding.root.findViewById<android.widget.TextView>(R.id.textView_description_title)?.setTextColor(onSurfaceColor)
-                viewBinding.root.findViewById<android.widget.TextView>(R.id.textView_scrobbling_title)?.setTextColor(onSurfaceColor)
+                viewBinding.chipFavorite.chipBackgroundColor = android.content.res.ColorStateList.valueOf(surfaceColor)
+                viewBinding.chipFavorite.chipStrokeColor = android.content.res.ColorStateList.valueOf(outlineColor)
+                viewBinding.chipFavorite.chipStrokeWidth = density
+
+                // Metadata labels use the quieter tone; their live values remain high-contrast.
+                val metadataLabels = intArrayOf(
+                        R.id.textView_source_label,
+                        R.id.textView_author_label,
+                        R.id.textView_translation_label,
+                        R.id.textView_rating_label,
+                        R.id.textView_state_label,
+                        R.id.textView_chapters_label,
+                        R.id.textView_local_label,
+                        R.id.textView_progress_label,
+                )
+                metadataLabels.forEach { id ->
+                        viewBinding.root.findViewById<android.widget.TextView>(id)?.setTextColor(onSurfaceVariantColor)
+                }
+                val metadataValues = intArrayOf(
+                        R.id.textView_source,
+                        R.id.textView_author,
+                        R.id.textView_translation,
+                        R.id.textView_state,
+                        R.id.textView_chapters,
+                        R.id.textView_local,
+                        R.id.textView_progress,
+                )
+                metadataValues.forEach { id ->
+                        viewBinding.root.findViewById<android.widget.TextView>(id)?.setTextColor(onSurfaceColor)
+                }
+
+                listOf(
+                        R.id.textView_description_title,
+                        R.id.textView_scrobbling_title,
+                        R.id.textView_related_title,
+                ).forEach { id ->
+                        viewBinding.root.findViewById<android.widget.TextView>(id)?.setTextColor(onSurfaceColor)
+                }
+                listOf(
+                        R.id.button_description_more,
+                        R.id.button_scrobbling_more,
+                        R.id.button_related_more,
+                ).forEach { id ->
+                        viewBinding.root.findViewById<android.widget.Button>(id)?.setTextColor(primaryColor)
+                }
         }
 
         override fun onProvideAssistContent(outContent: AssistContent) {
