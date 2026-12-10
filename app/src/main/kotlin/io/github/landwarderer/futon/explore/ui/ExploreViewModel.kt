@@ -186,13 +186,11 @@ class ExploreViewModel @Inject constructor(
 				result += RecommendationsItem(recommendation.toRecommendationList())
 			}
 			result += ExploreButtons(randomLoading)
-			if (regularSources.isNotEmpty() || pluginSources.isNotEmpty()) {
-				result += ListHeader(
-					textRes = R.string.moonlight_discover_sources,
-					buttonTextRes = if (allSourcesEnabled) R.string.manage else R.string.catalog,
-					badge = if (!allSourcesEnabled && hasNewSources) "" else null,
-				)
-			}
+			result += ListHeader(
+				textRes = R.string.moonlight_discover_sources,
+				buttonTextRes = if (allSourcesEnabled) R.string.manage else R.string.catalog,
+				badge = if (!allSourcesEnabled && hasNewSources) "" else null,
+			)
 			// Keep two familiar, real sources visible. Everything else stays available
 			// through compact grouped destinations instead of flooding the screen.
 			val featuredSources = regularSources.sortedWith(
@@ -225,7 +223,7 @@ class ExploreViewModel @Inject constructor(
 			)
 			result += ExploreSourceGroupItem(
 				titleRes = R.string.moonlight_more_sources,
-				summary = "Browse built-in sources",
+				summary = "Kotatsu parser library",
 				iconRes = R.drawable.ic_web,
 				actionId = R.id.button_more_sources,
 			)
