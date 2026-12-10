@@ -6,6 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
@@ -34,11 +36,27 @@ class FavouritesContainerViewModel @Inject constructor(
 		.withErrorHandling()
 		.stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, null)
 
-	val categories = combine(
+	private val categoryTabs = combine(
 		categoriesStateFlow.filterNotNull(),
 		observeAllFavouritesVisibility(),
 	) { list, showAll ->
 		list.toUi(showAll)
+	}
+
+	val categories = categoryTabs.flatMapLatest { tabs ->
+		if (tabs.isEmpty()) {
+			flowOf(emptyList())
+		} else {
+			combine(tabs.map { tab ->
+				if (tab.id == NO_ID) {
+					favouritesRepository.observeMangaCountInLibrary()
+				} else {
+					favouritesRepository.observeMangaCount(tab.id)
+				}
+			}) { counts ->
+				tabs.mapIndexed { index, tab -> tab.copy(mangaCount = counts[index]) }
+			}
+		}
 	}.stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, emptyList())
 
 	val libraryCounts = combine(
