@@ -13,6 +13,7 @@ import androidx.core.view.isVisible
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.model.FavouriteCategory
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.core.ui.util.DefaultTextWatcher
 import io.github.landwarderer.futon.core.util.ext.consumeAllSystemBarsInsets
@@ -24,6 +25,7 @@ import io.github.landwarderer.futon.core.util.ext.setChecked
 import io.github.landwarderer.futon.core.util.ext.sortedByOrdinal
 import io.github.landwarderer.futon.core.util.ext.systemBarsInsets
 import io.github.landwarderer.futon.databinding.ActivityCategoryEditBinding
+import io.github.landwarderer.futon.favourites.ui.applyMoonlightLibrarySurface
 import io.github.landwarderer.futon.list.domain.ListSortOrder
 
 @AndroidEntryPoint
@@ -41,6 +43,14 @@ class FavouritesCategoryEditActivity :
 		super.onCreate(savedInstanceState)
 		setContentView(ActivityCategoryEditBinding.inflate(layoutInflater))
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = true)
+		if (baseSettings.uiInterface == UiInterface.MOONLIGHT) {
+			val density = resources.displayMetrics.density
+			listOf(viewBinding.switchTracker, viewBinding.switchShelf).forEach { switch ->
+				switch.applyMoonlightLibrarySurface()
+				switch.setPadding((16 * density).toInt(), (12 * density).toInt(), (16 * density).toInt(), (12 * density).toInt())
+				 switch.minHeight = (56 * density).toInt()
+			}
+		}
 		initSortSpinner()
 		viewBinding.buttonDone.setOnClickListener(this)
 		viewBinding.editName.addTextChangedListener(this)
