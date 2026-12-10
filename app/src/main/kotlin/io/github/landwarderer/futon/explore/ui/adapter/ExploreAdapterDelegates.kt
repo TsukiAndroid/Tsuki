@@ -22,10 +22,12 @@ import io.github.landwarderer.futon.databinding.ItemExploreSourceGridBinding
 import io.github.landwarderer.futon.databinding.ItemExploreSourceListBinding
 import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceGridBinding
 import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceListBinding
+import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceGroupBinding
 import io.github.landwarderer.futon.databinding.ItemRecommendationBinding
 import io.github.landwarderer.futon.databinding.ItemRecommendationMangaBinding
 import io.github.landwarderer.futon.databinding.ItemMoonlightRecommendationMangaBinding
 import io.github.landwarderer.futon.explore.ui.model.ExploreButtons
+import io.github.landwarderer.futon.explore.ui.model.ExploreSourceGroupItem
 import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
 import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
 import io.github.landwarderer.futon.list.ui.adapter.ListItemType
@@ -312,5 +314,20 @@ fun moonlightExploreButtonsAD(
                         binding.buttonRandom.setIconResource(R.drawable.ic_dice)
                 }
                 binding.buttonRandom.isClickable = !item.isRandomLoading
+        }
+}
+
+
+fun moonlightExploreSourceGroupAD(
+        listener: View.OnClickListener,
+) = adapterDelegateViewBinding<ExploreSourceGroupItem, ListModel, ItemMoonlightExploreSourceGroupBinding>(
+        { layoutInflater, parent -> ItemMoonlightExploreSourceGroupBinding.inflate(layoutInflater, parent, false) },
+) {
+        itemView.setOnClickListener(listener)
+        bind {
+                itemView.id = item.actionId
+                binding.imageViewIcon.setImageResource(item.iconRes)
+                binding.textViewTitle.setText(item.titleRes)
+                binding.textViewSubtitle.text = item.summary
         }
 }
