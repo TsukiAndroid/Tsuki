@@ -119,6 +119,10 @@ class SourcesManageViewModel @Inject constructor(
 		listProducer.setQuery(query?.trim().orEmpty())
 	}
 
+	fun setSourceFilter(filter: SourcesListProducer.SourceFilter) {
+		listProducer.setSourceFilter(filter)
+	}
+
 	fun onTipClosed(item: SourceConfigItem.Tip) {
 		launchJob(Dispatchers.IO) {
 			settings.closeTip(item.key)
