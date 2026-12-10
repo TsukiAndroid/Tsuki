@@ -7,6 +7,11 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.util.TypedValue
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
@@ -101,6 +106,10 @@ class AppearanceSettingsFragment :
             values = settings.homeDashboardSections
             summaryProvider = MultiSummaryProvider(R.string.none)
         }
+        findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.run {
+            isVisible = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
+            summary = dashboardOrderSummary()
+        }
         bindNavSummary()
     }
 
@@ -127,6 +136,11 @@ class AppearanceSettingsFragment :
                 postRestart()
             }
 
+            AppSettings.KEY_UI_INTERFACE -> {
+                findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.isVisible =
+                    settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
+            }
+
             AppSettings.KEY_APP_LOCALE -> {
                 AppCompatDelegate.setApplicationLocales(settings.appLocales)
             }
@@ -144,6 +158,11 @@ class AppearanceSettingsFragment :
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         return when (preference.key) {
+            AppSettings.KEY_HOME_DASHBOARD_ORDER -> {
+                showDashboardOrderDialog()
+                true
+            }
+
             AppSettings.KEY_PROTECT_APP -> {
                 val pref = (preference as? TwoStatePreference ?: return false)
                 if (pref.isChecked) {
@@ -185,6 +204,77 @@ class AppearanceSettingsFragment :
             }
         }
     }
+
+    private fun dashboardOrderSummary(): String = settings.homeDashboardOrder.joinToString("  →  ") { key ->
+        getString(when (key) {
+            "continue_reading" -> R.string.home_section_continue
+            "recent_manga" -> R.string.home_section_recent
+            else -> R.string.home_section_quick_access
+        })
+    }
+
+    private fun showDashboardOrderDialog() {
+        val order = settings.homeDashboardOrder.toMutableList()
+        val labels = mapOf(
+            "continue_reading" to R.string.home_section_continue,
+            "recent_manga" to R.string.home_section_recent,
+            "quick_access" to R.string.home_section_quick_access,
+        )
+        val container = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(8))
+        }
+        fun renderRows() {
+            container.removeAllViews()
+            order.forEachIndexed { index, key ->
+                val row = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(6), 0, dp(6))
+                }
+                val label = TextView(requireContext()).apply {
+                    text = getString(labels.getValue(key))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    setTextColor(com.google.android.material.color.MaterialColors.getColor(container, com.google.android.material.R.attr.colorOnSurface))
+                }
+                row.addView(label, LinearLayout.LayoutParams(0, dp(48), 1f))
+                row.addView(Button(requireContext()).apply {
+                    text = "↑"
+                    contentDescription = getString(R.string.move_up)
+                    isEnabled = index > 0
+                    setOnClickListener {
+                        val item = order.removeAt(index)
+                        order.add(index - 1, item)
+                        renderRows()
+                    }
+                })
+                row.addView(Button(requireContext()).apply {
+                    text = "↓"
+                    contentDescription = getString(R.string.move_down)
+                    isEnabled = index < order.lastIndex
+                    setOnClickListener {
+                        val item = order.removeAt(index)
+                        order.add(index + 1, item)
+                        renderRows()
+                    }
+                })
+                container.addView(row)
+            }
+        }
+        renderRows()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.home_dashboard_order_title)
+            .setMessage(R.string.home_dashboard_order_summary)
+            .setView(container)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                settings.homeDashboardOrder = order
+                findPreference<Preference>(AppSettings.KEY_HOME_DASHBOARD_ORDER)?.summary = dashboardOrderSummary()
+            }
+            .show()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun bindNavSummary() {
         val pref = findPreference<Preference>(AppSettings.KEY_NAV_MAIN) ?: return
