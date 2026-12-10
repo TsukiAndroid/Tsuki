@@ -15,14 +15,17 @@ import io.github.landwarderer.futon.core.util.ext.setTooltipCompat
 import io.github.landwarderer.futon.databinding.ItemCategoriesAllBinding
 import io.github.landwarderer.futon.databinding.ItemCategoryBinding
 import io.github.landwarderer.futon.favourites.ui.categories.FavouriteCategoriesListListener
+import io.github.landwarderer.futon.favourites.ui.applyMoonlightLibrarySurface
 import io.github.landwarderer.futon.list.ui.model.ListModel
 
 @SuppressLint("ClickableViewAccessibility")
 fun categoryAD(
 	clickListener: FavouriteCategoriesListListener,
+	isMoonlight: Boolean,
 ) = adapterDelegateViewBinding<CategoryListModel, ListModel, ItemCategoryBinding>(
 	{ inflater, parent -> ItemCategoryBinding.inflate(inflater, parent, false) },
 ) {
+	if (isMoonlight) itemView.applyMoonlightLibrarySurface()
 	val eventListener = object : OnClickListener, OnLongClickListener, OnTouchListener {
 		override fun onClick(v: View) = if (v.id == R.id.imageView_edit) {
 			clickListener.onEditClick(item.category, v)
@@ -60,9 +63,11 @@ fun categoryAD(
 
 fun allCategoriesAD(
 	clickListener: FavouriteCategoriesListListener,
+	isMoonlight: Boolean,
 ) = adapterDelegateViewBinding<AllCategoriesListModel, ListModel, ItemCategoriesAllBinding>(
 	{ inflater, parent -> ItemCategoriesAllBinding.inflate(inflater, parent, false) },
 ) {
+	if (isMoonlight) itemView.applyMoonlightLibrarySurface()
 	val eventListener = OnClickListener { v ->
 		if (v.id == R.id.imageView_visible) {
 			clickListener.onShowAllClick(!item.isVisible)
