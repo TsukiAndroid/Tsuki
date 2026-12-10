@@ -65,7 +65,14 @@ class SourcesCatalogActivity : BaseActivity<ActivitySourcesCatalogBinding>(),
 		combine(viewModel.appliedFilter, viewModel.hasNewSources, viewModel.contentTypes, ::Triple).observe(this) {
 			updateFilers(it.first, it.second, it.third)
 		}
-		addMenuProvider(SourcesCatalogMenuProvider(this, viewModel, this))
+		addMenuProvider(
+            SourcesCatalogMenuProvider(
+                this,
+                viewModel,
+                this,
+                expandSearchOnCreate = intent.getBooleanExtra(EXTRA_EXPAND_SEARCH, false),
+            ),
+        )
 	}
 
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
@@ -157,4 +164,8 @@ class SourcesCatalogActivity : BaseActivity<ActivitySourcesCatalogBinding>(),
 		}
 		menu.show()
 	}
+
+    companion object {
+        const val EXTRA_EXPAND_SEARCH = "extra_expand_source_search"
+    }
 }
