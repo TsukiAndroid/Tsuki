@@ -25,6 +25,7 @@ import io.github.landwarderer.futon.core.util.ext.observeEvent
 import io.github.landwarderer.futon.core.util.ext.systemBarsInsets
 import io.github.landwarderer.futon.databinding.ActivityCategoriesBinding
 import io.github.landwarderer.futon.favourites.ui.categories.adapter.CategoriesAdapter
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.list.ui.adapter.ListStateHolderListener
 import io.github.landwarderer.futon.list.ui.adapter.TypedListSpacingDecoration
 import io.github.landwarderer.futon.list.ui.model.ListModel
@@ -50,7 +51,7 @@ class FavouriteCategoriesActivity :
 		super.onCreate(savedInstanceState)
 		setContentView(ActivityCategoriesBinding.inflate(layoutInflater))
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
-		adapter = CategoriesAdapter(this, this)
+		adapter = CategoriesAdapter(this, this, baseSettings.uiInterface == UiInterface.MOONLIGHT)
 		selectionController = ListSelectionController(
 			appCompatDelegate = delegate,
 			decoration = CategoriesSelectionDecoration(this),
