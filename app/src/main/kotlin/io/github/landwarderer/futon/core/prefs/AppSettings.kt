@@ -108,6 +108,10 @@ class AppSettings internal constructor(
                         prefs.edit { putString(KEY_HOME_QUICK_ACCESS_ORDER, normalized.joinToString(",")) }
                 }
 
+        var homeQuickAccessCompact: Boolean
+                get() = prefs.getBoolean(KEY_HOME_QUICK_ACCESS_COMPACT, false)
+                set(value) = prefs.edit { putBoolean(KEY_HOME_QUICK_ACCESS_COMPACT, value) }
+
         /**
          * Whether the user has explicitly selected a color scheme. Moonlight uses its
          * own palette by default only when no existing theme choice needs preserving.
@@ -924,6 +928,7 @@ class AppSettings internal constructor(
                 const val KEY_HOME_DASHBOARD_SECTIONS = "home_dashboard_sections"
                 const val KEY_HOME_DASHBOARD_ORDER = "home_dashboard_order"
                 const val KEY_HOME_QUICK_ACCESS_ORDER = "home_quick_access_order"
+                const val KEY_HOME_QUICK_ACCESS_COMPACT = "home_quick_access_compact"
                 const val KEY_THEME_AMOLED = "amoled_theme"
                 const val KEY_OFFLINE_DISABLED = "no_offline"
                 const val KEY_PAGES_CACHE_CLEAR = "pages_cache_clear"
