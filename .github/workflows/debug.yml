@@ -12,16 +12,33 @@ permissions:
   pull-requests: write
   issues: write
 
-# Build all app variants in one Gradle invocation. This resolves shared build plugins
-# once and avoids independent runners racing to download the same plugin artifacts.
+# Build the three app variants concurrently. Each runner builds only one flavor,
+# rather than compiling Alpha, Beta and Stable sequentially in a single job.
 concurrency:
   group: debug-pr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build Alpha, Beta and Stable Debug APKs
+    name: Build ${{ matrix.flavor_name }} Debug APKs
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: alpha
+            flavor_name: Alpha
+            gradle_task: assembleAlphaDebug
+            test_task: testAlphaDebugUnitTest
+          - flavor: beta
+            flavor_name: Beta
+            gradle_task: assembleBetaDebug
+            test_task: testBetaDebugUnitTest
+          - flavor: stable
+            flavor_name: Stable
+            gradle_task: assembleStableDebug
+            test_task: testStableDebugUnitTest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -80,7 +97,7 @@ jobs:
             echo "Persistent Tsuki debug signing key configured. Debug APKs from this workflow can update previous APKs signed with the same key."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Build all debug APKs and run unit tests
+      - name: Build ${{ matrix.flavor_name }} debug APKs and run unit tests
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
@@ -97,9 +114,7 @@ jobs:
               -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
               -Pkotlin.compiler.execution.strategy=in-process \
               -PappIdGeneration=new \
-              assembleAlphaDebug testAlphaDebugUnitTest \
-              assembleBetaDebug testBetaDebugUnitTest \
-              assembleStableDebug testStableDebugUnitTest \
+              ${{ matrix.gradle_task }} ${{ matrix.test_task }} \
               --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
             gradle_status=${PIPESTATUS[0]}
             set -e
@@ -120,88 +135,34 @@ jobs:
 
       # Each ABI is uploaded as its own artifact. Universal APKs are deliberately
       # excluded to avoid tripling the download size with redundant binaries.
-      - name: Upload alpha arm64 APK
+      - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: debug-alpha-arm64
-          path: app/build/outputs/apk/alpha/debug/Tsuki-alpha-arm64-debug.apk
+          name: debug-${{ matrix.flavor }}-arm64
+          path: app/build/outputs/apk/${{ matrix.flavor }}/debug/Tsuki-${{ matrix.flavor }}-arm64-debug.apk
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload alpha arm32 APK
+      - name: Upload ARM32 APK
         uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: debug-alpha-arm32
-          path: app/build/outputs/apk/alpha/debug/Tsuki-alpha-arm32-debug.apk
+          name: debug-${{ matrix.flavor }}-arm32
+          path: app/build/outputs/apk/${{ matrix.flavor }}/debug/Tsuki-${{ matrix.flavor }}-arm32-debug.apk
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload alpha x86_64 APK
+      - name: Upload x86_64 APK
         uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: debug-alpha-x86_64
-          path: app/build/outputs/apk/alpha/debug/Tsuki-alpha-x86_64-debug.apk
+          name: debug-${{ matrix.flavor }}-x86_64
+          path: app/build/outputs/apk/${{ matrix.flavor }}/debug/Tsuki-${{ matrix.flavor }}-x86_64-debug.apk
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload beta arm64 APK
-        uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: debug-beta-arm64
-          path: app/build/outputs/apk/beta/debug/Tsuki-beta-arm64-debug.apk
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload beta arm32 APK
-        uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: debug-beta-arm32
-          path: app/build/outputs/apk/beta/debug/Tsuki-beta-arm32-debug.apk
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload beta x86_64 APK
-        uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: debug-beta-x86_64
-          path: app/build/outputs/apk/beta/debug/Tsuki-beta-x86_64-debug.apk
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload stable arm64 APK
-        uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: debug-stable-arm64
-          path: app/build/outputs/apk/stable/debug/Tsuki-stable-arm64-debug.apk
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload stable arm32 APK
-        uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: debug-stable-arm32
-          path: app/build/outputs/apk/stable/debug/Tsuki-stable-arm32-debug.apk
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload stable x86_64 APK
-        uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: debug-stable-x86_64
-          path: app/build/outputs/apk/stable/debug/Tsuki-stable-x86_64-debug.apk
-          if-no-files-found: error
-          retention-days: 7
   fdroid-smoke:
-    needs: build
     name: F-Droid Stable release smoke test
     runs-on: ubuntu-latest
     steps:
