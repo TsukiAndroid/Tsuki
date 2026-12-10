@@ -1701,4 +1701,9 @@
     <string name="settings_group_sources">Sources &amp; Extensions</string>
     <string name="settings_group_data">Downloads &amp; Storage</string>
     <string name="settings_group_app">More</string>
+
+    <string name="settings_group_tracking">Tracking &amp; Updates</string>
+    <string name="settings_group_privacy">Privacy &amp; Security</string>
+    <string name="settings_group_performance">Performance</string>
+    <string name="settings_group_about">About Tsuki</string>
 </resources>
