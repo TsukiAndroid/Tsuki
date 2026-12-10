@@ -122,6 +122,9 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 	@Query("SELECT COUNT(DISTINCT manga_id) FROM favourites WHERE deleted_at = 0")
 	abstract fun observeMangaCount(): Flow<Int>
 
+	@Query("SELECT COUNT(DISTINCT manga_id) FROM favourites WHERE deleted_at = 0 AND category_id IN (SELECT category_id FROM favourite_categories WHERE show_in_lib = 1 AND deleted_at = 0)")
+	abstract fun observeMangaCountInLibrary(): Flow<Int>
+
 	@Query("SELECT COUNT(DISTINCT manga_id) FROM favourites WHERE category_id = :categoryId AND deleted_at = 0")
 	abstract fun observeMangaCount(categoryId: Long): Flow<Int>
 
