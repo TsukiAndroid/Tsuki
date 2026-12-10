@@ -120,7 +120,7 @@ class FavouritesListFragment : MangaListFragment(), PopupMenu.OnMenuItemClickLis
                         val selectedOrder = viewModel.sortOrder.value ?: ListSortOrder.NEWEST
                         val selectedIndex = orders.indexOf(selectedOrder).coerceAtLeast(0)
                         MaterialAlertDialogBuilder(context)
-                                .setTitle(R.string.sort_by)
+                                .setTitle(R.string.sort_order)
                                 .setSingleChoiceItems(
                                         orders.map { context.getString(it.titleResId) }.toTypedArray(),
                                         selectedIndex,
