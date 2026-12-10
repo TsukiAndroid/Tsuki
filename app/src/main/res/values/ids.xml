@@ -17,4 +17,7 @@
 	<item name="nav_updated" type="id" />
 	<item name="nav_suggestions" type="id" />
 	<item name="nav_bookmarks" type="id" />
+	<!-- Moonlight Explore grouped source actions -->
+	<item name="button_plugins" type="id" />
+	<item name="button_more_sources" type="id" />
 </resources>
