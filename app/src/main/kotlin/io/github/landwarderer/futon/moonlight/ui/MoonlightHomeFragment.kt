@@ -127,12 +127,14 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 val root = view ?: return
                 val sections = settings.homeDashboardSections
                 applyDashboardOrder(root)
-                root.findViewById<View>(R.id.card_continue_reading).isVisible =
-                        canResumeReading && "continue_reading" in sections
-                root.findViewById<View>(R.id.textView_recent_manga_title).isVisible =
-                        "recent_manga" in sections && root.findViewById<LinearLayout>(R.id.recent_manga_container).childCount > 0
-                root.findViewById<View>(R.id.scroll_recent_manga).isVisible =
-                        "recent_manga" in sections && root.findViewById<LinearLayout>(R.id.recent_manga_container).childCount > 0
+                val showContinueReading = canResumeReading && "continue_reading" in sections
+                root.findViewById<View>(R.id.section_continue_reading).isVisible = showContinueReading
+                root.findViewById<View>(R.id.card_continue_reading).isVisible = showContinueReading
+                val showRecentReading = "recent_manga" in sections &&
+                        root.findViewById<LinearLayout>(R.id.recent_manga_container).childCount > 0
+                root.findViewById<View>(R.id.section_recent_manga).isVisible = showRecentReading
+                root.findViewById<View>(R.id.textView_recent_manga_title).isVisible = showRecentReading
+                root.findViewById<View>(R.id.scroll_recent_manga).isVisible = showRecentReading
 
                 val quickItems = listOf(
                         R.id.card_explore to "explore",
@@ -145,8 +147,9 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         root.findViewById<View>(id).isVisible = key in sections
                 }
                 applyQuickAccessOrder(root, quickItems)
-                root.findViewById<View>(R.id.textView_quick_access_title).isVisible =
-                        quickItems.any { it.second in sections }
+                val hasQuickAccessItems = quickItems.any { it.second in sections }
+                root.findViewById<View>(R.id.section_quick_access).isVisible = hasQuickAccessItems
+                root.findViewById<View>(R.id.textView_quick_access_title).isVisible = hasQuickAccessItems
         }
 
         private fun applyQuickAccessOrder(
