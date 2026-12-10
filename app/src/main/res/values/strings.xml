@@ -1708,4 +1708,8 @@
     <string name="settings_group_about">About Tsuki</string>
 
     <string name="moonlight_recommended">Recommended</string>
+
+    <string name="moonlight_explore_search_hint">Search manga and sources</string>
+    <string name="moonlight_quick_access">Quick access</string>
+    <string name="moonlight_discover_sources">Discover sources</string>
 </resources>
