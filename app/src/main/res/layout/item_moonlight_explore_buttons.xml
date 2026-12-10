@@ -22,7 +22,7 @@
         android:id="@+id/button_local"
         
         android:layout_width="0dp"
-        android:layout_height="76dp"
+        android:layout_height="64dp"
         android:gravity="center"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
@@ -43,14 +43,14 @@
         app:icon="@drawable/ic_storage"
         app:iconGravity="top"
         app:iconPadding="4dp"
-        app:iconSize="26dp"
+        app:iconSize="24dp"
         app:strokeColor="@android:color/transparent"
         app:strokeWidth="0dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_bookmarks"
         android:layout_width="0dp"
-        android:layout_height="76dp"
+        android:layout_height="64dp"
         android:gravity="center"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
@@ -71,14 +71,14 @@
         app:icon="@drawable/ic_bookmark"
         app:iconGravity="top"
         app:iconPadding="4dp"
-        app:iconSize="26dp"
+        app:iconSize="24dp"
         app:strokeColor="@android:color/transparent"
         app:strokeWidth="0dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_random"
         android:layout_width="0dp"
-        android:layout_height="76dp"
+        android:layout_height="64dp"
         android:gravity="center"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
@@ -99,14 +99,14 @@
         app:icon="@drawable/ic_dice"
         app:iconGravity="top"
         app:iconPadding="4dp"
-        app:iconSize="26dp"
+        app:iconSize="24dp"
         app:strokeColor="@android:color/transparent"
         app:strokeWidth="0dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_downloads"
         android:layout_width="0dp"
-        android:layout_height="76dp"
+        android:layout_height="64dp"
         android:gravity="center"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
@@ -127,7 +127,7 @@
         app:icon="@drawable/ic_download"
         app:iconGravity="top"
         app:iconPadding="4dp"
-        app:iconSize="26dp"
+        app:iconSize="24dp"
         app:strokeColor="@android:color/transparent"
         app:strokeWidth="0dp" />
 
