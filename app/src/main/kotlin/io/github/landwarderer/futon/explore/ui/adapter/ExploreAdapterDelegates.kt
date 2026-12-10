@@ -272,6 +272,7 @@ fun moonlightExploreSourceGridItemAD(
                 )
                 binding.textViewTitle.text = title
                 binding.textViewTitle.drawableStart = if (item.source.isPinned) iconPinned else null
+                binding.textViewSubtitle.text = item.source.getSummary(context)
                 binding.imageViewIcon.setImageAsync(item.source)
         }
 }
