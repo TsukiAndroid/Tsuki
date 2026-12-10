@@ -140,12 +140,6 @@ class ExploreFragment :
         override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
                 val barsInsets = insets.systemBarsInsets
                 val basePadding = v.resources.getDimensionPixelOffset(R.dimen.list_spacing_normal)
-                viewBinding?.moonlightExploreHeader?.takeIf { it.isVisible }?.setPadding(
-                        /* left = */ barsInsets.left + basePadding,
-                        /* top = */ basePadding,
-                        /* right = */ barsInsets.right + basePadding,
-                        /* bottom = */ basePadding / 2,
-                )
                 viewBinding?.recyclerView?.setPadding(
                         /* left = */ barsInsets.left + basePadding,
                         /* top = */ if (settings.uiInterface == UiInterface.MOONLIGHT) basePadding / 2 else basePadding,
