@@ -144,6 +144,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         container.addView(card, LinearLayout.LayoutParams(dp(124), dp(176)).apply { marginEnd = dp(10) })
                 }
                 applyRecentMangaCardSize(container)
+                applyDashboardSections()
         }
 
         private fun applyRecentMangaCardSize(recentContainer: LinearLayout) {
