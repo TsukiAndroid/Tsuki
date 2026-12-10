@@ -164,6 +164,26 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 root.findViewById<View>(R.id.textView_recent_manga_title).isVisible = showRecentReading
                 root.findViewById<View>(R.id.scroll_recent_manga).isVisible = showRecentReading
 
+                val recentContainer = root.findViewById<LinearLayout>(R.id.recent_manga_container)
+                val compactRecentCards = settings.homeRecentMangaCompact
+                val recentCardWidth = dp(if (compactRecentCards) 104 else 124)
+                val recentCardHeight = dp(if (compactRecentCards) 148 else 176)
+                for (index in 0 until recentContainer.childCount) {
+                        val card = recentContainer.getChildAt(index) as? MaterialCardView ?: continue
+                        card.layoutParams = (card.layoutParams as LinearLayout.LayoutParams).apply {
+                                width = recentCardWidth
+                                height = recentCardHeight
+                        }
+                        val content = card.getChildAt(0) as? FrameLayout ?: continue
+                        val label = content.getChildAt(1) as? TextView ?: continue
+                        label.setTextSize(
+                                TypedValue.COMPLEX_UNIT_SP,
+                                if (compactRecentCards) 12f else 13f,
+                        )
+                        val horizontalPadding = dp(if (compactRecentCards) 8 else 10)
+                        label.setPadding(horizontalPadding, dp(8), horizontalPadding, dp(8))
+                }
+
                 val quickAccessGrid = root.findViewById<android.widget.GridLayout>(R.id.grid_quick_access)
                 quickAccessGrid.columnCount = if (settings.homeQuickAccessCompact) 1 else 2
 
