@@ -1,5 +1,6 @@
 package io.github.landwarderer.futon.favourites.ui.categories
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
@@ -8,6 +9,8 @@ import androidx.appcompat.view.ActionMode
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import com.google.android.material.R as materialR
+import com.google.android.material.color.MaterialColors
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import coil3.ImageLoader
@@ -51,6 +54,16 @@ class FavouriteCategoriesActivity :
 		super.onCreate(savedInstanceState)
 		setContentView(ActivityCategoriesBinding.inflate(layoutInflater))
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+		if (baseSettings.uiInterface == UiInterface.MOONLIGHT) {
+			val surface = MaterialColors.getColor(viewBinding.root, materialR.attr.colorSurface)
+			val primary = MaterialColors.getColor(viewBinding.root, androidx.appcompat.R.attr.colorPrimary)
+			val onPrimary = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnPrimary)
+			viewBinding.appbar.setBackgroundColor(surface)
+			viewBinding.collapsingToolbarLayout.setContentScrimColor(surface)
+			viewBinding.collapsingToolbarLayout.setStatusBarScrimColor(surface)
+			viewBinding.fabAdd.backgroundTintList = ColorStateList.valueOf(primary)
+			viewBinding.fabAdd.imageTintList = ColorStateList.valueOf(onPrimary)
+		}
 		adapter = CategoriesAdapter(this, this, baseSettings.uiInterface == UiInterface.MOONLIGHT)
 		selectionController = ListSelectionController(
 			appCompatDelegate = delegate,
