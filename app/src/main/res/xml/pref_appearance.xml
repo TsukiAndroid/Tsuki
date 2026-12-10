@@ -127,6 +127,12 @@
             android:title="@string/home_quick_access_compact_title" />
 
         <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="home_recent_manga_compact"
+            android:summary="@string/home_recent_manga_compact_summary"
+            android:title="@string/home_recent_manga_compact_title" />
+
+        <SwitchPreferenceCompat
             android:defaultValue="true"
             android:key="home_welcome_header_visible"
             android:summary="@string/home_welcome_header_summary"
