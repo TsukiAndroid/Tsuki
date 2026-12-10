@@ -24,6 +24,7 @@ import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceGridBi
 import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceListBinding
 import io.github.landwarderer.futon.databinding.ItemRecommendationBinding
 import io.github.landwarderer.futon.databinding.ItemRecommendationMangaBinding
+import io.github.landwarderer.futon.databinding.ItemMoonlightRecommendationMangaBinding
 import io.github.landwarderer.futon.explore.ui.model.ExploreButtons
 import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
 import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
@@ -104,18 +105,39 @@ private fun applyExploreButtonStyle(
 
 fun exploreRecommendationItemAD(
         itemClickListener: OnListItemClickListener<Manga>,
+        isMoonlight: Boolean = false,
 ) = adapterDelegateViewBinding<RecommendationsItem, ListModel, ItemRecommendationBinding>(
         { layoutInflater, parent -> ItemRecommendationBinding.inflate(layoutInflater, parent, false) },
 ) {
 
         val adapter = BaseListAdapter<MangaCompactListModel>()
-                .addDelegate(ListItemType.MANGA_LIST, recommendationMangaItemAD(itemClickListener))
+        if (isMoonlight) {
+                adapter.addDelegate(ListItemType.MANGA_LIST, moonlightRecommendationMangaItemAD(itemClickListener))
+        } else {
+                adapter.addDelegate(ListItemType.MANGA_LIST, recommendationMangaItemAD(itemClickListener))
+        }
         binding.pager.adapter = adapter
         binding.pager.recyclerView?.isNestedScrollingEnabled = false
         binding.dots.bindToViewPager(binding.pager)
 
         bind {
                 adapter.items = item.manga
+        }
+}
+
+
+fun moonlightRecommendationMangaItemAD(
+        itemClickListener: OnListItemClickListener<Manga>,
+) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, ItemMoonlightRecommendationMangaBinding>(
+        { layoutInflater, parent -> ItemMoonlightRecommendationMangaBinding.inflate(layoutInflater, parent, false) },
+) {
+        binding.root.setOnClickListener { v ->
+                itemClickListener.onItemClick(item.manga, v)
+        }
+        bind {
+                binding.textViewTitle.text = item.manga.title
+                binding.textViewSubtitle.textAndVisible = item.subtitle
+                binding.imageViewCover.setImageAsync(item.manga.coverUrl, item.manga.source)
         }
 }
 
