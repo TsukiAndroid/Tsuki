@@ -4,6 +4,9 @@
 
     <Preference
         android:key="moonlight_brand"
+        android:title="@string/app_name"
+        android:summary="@string/moonlight_settings_brand_summary"
+        android:icon="@mipmap/ic_launcher"
         android:selectable="false"
         android:layout="@layout/preference_moonlight_brand" />
 
