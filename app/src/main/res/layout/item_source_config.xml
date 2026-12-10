@@ -21,7 +21,7 @@
 		android:labelFor="@id/textView_title"
 		android:scaleType="fitCenter"
 		app:iconStyle="@style/FaviconDrawable.Small"
-		app:shapeAppearance="?shapeAppearanceCornerSmall"
+		app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Tsuki.Cover.Small"
 		tools:src="@tools:sample/avatars" />
 
 	<LinearLayout
