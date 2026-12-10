@@ -127,6 +127,24 @@ class SourcesManageFragment :
 		super.onDestroyView()
 	}
 
+	override fun onItemClick(item: SourceConfigItem.SourceItem) {
+		val source = item.source
+		if (source is io.github.landwarderer.futon.customsource.domain.CustomMangaSource &&
+			source.source.type == io.github.landwarderer.futon.customsource.domain.CustomSourceType.BROWSER_SOURCE
+		) {
+			startActivity(
+				io.github.landwarderer.futon.browsersource.ui.BrowserSourceActivity.createIntent(
+					requireContext(),
+					source.source.id,
+					source.source.displayName,
+					source.source.cleanBaseUrl,
+				),
+			)
+		} else {
+			router.openList(source, null, null)
+		}
+	}
+
 	override fun onItemSettingsClick(item: SourceConfigItem.SourceItem) {
 		(activity as? SettingsActivity)?.openFragment(
 			fragmentClass = SourceSettingsFragment::class.java,
