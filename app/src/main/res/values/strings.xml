@@ -1665,6 +1665,11 @@
     <string name="home_section_history">History shortcut</string>
     <string name="home_section_bookmarks">Bookmarks shortcut</string>
     <string name="home_section_downloads">Downloads shortcut</string>
+    <string name="home_section_quick_access">Quick access</string>
+    <string name="home_dashboard_order_title">Arrange Home sections</string>
+    <string name="home_dashboard_order_summary">Move sections up or down to choose their order on the Moonlight Home screen.</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
     <string name="moonlight_reader_layout">Moonlight reader control layout</string>
     <string name="moonlight_reader_layout_summary">Choose floating panels or edge-to-edge control bars. Applies only to Moonlight 2.0.</string>
     <string name="moonlight_reader_floating">Floating panels</string>
