@@ -15,6 +15,7 @@ import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.list.ListSelectionController
+import io.github.landwarderer.futon.core.ui.dialog.applyMoonlightDialogStyle
 import io.github.landwarderer.futon.core.util.ext.observe
 import io.github.landwarderer.futon.core.util.ext.sortedByOrdinal
 import io.github.landwarderer.futon.core.util.ext.withArgs
@@ -130,6 +131,7 @@ class FavouritesListFragment : MangaListFragment(), PopupMenu.OnMenuItemClickLis
                                 }
                                 .setNegativeButton(android.R.string.cancel, null)
                                 .show()
+                                .applyMoonlightDialogStyle(isMoonlight = true)
                 } else {
                         val menu = PopupMenu(context, view)
                         menu.setOnMenuItemClickListener(this)
