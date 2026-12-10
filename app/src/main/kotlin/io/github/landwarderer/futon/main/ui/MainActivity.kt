@@ -314,6 +314,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         }
 
         override fun onFragmentChanged(fragment: Fragment, fromUser: Boolean) {
+                viewBinding.textViewAppTitle.text = if (
+                        settings.uiInterface == UiInterface.MOONLIGHT && fragment is ExploreFragment
+                ) getString(R.string.explore) else getString(R.string.app_name)
                 adjustFabVisibility(topFragment = fragment)
                 adjustAppbar(topFragment = fragment)
                 updateBarsForBackground(topFragment = fragment)
