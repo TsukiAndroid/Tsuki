@@ -245,9 +245,16 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         "recent_manga" to root.findViewById<View>(R.id.section_recent_manga),
                         "quick_access" to root.findViewById<View>(R.id.section_quick_access),
                 )
+                // Keep the welcome header in place, then append dashboard sections in
+                // their saved order. Inserting at index + 2 is unsafe here: after the
+                // sections are detached the container may contain only the header.
                 sectionViews.values.forEach(container::removeView)
-                settings.homeDashboardOrder.forEachIndexed { index, key ->
-                        sectionViews[key]?.let { container.addView(it, index + 2) }
+                val savedOrder = settings.homeDashboardOrder
+                        .filter { it in sectionViews }
+                        .distinct()
+                val orderedKeys = savedOrder + sectionViews.keys.filterNot { it in savedOrder }
+                orderedKeys.forEach { key ->
+                        sectionViews[key]?.let(container::addView)
                 }
         }
 
