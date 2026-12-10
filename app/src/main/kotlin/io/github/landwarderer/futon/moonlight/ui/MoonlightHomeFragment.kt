@@ -136,9 +136,9 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                                 FrameLayout.LayoutParams.WRAP_CONTENT,
                                 Gravity.BOTTOM,
                         ))
-                        card.addView(content, MaterialCardView.LayoutParams(
-                                MaterialCardView.LayoutParams.MATCH_PARENT,
-                                MaterialCardView.LayoutParams.MATCH_PARENT,
+                        card.addView(content, FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT,
+                                FrameLayout.LayoutParams.MATCH_PARENT,
                         ))
                         card.setOnClickListener { router.openDetails(item) }
                         container.addView(card, LinearLayout.LayoutParams(dp(124), dp(176)).apply { marginEnd = dp(10) })
