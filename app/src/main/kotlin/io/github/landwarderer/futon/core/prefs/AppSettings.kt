@@ -937,6 +937,7 @@ class AppSettings internal constructor(
                 const val KEY_HOME_DASHBOARD_ORDER = "home_dashboard_order"
                 const val KEY_HOME_QUICK_ACCESS_ORDER = "home_quick_access_order"
                 const val KEY_HOME_QUICK_ACCESS_COMPACT = "home_quick_access_compact"
+                const val KEY_HOME_RECENT_MANGA_COMPACT = "home_recent_manga_compact"
                 const val KEY_HOME_WELCOME_HEADER_VISIBLE = "home_welcome_header_visible"
                 const val KEY_THEME_AMOLED = "amoled_theme"
                 const val KEY_OFFLINE_DISABLED = "no_offline"
