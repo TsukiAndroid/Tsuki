@@ -132,6 +132,7 @@ class ExploreFragment :
                                 repeatOnLifecycle(Lifecycle.State.RESUMED) {
                                         while (true) {
                                                 delay(AUTO_SUGGESTION_INTERVAL_MS)
+                                                if (isHidden) continue
                                                 val recycler = viewBinding?.recyclerView ?: continue
                                                 var pager: ViewPager2? = null
                                                 for (index in 0 until recycler.childCount) {
