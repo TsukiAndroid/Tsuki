@@ -81,6 +81,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                                 while (true) {
                                         delay(AUTO_BANNER_INTERVAL_MS)
+                                        if (isHidden) continue
                                         val pager = bannerPager ?: continue
                                         val count = bannerAdapter?.itemCount ?: 0
                                         if (count > 1 && pager.scrollState == ViewPager2.SCROLL_STATE_IDLE) {
@@ -183,6 +184,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 topBar.attach()
                 view?.findViewById<ScrollView>(R.id.home_scroll)?.let { topBar.onScroll(it.scrollY) }
                 applyDashboardSections()
+                bannerAdapter?.notifyDataSetChanged()
                 updateBannerAnimations()
         }
 
