@@ -77,6 +77,60 @@ class AppSettings internal constructor(
         val colorScheme: ColorScheme
                 get() = prefs.getEnumValue(KEY_COLOR_THEME, ColorScheme.default)
 
+        var uiInterface: UiInterface
+                get() = prefs.getEnumValue(KEY_UI_INTERFACE, UiInterface.CLASSIC)
+                set(value) = prefs.edit { putEnumValue(KEY_UI_INTERFACE, value) }
+
+        var homeDashboardSections: Set<String>
+                get() = prefs.getStringSet(KEY_HOME_DASHBOARD_SECTIONS, DEFAULT_HOME_DASHBOARD_SECTIONS)
+                        ?.toSet() ?: DEFAULT_HOME_DASHBOARD_SECTIONS
+                set(value) = prefs.edit { putStringSet(KEY_HOME_DASHBOARD_SECTIONS, value) }
+
+        var homeDashboardOrder: List<String>
+                get() {
+                        val saved = prefs.getString(KEY_HOME_DASHBOARD_ORDER, null)
+                                ?.split(',')?.filter { it in HOME_DASHBOARD_ORDER_KEYS }.orEmpty()
+                        return (saved + DEFAULT_HOME_DASHBOARD_ORDER).distinct()
+                }
+                set(value) {
+                        val normalized = (value.filter { it in HOME_DASHBOARD_ORDER_KEYS } + DEFAULT_HOME_DASHBOARD_ORDER).distinct()
+                        prefs.edit { putString(KEY_HOME_DASHBOARD_ORDER, normalized.joinToString(",")) }
+                }
+
+                var homeQuickAccessOrder: List<String>
+                get() {
+                        val saved = prefs.getString(KEY_HOME_QUICK_ACCESS_ORDER, null)
+                                ?.split(',')?.filter { it in HOME_QUICK_ACCESS_KEYS }.orEmpty()
+                        return (saved + DEFAULT_HOME_QUICK_ACCESS_ORDER).distinct()
+                }
+                set(value) {
+                        val normalized = (value.filter { it in HOME_QUICK_ACCESS_KEYS } + DEFAULT_HOME_QUICK_ACCESS_ORDER).distinct()
+                        prefs.edit { putString(KEY_HOME_QUICK_ACCESS_ORDER, normalized.joinToString(",")) }
+                }
+
+        var homeWelcomeHeaderVisible: Boolean
+                get() = prefs.getBoolean(KEY_HOME_WELCOME_HEADER_VISIBLE, true)
+                set(value) = prefs.edit { putBoolean(KEY_HOME_WELCOME_HEADER_VISIBLE, value) }
+
+        var homeQuickAccessCompact: Boolean
+                get() = prefs.getBoolean(KEY_HOME_QUICK_ACCESS_COMPACT, false)
+                set(value) = prefs.edit { putBoolean(KEY_HOME_QUICK_ACCESS_COMPACT, value) }
+
+        var homeRecentMangaCompact: Boolean
+                get() = prefs.getBoolean(KEY_HOME_RECENT_MANGA_COMPACT, false)
+                set(value) = prefs.edit { putBoolean(KEY_HOME_RECENT_MANGA_COMPACT, value) }
+
+        var homeBannerAnimations: Boolean
+                get() = prefs.getBoolean(KEY_HOME_BANNER_ANIMATIONS, true)
+                set(value) = prefs.edit { putBoolean(KEY_HOME_BANNER_ANIMATIONS, value) }
+
+        /**
+         * Whether the user has explicitly selected a color scheme. Moonlight uses its
+         * own palette by default only when no existing theme choice needs preserving.
+         */
+        val hasExplicitColorScheme: Boolean
+                get() = prefs.contains(KEY_COLOR_THEME)
+
         val isAmoledTheme: Boolean
                 get() = prefs.getBoolean(KEY_THEME_AMOLED, false)
 
@@ -334,6 +388,10 @@ class AppSettings internal constructor(
         var isReaderTransparentControls: Boolean
                 get() = prefs.getBoolean(KEY_READER_TRANSPARENT, false)
                 set(value) = prefs.edit { putBoolean(KEY_READER_TRANSPARENT, value) }
+
+        var moonlightReaderControlsLayout: MoonlightReaderControlsLayout
+                get() = prefs.getEnumValue(KEY_MOONLIGHT_READER_LAYOUT, MoonlightReaderControlsLayout.FLOATING)
+                set(value) = prefs.edit { putEnumValue(KEY_MOONLIGHT_READER_LAYOUT, value) }
 
         val isReaderFullscreenEnabled: Boolean
                 get() = prefs.getBoolean(KEY_READER_FULLSCREEN, true)
@@ -878,6 +936,14 @@ class AppSettings internal constructor(
                 const val KEY_LIST_MODE_SUGGESTIONS = "list_mode_suggestions"
                 const val KEY_THEME = "theme"
                 const val KEY_COLOR_THEME = "color_theme"
+                const val KEY_UI_INTERFACE = "ui_interface"
+                const val KEY_HOME_DASHBOARD_SECTIONS = "home_dashboard_sections"
+                const val KEY_HOME_DASHBOARD_ORDER = "home_dashboard_order"
+                const val KEY_HOME_QUICK_ACCESS_ORDER = "home_quick_access_order"
+                const val KEY_HOME_QUICK_ACCESS_COMPACT = "home_quick_access_compact"
+                const val KEY_HOME_RECENT_MANGA_COMPACT = "home_recent_manga_compact"
+                const val KEY_HOME_BANNER_ANIMATIONS = "home_banner_animations"
+                const val KEY_HOME_WELCOME_HEADER_VISIBLE = "home_welcome_header_visible"
                 const val KEY_THEME_AMOLED = "amoled_theme"
                 const val KEY_OFFLINE_DISABLED = "no_offline"
                 const val KEY_PAGES_CACHE_CLEAR = "pages_cache_clear"
@@ -923,6 +989,7 @@ class AppSettings internal constructor(
                 const val KEY_NOTIFICATIONS_INFO = "tracker_notifications_info"
                 const val KEY_READER_ANIMATION = "reader_animation2"
                 const val KEY_READER_CONTROLS = "reader_controls"
+                const val KEY_MOONLIGHT_READER_LAYOUT = "moonlight_reader_layout"
                 const val KEY_READER_MODE = "reader_mode"
                 const val KEY_READER_MODE_DETECT = "reader_mode_detect"
                 const val KEY_READER_CROP = "reader_crop"
@@ -1083,6 +1150,21 @@ class AppSettings internal constructor(
                 const val KEY_CRASH_ANALYTICS_ENABLED = "crash_analytics_enabled"
                 const val KEY_CRASH_CONSENT_SHOWN = "crash_consent_shown"
                 const val KEY_GITHUB_MIRROR = "github_mirror"
+
+                private val HOME_DASHBOARD_ORDER_KEYS = setOf("continue_reading", "recent_manga", "quick_access")
+                private val DEFAULT_HOME_DASHBOARD_ORDER = listOf("continue_reading", "recent_manga", "quick_access")
+                private val HOME_QUICK_ACCESS_KEYS = setOf("explore", "library", "history", "bookmarks", "downloads")
+                private val DEFAULT_HOME_QUICK_ACCESS_ORDER = listOf("explore", "library", "history", "bookmarks", "downloads")
+
+                private val DEFAULT_HOME_DASHBOARD_SECTIONS = setOf(
+                        "continue_reading",
+                        "recent_manga",
+                        "explore",
+                        "library",
+                        "history",
+                        "bookmarks",
+                        "downloads",
+                )
 
                 // keys for non-persistent preferences
                 const val KEY_APP_VERSION = "app_version"

@@ -9,6 +9,9 @@ import androidx.annotation.CallSuper
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.viewbinding.ViewBinding
+import dagger.hilt.android.EntryPointAccessors
+import io.github.landwarderer.futon.core.prefs.UiInterface
+import io.github.landwarderer.futon.core.ui.dialog.applyMoonlightDialogStyle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 abstract class AlertDialogFragment<B : ViewBinding> : DialogFragment() {
@@ -23,7 +26,15 @@ abstract class AlertDialogFragment<B : ViewBinding> : DialogFragment() {
 			.setView(binding.root)
 			.run(::onBuildDialog)
 			.create()
-			.also(::onDialogCreated)
+			.also { dialog ->
+                onDialogCreated(dialog)
+                val settings = EntryPointAccessors.fromApplication<BaseActivityEntryPoint>(
+                    requireContext().applicationContext,
+                ).settings
+                dialog.applyMoonlightDialogStyle(
+                    isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT,
+                )
+            }
 	}
 
 	final override fun onCreateView(

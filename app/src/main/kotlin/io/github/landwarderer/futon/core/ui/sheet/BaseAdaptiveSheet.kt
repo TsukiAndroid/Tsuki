@@ -22,12 +22,16 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.sidesheet.SideSheetDialog
 import dagger.hilt.android.EntryPointAccessors
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.exceptions.resolve.ExceptionResolver
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.core.ui.BaseActivityEntryPoint
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.util.ActionModeDelegate
 import com.google.android.material.R as materialR
 
@@ -36,6 +40,7 @@ abstract class BaseAdaptiveSheet<B : ViewBinding> : AppCompatDialogFragment(),
 
 	private var waitingForDismissAllowingStateLoss = false
 	private var isFitToContentsDisabled = false
+	private var isMoonlightInterface = false
 
 	protected lateinit var exceptionResolver: ExceptionResolver
 		private set
@@ -63,6 +68,7 @@ abstract class BaseAdaptiveSheet<B : ViewBinding> : AppCompatDialogFragment(),
 		super.onAttach(context)
 		val entryPoint = EntryPointAccessors.fromApplication<BaseActivityEntryPoint>(context)
 		exceptionResolver = entryPoint.exceptionResolverFactory.create(this)
+		isMoonlightInterface = entryPoint.settings.uiInterface == UiInterface.MOONLIGHT
 	}
 
 	final override fun onCreateView(
@@ -102,6 +108,33 @@ abstract class BaseAdaptiveSheet<B : ViewBinding> : AppCompatDialogFragment(),
 			dialog.onBackPressedDispatcher.addCallback(it)
 		}
 		return dialog
+	}
+
+	override fun onStart() {
+		super.onStart()
+		if (!isMoonlightInterface) return
+		val bottomSheetDialog = dialog as? BottomSheetDialog ?: return
+
+		val sheet = bottomSheetDialog.findViewById<View>(materialR.id.design_bottom_sheet) ?: return
+		val density = sheet.resources.displayMetrics.density
+		val surfaceColor = MaterialColors.getColor(
+			sheet,
+			materialR.attr.colorSurfaceContainerHigh,
+		)
+		val outlineColor = MaterialColors.getColor(
+			sheet,
+			materialR.attr.colorOutlineVariant,
+		)
+		val background = MaterialShapeDrawable(
+			ShapeAppearanceModel.builder()
+				.setTopLeftCornerSize(28f * density)
+				.setTopRightCornerSize(28f * density)
+				.build(),
+		).apply {
+			fillColor = android.content.res.ColorStateList.valueOf(surfaceColor)
+			setStroke(density.coerceAtLeast(1f), outlineColor)
+		}
+		ViewCompat.setBackground(sheet, background)
 	}
 
 	@CallSuper

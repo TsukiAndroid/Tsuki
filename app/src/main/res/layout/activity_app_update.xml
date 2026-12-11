@@ -48,14 +48,25 @@
 		android:layout_marginTop="@dimen/screen_padding"
 		android:layout_weight="1">
 
-		<TextView
-			android:id="@+id/textView_content"
+		<com.google.android.material.card.MaterialCardView
+			android:id="@+id/card_release_notes"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:paddingHorizontal="@dimen/screen_padding"
-			android:paddingBottom="@dimen/screen_padding"
-			android:textAppearance="?textAppearanceBodyMedium"
-			tools:text="@tools:sample/lorem/random" />
+			app:cardBackgroundColor="@android:color/transparent"
+			app:cardCornerRadius="0dp"
+			app:cardElevation="0dp"
+			app:strokeWidth="0dp">
+
+			<TextView
+				android:id="@+id/textView_content"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:paddingHorizontal="@dimen/screen_padding"
+				android:paddingBottom="@dimen/screen_padding"
+				android:textAppearance="?textAppearanceBodyMedium"
+				tools:text="@tools:sample/lorem/random" />
+
+		</com.google.android.material.card.MaterialCardView>
 
 	</ScrollView>
 

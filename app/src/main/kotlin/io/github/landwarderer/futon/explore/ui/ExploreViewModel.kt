@@ -19,6 +19,7 @@ import io.github.landwarderer.futon.core.model.isNovelSource
 import io.github.landwarderer.futon.core.os.AppShortcutManager
 import io.github.landwarderer.futon.core.prefs.AppMode
 import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.prefs.observeAsFlow
 import io.github.landwarderer.futon.core.prefs.observeAsStateFlow
 import io.github.landwarderer.futon.core.ui.BaseViewModel
@@ -29,6 +30,7 @@ import io.github.landwarderer.futon.core.util.ext.combine
 import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
 import io.github.landwarderer.futon.explore.domain.ExploreRepository
 import io.github.landwarderer.futon.explore.ui.model.ExploreButtons
+import io.github.landwarderer.futon.explore.ui.model.ExploreSourceGroupItem
 import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
 import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
 import io.github.landwarderer.futon.list.ui.model.EmptyHint
@@ -170,53 +172,81 @@ class ExploreViewModel @Inject constructor(
 		allSourcesEnabled: Boolean,
 		hasNewSources: Boolean,
 	): List<ListModel> {
-		// Separate JAR plugin sources from built-in / external sources so they get
-		// their own labelled section, making it clear to the user which sources come
-		// from installed plugins vs the built-in Kotatsu-parsers catalogue.
 		val pluginSources = sources.filter {
 			it.mangaSource is io.github.landwarderer.futon.plugins.domain.PluginMangaSource
 		}
 		val regularSources = sources.filter {
 			it.mangaSource !is io.github.landwarderer.futon.plugins.domain.PluginMangaSource
 		}
+		val result = ArrayList<ListModel>(sources.size + 6)
+		val isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT
 
-		val result = ArrayList<ListModel>(sources.size + 5)
-		result += ExploreButtons(randomLoading)
-		if (recommendation.isNotEmpty()) {
-			result += ListHeader(R.string.suggestions, R.string.more, R.id.nav_suggestions)
-			result += RecommendationsItem(recommendation.toRecommendationList())
-		}
-
-		// ── Built-in / external sources section ──────────────────────────────────
-		if (regularSources.isNotEmpty()) {
+		if (isMoonlight) {
+			if (recommendation.isNotEmpty()) {
+				result += RecommendationsItem(recommendation.toRecommendationList())
+			}
+			result += ExploreButtons(randomLoading)
 			result += ListHeader(
-				textRes = R.string.remote_sources,
+				textRes = R.string.moonlight_discover_sources,
 				buttonTextRes = if (allSourcesEnabled) R.string.manage else R.string.catalog,
 				badge = if (!allSourcesEnabled && hasNewSources) "" else null,
 			)
-			regularSources.mapTo(result) { MangaSourceItem(it, isGrid) }
-		} else if (pluginSources.isEmpty()) {
-			// Only show empty-state when there are no sources at all
-			result += EmptyHint(
-				icon = R.drawable.ic_empty_common,
-				textPrimary = R.string.no_manga_sources,
-				textSecondary = R.string.no_manga_sources_text,
-				actionStringRes = R.string.catalog,
+			// Keep two familiar, real sources visible. Everything else stays available
+			// through compact grouped destinations instead of flooding the screen.
+			val featuredSources = regularSources.sortedWith(
+				compareBy<MangaSourceInfo> {
+					when {
+						it.name.contains("mangadex", ignoreCase = true) -> 0
+						it.name.contains("mangafire", ignoreCase = true) -> 1
+						else -> 2
+					}
+				}.thenBy { it.name },
+			).take(2)
+			featuredSources.mapTo(result) { MangaSourceItem(it, true) }
+			result += ExploreSourceGroupItem(
+				titleRes = R.string.all_sources,
+				summary = "${sources.size} enabled sources",
+				iconRes = R.drawable.ic_manga_source,
+				actionId = R.id.button_more_sources,
 			)
+			if (regularSources.isEmpty() && pluginSources.isEmpty()) {
+				result += EmptyHint(
+					icon = R.drawable.ic_empty_common,
+					textPrimary = R.string.no_manga_sources,
+					textSecondary = R.string.no_manga_sources_text,
+					actionStringRes = R.string.catalog,
+				)
+			}
+		} else {
+			result += ExploreButtons(randomLoading)
+			if (recommendation.isNotEmpty()) {
+				result += ListHeader(R.string.suggestions, R.string.more, R.id.nav_suggestions)
+				result += RecommendationsItem(recommendation.toRecommendationList())
+			}
+			if (regularSources.isNotEmpty()) {
+				result += ListHeader(
+					textRes = R.string.remote_sources,
+					buttonTextRes = if (allSourcesEnabled) R.string.manage else R.string.catalog,
+					badge = if (!allSourcesEnabled && hasNewSources) "" else null,
+				)
+				regularSources.mapTo(result) { MangaSourceItem(it, isGrid) }
+			} else if (pluginSources.isEmpty()) {
+				result += EmptyHint(
+					icon = R.drawable.ic_empty_common,
+					textPrimary = R.string.no_manga_sources,
+					textSecondary = R.string.no_manga_sources_text,
+					actionStringRes = R.string.catalog,
+				)
+			}
+			if (pluginSources.isNotEmpty()) {
+				result += ListHeader(
+					textRes = R.string.plugin_sources,
+					buttonTextRes = R.string.manage_plugins,
+					payload = R.string.manage_plugins,
+				)
+				pluginSources.mapTo(result) { MangaSourceItem(it, isGrid) }
+			}
 		}
-
-		// ── JAR plugin sources section ────────────────────────────────────────────
-		if (pluginSources.isNotEmpty()) {
-			result += ListHeader(
-				textRes = R.string.plugin_sources,
-				buttonTextRes = R.string.manage_plugins,
-				// Payload lets ExploreFragment distinguish this button from
-				// the built-in sources "Manage / Catalog" button.
-				payload = R.string.manage_plugins,
-			)
-			pluginSources.mapTo(result) { MangaSourceItem(it, isGrid) }
-		}
-
 		return result
 	}
 

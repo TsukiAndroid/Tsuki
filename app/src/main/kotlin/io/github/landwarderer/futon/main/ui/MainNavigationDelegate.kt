@@ -32,6 +32,7 @@ import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.prefs.AppMode
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.prefs.NavItem
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.util.RecyclerViewOwner
 import io.github.landwarderer.futon.core.ui.widgets.SlidingBottomNavigationView
 import io.github.landwarderer.futon.core.util.ext.buildBundle
@@ -41,6 +42,7 @@ import io.github.landwarderer.futon.databinding.NavigationRailFabBinding
 import io.github.landwarderer.futon.explore.ui.ExploreFragment
 import io.github.landwarderer.futon.favourites.ui.container.FavouritesContainerFragment
 import io.github.landwarderer.futon.history.ui.HistoryListFragment
+import io.github.landwarderer.futon.moonlight.ui.MoonlightHomeFragment
 import io.github.landwarderer.futon.local.ui.LocalListFragment
 import io.github.landwarderer.futon.novel.ui.local.NovelLocalListFragment
 import io.github.landwarderer.futon.suggestions.ui.SuggestionsFragment
@@ -113,21 +115,38 @@ class MainNavigationDelegate(
 
 	fun onCreate(lifecycleOwner: LifecycleOwner, savedInstanceState: Bundle?) {
 		if (navBar.menu.isEmpty()) {
-			createMenu(settings.mainNavItems, navBar.menu)
+			if (settings.uiInterface == UiInterface.MOONLIGHT) {
+				createMoonlightMenu(navBar.menu)
+			} else {
+				createMenu(settings.mainNavItems, navBar.menu)
+			}
 		}
 		observeSettings(lifecycleOwner)
+
+		// A previously selected Classic-only destination may be restored when the
+		// user switches interfaces. Remove only that presentation fragment and land
+		// on Moonlight Home instead of leaving an unselected/blank navigation state.
+		val restoredFragment = primaryFragment
+		if (restoredFragment != null && navBar.menu.findItem(getItemId(restoredFragment)) == null) {
+			fragmentManager.beginTransaction().remove(restoredFragment).commitNow()
+		}
+
 		val fragment = primaryFragment
 		if (fragment != null) {
 			onFragmentChanged(fragment, fromUser = false)
 			val itemId = getItemId(fragment)
-			if (navBar.selectedItemId != itemId) {
+			if (navBar.menu.findItem(itemId) != null && navBar.selectedItemId != itemId) {
 				navBar.selectedItemId = itemId
 			}
 		} else {
-			val itemId = if (savedInstanceState == null) {
-				firstItem()?.itemId ?: navBar.selectedItemId
+			val restoredItemId = navBar.selectedItemId
+			val itemId = if (
+				savedInstanceState == null ||
+				navBar.menu.findItem(restoredItemId) == null
+			) {
+				firstItem()?.itemId ?: restoredItemId
 			} else {
-				navBar.selectedItemId
+				restoredItemId
 			}
 			onNavigationItemSelected(itemId)
 		}
@@ -188,6 +207,7 @@ class MainNavigationDelegate(
 
 	private fun onNavigationItemSelected(@IdRes itemId: Int): Boolean {
 		val newFragment = when (itemId) {
+			R.id.nav_home -> MoonlightHomeFragment::class.java
 			R.id.nav_history -> HistoryListFragment::class.java
 			R.id.nav_favorites -> FavouritesContainerFragment::class.java
 			R.id.nav_explore -> ExploreFragment::class.java
@@ -228,6 +248,7 @@ class MainNavigationDelegate(
 	}
 
 	private fun getItemId(fragment: Fragment) = when (fragment) {
+		is MoonlightHomeFragment -> R.id.nav_home
 		is HistoryListFragment -> R.id.nav_history
 		is FavouritesContainerFragment -> R.id.nav_favorites
 		is ExploreFragment -> R.id.nav_explore
@@ -266,6 +287,19 @@ class MainNavigationDelegate(
 		listeners.forEach { it.onFragmentChanged(fragment, fromUser) }
 	}
 
+	private fun createMoonlightMenu(menu: Menu) {
+		menu.add(Menu.NONE, R.id.nav_home, Menu.NONE, R.string.home_dashboard)
+			.setIcon(R.drawable.ic_home_selector)
+		menu.add(Menu.NONE, R.id.nav_explore, Menu.NONE, R.string.explore)
+			.setIcon(NavItem.EXPLORE.icon)
+		menu.add(Menu.NONE, R.id.nav_favorites, Menu.NONE, R.string.moonlight_library)
+			.setIcon(NavItem.FAVORITES.icon)
+		menu.add(Menu.NONE, R.id.nav_history, Menu.NONE, R.string.history)
+			.setIcon(NavItem.HISTORY.icon)
+		menu.add(Menu.NONE, R.id.nav_updated, Menu.NONE, R.string.updates)
+			.setIcon(NavItem.UPDATED.icon)
+	}
+
 	private fun createMenu(items: List<NavItem>, menu: Menu) {
 		for (item in items) {
 			menu.add(Menu.NONE, item.id, Menu.NONE, item.title)
@@ -286,6 +320,9 @@ class MainNavigationDelegate(
 			.onEach {
 				setItemVisibility(R.id.nav_suggestions, settings.isSuggestionsEnabled)
 				setItemVisibility(R.id.nav_feed, settings.isTrackerEnabled)
+				if (settings.uiInterface == UiInterface.MOONLIGHT) {
+					setItemVisibility(R.id.nav_updated, settings.isTrackerEnabled)
+				}
 				setNavbarIsLabeled(settings.isNavLabelsVisible)
 			}.launchIn(lifecycleOwner.lifecycleScope)
 	}

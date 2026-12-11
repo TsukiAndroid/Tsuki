@@ -5,6 +5,8 @@ import io.github.landwarderer.futon.settings.sources.model.SourceConfigItem
 
 interface SourceConfigListener : OnTipCloseListener<SourceConfigItem.Tip> {
 
+	fun onItemClick(item: SourceConfigItem.SourceItem)
+
 	fun onItemSettingsClick(item: SourceConfigItem.SourceItem)
 
 	fun onItemLiftClick(item: SourceConfigItem.SourceItem)

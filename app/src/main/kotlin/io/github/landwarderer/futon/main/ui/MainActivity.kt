@@ -52,6 +52,7 @@ import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.core.os.VoiceInputContract
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.prefs.NavItem
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.settings.SettingsActivity
 import io.github.landwarderer.futon.settings.about.WhatsNewSheet
 import io.github.landwarderer.futon.settings.privacy.CrashReportingConsentDialog
@@ -148,6 +149,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
         override val bottomNav: SlidingBottomNavigationView?
                 get() = viewBinding.bottomNav
+
+        fun selectMoonlightDestination(itemId: Int) {
+                val nav = bottomNav ?: viewBinding.navRail ?: return
+                if (nav.menu.findItem(itemId) != null) {
+                        nav.selectedItemId = itemId
+                }
+        }
 
         override fun onCreate(savedInstanceState: Bundle?) {
                 super.onCreate(savedInstanceState)
@@ -307,6 +315,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         }
 
         override fun onFragmentChanged(fragment: Fragment, fromUser: Boolean) {
+                viewBinding.textViewAppTitle?.text = if (
+                        settings.uiInterface == UiInterface.MOONLIGHT && fragment is ExploreFragment
+                ) getString(R.string.explore) else getString(R.string.app_name)
                 adjustFabVisibility(topFragment = fragment)
                 adjustAppbar(topFragment = fragment)
                 updateBarsForBackground(topFragment = fragment)

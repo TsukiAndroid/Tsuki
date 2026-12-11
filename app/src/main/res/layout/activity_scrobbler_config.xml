@@ -45,6 +45,32 @@
 
 			</com.google.android.material.appbar.MaterialToolbar>
 
+
+			<com.google.android.material.card.MaterialCardView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="bottom|end"
+				android:layout_marginEnd="20dp"
+				android:layout_marginBottom="18dp"
+				app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+				app:cardCornerRadius="18dp"
+				app:strokeColor="?attr/colorOutlineVariant"
+				app:strokeWidth="1dp">
+
+				<TextView
+					android:id="@+id/textAccountStatus"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:maxLines="1"
+					android:maxWidth="220dp"
+					android:ellipsize="end"
+					android:paddingHorizontal="14dp"
+					android:paddingVertical="9dp"
+					android:text="@string/moonlight_tracker_not_connected"
+					android:textAppearance="?attr/textAppearanceLabelLarge"
+					android:textColor="?attr/colorOnSurfaceVariant" />
+
+			</com.google.android.material.card.MaterialCardView>
 		</com.google.android.material.appbar.CollapsingToolbarLayout>
 
 	</com.google.android.material.appbar.AppBarLayout>

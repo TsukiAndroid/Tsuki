@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.view.ActionMode
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,6 +22,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
 import io.github.landwarderer.futon.main.ui.BackgroundOwner
 import javax.inject.Inject
@@ -83,6 +85,7 @@ class ExploreFragment :
 
         override fun onViewBindingCreated(binding: FragmentExploreBinding, savedInstanceState: Bundle?) {
                 super.onViewBindingCreated(binding, savedInstanceState)
+                val isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT
                 exploreAdapter = ExploreAdapter(
                         listener = this,
                         clickListener = this,
@@ -91,6 +94,7 @@ class ExploreFragment :
                         isThemeAdaptiveButtons = settings.isThemeAdaptiveExploreButtons,
                         isThemeAdaptiveButtonContent = settings.isThemeAdaptiveExploreButtonContent,
                         isTransparentButtons = settings.isTransparentExploreButtons,
+                        isMoonlight = isMoonlight,
                 )
                 sourceSelectionController = ListSelectionController(
                         appCompatDelegate = checkNotNull(findAppCompatDelegate()),
@@ -101,7 +105,8 @@ class ExploreFragment :
                 with(binding.recyclerView) {
                         adapter = exploreAdapter
                         setHasFixedSize(true)
-                        SpanSizeResolver(this, resources.getDimensionPixelSize(R.dimen.explore_grid_width)).attach()
+                        val sourceGridWidth = if (isMoonlight) R.dimen.moonlight_explore_grid_width else R.dimen.explore_grid_width
+                        SpanSizeResolver(this, resources.getDimensionPixelSize(sourceGridWidth)).attach()
                         addItemDecoration(TypedListSpacingDecoration(context, false))
                         checkNotNull(sourceSelectionController).attachToRecyclerView(this)
                 }
@@ -138,7 +143,7 @@ class ExploreFragment :
                 val basePadding = v.resources.getDimensionPixelOffset(R.dimen.list_spacing_normal)
                 viewBinding?.recyclerView?.setPadding(
                         /* left = */ barsInsets.left + basePadding,
-                        /* top = */ basePadding,
+                        /* top = */ if (settings.uiInterface == UiInterface.MOONLIGHT) basePadding / 2 else basePadding,
                         /* right = */ barsInsets.right + basePadding,
                         /* bottom = */ barsInsets.bottom + basePadding,
                 )
@@ -173,6 +178,7 @@ class ExploreFragment :
                         R.id.button_more -> router.openSuggestions()
                         R.id.button_downloads -> router.openDownloads()
                         R.id.button_random -> viewModel.openRandom()
+                        R.id.button_more_sources -> router.openManageSources()
                 }
         }
 
@@ -307,7 +313,7 @@ class ExploreFragment :
 
         private fun onGridModeChanged(isGrid: Boolean) {
                 requireViewBinding().recyclerView.layoutManager = if (isGrid) {
-                        GridLayoutManager(requireContext(), 4).also { lm ->
+                        GridLayoutManager(requireContext(), if (settings.uiInterface == UiInterface.MOONLIGHT) 2 else 4).also { lm ->
                                 lm.spanSizeLookup = ExploreGridSpanSizeLookup(checkNotNull(exploreAdapter), lm)
                         }
                 } else {

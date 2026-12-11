@@ -17,7 +17,9 @@ import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.exceptions.resolve.DialogErrorObserver
 import io.github.landwarderer.futon.core.nav.AppRouter
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
+import io.github.landwarderer.futon.core.ui.applyMoonlightAppBarStyle
 import io.github.landwarderer.futon.core.util.ext.consume
 import io.github.landwarderer.futon.core.util.ext.observe
 import io.github.landwarderer.futon.core.util.ext.observeEvent
@@ -53,6 +55,11 @@ class PageImagePickActivity : BaseActivity<ActivityPickerBinding>(),
 		super.onCreate(savedInstanceState)
 		setContentView(ActivityPickerBinding.inflate(layoutInflater))
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+		viewBinding.appbar.applyMoonlightAppBarStyle(
+			baseSettings.uiInterface == UiInterface.MOONLIGHT,
+			collapsingToolbar = null,
+			toolbar = viewBinding.toolbar,
+		)
 		pageSaveHelper = pageSaveHelperFactory.create(this)
 		viewModel.onError.observeEvent(this, DialogErrorObserver(viewBinding.container, null))
 		viewModel.onFileReady.observeEvent(this, ::finishWithResult)

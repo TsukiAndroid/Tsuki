@@ -16,6 +16,8 @@ import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.nav.router
+import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseFragment
 import io.github.landwarderer.futon.core.ui.util.ActionModeListener
 import io.github.landwarderer.futon.core.ui.util.RecyclerViewOwner
@@ -29,6 +31,7 @@ import io.github.landwarderer.futon.core.util.ext.setTabsEnabled
 import io.github.landwarderer.futon.core.util.ext.setTextAndVisible
 import io.github.landwarderer.futon.databinding.FragmentFavouritesContainerBinding
 import io.github.landwarderer.futon.databinding.ItemEmptyStateBinding
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBinding>(),
@@ -38,6 +41,9 @@ class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBind
 	View.OnClickListener {
 
 	private val viewModel: FavouritesContainerViewModel by viewModels()
+
+	@Inject
+	lateinit var settings: AppSettings
 
 	override val recyclerView: RecyclerView?
 		get() = (findCurrentFragment() as? RecyclerViewOwner)?.recyclerView
@@ -49,6 +55,7 @@ class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBind
 
 	override fun onViewBindingCreated(binding: FragmentFavouritesContainerBinding, savedInstanceState: Bundle?) {
 		super.onViewBindingCreated(binding, savedInstanceState)
+		binding.moonlightLibraryHeader.isVisible = settings.uiInterface == UiInterface.MOONLIGHT
 		val pagerAdapter = FavouritesContainerAdapter(this)
 		binding.pager.adapter = pagerAdapter
 		binding.pager.offscreenPageLimit = 1
@@ -56,10 +63,18 @@ class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBind
 		TabLayoutMediator(
 			binding.tabs,
 			binding.pager,
-			FavouritesTabConfigurationStrategy(pagerAdapter, viewModel, router),
+			FavouritesTabConfigurationStrategy(pagerAdapter, viewModel, router, settings.uiInterface == UiInterface.MOONLIGHT),
 		).attach()
 		binding.stubEmpty.setOnInflateListener(this)
 		actionModeDelegate.addListener(this)
+		binding.buttonManageLibrary.setOnClickListener { router.openFavoriteCategories() }
+		viewModel.libraryCounts.observe(viewLifecycleOwner) { counts ->
+			viewBinding?.textLibrarySummary?.text = getString(
+				R.string.moonlight_library_summary,
+				counts.first,
+				counts.second,
+			)
+		}
 		viewModel.categories.observe(viewLifecycleOwner, pagerAdapter)
 		viewModel.isEmpty.observe(viewLifecycleOwner, ::onEmptyStateChanged)
 		addMenuProvider(FavouritesContainerMenuProvider(router))
@@ -90,9 +105,16 @@ class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBind
 	override fun onInflate(stub: ViewStub?, inflated: View) {
 		val stubBinding = ItemEmptyStateBinding.bind(inflated)
 		stubBinding.icon.setImageAsync(R.drawable.ic_empty_favourites)
-		stubBinding.textPrimary.setText(R.string.text_empty_holder_primary)
-		stubBinding.textSecondary.setTextAndVisible(R.string.empty_favourite_categories)
-		stubBinding.buttonRetry.setTextAndVisible(R.string.manage)
+		val isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT
+		stubBinding.textPrimary.setText(
+			if (isMoonlight) R.string.moonlight_library_empty_title else R.string.text_empty_holder_primary,
+		)
+		stubBinding.textSecondary.setTextAndVisible(
+			if (isMoonlight) R.string.moonlight_library_empty_summary else R.string.empty_favourite_categories,
+		)
+		stubBinding.buttonRetry.setTextAndVisible(
+			if (isMoonlight) R.string.moonlight_library_manage else R.string.manage,
+		)
 		stubBinding.buttonRetry.setOnClickListener(this)
 	}
 

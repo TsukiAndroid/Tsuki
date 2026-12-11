@@ -70,6 +70,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
+                                android:id="@+id/textView_app_title"
                                 android:text="Tsuki"
                                 android:textAppearance="?attr/textAppearanceHeadlineLarge"
                                 android:textColor="?attr/colorOnBackground" />

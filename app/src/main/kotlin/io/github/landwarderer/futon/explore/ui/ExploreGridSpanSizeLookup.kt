@@ -12,6 +12,6 @@ class ExploreGridSpanSizeLookup(
 
 	override fun getSpanSize(position: Int): Int {
 		val itemType = adapter.getItemViewType(position)
-		return if (itemType == ListItemType.EXPLORE_SOURCE_GRID.ordinal) 1 else layoutManager.spanCount
+		return if (itemType == ListItemType.EXPLORE_SOURCE_GRID.ordinal || itemType == ListItemType.INFO.ordinal) 1 else layoutManager.spanCount
 	}
 }

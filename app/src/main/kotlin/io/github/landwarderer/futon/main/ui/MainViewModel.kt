@@ -51,6 +51,15 @@ class MainViewModel @Inject constructor(
                         initialValue = false,
                 )
 
+        /** Live recent-history slice used by the Moonlight dashboard. */
+        val recentManga = historyRepository.observeAll(8)
+                .flowOn(Dispatchers.IO)
+                .stateIn(
+                        scope = viewModelScope + Dispatchers.IO,
+                        started = SharingStarted.WhileSubscribed(5000),
+                        initialValue = emptyList(),
+                )
+
         val appUpdate = appUpdateRepository.observeAvailableUpdate()
 
         val feedCounter = trackingRepository.observeUnreadUpdatesCount()

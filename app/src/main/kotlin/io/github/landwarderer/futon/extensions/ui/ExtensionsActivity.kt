@@ -18,7 +18,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
+import io.github.landwarderer.futon.core.ui.applyMoonlightAppBarStyle
 import io.github.landwarderer.futon.core.ui.ExternalCodeDisclosure
 import io.github.landwarderer.futon.databinding.ActivityExtensionsBinding
 import io.github.landwarderer.futon.extensions.ui.adapter.ExtensionsAdapter
@@ -42,6 +44,11 @@ class ExtensionsActivity : BaseActivity<ActivityExtensionsBinding>() {
 
         setTitle(R.string.ext_extensions)
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+        viewBinding.appbar.applyMoonlightAppBarStyle(
+            isMoonlight = baseSettings.uiInterface == UiInterface.MOONLIGHT,
+            collapsingToolbar = null,
+            toolbar = viewBinding.toolbar,
+        )
 
         adapter = ExtensionsAdapter(
             onEnableToggle = { extension, enabled ->

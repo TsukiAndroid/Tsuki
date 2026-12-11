@@ -28,7 +28,9 @@ import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableMangaListFilter
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.nav.router
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
+import io.github.landwarderer.futon.core.ui.applyMoonlightAppBarStyle
 import io.github.landwarderer.futon.core.ui.model.titleRes
 import io.github.landwarderer.futon.core.ui.util.FadingAppbarMediator
 import io.github.landwarderer.futon.core.util.ViewBadge
@@ -83,6 +85,11 @@ class MangaListActivity :
 		val sortOrder = intent.getSerializableExtraCompat<SortOrder>(AppRouter.KEY_SORT_ORDER)
 		source = MangaSource(intent.getStringExtra(AppRouter.KEY_SOURCE))
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+		viewBinding.appbar.applyMoonlightAppBarStyle(
+			baseSettings.uiInterface == UiInterface.MOONLIGHT,
+			viewBinding.collapsingToolbarLayout,
+			viewBinding.toolbar,
+		)
 		if (viewBinding.containerFilterHeader != null) {
 			viewBinding.appbar.addOnOffsetChangedListener(this)
 		}

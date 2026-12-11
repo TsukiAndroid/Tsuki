@@ -17,13 +17,20 @@ import io.github.landwarderer.futon.core.util.ext.setProgressIcon
 import io.github.landwarderer.futon.core.util.ext.setTooltipCompat
 import io.github.landwarderer.futon.core.util.ext.textAndVisible
 import io.github.landwarderer.futon.databinding.ItemExploreButtonsBinding
+import io.github.landwarderer.futon.databinding.ItemMoonlightExploreButtonsBinding
 import io.github.landwarderer.futon.databinding.ItemExploreSourceGridBinding
 import io.github.landwarderer.futon.databinding.ItemExploreSourceListBinding
+import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceGridBinding
+import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceListBinding
+import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceGroupBinding
 import io.github.landwarderer.futon.databinding.ItemRecommendationBinding
 import io.github.landwarderer.futon.databinding.ItemRecommendationMangaBinding
+import io.github.landwarderer.futon.databinding.ItemMoonlightRecommendationMangaBinding
 import io.github.landwarderer.futon.explore.ui.model.ExploreButtons
+import io.github.landwarderer.futon.explore.ui.model.ExploreSourceGroupItem
 import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
 import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
+import io.github.landwarderer.futon.moonlight.ui.createBannerPageTransformer
 import io.github.landwarderer.futon.list.ui.adapter.ListItemType
 import io.github.landwarderer.futon.list.ui.model.ListModel
 import io.github.landwarderer.futon.list.ui.model.MangaCompactListModel
@@ -101,18 +108,47 @@ private fun applyExploreButtonStyle(
 
 fun exploreRecommendationItemAD(
         itemClickListener: OnListItemClickListener<Manga>,
+        isMoonlight: Boolean = false,
 ) = adapterDelegateViewBinding<RecommendationsItem, ListModel, ItemRecommendationBinding>(
         { layoutInflater, parent -> ItemRecommendationBinding.inflate(layoutInflater, parent, false) },
 ) {
 
         val adapter = BaseListAdapter<MangaCompactListModel>()
-                .addDelegate(ListItemType.MANGA_LIST, recommendationMangaItemAD(itemClickListener))
+        if (isMoonlight) {
+                adapter.addDelegate(ListItemType.MANGA_LIST, moonlightRecommendationMangaItemAD(itemClickListener))
+        } else {
+                adapter.addDelegate(ListItemType.MANGA_LIST, recommendationMangaItemAD(itemClickListener))
+        }
         binding.pager.adapter = adapter
+        if (isMoonlight) {
+                binding.pager.layoutParams = binding.pager.layoutParams.apply {
+                        height = context.resources.getDimensionPixelSize(R.dimen.moonlight_recommendation_item_height)
+                }
+                binding.pager.setPageTransformer(
+                        createBannerPageTransformer(R.id.imageView_cover, (12 * context.resources.displayMetrics.density).toInt()),
+                )
+        }
         binding.pager.recyclerView?.isNestedScrollingEnabled = false
         binding.dots.bindToViewPager(binding.pager)
 
         bind {
                 adapter.items = item.manga
+        }
+}
+
+
+fun moonlightRecommendationMangaItemAD(
+        itemClickListener: OnListItemClickListener<Manga>,
+) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, ItemMoonlightRecommendationMangaBinding>(
+        { layoutInflater, parent -> ItemMoonlightRecommendationMangaBinding.inflate(layoutInflater, parent, false) },
+) {
+        binding.root.setOnClickListener { v ->
+                itemClickListener.onItemClick(item.manga, v)
+        }
+        bind {
+                binding.textViewTitle.text = item.manga.title
+                binding.textViewSubtitle.textAndVisible = item.subtitle
+                binding.imageViewCover.setImageAsync(item.manga.coverUrl, item.manga.source)
         }
 }
 
@@ -190,5 +226,112 @@ fun exploreSourceGridItemAD(
                 binding.textViewTitle.text = title
                 binding.textViewTitle.drawableStart = if (item.source.isPinned) iconPinned else null
                 binding.imageViewIcon.setImageAsync(item.source)
+        }
+}
+
+
+/**
+ * Moonlight source cards use a more spacious, rounded presentation while keeping
+ * the same source model, selection controller and click behavior as Classic.
+ */
+fun moonlightExploreSourceListItemAD(
+        listener: OnListItemClickListener<MangaSourceItem>,
+) = adapterDelegateViewBinding<MangaSourceItem, ListModel, ItemMoonlightExploreSourceListBinding>(
+        { layoutInflater, parent ->
+                ItemMoonlightExploreSourceListBinding.inflate(layoutInflater, parent, false)
+        },
+        on = { item, _, _ -> item is MangaSourceItem && !item.isGrid },
+) {
+        AdapterDelegateClickListenerAdapter(this, listener).attach(itemView)
+        val iconPinned = ContextCompat.getDrawable(context, R.drawable.ic_pin_small)
+
+        bind {
+                binding.textViewTitle.text = item.source.getTitle(context)
+                binding.textViewTitle.drawableStart = if (item.source.isPinned) iconPinned else null
+                binding.textViewSubtitle.text = item.source.getSummary(context)
+                binding.imageViewIcon.setImageAsync(item.source)
+        }
+}
+
+fun moonlightExploreSourceGridItemAD(
+        listener: OnListItemClickListener<MangaSourceItem>,
+) = adapterDelegateViewBinding<MangaSourceItem, ListModel, ItemMoonlightExploreSourceGridBinding>(
+        { layoutInflater, parent ->
+                ItemMoonlightExploreSourceGridBinding.inflate(layoutInflater, parent, false)
+        },
+        on = { item, _, _ -> item is MangaSourceItem && item.isGrid },
+) {
+        AdapterDelegateClickListenerAdapter(this, listener).attach(itemView)
+        val iconPinned = ContextCompat.getDrawable(context, R.drawable.ic_pin_small)
+
+        bind {
+                val title = item.source.getTitle(context)
+                val summary = item.source.getSummary(context)
+                itemView.setTooltipCompat(
+                        buildSpannedString {
+                                bold { append(title) }
+                                if (summary != null) {
+                                        appendLine()
+                                        append(summary)
+                                }
+                        },
+                )
+                binding.textViewTitle.text = title
+                binding.textViewTitle.drawableStart = if (item.source.isPinned) iconPinned else null
+                binding.textViewSubtitle.text = item.source.getSummary(context)
+                binding.imageViewIcon.setImageAsync(item.source)
+        }
+}
+
+
+fun moonlightExploreButtonsAD(
+        clickListener: View.OnClickListener,
+        isGlassy: Boolean = false,
+        isThemeAdaptive: Boolean = false,
+        isThemeAdaptiveContent: Boolean = false,
+        isTransparent: Boolean = false,
+) = adapterDelegateViewBinding<ExploreButtons, ListModel, ItemMoonlightExploreButtonsBinding>(
+        { layoutInflater, parent ->
+                ItemMoonlightExploreButtonsBinding.inflate(layoutInflater, parent, false)
+        },
+) {
+        binding.buttonBookmarks.setOnClickListener(clickListener)
+        binding.buttonDownloads.setOnClickListener(clickListener)
+        binding.buttonLocal.setOnClickListener(clickListener)
+        binding.buttonRandom.setOnClickListener(clickListener)
+
+        listOf(binding.buttonLocal, binding.buttonBookmarks, binding.buttonRandom, binding.buttonDownloads)
+                .forEach { button ->
+                        applyExploreButtonStyle(
+                                button,
+                                isGlassy,
+                                isThemeAdaptive,
+                                isThemeAdaptiveContent,
+                                isTransparent,
+                        )
+                }
+
+        bind {
+                if (item.isRandomLoading) {
+                        binding.buttonRandom.setProgressIcon()
+                } else {
+                        binding.buttonRandom.setIconResource(R.drawable.ic_dice)
+                }
+                binding.buttonRandom.isClickable = !item.isRandomLoading
+        }
+}
+
+
+fun moonlightExploreSourceGroupAD(
+        listener: View.OnClickListener,
+) = adapterDelegateViewBinding<ExploreSourceGroupItem, ListModel, ItemMoonlightExploreSourceGroupBinding>(
+        { layoutInflater, parent -> ItemMoonlightExploreSourceGroupBinding.inflate(layoutInflater, parent, false) },
+) {
+        itemView.setOnClickListener(listener)
+        bind {
+                itemView.id = item.actionId
+                binding.imageViewIcon.setImageResource(item.iconRes)
+                binding.textViewTitle.setText(item.titleRes)
+                binding.textViewSubtitle.text = item.summary
         }
 }

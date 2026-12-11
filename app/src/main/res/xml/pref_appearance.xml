@@ -4,6 +4,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/appearance">
 
+    <ListPreference
+        android:defaultValue="CLASSIC"
+        android:entries="@array/ui_interfaces"
+        android:entryValues="@array/values_ui_interfaces"
+        android:key="ui_interface"
+        android:summary="@string/ui_interface_summary"
+        android:title="@string/ui_interface"
+        app:useSimpleSummaryProvider="true" />
+
     <io.github.landwarderer.futon.settings.utils.ThemeChooserPreference
         android:key="color_theme"
         android:title="@string/color_theme" />
@@ -100,6 +109,42 @@
         <MultiSelectListPreference
             android:key="search_suggest_types"
             android:title="@string/search_suggestions" />
+
+        <Preference
+            android:key="home_dashboard_order"
+            android:title="@string/home_dashboard_order_title"
+            android:summary="@string/home_dashboard_order_summary" />
+
+        <Preference
+            android:key="home_quick_access_order"
+            android:title="@string/home_quick_access_order_title"
+            android:summary="@string/home_quick_access_order_summary" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="home_quick_access_compact"
+            android:summary="@string/home_quick_access_compact_summary"
+            android:title="@string/home_quick_access_compact_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="home_recent_manga_compact"
+            android:summary="@string/home_recent_manga_compact_summary"
+            android:title="@string/home_recent_manga_compact_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="home_welcome_header_visible"
+            android:summary="@string/home_welcome_header_summary"
+            android:title="@string/home_welcome_header_title" />
+
+        <MultiSelectListPreference
+            android:defaultValue="@array/values_home_dashboard_sections"
+            android:entries="@array/home_dashboard_sections"
+            android:entryValues="@array/values_home_dashboard_sections"
+            android:key="home_dashboard_sections"
+            android:summary="@string/home_dashboard_sections_summary"
+            android:title="@string/home_dashboard_sections_title" />
 
         <PreferenceScreen
             android:fragment="io.github.landwarderer.futon.settings.nav.NavConfigFragment"

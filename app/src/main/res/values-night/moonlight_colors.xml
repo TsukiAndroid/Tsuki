@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="moonlight_primary">#D0BCFF</color>
+    <color name="moonlight_onPrimary">#381E72</color>
+    <color name="moonlight_primaryContainer">#4F378B</color>
+    <color name="moonlight_onPrimaryContainer">#EADDFF</color>
+    <color name="moonlight_secondary">#CCC2DC</color>
+    <color name="moonlight_onSecondary">#332D41</color>
+    <color name="moonlight_secondaryContainer">#494257</color>
+    <color name="moonlight_onSecondaryContainer">#E8DEF8</color>
+    <color name="moonlight_tertiary">#EFB8C8</color>
+    <color name="moonlight_onTertiary">#4A2532</color>
+    <color name="moonlight_background">#14111C</color>
+    <color name="moonlight_surface">#14111C</color>
+    <color name="moonlight_onSurface">#E8E0F0</color>
+    <color name="moonlight_surfaceVariant">#494451</color>
+    <color name="moonlight_onSurfaceVariant">#CBC4D5</color>
+    <color name="moonlight_outline">#948DA0</color>
+    <color name="moonlight_outlineVariant">#494451</color>
+    <color name="moonlight_surfaceContainerLowest">#0F0D16</color>
+    <color name="moonlight_surfaceContainerLow">#1A1723</color>
+    <color name="moonlight_surfaceContainer">#1E1A28</color>
+    <color name="moonlight_surfaceContainerHigh">#282433</color>
+    <color name="moonlight_surfaceContainerHighest">#332E3E</color>
+</resources>

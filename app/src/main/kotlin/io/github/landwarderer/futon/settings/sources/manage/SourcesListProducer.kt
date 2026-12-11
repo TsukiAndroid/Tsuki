@@ -9,6 +9,11 @@ import io.github.landwarderer.futon.core.LocalizedAppContext
 import io.github.landwarderer.futon.core.db.TABLE_SOURCES
 import io.github.landwarderer.futon.core.model.getTitle
 import io.github.landwarderer.futon.core.model.isNsfw
+import io.github.landwarderer.futon.core.model.isNovelSource
+import io.github.landwarderer.futon.core.model.unwrap
+import io.github.landwarderer.futon.customsource.domain.CustomMangaSource
+import io.github.landwarderer.futon.customsource.domain.CustomSourceType
+import io.github.landwarderer.futon.extensions.data.ExtensionMangaSource
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.util.ext.lifecycleScope
 import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
@@ -39,6 +44,9 @@ class SourcesListProducer @Inject constructor(
 
         private val scope = lifecycle.lifecycleScope
         private var query: String = ""
+        enum class SourceFilter { ALL, KEIYOUSHI, NOVEL, BROWSER }
+
+        private var sourceFilter: SourceFilter = SourceFilter.ALL
         val list = MutableStateFlow(emptyList<SourceConfigItem>())
 
         private var job = scope.launch(Dispatchers.IO) {
@@ -70,9 +78,22 @@ class SourcesListProducer @Inject constructor(
                 onInvalidated(emptySet())
         }
 
+        fun setSourceFilter(value: SourceFilter) {
+                sourceFilter = value
+                onInvalidated(emptySet())
+        }
+
         private suspend fun buildList(): List<SourceConfigItem> {
-                val enabledSources = repository.getEnabledSources()
+                val allEnabledSources = repository.getEnabledSources()
                 val pinned = repository.getPinnedSources().mapToSet { it.name }
+                val enabledSources = allEnabledSources.sortedBy { it.name !in pinned }.filter { source ->
+                        when (sourceFilter) {
+                                SourceFilter.ALL -> true
+                                SourceFilter.KEIYOUSHI -> source.unwrap() is ExtensionMangaSource
+                                SourceFilter.NOVEL -> source.isNovelSource
+                                SourceFilter.BROWSER -> (source.unwrap() as? CustomMangaSource)?.source?.type == CustomSourceType.BROWSER_SOURCE
+                        }
+                }
                 val isNsfwDisabled = settings.isNsfwContentDisabled
                 val isReorderAvailable = settings.sourcesSortOrder == SourcesSortOrder.MANUAL
                 val isDisableAvailable = !settings.isAllSourcesEnabled
@@ -121,5 +142,6 @@ class SourcesListProducer @Inject constructor(
         companion object {
 
                 const val TIP_REORDER = "src_reorder"
+
         }
 }

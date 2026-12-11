@@ -62,4 +62,10 @@
 
     </PreferenceCategory>
 
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="home_banner_animations"
+        android:title="@string/perf_banner_animations"
+        android:summary="@string/perf_banner_animations_summary" />
+
 </PreferenceScreen>

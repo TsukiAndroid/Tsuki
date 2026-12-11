@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
+import androidx.core.view.isVisible
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -71,6 +72,22 @@ class SourcesManageFragment :
 		savedInstanceState: Bundle?,
 	) {
 		super.onViewBindingCreated(binding, savedInstanceState)
+		val filterContainer = binding.root.findViewById<View>(R.id.source_filter_container)
+		val showMoonlightFilters = settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT
+		filterContainer.isVisible = showMoonlightFilters
+		val filterGroup = binding.root.findViewById<com.google.android.material.chip.ChipGroup>(R.id.source_filter_group)
+		val manageKeiyoushi = binding.root.findViewById<com.google.android.material.button.MaterialButton>(R.id.button_manage_keiyoushi)
+		filterGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+			val filter = when (checkedIds.firstOrNull()) {
+				R.id.filter_extensions -> SourcesListProducer.SourceFilter.KEIYOUSHI
+				R.id.filter_novels -> SourcesListProducer.SourceFilter.NOVEL
+				R.id.filter_browser -> SourcesListProducer.SourceFilter.BROWSER
+				else -> SourcesListProducer.SourceFilter.ALL
+			}
+			manageKeiyoushi.isVisible = filter == SourcesListProducer.SourceFilter.KEIYOUSHI
+			viewModel.setSourceFilter(filter)
+		}
+		manageKeiyoushi.setOnClickListener { router.openExtensionDownloader() }
 		sourcesAdapter = SourceConfigAdapter(this)
 		with(binding.recyclerView) {
 			setHasFixedSize(true)
@@ -109,6 +126,24 @@ class SourcesManageFragment :
 		sourcesAdapter = null
 		reorderHelper = null
 		super.onDestroyView()
+	}
+
+	override fun onItemClick(item: SourceConfigItem.SourceItem) {
+		val source = item.source
+		if (source is io.github.landwarderer.futon.customsource.domain.CustomMangaSource &&
+			source.source.type == io.github.landwarderer.futon.customsource.domain.CustomSourceType.BROWSER_SOURCE
+		) {
+			startActivity(
+				io.github.landwarderer.futon.browsersource.ui.BrowserSourceActivity.createIntent(
+					requireContext(),
+					source.source.id,
+					source.source.displayName,
+					source.source.cleanBaseUrl,
+				),
+			)
+		} else {
+			router.openList(source, null, null)
+		}
 	}
 
 	override fun onItemSettingsClick(item: SourceConfigItem.SourceItem) {

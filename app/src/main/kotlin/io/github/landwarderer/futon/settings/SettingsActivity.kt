@@ -21,7 +21,9 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.backups.ui.periodical.PeriodicalBackupSettingsFragment
 import io.github.landwarderer.futon.core.model.MangaSource
 import io.github.landwarderer.futon.core.nav.AppRouter
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
+import io.github.landwarderer.futon.core.ui.applyMoonlightAppBarStyle
 import io.github.landwarderer.futon.core.util.ext.buildBundle
 import io.github.landwarderer.futon.core.util.ext.end
 import io.github.landwarderer.futon.core.util.ext.observe
@@ -38,6 +40,7 @@ import io.github.landwarderer.futon.settings.search.SettingsSearchFragment
 import io.github.landwarderer.futon.settings.search.SettingsSearchViewModel
 import io.github.landwarderer.futon.settings.sources.SourceSettingsFragment
 import io.github.landwarderer.futon.settings.sources.SourcesSettingsFragment
+import io.github.landwarderer.futon.customsource.ui.CustomSourcesSettingsFragment
 import io.github.landwarderer.futon.settings.sources.manage.SourcesManageFragment
 import io.github.landwarderer.futon.settings.tracker.TrackerSettingsFragment
 import io.github.landwarderer.futon.settings.userdata.BackupsSettingsFragment
@@ -60,6 +63,11 @@ class SettingsActivity :
 		super.onCreate(savedInstanceState)
 		setContentView(ActivitySettingsBinding.inflate(layoutInflater))
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+		viewBinding.appbar.applyMoonlightAppBarStyle(
+			isMoonlight = baseSettings.uiInterface == UiInterface.MOONLIGHT,
+			collapsingToolbar = null,
+			toolbar = viewBinding.toolbar,
+		)
 		val fm = supportFragmentManager
 		val currentFragment = fm.findFragmentById(R.id.container)
 		if (currentFragment == null || (isMasterDetails && currentFragment is RootSettingsFragment)) {
@@ -152,6 +160,7 @@ class SettingsActivity :
 			AppRouter.ACTION_TRACKER -> TrackerSettingsFragment()
 			AppRouter.ACTION_PERIODIC_BACKUP -> PeriodicalBackupSettingsFragment()
 			AppRouter.ACTION_SOURCES -> SourcesSettingsFragment()
+			ACTION_BROWSER_SOURCES -> CustomSourcesSettingsFragment.newInstance(browserSourcesOnly = true)
 			AppRouter.ACTION_MANAGE_DISCORD -> DiscordSettingsFragment()
 			AppRouter.ACTION_PROXY -> ProxySettingsFragment()
 			AppRouter.ACTION_MANAGE_DOWNLOADS -> DownloadsSettingsFragment()
@@ -186,6 +195,7 @@ class SettingsActivity :
 	companion object {
 
 		const val ACTION_ANNOUNCEMENTS = "io.github.landwarderer.futon.action.ANNOUNCEMENTS"
+		const val ACTION_BROWSER_SOURCES = "io.github.landwarderer.futon.action.BROWSER_SOURCES"
 		private const val HOST_ABOUT = "about"
 		private const val HOST_SYNC_SETTINGS = "sync-settings"
 		const val ARG_PREF_KEY = "pref_key"

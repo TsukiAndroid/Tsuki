@@ -13,6 +13,7 @@ class SourcesCatalogMenuProvider(
 	private val activity: Activity,
 	private val viewModel: SourcesCatalogViewModel,
 	private val expandListener: MenuItem.OnActionExpandListener,
+	private val expandSearchOnCreate: Boolean = false,
 ) : MenuProvider,
 	MenuItem.OnActionExpandListener,
 	SearchView.OnQueryTextListener {
@@ -25,6 +26,7 @@ class SourcesCatalogMenuProvider(
 		searchView.setOnQueryTextListener(this)
 		searchView.setIconifiedByDefault(false)
 		searchView.queryHint = searchMenuItem.title
+        if (expandSearchOnCreate) searchMenuItem.expandActionView()
 	}
 
 	override fun onMenuItemSelected(menuItem: MenuItem): Boolean = false

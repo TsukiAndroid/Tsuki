@@ -278,7 +278,7 @@
     <string name="theme_adaptive_glass_bars">Theme-adaptive glass bars</string>
     <string name="theme_adaptive_glass_bars_summary">Give the search and navigation bars a translucent surface with an outline tinted by your selected theme</string>
     <string name="adaptive_nav_bar_fill_opacity">Adaptive navigation background opacity</string>
-    <string name="adaptive_nav_bar_fill_opacity_summary">Adjust the theme-tinted navigation background opacity. 0% is fully transparent; 100% is fully opaque.</string>
+    <string name="adaptive_nav_bar_fill_opacity_summary">Adjust the theme-tinted navigation background opacity. 0%% is fully transparent; 100%% is fully opaque.</string>
     <string name="appearance_tab_backgrounds_summary">Choose background images and visual effects for each tab</string>
     <string name="suggestions_updating">Suggestions updating</string>
     <string name="suggestions_excluded_genres">Exclude genres</string>
@@ -971,6 +971,7 @@
     <string name="reader_multitask_summary">Allows you to keep multiple readers with different manga open at the same time</string>
     <string name="theme_name_itsuka">Itsuka</string>
     <string name="theme_name_totoro">Totoro</string>
+    <string name="theme_name_moonlight">Moonlight</string>
     <string name="book_effect">Yellowish background (blue filter)</string>
     <string name="local_storage_cleanup">Local storage cleanup</string>
     <string name="packup_creation_failed">Failed to create backup</string>
@@ -1499,6 +1500,10 @@
     <!-- JAR Plugin System -->
     <string name="manage_plugins">Manage Plugins</string>
     <string name="manage_plugins_summary">Install and manage JAR plugins for additional manga sources</string>
+    <string name="browser_sources">Browser sources</string>
+    <string name="all_sources">All sources</string>
+    <string name="keiyoushi_extensions">Keiyoushi Extensions</string>
+    <string name="manage_keiyoushi_extensions">Manage Keiyoushi Extensions</string>
     <string name="plugin_sources">Plugin Sources</string>
     <string name="plugin_sources_empty">No JAR plugins installed.\nUse Manage Plugins to add one.</string>
     <string name="plugins">Plugins</string>
@@ -1621,4 +1626,103 @@
     <string name="announcements_frequency_hours_minutes">Every %1$d hr %2$d min</string>
     <string name="announcements_frequency_minutes">Every %1$d min</string>
     <string name="announcements_frequency_hours">Every %1$d hr</string>
+
+    <string name="ui_interface">Interface</string>
+    <string name="ui_interface_summary">Choose Classic or preview Moonlight\'s new visual foundation. More redesigned screens will arrive in later phases.</string>
+    <string name="classic_interface">Classic</string>
+    <string name="moonlight_interface">Moonlight 2.0 (Preview)</string>
+    <string-array name="ui_interfaces">
+        <item>@string/classic_interface</item>
+        <item>@string/moonlight_interface</item>
+    </string-array>
+    <string-array name="values_ui_interfaces">
+        <item>CLASSIC</item>
+        <item>MOONLIGHT</item>
+    </string-array>
+
+    <string name="home_dashboard">Home</string>
+    <string name="home_welcome_back">Welcome back</string>
+    <string name="home_dashboard_subtitle">Your manga corner, ready when you are.</string>
+    <string name="home_continue_reading">Continue reading</string>
+    <string name="home_continue_reading_summary">Pick up where you left off.</string>
+    <string name="home_recent_manga">Pick up where you left off</string>
+    <string name="home_quick_access">Your library and discovery</string>
+    <string name="home_explore_title">Discover manga</string>
+    <string name="home_explore_summary">Find your next favourite series.</string>
+    <string name="home_favourites_title">Your Library</string>
+    <string name="home_favourites_summary">Your saved manga, all in one place.</string>
+    <string name="home_history_title">Reading history</string>
+    <string name="home_history_summary">See what you have been reading.</string>
+    <string name="explore_moonlight_title">Explore</string>
+    <string name="explore_moonlight_subtitle">Browse sources, discover new series, and find your next read.</string>
+    <string name="home_bookmarks_title">Bookmarks</string>
+    <string name="home_bookmarks_summary">Open manga you have bookmarked.</string>
+    <string name="home_downloads_title">Downloads</string>
+    <string name="home_downloads_summary">Read your saved chapters offline.</string>
+    <string name="moonlight_library">Library</string>
+    <string name="home_dashboard_sections_title">Home dashboard sections</string>
+    <string name="home_dashboard_sections_summary">Choose which sections appear on your Moonlight Home screen.</string>
+    <string name="home_section_continue">Continue reading</string>
+    <string name="home_section_recent">Recent reading</string>
+    <string name="home_section_explore">Explore shortcut</string>
+    <string name="home_section_library">Library shortcut</string>
+    <string name="home_section_history">History shortcut</string>
+    <string name="home_section_bookmarks">Bookmarks shortcut</string>
+    <string name="home_section_downloads">Downloads shortcut</string>
+    <string name="home_section_quick_access">Quick access</string>
+    <string name="home_dashboard_order_title">Arrange Home sections</string>
+    <string name="home_dashboard_order_summary">Move sections up or down to choose their order on the Moonlight Home screen.</string>
+    <string name="home_quick_access_order_title">Arrange Quick Access</string>
+    <string name="home_quick_access_order_summary">Choose the order of shortcuts on the Moonlight Home screen.</string>
+    <string name="home_quick_access_compact_title">Compact Quick Access</string>
+    <string name="home_quick_access_compact_summary">Show shortcuts in a single-column list instead of a two-column grid.</string>
+    <string name="home_recent_manga_compact_title">Compact Recent Reading cards</string>
+    <string name="home_recent_manga_compact_summary">Use smaller manga covers to fit more titles in the Recent Reading shelf.</string>
+    <string name="home_welcome_header_title">Show welcome header</string>
+    <string name="home_welcome_header_summary">Show or hide the greeting and subtitle at the top of Moonlight Home.</string>
+    <string name="home_quick_access_order_help">Move shortcuts up or down. Hidden shortcuts keep their saved position.</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="moonlight_reader_layout">Moonlight reader control layout</string>
+    <string name="moonlight_reader_layout_summary">Choose floating panels or edge-to-edge control bars. Applies only to Moonlight 2.0.</string>
+    <string name="moonlight_reader_floating">Floating panels</string>
+    <string name="moonlight_reader_edge_to_edge">Edge-to-edge bars</string>
+    <string name="moonlight_library_heading">Your Library</string>
+    <string name="moonlight_library_subtitle">Your saved manga, neatly grouped into collections.</string>
+    <string name="moonlight_library_summary">%1$d saved titles · %2$d visible shelves</string>
+    <string name="moonlight_library_summary_default">Your collection at a glance</string>
+    <string name="moonlight_library_shelf_tab">%1$s · %2$d</string>
+    <string name="moonlight_library_manage">Manage shelves</string>
+    <string name="moonlight_library_empty_title">Your Library is ready when you are</string>
+    <string name="moonlight_library_empty_summary">Create a shelf or add manga to start building your collection.</string>
+    <string name="moonlight_tracker_not_connected">Connect an account to sync your manga progress</string>
+    <string name="moonlight_tracker_connected">Progress syncing with %1$s</string>
+    <string name="announcements_empty_state">You\'re all caught up. New Tsuki announcements will appear here.</string>
+
+    <string name="moonlight_settings_brand_summary">Make reading yours</string>
+    <string name="settings_group_personalize">Personalize</string>
+    <string name="settings_group_reading">Reading</string>
+    <string name="settings_group_sources">Sources &amp; Extensions</string>
+    <string name="settings_group_data">Downloads &amp; Storage</string>
+    <string name="settings_group_app">More</string>
+
+    <string name="settings_group_tracking">Tracking &amp; Updates</string>
+    <string name="settings_group_privacy">Privacy &amp; Security</string>
+    <string name="settings_group_performance">Performance</string>
+    <string name="settings_group_about">About Tsuki</string>
+
+    <string name="moonlight_recommended">Recommended</string>
+
+    <string name="moonlight_explore_search_hint">Search manga</string>
+    <string name="moonlight_quick_access">Quick access</string>
+    <string name="moonlight_discover_sources">Discover sources</string>
+    <string name="moonlight_view_details">View</string>
+    <string name="moonlight_local_short">Local</string>
+    <string name="settings_group_backup">Backup &amp; Sync</string>
+    <string name="moonlight_more_sources">More sources</string>
+    <string name="home_banner_resume">Resume</string>
+    <string name="home_banner_progress">%1$d%% read</string>
+    <string name="home_banner_chapters">%1$d ch</string>
+    <string name="perf_banner_animations">Animated home banner</string>
+    <string name="perf_banner_animations_summary">Slow zoom on the banner at the top of Home. Turn off on older phones to save battery.</string>
 </resources>

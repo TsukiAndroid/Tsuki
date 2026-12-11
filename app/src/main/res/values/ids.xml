@@ -8,6 +8,7 @@
 	<item name="layout_tip" type="id" />
 	<item name="group_period" type="id" />
 	<!-- Navigation -->
+	<item name="nav_home" type="id" />
 	<item name="nav_history" type="id" />
 	<item name="nav_favorites" type="id" />
 	<item name="nav_local" type="id" />
@@ -16,4 +17,9 @@
 	<item name="nav_updated" type="id" />
 	<item name="nav_suggestions" type="id" />
 	<item name="nav_bookmarks" type="id" />
+	<!-- Moonlight Explore grouped source actions -->
+	<item name="button_browser_sources" type="id" />
+	<item name="button_plugins" type="id" />
+	<item name="button_extensions" type="id" />
+	<item name="button_more_sources" type="id" />
 </resources>

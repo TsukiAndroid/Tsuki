@@ -18,17 +18,28 @@ class ExploreAdapter(
         isThemeAdaptiveButtons: Boolean = false,
         isThemeAdaptiveButtonContent: Boolean = false,
         isTransparentButtons: Boolean = false,
+        isMoonlight: Boolean = false,
 ) : BaseListAdapter<ListModel>() {
 
         init {
-                addDelegate(ListItemType.EXPLORE_BUTTONS, exploreButtonsAD(listener, isGlassyButtons, isThemeAdaptiveButtons, isThemeAdaptiveButtonContent, isTransparentButtons))
+                if (isMoonlight) {
+                        addDelegate(ListItemType.EXPLORE_BUTTONS, moonlightExploreButtonsAD(listener, isGlassyButtons, isThemeAdaptiveButtons, isThemeAdaptiveButtonContent, isTransparentButtons))
+                } else {
+                        addDelegate(ListItemType.EXPLORE_BUTTONS, exploreButtonsAD(listener, isGlassyButtons, isThemeAdaptiveButtons, isThemeAdaptiveButtonContent, isTransparentButtons))
+                }
                 addDelegate(
                         ListItemType.EXPLORE_SUGGESTION,
-                        exploreRecommendationItemAD(mangaClickListener),
+                        exploreRecommendationItemAD(mangaClickListener, isMoonlight),
                 )
                 addDelegate(ListItemType.HEADER, listHeaderAD(listener))
-                addDelegate(ListItemType.EXPLORE_SOURCE_LIST, exploreSourceListItemAD(clickListener))
-                addDelegate(ListItemType.EXPLORE_SOURCE_GRID, exploreSourceGridItemAD(clickListener))
+                if (isMoonlight) {
+                        addDelegate(ListItemType.EXPLORE_SOURCE_LIST, moonlightExploreSourceListItemAD(clickListener))
+                        addDelegate(ListItemType.EXPLORE_SOURCE_GRID, moonlightExploreSourceGridItemAD(clickListener))
+                        addDelegate(ListItemType.INFO, moonlightExploreSourceGroupAD(listener))
+                } else {
+                        addDelegate(ListItemType.EXPLORE_SOURCE_LIST, exploreSourceListItemAD(clickListener))
+                        addDelegate(ListItemType.EXPLORE_SOURCE_GRID, exploreSourceGridItemAD(clickListener))
+                }
                 addDelegate(ListItemType.HINT_EMPTY, emptyHintAD(listener))
                 addDelegate(ListItemType.STATE_LOADING, loadingStateAD())
         }

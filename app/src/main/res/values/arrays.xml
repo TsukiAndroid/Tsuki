@@ -173,4 +173,30 @@
     <item>kitsu</item>
     <item>shikimori</item>
 </string-array>
+        <string-array name="home_dashboard_sections" translatable="false">
+                <item>@string/home_section_continue</item>
+                <item>@string/home_section_recent</item>
+                <item>@string/home_section_explore</item>
+                <item>@string/home_section_library</item>
+                <item>@string/home_section_history</item>
+                <item>@string/home_section_bookmarks</item>
+                <item>@string/home_section_downloads</item>
+        </string-array>
+        <string-array name="values_home_dashboard_sections" translatable="false">
+                <item>continue_reading</item>
+                <item>recent_manga</item>
+                <item>explore</item>
+                <item>library</item>
+                <item>history</item>
+                <item>bookmarks</item>
+                <item>downloads</item>
+        </string-array>
+        <string-array name="moonlight_reader_layouts" translatable="false">
+                <item>@string/moonlight_reader_floating</item>
+                <item>@string/moonlight_reader_edge_to_edge</item>
+        </string-array>
+        <string-array name="values_moonlight_reader_layouts" translatable="false">
+                <item>FLOATING</item>
+                <item>EDGE_TO_EDGE</item>
+        </string-array>
 </resources>

@@ -30,6 +30,7 @@ import coil3.request.transformations
 import coil3.size.Precision
 import coil3.transform.RoundedCornersTransformation
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +53,7 @@ import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.core.os.AppShortcutManager
 import io.github.landwarderer.futon.core.parser.favicon.faviconUri
 import io.github.landwarderer.futon.core.prefs.AppSettings
+import io.github.landwarderer.futon.core.prefs.UiInterface
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.core.ui.BaseListAdapter
 import io.github.landwarderer.futon.core.ui.dialog.buildAlertDialog
@@ -143,6 +145,7 @@ class DetailsActivity :
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityDetailsBinding.inflate(layoutInflater))
                 infoBinding = LayoutDetailsTableBinding.bind(viewBinding.root)
+                applyMoonlightDetailsStyle()
                 setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
                 supportActionBar?.setDisplayShowTitleEnabled(false)
                 viewBinding.chipFavorite.setOnClickListener(this)
@@ -209,6 +212,93 @@ class DetailsActivity :
                         appShortcutManager = shortcutManager,
                 )
                 addMenuProvider(menuProvider)
+        }
+
+        /**
+         * Give the existing details panels Moonlight surfaces without changing
+         * the chapter layout, cover treatment, or any Classic presentation.
+         */
+        private fun applyMoonlightDetailsStyle() {
+                if (settings.uiInterface != UiInterface.MOONLIGHT) return
+
+                val density = resources.displayMetrics.density
+                val surfaceColor = MaterialColors.getColor(
+                        viewBinding.root,
+                        materialR.attr.colorSurfaceContainerHigh,
+                )
+                val outlineColor = MaterialColors.getColor(
+                        viewBinding.root,
+                        materialR.attr.colorOutlineVariant,
+                )
+                val primaryColor = MaterialColors.getColor(
+                        viewBinding.root,
+                        androidx.appcompat.R.attr.colorPrimary,
+                )
+
+                listOfNotNull(
+                        infoBinding.cardDetails,
+                        viewBinding.cardChapters,
+                        viewBinding.containerBottomSheet as? com.google.android.material.card.MaterialCardView,
+                ).forEach { card ->
+                        card.setCardBackgroundColor(surfaceColor)
+                        card.setStrokeColor(outlineColor)
+                        card.strokeWidth = density.roundToInt()
+                        card.radius = 20f * density
+                        card.cardElevation = 0f
+                }
+                infoBinding.progress.setIndicatorColor(primaryColor)
+                val onSurfaceColor = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnSurface)
+                val onSurfaceVariantColor = MaterialColors.getColor(viewBinding.root, materialR.attr.colorOnSurfaceVariant)
+                viewBinding.textViewTitle.setTextColor(onSurfaceColor)
+                viewBinding.textViewSubtitle.setTextColor(onSurfaceVariantColor)
+
+                // Keep the favourite control visually connected to the new surface palette.
+                viewBinding.chipFavorite.setTextColor(primaryColor)
+                viewBinding.chipFavorite.chipBackgroundColor = android.content.res.ColorStateList.valueOf(surfaceColor)
+                viewBinding.chipFavorite.chipStrokeColor = android.content.res.ColorStateList.valueOf(outlineColor)
+                viewBinding.chipFavorite.chipStrokeWidth = density
+
+                // Metadata labels use the quieter tone; their live values remain high-contrast.
+                val metadataLabels = intArrayOf(
+                        R.id.textView_source_label,
+                        R.id.textView_author_label,
+                        R.id.textView_translation_label,
+                        R.id.textView_rating_label,
+                        R.id.textView_state_label,
+                        R.id.textView_chapters_label,
+                        R.id.textView_local_label,
+                        R.id.textView_progress_label,
+                )
+                metadataLabels.forEach { id ->
+                        viewBinding.root.findViewById<android.widget.TextView>(id)?.setTextColor(onSurfaceVariantColor)
+                }
+                val metadataValues = intArrayOf(
+                        R.id.textView_source,
+                        R.id.textView_author,
+                        R.id.textView_translation,
+                        R.id.textView_state,
+                        R.id.textView_chapters,
+                        R.id.textView_local,
+                        R.id.textView_progress,
+                )
+                metadataValues.forEach { id ->
+                        viewBinding.root.findViewById<android.widget.TextView>(id)?.setTextColor(onSurfaceColor)
+                }
+
+                listOf(
+                        R.id.textView_description_title,
+                        R.id.textView_scrobbling_title,
+                        R.id.textView_related_title,
+                ).forEach { id ->
+                        viewBinding.root.findViewById<android.widget.TextView>(id)?.setTextColor(onSurfaceColor)
+                }
+                listOf(
+                        R.id.button_description_more,
+                        R.id.button_scrobbling_more,
+                        R.id.button_related_more,
+                ).forEach { id ->
+                        viewBinding.root.findViewById<android.widget.Button>(id)?.setTextColor(primaryColor)
+                }
         }
 
         override fun onProvideAssistContent(outContent: AssistContent) {
