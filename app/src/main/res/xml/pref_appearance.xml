@@ -156,6 +156,15 @@
             android:stepSize="1"
             app:defaultValue="16" />
 
+        <io.github.landwarderer.futon.settings.utils.SliderPreference
+            android:key="home_banner_rotation_interval"
+            android:title="@string/home_banner_rotation_interval"
+            android:summary="@string/home_banner_rotation_interval_summary"
+            android:valueFrom="1"
+            android:valueTo="10"
+            android:stepSize="1"
+            app:defaultValue="3" />
+
         <SwitchPreferenceCompat
             android:defaultValue="true"
             android:key="home_welcome_header_visible"
