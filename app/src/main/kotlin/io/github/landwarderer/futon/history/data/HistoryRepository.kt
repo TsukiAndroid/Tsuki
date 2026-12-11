@@ -200,10 +200,23 @@ class HistoryRepository @Inject constructor(
 		return db.getHistoryDao().findPopularSources(limit).toMangaSources()
 	}
 
-	fun shouldSkip(manga: Manga): Boolean = settings.isIncognitoModeEnabled(manga.isNsfw())
+	fun shouldSkip(manga: Manga): Boolean {
+		if (settings.isIncognitoModeEnabled) {
+			return true
+		}
+		if (!manga.isNsfw()) {
+			return false
+		}
+		return (settings.getIncognitoModeForManga(manga.id) ?: settings.incognitoModeForNsfw) ==
+			io.github.landwarderer.futon.core.prefs.TriStateOption.ENABLED
+	}
 
 	fun observeShouldSkip(manga: Manga): Flow<Boolean> {
-		return settings.observe(AppSettings.KEY_INCOGNITO_MODE, AppSettings.KEY_INCOGNITO_NSFW)
+		return settings.observe(
+			AppSettings.KEY_INCOGNITO_MODE,
+			AppSettings.KEY_INCOGNITO_NSFW,
+			AppSettings.mangaIncognitoKey(manga.id),
+		)
 			.map { shouldSkip(manga) }
 			.distinctUntilChanged()
 	}
