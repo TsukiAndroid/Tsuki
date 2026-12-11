@@ -423,7 +423,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 view?.findViewById<View>(sectionId)?.isVisible = items.isNotEmpty()
         }
 
-        private companion object
 
         private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
