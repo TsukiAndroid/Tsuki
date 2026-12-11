@@ -31,7 +31,7 @@ private const val KEN_BURNS_ZOOM = 0.15f
 class ContinueBannerAdapter(
     private val onResume: (Manga) -> Unit,
     private val onDetails: (Manga) -> Unit,
-    private val animationDurationMs: Long = 16_000L,
+    var animationDurationMs: Long = 16_000L,
 ) : RecyclerView.Adapter<ContinueBannerAdapter.Holder>() {
 
     private var items: List<MangaWithHistory> = emptyList()
@@ -76,14 +76,14 @@ class ContinueBannerAdapter(
         holder.stopKenBurns()
         holder.bind(items[position], onResume, onDetails)
         if (animationsOn && position == selectedPosition && holder.itemView.isAttachedToWindow) {
-            holder.startKenBurns()
+            holder.startKenBurns(animationDurationMs)
         }
     }
 
     override fun onViewAttachedToWindow(holder: Holder) {
         super.onViewAttachedToWindow(holder)
         if (animationsOn && holder.bindingAdapterPosition == selectedPosition) {
-            holder.startKenBurns()
+            holder.startKenBurns(animationDurationMs)
         }
     }
 
@@ -105,6 +105,7 @@ class ContinueBannerAdapter(
         private val resume: View = view.findViewById(R.id.banner_resume)
 
         private var kenBurns: ValueAnimator? = null
+        private var kenBurnsDurationMs = 0L
 
         init {
             // Bottom of the banner melts into the page background (like Kujaku).
@@ -158,10 +159,12 @@ class ContinueBannerAdapter(
         }
 
         fun startKenBurns(durationMs: Long) {
-            if (kenBurns?.isRunning == true) return
+            val safeDuration = durationMs.coerceAtLeast(1_000L)
+            if (kenBurns?.isRunning == true && kenBurnsDurationMs == safeDuration) return
             kenBurns?.cancel()
+            kenBurnsDurationMs = safeDuration
             kenBurns = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = durationMs.coerceAtLeast(1_000L)
+                duration = safeDuration
                 repeatCount = ValueAnimator.INFINITE
                 repeatMode = ValueAnimator.REVERSE
                 interpolator = AccelerateDecelerateInterpolator()
@@ -181,6 +184,7 @@ class ContinueBannerAdapter(
         fun stopKenBurns() {
             kenBurns?.cancel()
             kenBurns = null
+            kenBurnsDurationMs = 0L
             banner.scaleX = 1f
             banner.scaleY = 1f
             banner.translationX = 0f
