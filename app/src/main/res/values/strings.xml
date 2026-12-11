@@ -1643,6 +1643,16 @@
     <string name="home_dashboard">Home</string>
     <string name="home_welcome_back">Welcome back</string>
     <string name="home_dashboard_subtitle">Your manga corner, ready when you are.</string>
+    <string name="home_moon_companion_preference_title">Moon companion</string>
+    <string name="home_moon_companion_preference_summary">Show a little moon on Home that changes its mood with your recent local reading activity.</string>
+    <string name="home_moon_companion_waiting_title">Your moon is waiting</string>
+    <string name="home_moon_companion_waiting_message">A little reading will wake it up.</string>
+    <string name="home_moon_companion_glowing_title">Your moon is glowing</string>
+    <string name="home_moon_companion_glowing_message">It loved sharing that reading session with you.</string>
+    <string name="home_moon_companion_cozy_title">Your moon is cozy</string>
+    <string name="home_moon_companion_cozy_message">Your stories are still sparkling in its orbit.</string>
+    <string name="home_moon_companion_sleepy_title">Your moon is getting sleepy</string>
+    <string name="home_moon_companion_sleepy_message">Whenever you are ready, another chapter is waiting.</string>
     <string name="home_continue_reading">Continue reading</string>
     <string name="home_continue_reading_summary">Pick up where you left off.</string>
     <string name="home_recent_manga">Pick up where you left off</string>
