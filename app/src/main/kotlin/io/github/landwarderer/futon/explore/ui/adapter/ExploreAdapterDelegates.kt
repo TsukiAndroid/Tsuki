@@ -30,6 +30,7 @@ import io.github.landwarderer.futon.explore.ui.model.ExploreButtons
 import io.github.landwarderer.futon.explore.ui.model.ExploreSourceGroupItem
 import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
 import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
+import io.github.landwarderer.futon.moonlight.ui.createBannerPageTransformer
 import io.github.landwarderer.futon.list.ui.adapter.ListItemType
 import io.github.landwarderer.futon.list.ui.model.ListModel
 import io.github.landwarderer.futon.list.ui.model.MangaCompactListModel
@@ -123,6 +124,9 @@ fun exploreRecommendationItemAD(
                 binding.pager.layoutParams = binding.pager.layoutParams.apply {
                         height = context.resources.getDimensionPixelSize(R.dimen.moonlight_recommendation_item_height)
                 }
+                binding.pager.setPageTransformer(
+                        createBannerPageTransformer(R.id.imageView_cover, (12 * context.resources.displayMetrics.density).toInt()),
+                )
         }
         binding.pager.recyclerView?.isNestedScrollingEnabled = false
         binding.dots.bindToViewPager(binding.pager)
