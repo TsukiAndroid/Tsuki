@@ -67,6 +67,12 @@ class ShelfAdapter(
         private val icons: IconsView = view.findViewById(R.id.iconsView)
         private val progress: ReadingProgressView = view.findViewById(R.id.progressView)
 
+        init {
+            cover.layoutParams = cover.layoutParams.apply {
+                height = (172 * view.resources.displayMetrics.density).toInt()
+            }
+        }
+
         fun bind(item: ShelfItem, onClick: (Manga) -> Unit) {
             val manga = item.manga
             cover.setImageAsync(manga.coverUrl, manga)
