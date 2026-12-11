@@ -80,7 +80,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 viewLifecycleOwner.lifecycleScope.launch {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                                 while (true) {
-                                        delay(AUTO_BANNER_INTERVAL_MS)
+                                        delay(settings.homeBannerRotationIntervalSeconds * 1_000L)
                                         if (isHidden) continue
                                         val pager = bannerPager ?: continue
                                         val count = bannerAdapter?.itemCount ?: 0
@@ -359,13 +359,13 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         }
 
         private fun setupShelves(root: View) {
-                updatesAdapter = ShelfAdapter { router.openDetails(it) }.also {
+                updatesAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
                         root.findViewById<RecyclerView>(R.id.rv_updates).adapter = it
                 }
-                suggestionsAdapter = ShelfAdapter { router.openDetails(it) }.also {
+                suggestionsAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
                         root.findViewById<RecyclerView>(R.id.rv_suggestions).adapter = it
                 }
-                libraryAdapter = ShelfAdapter { router.openDetails(it) }.also {
+                libraryAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
                         root.findViewById<RecyclerView>(R.id.rv_library).adapter = it
                 }
                 root.findViewById<View>(R.id.btn_updates_all).setOnClickListener {
@@ -423,7 +423,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 view?.findViewById<View>(sectionId)?.isVisible = items.isNotEmpty()
         }
 
-        private companion object { const val AUTO_BANNER_INTERVAL_MS = 6_000L }
+        private companion object
 
         private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
