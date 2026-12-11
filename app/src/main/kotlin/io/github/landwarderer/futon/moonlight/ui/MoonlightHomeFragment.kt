@@ -143,74 +143,37 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 shelf.isVisible = showRecent
                 container.removeAllViews()
                 manga.forEach { item ->
-                        val card = MaterialCardView(requireContext()).apply {
-                                radius = dp(16).toFloat()
-                                cardElevation = 0f
-                                strokeWidth = dp(1)
-                                setCardBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh))
-                                setStrokeColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant))
-                                isClickable = true
-                                isFocusable = true
-                                contentDescription = item.title
-                                clipToOutline = true
-                        }
-                        val content = FrameLayout(requireContext())
-                        val cover = CoverImageView(requireContext()).apply {
-                                scaleType = ImageView.ScaleType.CENTER_CROP
-                                contentDescription = null
-                                setImageAsync(item.coverUrl, item)
-                        }
-                        content.addView(cover, FrameLayout.LayoutParams(
-                                FrameLayout.LayoutParams.MATCH_PARENT,
-                                FrameLayout.LayoutParams.MATCH_PARENT,
-                        ))
-                        val label = TextView(requireContext()).apply {
-                                text = item.title
-                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                                setTypeface(typeface, Typeface.BOLD)
-                                setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurface))
-                                setPadding(dp(10), dp(9), dp(10), dp(9))
-                                maxLines = 2
-                                ellipsize = android.text.TextUtils.TruncateAt.END
-                                background = ColorDrawable(ColorUtils.setAlphaComponent(
-                                        MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurface),
-                                        232,
-                                ))
-                        }
-                        content.addView(label, FrameLayout.LayoutParams(
-                                FrameLayout.LayoutParams.MATCH_PARENT,
-                                FrameLayout.LayoutParams.WRAP_CONTENT,
-                                Gravity.BOTTOM,
-                        ))
-                        card.addView(content, FrameLayout.LayoutParams(
-                                FrameLayout.LayoutParams.MATCH_PARENT,
-                                FrameLayout.LayoutParams.MATCH_PARENT,
-                        ))
+                        // Reuse the exact default Tsuki manga grid card on Home.
+                        val card = layoutInflater.inflate(R.layout.item_manga_grid, container, false)
+                        card.findViewById<CoverImageView>(R.id.imageView_cover)
+                                .setImageAsync(item.coverUrl, item)
+                        card.findViewById<TextView>(R.id.textView_title).text = item.title
+                        card.findViewById<View>(R.id.badge).isVisible = false
+                        card.findViewById<View>(R.id.iconsView).isVisible = false
+                        card.findViewById<View>(R.id.progressView).isVisible = false
+                        card.contentDescription = item.title
                         card.setOnClickListener { router.openDetails(item) }
-                        container.addView(card, LinearLayout.LayoutParams(dp(124), dp(176)).apply { marginEnd = dp(10) })
+                        container.addView(
+                                card,
+                                LinearLayout.LayoutParams(
+                                        dp(if (settings.homeRecentMangaCompact) 104 else 118),
+                                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                                ).apply { marginEnd = dp(8) },
+                        )
                 }
                 applyRecentMangaCardSize(container)
                 applyDashboardSections()
         }
 
         private fun applyRecentMangaCardSize(recentContainer: LinearLayout) {
-                val compactRecentCards = settings.homeRecentMangaCompact
-                val recentCardWidth = dp(if (compactRecentCards) 104 else 124)
-                val recentCardHeight = dp(if (compactRecentCards) 148 else 176)
+                val cardWidth = dp(if (settings.homeRecentMangaCompact) 104 else 118)
                 for (index in 0 until recentContainer.childCount) {
-                        val card = recentContainer.getChildAt(index) as? MaterialCardView ?: continue
-                        card.layoutParams = (card.layoutParams as LinearLayout.LayoutParams).apply {
-                                width = recentCardWidth
-                                height = recentCardHeight
+                        val card = recentContainer.getChildAt(index)
+                        val params = card.layoutParams as? LinearLayout.LayoutParams ?: continue
+                        if (params.width != cardWidth) {
+                                params.width = cardWidth
+                                card.layoutParams = params
                         }
-                        val content = card.getChildAt(0) as? FrameLayout ?: continue
-                        val label = content.getChildAt(1) as? TextView ?: continue
-                        label.setTextSize(
-                                TypedValue.COMPLEX_UNIT_SP,
-                                if (compactRecentCards) 12f else 13f,
-                        )
-                        val horizontalPadding = dp(if (compactRecentCards) 8 else 10)
-                        label.setPadding(horizontalPadding, dp(8), horizontalPadding, dp(8))
                 }
         }
 
