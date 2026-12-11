@@ -49,7 +49,10 @@ class ReadButtonDelegate(
 
 	override fun onMenuItemClick(item: MenuItem): Boolean {
 		when (item.itemId) {
-			R.id.action_incognito -> openReader(isIncognitoMode = true)
+			R.id.action_incognito -> {
+				viewModel.saveIncognitoPreference(true)
+				openReader(isIncognitoMode = true)
+			}
 			R.id.action_forget -> viewModel.removeFromHistory()
 			R.id.action_reset_incognito -> viewModel.resetIncognitoPreference()
 			R.id.action_download -> {
