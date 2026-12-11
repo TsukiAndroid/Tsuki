@@ -1725,6 +1725,10 @@
     <string name="home_banner_chapters">%1$d ch</string>
     <string name="perf_banner_animations">Animated home banner</string>
     <string name="perf_banner_animations_summary">Slow zoom on the banner at the top of Home. Turn off on older phones to save battery.</string>
+    <string name="home_banner_blur_intensity">Home banner blur</string>
+    <string name="home_banner_blur_intensity_summary">Adjust how strongly the background cover is blurred. Set to 0 for no blur.</string>
+    <string name="home_banner_animation_speed">Home banner animation duration</string>
+    <string name="home_banner_animation_speed_summary">Choose how long one full zoom cycle takes. Lower values animate faster.</string>
     <string name="home_recommended_title">Picked for you</string>
     <string name="home_shelf_new_badge">+%1$d</string>
 </resources>
