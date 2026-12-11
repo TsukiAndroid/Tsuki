@@ -61,6 +61,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.widget.ViewPager2
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class ExploreFragment :
@@ -134,7 +135,7 @@ class ExploreFragment :
                                                 val recycler = viewBinding?.recyclerView ?: continue
                                                 var pager: ViewPager2? = null
                                                 for (index in 0 until recycler.childCount) {
-                                                        pager = recycler.getChildAt(index).findViewById(R.id.pager)
+                                                        pager = recycler.getChildAt(index).findViewById<ViewPager2>(R.id.pager)
                                                         if (pager != null) break
                                                 }
                                                 val activePager = pager ?: continue
