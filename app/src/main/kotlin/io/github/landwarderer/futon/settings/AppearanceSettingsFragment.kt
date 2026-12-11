@@ -192,6 +192,7 @@ class AppearanceSettingsFragment :
         findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_BANNER_ANIMATIONS)?.isVisible = isMoonlight
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_BLUR_INTENSITY)?.isVisible = isMoonlight
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ANIMATION_SPEED)?.isVisible = isMoonlight
+        findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ROTATION_INTERVAL)?.isVisible = isMoonlight
     }
 
     private fun postRestart() {
