@@ -204,10 +204,11 @@ class HistoryRepository @Inject constructor(
 		if (settings.isIncognitoModeEnabled) {
 			return true
 		}
-		if (!manga.isNsfw()) {
-			return false
+		val mangaPreference = settings.getIncognitoModeForManga(manga.id)
+		if (mangaPreference != null) {
+			return mangaPreference == io.github.landwarderer.futon.core.prefs.TriStateOption.ENABLED
 		}
-		return (settings.getIncognitoModeForManga(manga.id) ?: settings.incognitoModeForNsfw) ==
+		return manga.isNsfw() && settings.incognitoModeForNsfw ==
 			io.github.landwarderer.futon.core.prefs.TriStateOption.ENABLED
 	}
 
