@@ -147,8 +147,11 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 manga.forEach { item ->
                         // Reuse the exact default Tsuki manga grid card on Home.
                         val card = layoutInflater.inflate(R.layout.item_manga_grid, container, false)
-                        card.findViewById<CoverImageView>(R.id.imageView_cover)
-                                .setImageAsync(item.coverUrl, item)
+                        val cover = card.findViewById<CoverImageView>(R.id.imageView_cover)
+                        cover.layoutParams = cover.layoutParams.apply {
+                                height = dp(if (settings.homeRecentMangaCompact) 148 else 172)
+                        }
+                        cover.setImageAsync(item.coverUrl, item)
                         card.findViewById<TextView>(R.id.textView_title).text = item.title
                         card.findViewById<View>(R.id.badge).isVisible = false
                         card.findViewById<View>(R.id.iconsView).isVisible = false
