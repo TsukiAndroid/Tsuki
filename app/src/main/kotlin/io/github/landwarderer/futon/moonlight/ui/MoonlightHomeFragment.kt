@@ -16,6 +16,14 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
+import android.app.ActivityManager
+import androidx.core.content.getSystemService
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
+import io.github.landwarderer.futon.core.util.ext.isAnimationsEnabled
+import io.github.landwarderer.futon.core.util.ext.isPowerSaveMode
+import io.github.landwarderer.futon.history.domain.model.MangaWithHistory
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -42,24 +50,22 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         @Inject
         lateinit var settings: AppSettings
 
-        private var canResumeReading = false
+        private val homeViewModel by viewModels<MoonlightHomeViewModel>()
+
+        private var bannerPager: ViewPager2? = null
+        private var bannerAdapter: ContinueBannerAdapter? = null
+        private var bannerRecycler: RecyclerView? = null
+        private var bannerPageCallback: ViewPager2.OnPageChangeCallback? = null
+        private var selectedBannerPage = 0
+        private var hasBannerItems = false
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
                 super.onViewCreated(view, savedInstanceState)
 
-                val continueCard = view.findViewById<View>(R.id.card_continue_reading)
-                continueCard.contentDescription = getString(R.string.home_continue_reading) +
-                        ". " + getString(R.string.home_continue_reading_summary)
-                continueCard.setOnClickListener {
-                        mainViewModel.openLastReader()
-                }
-
+                setupContinueBanner(view)
                 viewLifecycleOwner.lifecycleScope.launch {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                                mainViewModel.isResumeEnabled.collect { isEnabled ->
-                                        canResumeReading = isEnabled
-                                        applyDashboardSections()
-                                }
+                                homeViewModel.continueItems.collect(::renderContinueBanner)
                         }
                 }
 
@@ -173,6 +179,72 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         override fun onResume() {
                 super.onResume()
                 applyDashboardSections()
+                updateBannerAnimations()
+        }
+
+        override fun onPause() {
+                updateBannerAnimations(active = false)
+                super.onPause()
+        }
+
+        override fun onHiddenChanged(hidden: Boolean) {
+                super.onHiddenChanged(hidden)
+                updateBannerAnimations(active = !hidden && isResumed)
+        }
+
+        override fun onDestroyView() {
+                bannerPageCallback?.let { bannerPager?.unregisterOnPageChangeCallback(it) }
+                bannerPager?.adapter = null
+                bannerPager = null
+                bannerAdapter = null
+                bannerRecycler = null
+                bannerPageCallback = null
+                super.onDestroyView()
+        }
+
+        private fun setupContinueBanner(root: View) {
+                val pager = root.findViewById<ViewPager2>(R.id.pager_continue_banner)
+                val adapter = ContinueBannerAdapter(
+                        onResume = { manga -> router.openReader(manga) },
+                        onDetails = { manga -> router.openDetails(manga) },
+                )
+                pager.adapter = adapter
+                pager.offscreenPageLimit = 1
+                pager.setPageTransformer(BannerParallaxTransformer())
+                val recycler = pager.getChildAt(0) as? RecyclerView
+                recycler?.overScrollMode = View.OVER_SCROLL_NEVER
+                val callback = object : ViewPager2.OnPageChangeCallback() {
+                        override fun onPageSelected(position: Int) {
+                                selectedBannerPage = position
+                                updateBannerAnimations()
+                        }
+                }
+                pager.registerOnPageChangeCallback(callback)
+                bannerPager = pager
+                bannerAdapter = adapter
+                bannerRecycler = recycler
+                bannerPageCallback = callback
+        }
+
+        private fun renderContinueBanner(items: List<MangaWithHistory>) {
+                hasBannerItems = items.isNotEmpty()
+                bannerAdapter?.submit(items)
+                applyDashboardSections()
+                view?.post { updateBannerAnimations() }
+        }
+
+        private fun updateBannerAnimations(active: Boolean = isResumed) {
+                val adapter = bannerAdapter ?: return
+                val recycler = bannerRecycler ?: return
+                adapter.applyAnimations(recycler, selectedBannerPage, active && bannerAnimationsAllowed())
+        }
+
+        private fun bannerAnimationsAllowed(): Boolean {
+                val ctx = context ?: return false
+                return settings.homeBannerAnimations &&
+                        ctx.isAnimationsEnabled &&
+                        !ctx.isPowerSaveMode() &&
+                        ctx.getSystemService<ActivityManager>()?.isLowRamDevice != true
         }
 
         private fun applyDashboardSections() {
@@ -180,9 +252,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 val sections = settings.homeDashboardSections
                 root.findViewById<View>(R.id.home_welcome_header).isVisible = settings.homeWelcomeHeaderVisible
                 applyDashboardOrder(root)
-                val showContinueReading = canResumeReading && "continue_reading" in sections
+                val showContinueReading = hasBannerItems && "continue_reading" in sections
                 root.findViewById<View>(R.id.section_continue_reading).isVisible = showContinueReading
-                root.findViewById<View>(R.id.card_continue_reading).isVisible = showContinueReading
                 val showRecentReading = "recent_manga" in sections &&
                         root.findViewById<LinearLayout>(R.id.recent_manga_container).childCount > 0
                 root.findViewById<View>(R.id.section_recent_manga).isVisible = showRecentReading
