@@ -131,7 +131,7 @@ class ExploreFragment :
                         viewLifecycleOwner.lifecycleScope.launch {
                                 repeatOnLifecycle(Lifecycle.State.RESUMED) {
                                         while (true) {
-                                                delay(AUTO_SUGGESTION_INTERVAL_MS)
+                                                delay(settings.homeBannerRotationIntervalSeconds * 1_000L)
                                                 if (isHidden) continue
                                                 val recycler = viewBinding?.recyclerView ?: continue
                                                 var pager: ViewPager2? = null
@@ -402,5 +402,5 @@ class ExploreFragment :
                         .show()
         }
 
-        private companion object { const val AUTO_SUGGESTION_INTERVAL_MS = 6_000L }
+        private companion object
 }
