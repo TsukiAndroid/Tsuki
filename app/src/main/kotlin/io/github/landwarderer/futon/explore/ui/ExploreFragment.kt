@@ -402,4 +402,5 @@ class ExploreFragment :
                         .show()
         }
 
+        private companion object { const val AUTO_SUGGESTION_INTERVAL_MS = 6_000L }
 }
