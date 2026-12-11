@@ -189,6 +189,7 @@ class AppearanceSettingsFragment :
         findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_QUICK_ACCESS_COMPACT)?.isVisible = isMoonlight
         findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_RECENT_MANGA_COMPACT)?.isVisible = isMoonlight
         findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_WELCOME_HEADER_VISIBLE)?.isVisible = isMoonlight
+        findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_MOON_COMPANION_ENABLED)?.isVisible = isMoonlight
         findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_BANNER_ANIMATIONS)?.isVisible = isMoonlight
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_BLUR_INTENSITY)?.isVisible = isMoonlight
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ANIMATION_SPEED)?.isVisible = isMoonlight
