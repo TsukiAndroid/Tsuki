@@ -22,7 +22,6 @@ import io.github.landwarderer.futon.image.ui.CoverImageView
 import org.koitharu.kotatsu.parsers.model.Manga
 import kotlin.math.roundToInt
 
-private const val KEN_BURNS_MS = 16_000L
 private const val KEN_BURNS_ZOOM = 0.15f
 
 /**
@@ -32,6 +31,7 @@ private const val KEN_BURNS_ZOOM = 0.15f
 class ContinueBannerAdapter(
     private val onResume: (Manga) -> Unit,
     private val onDetails: (Manga) -> Unit,
+    private val animationDurationMs: Long = 16_000L,
 ) : RecyclerView.Adapter<ContinueBannerAdapter.Holder>() {
 
     private var items: List<MangaWithHistory> = emptyList()
@@ -55,7 +55,7 @@ class ContinueBannerAdapter(
         for (i in 0 until recycler.childCount) {
             val holder = recycler.getChildViewHolder(recycler.getChildAt(i)) as? Holder ?: continue
             if (enabled && holder.bindingAdapterPosition == selected) {
-                holder.startKenBurns()
+                holder.startKenBurns(animationDurationMs)
             } else {
                 holder.stopKenBurns()
             }
@@ -157,11 +157,11 @@ class ContinueBannerAdapter(
             coverCard.setOnClickListener { onDetails(manga) }
         }
 
-        fun startKenBurns() {
+        fun startKenBurns(durationMs: Long) {
             if (kenBurns?.isRunning == true) return
             kenBurns?.cancel()
             kenBurns = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = KEN_BURNS_MS
+                duration = durationMs.coerceAtLeast(1_000L)
                 repeatCount = ValueAnimator.INFINITE
                 repeatMode = ValueAnimator.REVERSE
                 interpolator = AccelerateDecelerateInterpolator()
