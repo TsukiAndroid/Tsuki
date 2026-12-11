@@ -2,6 +2,7 @@ package io.github.landwarderer.futon.moonlight.ui
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
@@ -254,6 +255,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         private fun updateBannerAnimations(active: Boolean = isResumed) {
                 val adapter = bannerAdapter ?: return
                 val recycler = bannerRecycler ?: return
+                adapter.animationDurationMs = settings.homeBannerAnimationSpeedSeconds * 1_000L
                 adapter.applyAnimations(recycler, selectedBannerPage, active && bannerAnimationsAllowed())
         }
 
