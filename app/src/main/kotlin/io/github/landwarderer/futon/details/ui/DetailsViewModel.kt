@@ -95,6 +95,10 @@ class DetailsViewModel @Inject constructor(
 
 	fun hasIncognitoPreference(): Boolean = settings.hasIncognitoModeForManga(mangaId)
 
+	fun saveIncognitoPreference(enabled: Boolean) {
+		settings.setIncognitoModeForManga(mangaId, enabled)
+	}
+
 	fun resetIncognitoPreference() {
 		settings.clearIncognitoModeForManga(mangaId)
 	}
