@@ -40,6 +40,7 @@ import io.github.landwarderer.futon.main.ui.MainActivity
 import io.github.landwarderer.futon.main.ui.MainViewModel
 import io.github.landwarderer.futon.image.ui.CoverImageView
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import org.koitharu.kotatsu.parsers.model.Manga
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import javax.inject.Inject
@@ -75,6 +76,18 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 super.onViewCreated(view, savedInstanceState)
 
                 setupContinueBanner(view)
+                viewLifecycleOwner.lifecycleScope.launch {
+                        viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                                while (true) {
+                                        delay(AUTO_BANNER_INTERVAL_MS)
+                                        val pager = bannerPager ?: continue
+                                        val count = bannerAdapter?.itemCount ?: 0
+                                        if (count > 1 && pager.scrollState == ViewPager2.SCROLL_STATE_IDLE) {
+                                                pager.setCurrentItem((pager.currentItem + 1) % count, true)
+                                        }
+                                }
+                        }
+                }
                 viewLifecycleOwner.lifecycleScope.launch {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                                 homeViewModel.continueItems.collect(::renderContinueBanner)
@@ -246,6 +259,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 val adapter = ContinueBannerAdapter(
                         onResume = { manga -> router.openReader(manga) },
                         onDetails = { manga -> router.openDetails(manga) },
+                        animationDurationMs = settings.homeBannerAnimationSpeedSeconds * 1_000L,
                 )
                 pager.adapter = adapter
                 pager.offscreenPageLimit = 1
@@ -438,6 +452,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 adapter?.submit(items)
                 view?.findViewById<View>(sectionId)?.isVisible = items.isNotEmpty()
         }
+
+        private companion object { const val AUTO_BANNER_INTERVAL_MS = 6_000L }
 
         private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
