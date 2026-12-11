@@ -402,5 +402,4 @@ class ExploreFragment :
                         .show()
         }
 
-        private companion object
 }
