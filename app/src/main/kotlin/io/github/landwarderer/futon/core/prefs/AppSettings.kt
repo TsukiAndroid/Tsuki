@@ -493,6 +493,23 @@ class AppSettings internal constructor(
                 get() = prefs.getEnumValue(KEY_INCOGNITO_NSFW, TriStateOption.ASK)
                 set(value) = prefs.edit { putEnumValue(KEY_INCOGNITO_NSFW, value) }
 
+        fun getIncognitoModeForManga(mangaId: Long): TriStateOption? {
+                val value = prefs.getString(mangaIncognitoKey(mangaId), null) ?: return null
+                return runCatching { TriStateOption.valueOf(value) }.getOrNull()
+        }
+
+        fun setIncognitoModeForManga(mangaId: Long, value: Boolean) {
+                prefs.edit {
+                        putString(mangaIncognitoKey(mangaId), if (value) TriStateOption.ENABLED.name else TriStateOption.DISABLED.name)
+                }
+        }
+
+        fun hasIncognitoModeForManga(mangaId: Long): Boolean = prefs.contains(mangaIncognitoKey(mangaId))
+
+        fun clearIncognitoModeForManga(mangaId: Long) {
+                prefs.edit { remove(mangaIncognitoKey(mangaId)) }
+        }
+
         var isIncognitoModeEnabled: Boolean
                 get() = prefs.getBoolean(KEY_INCOGNITO_MODE, false)
                 set(value) = prefs.edit { putBoolean(KEY_INCOGNITO_MODE, value) }
@@ -1032,6 +1049,9 @@ class AppSettings internal constructor(
                 const val KEY_REVERSE_CHAPTERS = "reverse_chapters"
                 const val KEY_GRID_VIEW_CHAPTERS = "grid_view_chapters"
                 const val KEY_INCOGNITO_NSFW = "incognito_nsfw"
+                private const val KEY_INCOGNITO_MANGA_PREFIX = "incognito_manga_"
+
+                fun mangaIncognitoKey(mangaId: Long) = KEY_INCOGNITO_MANGA_PREFIX + mangaId
                 const val KEY_DEVELOPER_MODE = "developer_mode"
                 const val KEY_PAGES_NUMBERS = "pages_numbers"
                 const val KEY_SCREENSHOTS_POLICY = "screenshots_policy"
