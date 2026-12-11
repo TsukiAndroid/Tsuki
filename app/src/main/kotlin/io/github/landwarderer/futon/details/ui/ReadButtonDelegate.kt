@@ -51,6 +51,7 @@ class ReadButtonDelegate(
 		when (item.itemId) {
 			R.id.action_incognito -> openReader(isIncognitoMode = true)
 			R.id.action_forget -> viewModel.removeFromHistory()
+			R.id.action_reset_incognito -> viewModel.resetIncognitoPreference()
 			R.id.action_download -> {
 				router.showDownloadDialog(
 					manga = setOf(viewModel.getMangaOrNull() ?: return false),
@@ -102,6 +103,7 @@ class ReadButtonDelegate(
 		val history = viewModel.historyInfo.value
 		menu.findItem(R.id.action_incognito)?.isVisible = !history.isIncognitoMode
 		menu.findItem(R.id.action_forget)?.isVisible = history.history != null
+		menu.findItem(R.id.action_reset_incognito)?.isVisible = viewModel.hasIncognitoPreference()
 		menu.findItem(R.id.action_download)?.isVisible = viewModel.getMangaOrNull()?.isLocal == false
 	}
 
