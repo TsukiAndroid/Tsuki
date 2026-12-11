@@ -132,6 +132,10 @@ class AppSettings internal constructor(
                 get() = prefs.getInt(KEY_HOME_BANNER_ANIMATION_SPEED, 16).coerceIn(4, 30)
                 set(value) = prefs.edit { putInt(KEY_HOME_BANNER_ANIMATION_SPEED, value.coerceIn(4, 30)) }
 
+        var homeBannerRotationIntervalSeconds: Int
+                get() = prefs.getInt(KEY_HOME_BANNER_ROTATION_INTERVAL, 3).coerceIn(1, 10)
+                set(value) = prefs.edit { putInt(KEY_HOME_BANNER_ROTATION_INTERVAL, value.coerceIn(1, 10)) }
+
         /**
          * Whether the user has explicitly selected a color scheme. Moonlight uses its
          * own palette by default only when no existing theme choice needs preserving.
@@ -953,6 +957,7 @@ class AppSettings internal constructor(
                 const val KEY_HOME_BANNER_ANIMATIONS = "home_banner_animations"
                 const val KEY_HOME_BANNER_BLUR_INTENSITY = "home_banner_blur_intensity"
                 const val KEY_HOME_BANNER_ANIMATION_SPEED = "home_banner_animation_speed"
+                const val KEY_HOME_BANNER_ROTATION_INTERVAL = "home_banner_rotation_interval"
                 const val KEY_HOME_WELCOME_HEADER_VISIBLE = "home_welcome_header_visible"
                 const val KEY_THEME_AMOLED = "amoled_theme"
                 const val KEY_OFFLINE_DISABLED = "no_offline"
