@@ -20,7 +20,7 @@
                     <path
                         android:name="circle"
                         android:pathData="M 160 110 A 50 50 0 1 1 160 210 A 50 50 0 1 1 160 110 Z"
-                        android:fillColor="@color/m3_sys_color_dynamic_light_primary_container"
+                        android:fillColor="#EADDFF"
                         android:fillAlpha="0"
                         android:strokeWidth="1" />
                 </group>
@@ -41,7 +41,7 @@
                         android:name="moon"
                         android:fillType="evenOdd"
                         android:pathData="M 160 82 A 78 78 0 1 1 160 238 A 78 78 0 1 1 160 82 Z M 178 84 A 66 66 0 1 0 178 216 A 66 66 0 1 0 178 84 Z"
-                        android:fillColor="@color/m3_sys_color_dynamic_light_primary"
+                        android:fillColor="#6750A4"
                         android:fillAlpha="0"
                         android:strokeWidth="1" />
                 </group>
