@@ -1,17 +1,17 @@
 package io.github.landwarderer.futon.moonlight.ui
 
 import android.animation.ValueAnimator
-import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
+import androidx.annotation.IdRes
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.CompositePageTransformer
+import androidx.viewpager2.widget.MarginPageTransformer
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.history.domain.model.MangaWithHistory
@@ -92,7 +92,6 @@ class ContinueBannerAdapter(
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
 
         private val banner: BannerImageView = view.findViewById(R.id.banner)
-        private val fade: View = view.findViewById(R.id.banner_fade)
         private val coverCard: View = view.findViewById(R.id.banner_cover_card)
         private val cover: CoverImageView = view.findViewById(R.id.banner_cover)
         private val title: TextView = view.findViewById(R.id.banner_title)
@@ -101,23 +100,6 @@ class ContinueBannerAdapter(
         private val resume: View = view.findViewById(R.id.banner_resume)
 
         private var kenBurns: ValueAnimator? = null
-
-        init {
-            // The bottom of the banner fades into the page background.
-            // Built in code because the "transparent" end needs the same RGB
-            // as the page color (an XML gradient would go grey in light mode).
-            val bg = MaterialColors.getColor(view, android.R.attr.colorBackground)
-            fade.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(
-                    ColorUtils.setAlphaComponent(bg, 0),
-                    ColorUtils.setAlphaComponent(bg, 128),
-                    bg,
-                    bg,
-                    bg,
-                ),
-            )
-        }
 
         fun bind(item: MangaWithHistory, onResume: (Manga) -> Unit, onDetails: (Manga) -> Unit) {
             val manga = item.manga
@@ -181,17 +163,27 @@ class ContinueBannerAdapter(
 }
 
 /**
- * Same idea as the transformer in Kujaku: while swiping, the banner moves at
- * a fraction of the page speed, which gives the smooth parallax slide.
+ * While swiping, the view with id [targetId] inside each page moves at a
+ * fraction of the page speed, which gives the smooth parallax slide.
+ * Used by the Home banner and by the Explore recommendation banner.
  */
-class BannerParallaxTransformer : ViewPager2.PageTransformer {
+class BannerParallaxTransformer(
+    @IdRes private val targetId: Int = R.id.banner_container,
+) : ViewPager2.PageTransformer {
 
     override fun transformPage(page: View, position: Float) {
-        val container = page.findViewById<View>(R.id.banner_container) ?: return
-        container.translationX = if (position > -1f && position < 1f) {
+        val target = page.findViewById<View>(targetId) ?: return
+        target.translationX = if (position > -1f && position < 1f) {
             -(position * page.width * 0.8f)
         } else {
             0f
         }
     }
 }
+
+/** Parallax swipe + a small gap between cards. Shared by Home and Explore banners. */
+fun createBannerPageTransformer(@IdRes parallaxTargetId: Int, gapPx: Int): ViewPager2.PageTransformer =
+    CompositePageTransformer().apply {
+        addTransformer(MarginPageTransformer(gapPx))
+        addTransformer(BannerParallaxTransformer(parallaxTargetId))
+    }

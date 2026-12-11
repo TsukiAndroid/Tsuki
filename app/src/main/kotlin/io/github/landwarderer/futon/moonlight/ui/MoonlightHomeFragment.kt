@@ -210,7 +210,9 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 )
                 pager.adapter = adapter
                 pager.offscreenPageLimit = 1
-                pager.setPageTransformer(BannerParallaxTransformer())
+                pager.setPageTransformer(
+                        createBannerPageTransformer(R.id.banner_container, (12 * resources.displayMetrics.density).toInt()),
+                )
                 val recycler = pager.getChildAt(0) as? RecyclerView
                 recycler?.overScrollMode = View.OVER_SCROLL_NEVER
                 val callback = object : ViewPager2.OnPageChangeCallback() {
