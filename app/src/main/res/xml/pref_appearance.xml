@@ -171,6 +171,12 @@
             android:summary="@string/home_welcome_header_summary"
             android:title="@string/home_welcome_header_title" />
 
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="home_moon_companion_enabled"
+            android:summary="@string/home_moon_companion_preference_summary"
+            android:title="@string/home_moon_companion_preference_title" />
+
         <MultiSelectListPreference
             android:defaultValue="@array/values_home_dashboard_sections"
             android:entries="@array/home_dashboard_sections"
