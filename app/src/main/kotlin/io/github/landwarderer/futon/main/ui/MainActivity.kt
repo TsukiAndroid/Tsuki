@@ -20,6 +20,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.PendingIntentCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.inputmethod.EditorInfoCompat
@@ -158,6 +159,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         }
 
         override fun onCreate(savedInstanceState: Bundle?) {
+                installSplashScreen()
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityMainBinding.inflate(layoutInflater))
                 setSupportActionBar(viewBinding.searchBar)
