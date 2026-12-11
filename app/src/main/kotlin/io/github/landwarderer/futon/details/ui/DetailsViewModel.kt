@@ -61,7 +61,7 @@ import javax.inject.Provider
 class DetailsViewModel @Inject constructor(
 	private val historyRepository: HistoryRepository,
 	bookmarksRepository: BookmarksRepository,
-	settings: AppSettings,
+	private val settings: AppSettings,
 	private val scrobblersProvider: Provider<Set<@JvmSuppressWildcards Scrobbler>>,
 	@LocalStorageChanges localStorageChanges: SharedFlow<LocalManga?>,
 	downloadScheduler: DownloadWorker.Scheduler,
@@ -91,6 +91,12 @@ class DetailsViewModel @Inject constructor(
 
 	init {
 		mangaDetails.value = intent.manga?.let { MangaDetails(it) }
+	}
+
+	fun hasIncognitoPreference(): Boolean = settings.hasIncognitoModeForManga(mangaId)
+
+	fun resetIncognitoPreference() {
+		settings.clearIncognitoModeForManga(mangaId)
 	}
 
 	val history = historyRepository.observeOne(mangaId)
