@@ -8,18 +8,26 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.image.ui.CoverImageView
+import io.github.landwarderer.futon.core.ui.widgets.BadgeView
+import io.github.landwarderer.futon.core.ui.widgets.IconsView
+import io.github.landwarderer.futon.history.ui.util.ReadingProgressView
 import org.koitharu.kotatsu.parsers.model.Manga
 
-/** One card in a Home carousel. [badge] is the small pill on the cover (e.g. "+3"). */
+/** One card in a Home carousel. [badge] is an optional update count. */
 data class ShelfItem(
     val manga: Manga,
     val badge: String? = null,
     val subtitle: String? = null,
 )
 
-/** Horizontal carousel of rounded cover cards, used by the Home sections. */
+/**
+ * Home shelves deliberately inflate Tsuki's regular manga grid card so the
+ * redesigned dashboard uses the same cover, title overlay, shape and spacing
+ * as the rest of the app.
+ */
 class ShelfAdapter(
     private val onClick: (Manga) -> Unit,
+    private val cardWidthDp: Int = 118,
 ) : RecyclerView.Adapter<ShelfAdapter.Holder>() {
 
     private var items: List<ShelfItem> = emptyList()
@@ -40,7 +48,11 @@ class ShelfAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_moonlight_shelf_manga, parent, false)
+            .inflate(R.layout.item_manga_grid, parent, false)
+        val width = (cardWidthDp * parent.resources.displayMetrics.density).toInt()
+        view.layoutParams = RecyclerView.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            marginEnd = (8 * parent.resources.displayMetrics.density).toInt()
+        }
         return Holder(view)
     }
 
@@ -49,21 +61,24 @@ class ShelfAdapter(
     }
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
-
-        private val cover: CoverImageView = view.findViewById(R.id.shelf_cover)
-        private val badge: TextView = view.findViewById(R.id.shelf_badge)
-        private val title: TextView = view.findViewById(R.id.shelf_title)
-        private val subtitle: TextView = view.findViewById(R.id.shelf_subtitle)
+        private val cover: CoverImageView = view.findViewById(R.id.imageView_cover)
+        private val title: TextView = view.findViewById(R.id.textView_title)
+        private val badge: BadgeView = view.findViewById(R.id.badge)
+        private val icons: IconsView = view.findViewById(R.id.iconsView)
+        private val progress: ReadingProgressView = view.findViewById(R.id.progressView)
 
         fun bind(item: ShelfItem, onClick: (Manga) -> Unit) {
             val manga = item.manga
             cover.setImageAsync(manga.coverUrl, manga)
             title.text = manga.title
-            badge.text = item.badge
+            badge.number = item.badge?.filter(Char::isDigit)?.toIntOrNull() ?: 0
             badge.isVisible = !item.badge.isNullOrEmpty()
-            subtitle.text = item.subtitle
-            subtitle.isVisible = !item.subtitle.isNullOrEmpty()
-            itemView.contentDescription = manga.title
+            icons.isVisible = false
+            progress.isVisible = false
+            itemView.contentDescription = buildString {
+                append(manga.title)
+                item.subtitle?.takeIf(String::isNotBlank)?.let { append(". "); append(it) }
+            }
             itemView.setOnClickListener { onClick(manga) }
         }
     }
