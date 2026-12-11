@@ -71,7 +71,8 @@ class DetailsInteractor @Inject constructor(
 				) { globalIncognito, mangaPreference ->
 					when {
 						globalIncognito -> TriStateOption.ENABLED
-						manga.isNsfw() -> mangaPreference ?: settings.incognitoModeForNsfw
+						mangaPreference != null -> mangaPreference
+						manga.isNsfw() -> settings.incognitoModeForNsfw
 						else -> TriStateOption.DISABLED
 					}
 				}
