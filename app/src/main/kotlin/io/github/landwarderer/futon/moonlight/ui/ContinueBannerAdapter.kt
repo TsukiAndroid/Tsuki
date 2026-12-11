@@ -1,6 +1,7 @@
 package io.github.landwarderer.futon.moonlight.ui
 
 import android.animation.ValueAnimator
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,10 +9,12 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.annotation.IdRes
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.CompositePageTransformer
 import androidx.viewpager2.widget.MarginPageTransformer
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.history.domain.model.MangaWithHistory
@@ -92,6 +95,8 @@ class ContinueBannerAdapter(
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
 
         private val banner: BannerImageView = view.findViewById(R.id.banner)
+        private val fade: View = view.findViewById(R.id.banner_fade)
+        private val topScrim: View = view.findViewById(R.id.banner_top_scrim)
         private val coverCard: View = view.findViewById(R.id.banner_cover_card)
         private val cover: CoverImageView = view.findViewById(R.id.banner_cover)
         private val title: TextView = view.findViewById(R.id.banner_title)
@@ -100,6 +105,28 @@ class ContinueBannerAdapter(
         private val resume: View = view.findViewById(R.id.banner_resume)
 
         private var kenBurns: ValueAnimator? = null
+
+        init {
+            // Bottom of the banner melts into the page background (like Kujaku).
+            // Built in code so the "transparent" end keeps the page color's RGB:
+            // an XML gradient would turn grey in light mode.
+            val bg = MaterialColors.getColor(view, android.R.attr.colorBackground)
+            fade.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    ColorUtils.setAlphaComponent(bg, 0),
+                    ColorUtils.setAlphaComponent(bg, 110),
+                    ColorUtils.setAlphaComponent(bg, 215),
+                    bg,
+                    bg,
+                ),
+            )
+            // Dark veil at the top so the status bar, title and search bar stay readable.
+            topScrim.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xB3000000.toInt(), 0x66000000, 0x00000000),
+            )
+        }
 
         fun bind(item: MangaWithHistory, onResume: (Manga) -> Unit, onDetails: (Manga) -> Unit) {
             val manga = item.manga

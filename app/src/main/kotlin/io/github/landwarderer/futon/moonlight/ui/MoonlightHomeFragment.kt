@@ -17,6 +17,12 @@ import com.google.android.material.color.MaterialColors
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import android.text.format.DateUtils
+import android.widget.ScrollView
+import androidx.core.view.updateLayoutParams
+import io.github.landwarderer.futon.core.nav.AppRouter
+import io.github.landwarderer.futon.core.ui.widgets.DotsIndicator
+import io.github.landwarderer.futon.tracker.domain.model.MangaTracking
 import android.app.ActivityManager
 import androidx.core.content.getSystemService
 import androidx.recyclerview.widget.RecyclerView
@@ -59,6 +65,12 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         private var selectedBannerPage = 0
         private var hasBannerItems = false
 
+        private val topBar = HomeTopBarController(this)
+        private var bannerDots: DotsIndicator? = null
+        private var updatesAdapter: ShelfAdapter? = null
+        private var suggestionsAdapter: ShelfAdapter? = null
+        private var libraryAdapter: ShelfAdapter? = null
+
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
                 super.onViewCreated(view, savedInstanceState)
 
@@ -73,6 +85,19 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 viewLifecycleOwner.lifecycleScope.launch {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                                 mainViewModel.recentManga.collect(::renderRecentManga)
+                        }
+                }
+
+                setupShelves(view)
+                setupChips(view)
+                view.findViewById<ScrollView>(R.id.home_scroll).setOnScrollChangeListener { _, _, scrollY, _, _ ->
+                        topBar.onScroll(scrollY)
+                }
+                viewLifecycleOwner.lifecycleScope.launch {
+                        viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                                launch { homeViewModel.updatedManga.collect(::renderUpdates) }
+                                launch { homeViewModel.suggestions.collect(::renderSuggestions) }
+                                launch { homeViewModel.library.collect(::renderLibrary) }
                         }
                 }
 
@@ -178,21 +203,35 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
 
         override fun onResume() {
                 super.onResume()
+                topBar.attach()
+                view?.findViewById<ScrollView>(R.id.home_scroll)?.let { topBar.onScroll(it.scrollY) }
                 applyDashboardSections()
                 updateBannerAnimations()
         }
 
         override fun onPause() {
                 updateBannerAnimations(active = false)
+                topBar.detach()
                 super.onPause()
         }
 
         override fun onHiddenChanged(hidden: Boolean) {
                 super.onHiddenChanged(hidden)
+                if (hidden) {
+                        topBar.detach()
+                } else if (isResumed) {
+                        topBar.attach()
+                        applyDashboardSections()
+                }
                 updateBannerAnimations(active = !hidden && isResumed)
         }
 
         override fun onDestroyView() {
+                topBar.detach()
+                bannerDots = null
+                updatesAdapter = null
+                suggestionsAdapter = null
+                libraryAdapter = null
                 bannerPageCallback?.let { bannerPager?.unregisterOnPageChangeCallback(it) }
                 bannerPager?.adapter = null
                 bannerPager = null
@@ -210,9 +249,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 )
                 pager.adapter = adapter
                 pager.offscreenPageLimit = 1
-                pager.setPageTransformer(
-                        createBannerPageTransformer(R.id.banner_container, (12 * resources.displayMetrics.density).toInt()),
-                )
+                pager.setPageTransformer(createBannerPageTransformer(R.id.banner_container, 0))
+                bannerDots = root.findViewById<DotsIndicator>(R.id.banner_dots)?.also { it.bindToViewPager(pager) }
                 val recycler = pager.getChildAt(0) as? RecyclerView
                 recycler?.overScrollMode = View.OVER_SCROLL_NEVER
                 val callback = object : ViewPager2.OnPageChangeCallback() {
@@ -231,6 +269,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         private fun renderContinueBanner(items: List<MangaWithHistory>) {
                 hasBannerItems = items.isNotEmpty()
                 bannerAdapter?.submit(items)
+                bannerDots?.isVisible = items.size > 1
                 applyDashboardSections()
                 view?.post { updateBannerAnimations() }
         }
@@ -256,6 +295,11 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 applyDashboardOrder(root)
                 val showContinueReading = hasBannerItems && "continue_reading" in sections
                 root.findViewById<View>(R.id.section_continue_reading).isVisible = showContinueReading
+                // Without a banner nothing sits behind the top bar, so leave room for it.
+                root.findViewById<View>(R.id.home_top_spacer).apply {
+                        updateLayoutParams { height = if (showContinueReading) 0 else topBar.appBarHeight }
+                        isVisible = !showContinueReading
+                }
                 val showRecentReading = "recent_manga" in sections &&
                         root.findViewById<LinearLayout>(R.id.recent_manga_container).childCount > 0
                 root.findViewById<View>(R.id.section_recent_manga).isVisible = showRecentReading
@@ -312,9 +356,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         }
 
         private fun applyDashboardOrder(root: View) {
-                val container = (root as? android.view.ViewGroup)?.getChildAt(0) as? LinearLayout ?: return
+                val container = root.findViewById<LinearLayout>(R.id.home_body) ?: return
                 val sectionViews = mapOf(
-                        "continue_reading" to root.findViewById<View>(R.id.section_continue_reading),
                         "recent_manga" to root.findViewById<View>(R.id.section_recent_manga),
                         "quick_access" to root.findViewById<View>(R.id.section_quick_access),
                 )
@@ -329,6 +372,71 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 orderedKeys.forEach { key ->
                         sectionViews[key]?.let(container::addView)
                 }
+        }
+
+        private fun setupShelves(root: View) {
+                updatesAdapter = ShelfAdapter { router.openDetails(it) }.also {
+                        root.findViewById<RecyclerView>(R.id.rv_updates).adapter = it
+                }
+                suggestionsAdapter = ShelfAdapter { router.openDetails(it) }.also {
+                        root.findViewById<RecyclerView>(R.id.rv_suggestions).adapter = it
+                }
+                libraryAdapter = ShelfAdapter { router.openDetails(it) }.also {
+                        root.findViewById<RecyclerView>(R.id.rv_library).adapter = it
+                }
+                root.findViewById<View>(R.id.btn_updates_all).setOnClickListener {
+                        startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
+                }
+                root.findViewById<View>(R.id.btn_suggestions_all).setOnClickListener {
+                        router.openSuggestions()
+                }
+                root.findViewById<View>(R.id.btn_library_all).setOnClickListener {
+                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_favorites)
+                }
+        }
+
+        private fun setupChips(root: View) {
+                root.findViewById<View>(R.id.chip_updates).setOnClickListener {
+                        startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
+                }
+                root.findViewById<View>(R.id.chip_bookmarks).setOnClickListener { router.openBookmarks() }
+                root.findViewById<View>(R.id.chip_downloads).setOnClickListener { router.openDownloads() }
+                root.findViewById<View>(R.id.chip_history).setOnClickListener {
+                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_history)
+                }
+        }
+
+        private fun renderUpdates(items: List<MangaTracking>) {
+                val now = System.currentTimeMillis()
+                val shelf = items.distinctBy { it.manga.id }.map { tracking ->
+                        ShelfItem(
+                                manga = tracking.manga,
+                                badge = tracking.newChapters.takeIf { it > 0 }
+                                        ?.let { getString(R.string.home_shelf_new_badge, it) },
+                                subtitle = tracking.lastChapterDate?.let { date ->
+                                        DateUtils.getRelativeTimeSpanString(
+                                                date.toEpochMilli(),
+                                                now,
+                                                DateUtils.MINUTE_IN_MILLIS,
+                                                DateUtils.FORMAT_ABBREV_RELATIVE,
+                                        ).toString()
+                                },
+                        )
+                }
+                showShelf(R.id.section_updates, updatesAdapter, shelf)
+        }
+
+        private fun renderSuggestions(items: List<Manga>) {
+                showShelf(R.id.section_suggestions, suggestionsAdapter, items.distinctBy { it.id }.map { ShelfItem(it) })
+        }
+
+        private fun renderLibrary(items: List<Manga>) {
+                showShelf(R.id.section_library, libraryAdapter, items.distinctBy { it.id }.map { ShelfItem(it) })
+        }
+
+        private fun showShelf(sectionId: Int, adapter: ShelfAdapter?, items: List<ShelfItem>) {
+                adapter?.submit(items)
+                view?.findViewById<View>(sectionId)?.isVisible = items.isNotEmpty()
         }
 
         private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
