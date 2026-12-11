@@ -482,10 +482,10 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    fun setIncognitoMode(value: Boolean, dontAskAgain: Boolean) {
+    fun setIncognitoMode(value: Boolean) {
         isIncognitoMode.value = value
-        if (dontAskAgain) {
-            settings.incognitoModeForNsfw = if (value) TriStateOption.ENABLED else TriStateOption.DISABLED
+        getMangaOrNull()?.let { manga ->
+            settings.setIncognitoModeForManga(manga.id, value)
         }
     }
 
