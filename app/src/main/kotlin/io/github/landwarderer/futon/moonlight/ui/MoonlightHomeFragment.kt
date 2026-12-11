@@ -253,8 +253,48 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 hasBannerItems = items.isNotEmpty()
                 bannerAdapter?.submit(items)
                 bannerDots?.isVisible = items.size > 1
+                renderMoonCompanion(items)
                 applyDashboardSections()
                 view?.post { updateBannerAnimations() }
+        }
+
+        /**
+         * A tiny, optional companion whose mood is derived only from the local
+         * reading history already observed by the Home dashboard.
+         */
+        private fun renderMoonCompanion(items: List<MangaWithHistory>) {
+                if (!settings.homeMoonCompanionEnabled) return
+                val root = view ?: return
+                val lastReadAt = items.firstOrNull()?.history?.updatedAt?.toEpochMilli()
+                val elapsed = lastReadAt?.let { (System.currentTimeMillis() - it).coerceAtLeast(0L) }
+                val mood = when {
+                        elapsed == null -> Triple(
+                                "🌙",
+                                R.string.home_moon_companion_waiting_title,
+                                R.string.home_moon_companion_waiting_message,
+                        )
+                        elapsed < 60L * 60L * 1_000L -> Triple(
+                                "🌕",
+                                R.string.home_moon_companion_glowing_title,
+                                R.string.home_moon_companion_glowing_message,
+                        )
+                        elapsed < 24L * 60L * 60L * 1_000L -> Triple(
+                                "🌗",
+                                R.string.home_moon_companion_cozy_title,
+                                R.string.home_moon_companion_cozy_message,
+                        )
+                        else -> Triple(
+                                "😴",
+                                R.string.home_moon_companion_sleepy_title,
+                                R.string.home_moon_companion_sleepy_message,
+                        )
+                }
+                val title = getString(mood.second)
+                val message = getString(mood.third)
+                root.findViewById<TextView>(R.id.home_moon_companion_icon).text = mood.first
+                root.findViewById<TextView>(R.id.home_moon_companion_title).text = title
+                root.findViewById<TextView>(R.id.home_moon_companion_message).text = message
+                root.findViewById<View>(R.id.home_moon_companion).contentDescription = "$title. $message"
         }
 
         private fun updateBannerAnimations(active: Boolean = isResumed) {
@@ -276,6 +316,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 val root = view ?: return
                 val sections = settings.homeDashboardSections
                 root.findViewById<View>(R.id.home_welcome_header).isVisible = settings.homeWelcomeHeaderVisible
+                root.findViewById<View>(R.id.home_moon_companion).isVisible = settings.homeMoonCompanionEnabled
                 applyDashboardOrder(root)
                 val showContinueReading = hasBannerItems && "continue_reading" in sections
                 root.findViewById<View>(R.id.section_continue_reading).isVisible = showContinueReading
