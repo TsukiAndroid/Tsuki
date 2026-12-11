@@ -57,6 +57,10 @@ import io.github.landwarderer.futon.customsource.domain.CustomSourceType
 import io.github.landwarderer.futon.customsource.ui.visualpicker.VisualRuleBuilderActivity
 import io.github.landwarderer.futon.core.network.ConnectionWarmer
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.viewpager2.widget.ViewPager2
+import kotlinx.coroutines.delay
 
 @AndroidEntryPoint
 class ExploreFragment :
@@ -121,6 +125,26 @@ class ExploreFragment :
                 }
                 if (settings.isExploreBackgroundEnabled) {
                         setupBackgroundImage()
+                }
+                if (isMoonlight) {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                                        while (true) {
+                                                delay(AUTO_SUGGESTION_INTERVAL_MS)
+                                                val recycler = viewBinding?.recyclerView ?: continue
+                                                var pager: ViewPager2? = null
+                                                for (index in 0 until recycler.childCount) {
+                                                        pager = recycler.getChildAt(index).findViewById(R.id.pager)
+                                                        if (pager != null) break
+                                                }
+                                                val activePager = pager ?: continue
+                                                val count = activePager.adapter?.itemCount ?: 0
+                                                if (count > 1 && activePager.scrollState == ViewPager2.SCROLL_STATE_IDLE) {
+                                                        activePager.setCurrentItem((activePager.currentItem + 1) % count, true)
+                                                }
+                                        }
+                                }
+                        }
                 }
         }
 
