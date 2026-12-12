@@ -64,6 +64,18 @@ class AppearanceSettingsFragment :
         findPreference<SliderPreference>(AppSettings.KEY_SEARCH_BAR_ALPHA)?.summaryProvider = PercentSummaryProvider()
         findPreference<SliderPreference>(AppSettings.KEY_NAV_BAR_BLUR)?.summaryProvider = PercentSummaryProvider()
         findPreference<SliderPreference>(AppSettings.KEY_NAV_BAR_BLUR_TINT)?.summaryProvider = PercentSummaryProvider()
+        findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_BLUR_INTENSITY)?.summaryProvider =
+            Preference.SummaryProvider<SliderPreference> { pref ->
+                getString(R.string.home_banner_blur_intensity_value, getString(R.string.home_banner_blur_intensity_summary), pref.value)
+            }
+        findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ANIMATION_SPEED)?.summaryProvider =
+            Preference.SummaryProvider<SliderPreference> { pref ->
+                getString(R.string.home_banner_animation_speed_value, getString(R.string.home_banner_animation_speed_summary), pref.value)
+            }
+        findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ROTATION_INTERVAL)?.summaryProvider =
+            Preference.SummaryProvider<SliderPreference> { pref ->
+                getString(R.string.home_banner_rotation_interval_value, getString(R.string.home_banner_rotation_interval_summary), pref.value)
+            }
         findPreference<ListPreference>(AppSettings.KEY_LIST_MODE)?.run {
             entryValues = ListMode.entries.names()
             setDefaultValueCompat(ListMode.GRID.name)
@@ -189,6 +201,11 @@ class AppearanceSettingsFragment :
         findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_QUICK_ACCESS_COMPACT)?.isVisible = isMoonlight
         findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_RECENT_MANGA_COMPACT)?.isVisible = isMoonlight
         findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_WELCOME_HEADER_VISIBLE)?.isVisible = isMoonlight
+        findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_MOON_COMPANION_ENABLED)?.isVisible = isMoonlight
+        findPreference<androidx.preference.SwitchPreferenceCompat>(AppSettings.KEY_HOME_BANNER_ANIMATIONS)?.isVisible = isMoonlight
+        findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_BLUR_INTENSITY)?.isVisible = isMoonlight
+        findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ANIMATION_SPEED)?.isVisible = isMoonlight
+        findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ROTATION_INTERVAL)?.isVisible = isMoonlight
     }
 
     private fun postRestart() {

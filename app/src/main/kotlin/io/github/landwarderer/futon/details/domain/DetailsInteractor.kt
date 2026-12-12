@@ -61,12 +61,20 @@ class DetailsInteractor @Inject constructor(
 	fun observeIncognitoMode(mangaFlow: Flow<Manga?>): Flow<TriStateOption> {
 		return mangaFlow
 			.filterNotNull()
-			.distinctUntilChangedBy { it.isNsfw() }
-			.combine(observeIncognitoMode()) { manga, globalIncognito ->
-				when {
-					globalIncognito -> TriStateOption.ENABLED
-					manga.isNsfw() -> settings.incognitoModeForNsfw
-					else -> TriStateOption.DISABLED
+			.distinctUntilChangedBy { it.id }
+			.flatMapLatest { manga ->
+				combine(
+					observeIncognitoMode(),
+					settings.observeAsFlow(AppSettings.mangaIncognitoKey(manga.id)) {
+						settings.getIncognitoModeForManga(manga.id)
+					},
+				) { globalIncognito, mangaPreference ->
+					when {
+						globalIncognito -> TriStateOption.ENABLED
+						mangaPreference != null -> mangaPreference
+						manga.isNsfw() -> settings.incognitoModeForNsfw
+						else -> TriStateOption.DISABLED
+					}
 				}
 			}
 	}

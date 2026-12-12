@@ -93,6 +93,14 @@
         <!--== Default Theme ==-->
         <style name="Theme.Tsuki" parent="Base.Theme.Tsuki" />
 
+        <!-- AndroidX SplashScreen compatibility theme for Android 7 through Android 11. -->
+        <style name="Theme.Tsuki.Starting" parent="Theme.SplashScreen">
+                <item name="windowSplashScreenBackground">@color/m3_sys_color_dynamic_light_surface</item>
+                <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash</item>
+                <item name="windowSplashScreenAnimationDuration">@integer/splash_screen_duration</item>
+                <item name="postSplashScreenTheme">@style/Theme.Tsuki</item>
+        </style>
+
         <!-- Base ThemeOverlay -->
         <style name="ThemeOverlay.Tsuki" parent="ThemeOverlay.Material3.Light" />
 

@@ -951,6 +951,7 @@
     <string name="change_cover">Change cover</string>
     <string name="page_switch_timer">The page will switch every ~%d seconds</string>
     <string name="dont_ask_again">Don\'t ask again</string>
+    <string name="reset_incognito_preference">Reset manga privacy preference</string>
     <string name="incognito_mode_hint_nsfw">This manga may contain adult content. Do you want to use incognito mode?</string>
     <string name="incognito_for_nsfw">Incognito mode for NSFW manga</string>
     <string name="additional_action_required">Additional action is required</string>
@@ -1643,6 +1644,16 @@
     <string name="home_dashboard">Home</string>
     <string name="home_welcome_back">Welcome back</string>
     <string name="home_dashboard_subtitle">Your manga corner, ready when you are.</string>
+    <string name="home_moon_companion_preference_title">Moon companion</string>
+    <string name="home_moon_companion_preference_summary">Show a little moon on Home that changes its mood with your recent local reading activity.</string>
+    <string name="home_moon_companion_waiting_title">Your moon is waiting</string>
+    <string name="home_moon_companion_waiting_message">A little reading will wake it up.</string>
+    <string name="home_moon_companion_glowing_title">Your moon is glowing</string>
+    <string name="home_moon_companion_glowing_message">It loved sharing that reading session with you.</string>
+    <string name="home_moon_companion_cozy_title">Your moon is cozy</string>
+    <string name="home_moon_companion_cozy_message">Your stories are still sparkling in its orbit.</string>
+    <string name="home_moon_companion_sleepy_title">Your moon is getting sleepy</string>
+    <string name="home_moon_companion_sleepy_message">Whenever you are ready, another chapter is waiting.</string>
     <string name="home_continue_reading">Continue reading</string>
     <string name="home_continue_reading_summary">Pick up where you left off.</string>
     <string name="home_recent_manga">Pick up where you left off</string>
@@ -1725,4 +1736,15 @@
     <string name="home_banner_chapters">%1$d ch</string>
     <string name="perf_banner_animations">Animated home banner</string>
     <string name="perf_banner_animations_summary">Slow zoom on the banner at the top of Home. Turn off on older phones to save battery.</string>
+    <string name="home_banner_blur_intensity">Home banner blur</string>
+    <string name="home_banner_blur_intensity_summary">Adjust how strongly the background cover is blurred. Set to 0 for no blur.</string>
+    <string name="home_banner_animation_speed">Home banner animation duration</string>
+    <string name="home_banner_animation_speed_summary">Choose how long one full zoom cycle takes. Lower values animate faster.</string>
+    <string name="home_banner_rotation_interval">Home and Explore rotation interval</string>
+    <string name="home_banner_rotation_interval_summary">Choose how often the Home banner and Explore suggestions advance automatically, from 1 to 10 seconds.</string>
+    <string name="home_banner_blur_intensity_value">%1$s\nCurrent intensity: %2$d/10</string>
+    <string name="home_banner_animation_speed_value">%1$s\nCurrent zoom cycle: %2$d seconds</string>
+    <string name="home_banner_rotation_interval_value">%1$s\nCurrent rotation interval: %2$d seconds</string>
+    <string name="home_recommended_title">Picked for you</string>
+    <string name="home_shelf_new_badge">+%1$d</string>
 </resources>

@@ -4,12 +4,15 @@ import android.Manifest
 import android.app.PendingIntent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.Animatable
 import android.graphics.drawable.GradientDrawable
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewGroup.MarginLayoutParams
 import androidx.activity.viewModels
 import androidx.appcompat.view.ActionMode
@@ -20,6 +23,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.PendingIntentCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.inputmethod.EditorInfoCompat
@@ -101,6 +105,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import android.animation.ObjectAnimator
+import android.widget.FrameLayout
 import android.widget.ImageView
 import coil3.ImageLoader
 import coil3.request.ImageRequest
@@ -157,9 +162,56 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                 }
         }
 
+        /**
+         * Kujaku-style compatibility overlay. The AndroidX splash theme can be replaced by
+         * BaseActivity.setTheme() on API 24 devices, so keep the launch artwork in the
+         * activity content itself. This also gives Android 12+ the same branded hand-off.
+         */
+        private fun showLaunchSplash() {
+                val root = viewBinding.root as? ViewGroup ?: return
+                val overlay = FrameLayout(this).apply {
+                        setBackgroundColor(MaterialColors.getColor(root, materialR.attr.colorSurface))
+                        isClickable = true
+                        isFocusable = true
+                }
+                val logo = ImageView(this).apply {
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        setImageResource(R.drawable.avd_splash)
+                        contentDescription = getString(R.string.app_name)
+                }
+                val size = (180 * resources.displayMetrics.density).toInt()
+                overlay.addView(
+                        logo,
+                        FrameLayout.LayoutParams(size, size, Gravity.CENTER),
+                )
+                root.addView(
+                        overlay,
+                        ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                        ),
+                )
+                (logo.drawable as? Animatable)?.start()
+
+                // Kujaku keeps its animated logo visible while the first screen settles,
+                // then fades the overlay away rather than exposing a blank launch window.
+                overlay.postDelayed({
+                        overlay.animate()
+                                .alpha(0f)
+                                .setDuration(250L)
+                                .withEndAction { root.removeView(overlay) }
+                                .start()
+                }, 1_250L)
+        }
+
         override fun onCreate(savedInstanceState: Bundle?) {
+                val splashScreen = installSplashScreen()
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityMainBinding.inflate(layoutInflater))
+                showLaunchSplash()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
+                }
                 setSupportActionBar(viewBinding.searchBar)
                 lifecycleScope.launch {
                         repeatOnLifecycle(Lifecycle.State.RESUMED) {

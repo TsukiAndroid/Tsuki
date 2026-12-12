@@ -161,6 +161,8 @@ val Manga.moonlogContentType: String
                         org.koitharu.kotatsu.parsers.model.ContentType.IMAGE_SET,
                         org.koitharu.kotatsu.parsers.model.ContentType.ARTIST_CG,
                         org.koitharu.kotatsu.parsers.model.ContentType.GAME_CG -> "MANGA"
+                        // BOOK is a distinct parser category, not a manga or novel.
+                        org.koitharu.kotatsu.parsers.model.ContentType.BOOK,
                         org.koitharu.kotatsu.parsers.model.ContentType.OTHER -> "UNKNOWN"
                 }
                 is io.github.landwarderer.futon.mihon.model.MihonMangaSource -> when (unwrapped.contentType) {

@@ -1,6 +1,7 @@
 package io.github.landwarderer.futon.moonlight.ui
 
 import android.animation.ValueAnimator
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,10 +9,12 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.annotation.IdRes
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.CompositePageTransformer
 import androidx.viewpager2.widget.MarginPageTransformer
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.history.domain.model.MangaWithHistory
@@ -19,7 +22,6 @@ import io.github.landwarderer.futon.image.ui.CoverImageView
 import org.koitharu.kotatsu.parsers.model.Manga
 import kotlin.math.roundToInt
 
-private const val KEN_BURNS_MS = 16_000L
 private const val KEN_BURNS_ZOOM = 0.15f
 
 /**
@@ -29,6 +31,7 @@ private const val KEN_BURNS_ZOOM = 0.15f
 class ContinueBannerAdapter(
     private val onResume: (Manga) -> Unit,
     private val onDetails: (Manga) -> Unit,
+    var animationDurationMs: Long = 16_000L,
 ) : RecyclerView.Adapter<ContinueBannerAdapter.Holder>() {
 
     private var items: List<MangaWithHistory> = emptyList()
@@ -52,7 +55,7 @@ class ContinueBannerAdapter(
         for (i in 0 until recycler.childCount) {
             val holder = recycler.getChildViewHolder(recycler.getChildAt(i)) as? Holder ?: continue
             if (enabled && holder.bindingAdapterPosition == selected) {
-                holder.startKenBurns()
+                holder.startKenBurns(animationDurationMs)
             } else {
                 holder.stopKenBurns()
             }
@@ -73,14 +76,14 @@ class ContinueBannerAdapter(
         holder.stopKenBurns()
         holder.bind(items[position], onResume, onDetails)
         if (animationsOn && position == selectedPosition && holder.itemView.isAttachedToWindow) {
-            holder.startKenBurns()
+            holder.startKenBurns(animationDurationMs)
         }
     }
 
     override fun onViewAttachedToWindow(holder: Holder) {
         super.onViewAttachedToWindow(holder)
         if (animationsOn && holder.bindingAdapterPosition == selectedPosition) {
-            holder.startKenBurns()
+            holder.startKenBurns(animationDurationMs)
         }
     }
 
@@ -92,6 +95,8 @@ class ContinueBannerAdapter(
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
 
         private val banner: BannerImageView = view.findViewById(R.id.banner)
+        private val fade: View = view.findViewById(R.id.banner_fade)
+        private val topScrim: View = view.findViewById(R.id.banner_top_scrim)
         private val coverCard: View = view.findViewById(R.id.banner_cover_card)
         private val cover: CoverImageView = view.findViewById(R.id.banner_cover)
         private val title: TextView = view.findViewById(R.id.banner_title)
@@ -100,6 +105,29 @@ class ContinueBannerAdapter(
         private val resume: View = view.findViewById(R.id.banner_resume)
 
         private var kenBurns: ValueAnimator? = null
+        private var kenBurnsDurationMs = 0L
+
+        init {
+            // Bottom of the banner melts into the page background (like Kujaku).
+            // Built in code so the "transparent" end keeps the page color's RGB:
+            // an XML gradient would turn grey in light mode.
+            val bg = MaterialColors.getColor(view, android.R.attr.colorBackground)
+            fade.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    ColorUtils.setAlphaComponent(bg, 0),
+                    ColorUtils.setAlphaComponent(bg, 110),
+                    ColorUtils.setAlphaComponent(bg, 215),
+                    bg,
+                    bg,
+                ),
+            )
+            // Dark veil at the top so the status bar, title and search bar stay readable.
+            topScrim.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xB3000000.toInt(), 0x66000000, 0x00000000),
+            )
+        }
 
         fun bind(item: MangaWithHistory, onResume: (Manga) -> Unit, onDetails: (Manga) -> Unit) {
             val manga = item.manga
@@ -130,11 +158,13 @@ class ContinueBannerAdapter(
             coverCard.setOnClickListener { onDetails(manga) }
         }
 
-        fun startKenBurns() {
-            if (kenBurns?.isRunning == true) return
+        fun startKenBurns(durationMs: Long) {
+            val safeDuration = durationMs.coerceAtLeast(1_000L)
+            if (kenBurns?.isRunning == true && kenBurnsDurationMs == safeDuration) return
             kenBurns?.cancel()
+            kenBurnsDurationMs = safeDuration
             kenBurns = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = KEN_BURNS_MS
+                duration = safeDuration
                 repeatCount = ValueAnimator.INFINITE
                 repeatMode = ValueAnimator.REVERSE
                 interpolator = AccelerateDecelerateInterpolator()
@@ -154,6 +184,7 @@ class ContinueBannerAdapter(
         fun stopKenBurns() {
             kenBurns?.cancel()
             kenBurns = null
+            kenBurnsDurationMs = 0L
             banner.scaleX = 1f
             banner.scaleY = 1f
             banner.translationX = 0f

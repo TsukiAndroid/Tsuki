@@ -124,6 +124,22 @@ class AppSettings internal constructor(
                 get() = prefs.getBoolean(KEY_HOME_BANNER_ANIMATIONS, true)
                 set(value) = prefs.edit { putBoolean(KEY_HOME_BANNER_ANIMATIONS, value) }
 
+        var homeBannerBlurIntensity: Int
+                get() = prefs.getInt(KEY_HOME_BANNER_BLUR_INTENSITY, 2).coerceIn(0, 10)
+                set(value) = prefs.edit { putInt(KEY_HOME_BANNER_BLUR_INTENSITY, value.coerceIn(0, 10)) }
+
+        var homeBannerAnimationSpeedSeconds: Int
+                get() = prefs.getInt(KEY_HOME_BANNER_ANIMATION_SPEED, 16).coerceIn(4, 30)
+                set(value) = prefs.edit { putInt(KEY_HOME_BANNER_ANIMATION_SPEED, value.coerceIn(4, 30)) }
+
+        var homeBannerRotationIntervalSeconds: Int
+                get() = prefs.getInt(KEY_HOME_BANNER_ROTATION_INTERVAL, 4).coerceIn(1, 10)
+                set(value) = prefs.edit { putInt(KEY_HOME_BANNER_ROTATION_INTERVAL, value.coerceIn(1, 10)) }
+
+        var homeMoonCompanionEnabled: Boolean
+                get() = prefs.getBoolean(KEY_HOME_MOON_COMPANION_ENABLED, true)
+                set(value) = prefs.edit { putBoolean(KEY_HOME_MOON_COMPANION_ENABLED, value) }
+
         /**
          * Whether the user has explicitly selected a color scheme. Moonlight uses its
          * own palette by default only when no existing theme choice needs preserving.
@@ -476,6 +492,23 @@ class AppSettings internal constructor(
         var incognitoModeForNsfw: TriStateOption
                 get() = prefs.getEnumValue(KEY_INCOGNITO_NSFW, TriStateOption.ASK)
                 set(value) = prefs.edit { putEnumValue(KEY_INCOGNITO_NSFW, value) }
+
+        fun getIncognitoModeForManga(mangaId: Long): TriStateOption? {
+                val value = prefs.getString(mangaIncognitoKey(mangaId), null) ?: return null
+                return runCatching { TriStateOption.valueOf(value) }.getOrNull()
+        }
+
+        fun setIncognitoModeForManga(mangaId: Long, value: Boolean) {
+                prefs.edit {
+                        putString(mangaIncognitoKey(mangaId), if (value) TriStateOption.ENABLED.name else TriStateOption.DISABLED.name)
+                }
+        }
+
+        fun hasIncognitoModeForManga(mangaId: Long): Boolean = prefs.contains(mangaIncognitoKey(mangaId))
+
+        fun clearIncognitoModeForManga(mangaId: Long) {
+                prefs.edit { remove(mangaIncognitoKey(mangaId)) }
+        }
 
         var isIncognitoModeEnabled: Boolean
                 get() = prefs.getBoolean(KEY_INCOGNITO_MODE, false)
@@ -943,7 +976,11 @@ class AppSettings internal constructor(
                 const val KEY_HOME_QUICK_ACCESS_COMPACT = "home_quick_access_compact"
                 const val KEY_HOME_RECENT_MANGA_COMPACT = "home_recent_manga_compact"
                 const val KEY_HOME_BANNER_ANIMATIONS = "home_banner_animations"
+                const val KEY_HOME_BANNER_BLUR_INTENSITY = "home_banner_blur_intensity"
+                const val KEY_HOME_BANNER_ANIMATION_SPEED = "home_banner_animation_speed"
+                const val KEY_HOME_BANNER_ROTATION_INTERVAL = "home_banner_rotation_interval"
                 const val KEY_HOME_WELCOME_HEADER_VISIBLE = "home_welcome_header_visible"
+                const val KEY_HOME_MOON_COMPANION_ENABLED = "home_moon_companion_enabled"
                 const val KEY_THEME_AMOLED = "amoled_theme"
                 const val KEY_OFFLINE_DISABLED = "no_offline"
                 const val KEY_PAGES_CACHE_CLEAR = "pages_cache_clear"
@@ -1012,6 +1049,9 @@ class AppSettings internal constructor(
                 const val KEY_REVERSE_CHAPTERS = "reverse_chapters"
                 const val KEY_GRID_VIEW_CHAPTERS = "grid_view_chapters"
                 const val KEY_INCOGNITO_NSFW = "incognito_nsfw"
+                private const val KEY_INCOGNITO_MANGA_PREFIX = "incognito_manga_"
+
+                fun mangaIncognitoKey(mangaId: Long) = KEY_INCOGNITO_MANGA_PREFIX + mangaId
                 const val KEY_DEVELOPER_MODE = "developer_mode"
                 const val KEY_PAGES_NUMBERS = "pages_numbers"
                 const val KEY_SCREENSHOTS_POLICY = "screenshots_policy"

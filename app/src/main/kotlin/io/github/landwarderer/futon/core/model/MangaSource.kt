@@ -107,6 +107,8 @@ val ContentType.titleResId
                 ContentType.IMAGE_SET -> R.string.content_type_image_set
                 ContentType.ARTIST_CG -> R.string.content_type_artist_cg
                 ContentType.GAME_CG -> R.string.content_type_game_cg
+                // Keep BOOK distinct without mislabelling it as a novel.
+                ContentType.BOOK -> R.string.content_type_other
         }
 
 tailrec fun MangaSource.unwrap(): MangaSource = if (this is MangaSourceInfo) {

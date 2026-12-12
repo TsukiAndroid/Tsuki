@@ -93,6 +93,16 @@ class DetailsViewModel @Inject constructor(
 		mangaDetails.value = intent.manga?.let { MangaDetails(it) }
 	}
 
+	fun hasIncognitoPreference(): Boolean = settings.hasIncognitoModeForManga(mangaId)
+
+	fun saveIncognitoPreference(enabled: Boolean) {
+		settings.setIncognitoModeForManga(mangaId, enabled)
+	}
+
+	fun resetIncognitoPreference() {
+		settings.clearIncognitoModeForManga(mangaId)
+	}
+
 	val history = historyRepository.observeOne(mangaId)
 		.onEach { h ->
 			readingState.value = h?.let(::ReaderState)
