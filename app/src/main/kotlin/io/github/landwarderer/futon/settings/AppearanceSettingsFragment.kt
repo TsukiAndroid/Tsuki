@@ -66,15 +66,15 @@ class AppearanceSettingsFragment :
         findPreference<SliderPreference>(AppSettings.KEY_NAV_BAR_BLUR_TINT)?.summaryProvider = PercentSummaryProvider()
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_BLUR_INTENSITY)?.summaryProvider =
             Preference.SummaryProvider<SliderPreference> { pref ->
-                getString(R.string.home_banner_blur_intensity_value, pref.summary, pref.value)
+                getString(R.string.home_banner_blur_intensity_value, getString(R.string.home_banner_blur_intensity_summary), pref.value)
             }
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ANIMATION_SPEED)?.summaryProvider =
             Preference.SummaryProvider<SliderPreference> { pref ->
-                getString(R.string.home_banner_animation_speed_value, pref.summary, pref.value)
+                getString(R.string.home_banner_animation_speed_value, getString(R.string.home_banner_animation_speed_summary), pref.value)
             }
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ROTATION_INTERVAL)?.summaryProvider =
             Preference.SummaryProvider<SliderPreference> { pref ->
-                getString(R.string.home_banner_rotation_interval_value, pref.summary, pref.value)
+                getString(R.string.home_banner_rotation_interval_value, getString(R.string.home_banner_rotation_interval_summary), pref.value)
             }
         findPreference<ListPreference>(AppSettings.KEY_LIST_MODE)?.run {
             entryValues = ListMode.entries.names()
