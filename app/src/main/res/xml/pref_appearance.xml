@@ -163,7 +163,7 @@
             android:valueFrom="1"
             android:valueTo="10"
             android:stepSize="1"
-            app:defaultValue="3" />
+            app:defaultValue="4" />
 
         <SwitchPreferenceCompat
             android:defaultValue="true"
