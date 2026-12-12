@@ -125,7 +125,7 @@ class AppSettings internal constructor(
                 set(value) = prefs.edit { putBoolean(KEY_HOME_BANNER_ANIMATIONS, value) }
 
         var homeBannerBlurIntensity: Int
-                get() = prefs.getInt(KEY_HOME_BANNER_BLUR_INTENSITY, 3).coerceIn(0, 10)
+                get() = prefs.getInt(KEY_HOME_BANNER_BLUR_INTENSITY, 2).coerceIn(0, 10)
                 set(value) = prefs.edit { putInt(KEY_HOME_BANNER_BLUR_INTENSITY, value.coerceIn(0, 10)) }
 
         var homeBannerAnimationSpeedSeconds: Int
@@ -133,7 +133,7 @@ class AppSettings internal constructor(
                 set(value) = prefs.edit { putInt(KEY_HOME_BANNER_ANIMATION_SPEED, value.coerceIn(4, 30)) }
 
         var homeBannerRotationIntervalSeconds: Int
-                get() = prefs.getInt(KEY_HOME_BANNER_ROTATION_INTERVAL, 3).coerceIn(1, 10)
+                get() = prefs.getInt(KEY_HOME_BANNER_ROTATION_INTERVAL, 4).coerceIn(1, 10)
                 set(value) = prefs.edit { putInt(KEY_HOME_BANNER_ROTATION_INTERVAL, value.coerceIn(1, 10)) }
 
         var homeMoonCompanionEnabled: Boolean
