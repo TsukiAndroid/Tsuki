@@ -27,7 +27,7 @@ class BannerImageView @JvmOverloads constructor(
     }
 
     override fun newRequestBuilder() = super.newRequestBuilder().apply {
-        transformations(listOf(BannerBlurTransformation(radius = PreferenceManager.getDefaultSharedPreferences(context).getInt("home_banner_blur_intensity", 3).coerceIn(0, 10))))
+        transformations(listOf(BannerBlurTransformation(radius = PreferenceManager.getDefaultSharedPreferences(context).getInt("home_banner_blur_intensity", 2).coerceIn(0, 10))))
     }
 
     fun setBannerAsync(url: String?, manga: Manga?) = enqueueRequest(
