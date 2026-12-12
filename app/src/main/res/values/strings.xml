@@ -1742,6 +1742,9 @@
     <string name="home_banner_animation_speed_summary">Choose how long one full zoom cycle takes. Lower values animate faster.</string>
     <string name="home_banner_rotation_interval">Home and Explore rotation interval</string>
     <string name="home_banner_rotation_interval_summary">Choose how often the Home banner and Explore suggestions advance automatically, from 1 to 10 seconds.</string>
+    <string name="home_banner_blur_intensity_value">%1$s\nCurrent intensity: %2$d/10</string>
+    <string name="home_banner_animation_speed_value">%1$s\nCurrent zoom cycle: %2$d seconds</string>
+    <string name="home_banner_rotation_interval_value">%1$s\nCurrent rotation interval: %2$d seconds</string>
     <string name="home_recommended_title">Picked for you</string>
     <string name="home_shelf_new_badge">+%1$d</string>
 </resources>
