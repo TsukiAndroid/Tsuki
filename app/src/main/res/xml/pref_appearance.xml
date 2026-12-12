@@ -145,7 +145,7 @@
             android:valueFrom="0"
             android:valueTo="10"
             android:stepSize="1"
-            app:defaultValue="3" />
+            app:defaultValue="2" />
 
         <io.github.landwarderer.futon.settings.utils.SliderPreference
             android:key="home_banner_animation_speed"
