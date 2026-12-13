@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Build
 import android.graphics.drawable.GradientDrawable
+import android.graphics.Rect
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -119,6 +120,7 @@ class ReaderActivity :
     private lateinit var touchHelper: TapGridDispatcher
     private lateinit var controlDelegate: ReaderControlDelegate
     private var gestureInsets: Insets = Insets.NONE
+    private var readerPageClipListener: android.view.ViewTreeObserver.OnPreDrawListener? = null
     private lateinit var readerManager: ReaderManager
     private val hideUiRunnable = Runnable { setUiIsVisible(false) }
 
@@ -130,6 +132,24 @@ class ReaderActivity :
         setContentView(ActivityReaderBinding.inflate(layoutInflater))
         readerManager = ReaderManager(supportFragmentManager, viewBinding.container, settings)
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+        // Keep manga artwork out of the translucent reader-control regions.
+        // The controls retain their configured opacity; only the page viewport is clipped.
+        readerPageClipListener = android.view.ViewTreeObserver.OnPreDrawListener {
+            val container = viewBinding.container
+            if (viewBinding.appbarTop.isVisible && container.width > 0 && container.height > 0) {
+                val top = (viewBinding.appbarTop.y + viewBinding.appbarTop.height)
+                    .toInt().coerceIn(0, container.height)
+                val bottom = viewBinding.toolbarDocked?.let { docked ->
+                    (docked.y - container.y).toInt().coerceIn(top, container.height)
+                } ?: container.height
+                val clip = Rect(0, top, container.width, bottom)
+                if (container.clipBounds != clip) container.clipBounds = clip
+            } else if (container.clipBounds != null) {
+                container.clipBounds = null
+            }
+            true
+        }.also { viewBinding.root.viewTreeObserver.addOnPreDrawListener(it) }
+
         touchHelper = TapGridDispatcher(viewBinding.root, this)
         scrollTimer = scrollTimerFactory.create(resources, this, this)
         pageSaveHelper = pageSaveHelperFactory.create(this)
@@ -210,6 +230,13 @@ class ReaderActivity :
     }
 
     override fun onDestroy() {
+        readerPageClipListener?.let { listener ->
+            if (viewBinding.root.viewTreeObserver.isAlive) {
+                viewBinding.root.viewTreeObserver.removeOnPreDrawListener(listener)
+            }
+        }
+        readerPageClipListener = null
+
         if (isFinishing) {
             viewModel.finishMoonlogSession()
         }
