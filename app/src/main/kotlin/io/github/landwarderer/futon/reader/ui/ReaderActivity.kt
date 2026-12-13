@@ -504,7 +504,7 @@ class ReaderActivity :
                     }
                 }
                 true
-            }.also(root.viewTreeObserver::addOnPreDrawListener)
+            }.also { root.viewTreeObserver.addOnPreDrawListener(it) }
         } else {
             topSeamCover?.setBackgroundColor(readerControlsColor)
             bottomSeamCover?.setBackgroundColor(readerControlsColor)
