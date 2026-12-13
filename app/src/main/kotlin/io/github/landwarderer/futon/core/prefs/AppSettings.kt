@@ -412,6 +412,10 @@ class AppSettings internal constructor(
         val isReaderFullscreenEnabled: Boolean
                 get() = prefs.getBoolean(KEY_READER_FULLSCREEN, true)
 
+        /** Keep Android status/navigation bars hidden while reader controls are visible. */
+        val isReaderSystemBarsHiddenWithControls: Boolean
+                get() = prefs.getBoolean(KEY_READER_KEEP_SYSTEM_BARS_HIDDEN, false)
+
         val isReaderOptimizationEnabled: Boolean
                 get() = prefs.getBoolean(KEY_READER_OPTIMIZE, false)
 
@@ -1006,6 +1010,7 @@ class AppSettings internal constructor(
                 const val KEY_READER_CONTROLS_OPACITY = "reader_controls_opacity"
                 const val KEY_READER_TRANSPARENT = "reader_transparent_controls"
                 const val KEY_READER_FULLSCREEN = "reader_fullscreen"
+                const val KEY_READER_KEEP_SYSTEM_BARS_HIDDEN = "reader_keep_system_bars_hidden"
                 const val KEY_READER_VOLUME_BUTTONS = "reader_volume_buttons"
                 const val KEY_READER_ORIENTATION = "reader_orientation"
                 const val KEY_TRACKER_ENABLED = "tracker_enabled"
