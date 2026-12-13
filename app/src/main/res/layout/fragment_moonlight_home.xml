@@ -150,6 +150,18 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_profile"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/profile_chip"
+                    android:textColor="?attr/colorOnPrimaryContainer"
+                    app:chipBackgroundColor="?attr/colorPrimaryContainer"
+                    app:chipIcon="@drawable/ic_user"
+                    app:chipIconTint="?attr/colorOnPrimaryContainer"
+                    app:chipStrokeWidth="0dp" />
+                <com.google.android.material.chip.Chip
                     android:id="@+id/chip_updates"
                     style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
