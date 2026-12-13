@@ -112,6 +112,5 @@ data class AchievementSnapshot(
     val newlyUnlocked: List<Achievement>,
 ) {
     val unlockedCount: Int
-        get() = items.count { it.isUn
-          locked }
+        get() = items.count { it.isUnlocked }
 }
