@@ -81,6 +81,7 @@ import io.github.landwarderer.futon.favourites.ui.container.FavouritesContainerF
 import io.github.landwarderer.futon.history.ui.HistoryListFragment
 import io.github.landwarderer.futon.tracker.ui.feed.FeedFragment
 import io.github.landwarderer.futon.local.ui.LocalIndexUpdateService
+import io.github.landwarderer.futon.core.cache.CacheCleaner
 import io.github.landwarderer.futon.local.ui.LocalStorageCleanupWorker
 import io.github.landwarderer.futon.main.ui.owners.AppBarOwner
 import io.github.landwarderer.futon.main.ui.owners.BottomNavOwner
@@ -131,6 +132,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         lateinit var announcementRepository: AnnouncementRepository
 
         @Inject
+        lateinit var cacheCleaner: CacheCleaner
+
+        @Inject
         lateinit var coil: ImageLoader
 
         private val viewModel by viewModels<MainViewModel>()
@@ -162,55 +166,22 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
                 }
         }
 
-        /**
-         * Kujaku-style compatibility overlay. The AndroidX splash theme can be replaced by
-         * BaseActivity.setTheme() on API 24 devices, so keep the launch artwork in the
-         * activity content itself. This also gives Android 12+ the same branded hand-off.
-         */
-        private fun showLaunchSplash() {
-                val root = viewBinding.root as? ViewGroup ?: return
-                val overlay = FrameLayout(this).apply {
-                        setBackgroundColor(MaterialColors.getColor(root, materialR.attr.colorSurface))
-                        isClickable = true
-                        isFocusable = true
-                }
-                val logo = ImageView(this).apply {
-                        scaleType = ImageView.ScaleType.FIT_CENTER
-                        setImageResource(R.drawable.avd_splash)
-                        contentDescription = getString(R.string.app_name)
-                }
-                val size = (180 * resources.displayMetrics.density).toInt()
-                overlay.addView(
-                        logo,
-                        FrameLayout.LayoutParams(size, size, Gravity.CENTER),
-                )
-                root.addView(
-                        overlay,
-                        ViewGroup.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                        ),
-                )
-                (logo.drawable as? Animatable)?.start()
-
-                // Kujaku keeps its animated logo visible while the first screen settles,
-                // then fades the overlay away rather than exposing a blank launch window.
-                overlay.postDelayed({
-                        overlay.animate()
-                                .alpha(0f)
-                                .setDuration(250L)
-                                .withEndAction { root.removeView(overlay) }
-                                .start()
-                }, 1_250L)
-        }
-
         override fun onCreate(savedInstanceState: Bundle?) {
                 val splashScreen = installSplashScreen()
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityMainBinding.inflate(layoutInflater))
-                showLaunchSplash()
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
+                // The system draws the launch screen; just fade it out once the first frame is ready.
+                splashScreen.setOnExitAnimationListener { splash ->
+                        splash.view.animate()
+                                .alpha(0f)
+                                .setDuration(180L)
+                                .withEndAction { splash.remove() }
+                                .start()
+                }
+                // Low priority, well after startup: honours the user's cache auto clean-up schedule.
+                lifecycleScope.launch(Dispatchers.IO) {
+                        delay(12_000L)
+                        cacheCleaner.runIfDue()
                 }
                 setSupportActionBar(viewBinding.searchBar)
                 lifecycleScope.launch {
