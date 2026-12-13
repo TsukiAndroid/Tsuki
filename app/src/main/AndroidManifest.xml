@@ -382,6 +382,10 @@
                         android:name="io.github.landwarderer.futon.stats.ui.StatsActivity"
                         android:label="@string/reading_stats" />
                 <activity
+                        android:name="io.github.landwarderer.futon.achievements.ui.ProfileActivity"
+                        android:exported="false"
+                        android:label="@string/profile_title" />
+                <activity
                         android:name="io.github.landwarderer.futon.moonlog.ui.MoonlogActivity"
                         android:exported="false"
                         android:label="@string/moonlog_title"

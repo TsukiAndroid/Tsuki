@@ -21,6 +21,10 @@ import androidx.fragment.app.viewModels
 import android.text.format.DateUtils
 import android.widget.ScrollView
 import androidx.core.view.updateLayoutParams
+import android.content.Intent
+import com.google.android.material.snackbar.Snackbar
+import io.github.landwarderer.futon.achievements.domain.Achievement
+import io.github.landwarderer.futon.achievements.ui.ProfileActivity
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.ui.widgets.DotsIndicator
 import io.github.landwarderer.futon.tracker.domain.model.MangaTracking
@@ -113,6 +117,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                                 launch { homeViewModel.updatedManga.collect(::renderUpdates) }
                                 launch { homeViewModel.suggestions.collect(::renderSuggestions) }
                                 launch { homeViewModel.library.collect(::renderLibrary) }
+                                launch { homeViewModel.pendingAchievements.collect(::showAchievements) }
                         }
                 }
 
@@ -189,6 +194,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 applyDashboardSections()
                 bannerAdapter?.notifyDataSetChanged()
                 updateBannerAnimations()
+                homeViewModel.checkAchievements()
         }
 
         override fun onPause() {
@@ -420,7 +426,26 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 }
         }
 
+        private fun showAchievements(items: List<Achievement>) {
+                if (items.isEmpty()) return
+                val root = view ?: return
+                val text = if (items.size == 1) {
+                        getString(R.string.profile_unlocked_one, getString(items.first().titleRes))
+                } else {
+                        getString(R.string.profile_unlocked_many, items.size)
+                }
+                homeViewModel.consumeAchievements()
+                Snackbar.make(root, text, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.profile_view) {
+                                startActivity(Intent(requireContext(), ProfileActivity::class.java))
+                        }
+                        .show()
+        }
+
         private fun setupChips(root: View) {
+                root.findViewById<View>(R.id.chip_profile).setOnClickListener {
+                        startActivity(Intent(requireContext(), ProfileActivity::class.java))
+                }
                 root.findViewById<View>(R.id.chip_updates).setOnClickListener {
                         startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
                 }

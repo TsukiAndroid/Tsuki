@@ -2,6 +2,7 @@ package io.github.landwarderer.futon.settings
 
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.text.format.Formatter
 import android.view.View
 import androidx.fragment.app.viewModels
 import androidx.preference.ListPreference
@@ -9,6 +10,7 @@ import androidx.preference.Preference
 import com.google.android.material.snackbar.Snackbar
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserver
+import io.github.landwarderer.futon.core.cache.CachePolicy
 import io.github.landwarderer.futon.core.network.DoHProvider
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.ui.BasePreferenceFragment
@@ -37,6 +39,10 @@ class StorageAndNetworkSettingsFragment :
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.onError.observeEvent(viewLifecycleOwner, SnackbarErrorObserver(listView, this))
+        viewModel.onCacheCleaned.observeEvent(viewLifecycleOwner) { bytes ->
+            val size = Formatter.formatShortFileSize(requireContext(), bytes)
+            Snackbar.make(listView, getString(R.string.cache_cleaned_format, size), Snackbar.LENGTH_SHORT).show()
+        }
         settings.subscribe(this)
         findPreference<StorageUsagePreference>(AppSettings.KEY_STORAGE_USAGE)?.let { pref ->
             viewModel.storageUsage.observe(viewLifecycleOwner, pref)
@@ -48,8 +54,21 @@ class StorageAndNetworkSettingsFragment :
         super.onDestroyView()
     }
 
+    override fun onPreferenceTreeClick(preference: Preference): Boolean = when (preference.key) {
+        CachePolicy.KEY_CLEAN_NOW -> {
+            viewModel.cleanCacheNow()
+            true
+        }
+
+        else -> super.onPreferenceTreeClick(preference)
+    }
+
     override fun onSharedPreferenceChanged(prefs: SharedPreferences?, key: String?) {
         when (key) {
+            CachePolicy.KEY_LIMIT_MB -> {
+                Snackbar.make(listView, R.string.settings_apply_restart_required, Snackbar.LENGTH_INDEFINITE).show()
+            }
+
             AppSettings.KEY_SSL_BYPASS -> {
                 Snackbar.make(listView, R.string.settings_apply_restart_required, Snackbar.LENGTH_INDEFINITE).show()
             }
