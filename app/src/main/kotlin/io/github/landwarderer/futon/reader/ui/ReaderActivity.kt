@@ -411,7 +411,11 @@ class ReaderActivity :
             // reader controls are shown. The setting only overrides the reader's
             // fullscreen behavior while controls are visible.
             systemUiController.setSystemUiVisible(
-                (isUiVisible && !settings.isReaderSystemBarsHiddenWithControls) || !isFullscreen,
+                if (isUiVisible) {
+                    !settings.isReaderSystemBarsHiddenWithControls
+                } else {
+                    !isFullscreen
+                },
             )
             viewBinding.root.requestApplyInsets()
         }
