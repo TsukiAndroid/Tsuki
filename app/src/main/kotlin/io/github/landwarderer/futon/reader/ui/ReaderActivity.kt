@@ -6,7 +6,6 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Build
 import android.graphics.drawable.GradientDrawable
-import android.graphics.Color
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -120,10 +119,6 @@ class ReaderActivity :
     private lateinit var touchHelper: TapGridDispatcher
     private lateinit var controlDelegate: ReaderControlDelegate
     private var gestureInsets: Insets = Insets.NONE
-    private var topSeamCover: View? = null
-    private var bottomSeamCover: View? = null
-    private var seamPreDrawListener: android.view.ViewTreeObserver.OnPreDrawListener? = null
-    private var readerControlsColor: Int = Color.TRANSPARENT
     private lateinit var readerManager: ReaderManager
     private val hideUiRunnable = Runnable { setUiIsVisible(false) }
 
@@ -437,7 +432,6 @@ class ReaderActivity :
         }
         if (settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT) {
             applyMoonlightReaderChrome(controlsColor)
-            installReaderSeamCovers(controlsColor)
         } else {
             viewBinding.appbarTop.setBackgroundColor(controlsColor)
             viewBinding.toolbarDocked?.setBackgroundColor(controlsColor)
@@ -458,59 +452,7 @@ class ReaderActivity :
         ViewCompat.requestApplyInsets(viewBinding.root)
     }
 
-    /** Floating, outlined Moonlight controls without changing reader input or rendering. */
-    /** Floating or edge-to-edge Moonlight controls; reader gestures and rendering stay unchanged. */
-    /**
-     * Covers the one-pixel manga-page bleed at the toolbar boundaries.
-     * These narrow opaque strips track the toolbars during their slide transitions;
-     * the toolbar dimensions, shape, margins and content are left untouched.
-     */
-    private fun installReaderSeamCovers(controlsColor: Int) {
-        val root = viewBinding.root as? CoordinatorLayout ?: return
-        readerControlsColor = ColorUtils.setAlphaComponent(controlsColor, 255)
-        val height = (2f * resources.displayMetrics.density).toInt().coerceAtLeast(2)
-
-        fun createCover(): View = View(this).apply {
-            setBackgroundColor(readerControlsColor)
-            isClickable = false
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-
-        if (topSeamCover == null) {
-            topSeamCover = createCover().also {
-                root.addView(it, CoordinatorLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, height,
-                ))
-            }
-            bottomSeamCover = createCover().also {
-                root.addView(it, CoordinatorLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, height,
-                ))
-            }
-            seamPreDrawListener = android.view.ViewTreeObserver.OnPreDrawListener {
-                val top = topSeamCover
-                val bottom = bottomSeamCover
-                val docked = viewBinding.toolbarDocked
-                val controlsVisible = viewBinding.appbarTop.isVisible
-                top?.apply {
-                    isVisible = controlsVisible
-                    translationY = viewBinding.appbarTop.y +
-                        viewBinding.appbarTop.height - height / 2f
-                }
-                bottom?.apply {
-                    isVisible = controlsVisible && docked != null
-                    if (docked != null) {
-                        translationY = docked.y - height / 2f
-                    }
-                }
-                true
-            }.also { root.viewTreeObserver.addOnPreDrawListener(it) }
-        } else {
-            topSeamCover?.setBackgroundColor(readerControlsColor)
-            bottomSeamCover?.setBackgroundColor(readerControlsColor)
-        }
-    }
-
+    /** Apply the selected Moonlight toolbar appearance without adding overlay views. */
     private fun applyMoonlightReaderChrome(controlsColor: Int) {
         val density = resources.displayMetrics.density
         val isFloating = settings.moonlightReaderControlsLayout == MoonlightReaderControlsLayout.FLOATING
