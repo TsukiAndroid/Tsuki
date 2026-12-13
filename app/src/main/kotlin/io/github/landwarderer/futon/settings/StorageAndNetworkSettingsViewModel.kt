@@ -8,7 +8,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
+import io.github.landwarderer.futon.core.cache.CacheCleaner
 import io.github.landwarderer.futon.core.ui.BaseViewModel
+import io.github.landwarderer.futon.core.util.ext.MutableEventFlow
+import io.github.landwarderer.futon.core.util.ext.call
 import io.github.landwarderer.futon.local.data.CacheDir
 import io.github.landwarderer.futon.local.data.LocalStorageManager
 import io.github.landwarderer.futon.settings.userdata.storage.StorageUsage
@@ -17,7 +20,18 @@ import javax.inject.Inject
 @HiltViewModel
 class StorageAndNetworkSettingsViewModel @Inject constructor(
     private val storageManager: LocalStorageManager,
+    private val cacheCleaner: CacheCleaner,
 ) : BaseViewModel() {
+
+    /** Bytes freed by the last "Clean up now". */
+    val onCacheCleaned = MutableEventFlow<Long>()
+
+    fun cleanCacheNow() {
+        launchJob(Dispatchers.IO) {
+            val freed = cacheCleaner.cleanNow(includeCovers = false)
+            onCacheCleaned.call(freed)
+        }
+    }
 
     val storageUsage: StateFlow<StorageUsage?> = flow {
         emit(loadStorageUsage())
