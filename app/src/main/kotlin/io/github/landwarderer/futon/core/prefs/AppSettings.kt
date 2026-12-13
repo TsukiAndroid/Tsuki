@@ -406,7 +406,7 @@ class AppSettings internal constructor(
                 set(value) = prefs.edit { putBoolean(KEY_READER_TRANSPARENT, value) }
 
         var moonlightReaderControlsLayout: MoonlightReaderControlsLayout
-                get() = prefs.getEnumValue(KEY_MOONLIGHT_READER_LAYOUT, MoonlightReaderControlsLayout.FLOATING)
+                get() = prefs.getEnumValue(KEY_MOONLIGHT_READER_LAYOUT, MoonlightReaderControlsLayout.EDGE_TO_EDGE)
                 set(value) = prefs.edit { putEnumValue(KEY_MOONLIGHT_READER_LAYOUT, value) }
 
         val isReaderFullscreenEnabled: Boolean
