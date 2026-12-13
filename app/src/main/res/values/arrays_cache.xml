@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="cache_limit_entries">
+        <item>@string/cache_limit_automatic</item>
+        <item>100 MB</item>
+        <item>250 MB</item>
+        <item>500 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+    </string-array>
+    <string-array name="cache_limit_values" translatable="false">
+        <item>0</item>
+        <item>100</item>
+        <item>250</item>
+        <item>500</item>
+        <item>1000</item>
+        <item>2000</item>
+    </string-array>
+    <string-array name="cache_cleanup_entries">
+        <item>@string/cache_cleanup_off</item>
+        <item>@string/cache_cleanup_daily</item>
+        <item>@string/cache_cleanup_3_days</item>
+        <item>@string/cache_cleanup_weekly</item>
+        <item>@string/cache_cleanup_2_weeks</item>
+        <item>@string/cache_cleanup_monthly</item>
+    </string-array>
+    <string-array name="cache_cleanup_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>3</item>
+        <item>7</item>
+        <item>14</item>
+        <item>30</item>
+    </string-array>
+</resources>
