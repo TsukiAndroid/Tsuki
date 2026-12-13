@@ -16,6 +16,38 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/cache_category">
+
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/cache_limit_entries"
+            android:entryValues="@array/cache_limit_values"
+            android:key="cache_limit_mb"
+            android:title="@string/cache_limit_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/cache_cleanup_entries"
+            android:entryValues="@array/cache_cleanup_values"
+            android:key="cache_auto_cleanup_days"
+            android:title="@string/cache_cleanup_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="cache_cleanup_keep_covers"
+            android:summary="@string/cache_keep_covers_summary"
+            android:title="@string/cache_keep_covers_title" />
+
+        <Preference
+            android:key="cache_clean_now"
+            android:persistent="false"
+            android:summary="@string/cache_clean_now_summary"
+            android:title="@string/cache_clean_now_title" />
+
+    </PreferenceCategory>
+
     <ListPreference
         android:defaultValue="0"
         android:entries="@array/network_policy"
