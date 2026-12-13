@@ -52,7 +52,7 @@
                 android:title="@string/webtoon_gaps" />
 
         <ListPreference
-                android:defaultValue="FLOATING"
+                android:defaultValue="EDGE_TO_EDGE"
                 android:entries="@array/moonlight_reader_layouts"
                 android:entryValues="@array/values_moonlight_reader_layouts"
                 android:key="moonlight_reader_layout"
