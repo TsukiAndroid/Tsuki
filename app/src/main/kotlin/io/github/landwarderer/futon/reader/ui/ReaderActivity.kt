@@ -407,7 +407,12 @@ class ReaderActivity :
             viewBinding.infoBar.isGone = isUiVisible || (!viewModel.isInfoBarEnabled.value)
             viewBinding.infoBar.isTimeVisible = isFullscreen
             updateScrollTimerButton()
-            systemUiController.setSystemUiVisible(isUiVisible || !isFullscreen)
+            // Optionally keep Android's status/navigation bars immersive even while
+            // reader controls are shown. The setting only overrides the reader's
+            // fullscreen behavior while controls are visible.
+            systemUiController.setSystemUiVisible(
+                (isUiVisible && !settings.isReaderSystemBarsHiddenWithControls) || !isFullscreen,
+            )
             viewBinding.root.requestApplyInsets()
         }
     }
@@ -425,6 +430,19 @@ class ReaderActivity :
         } else {
             viewBinding.appbarTop.setBackgroundColor(controlsColor)
             viewBinding.toolbarDocked?.setBackgroundColor(controlsColor)
+        }
+
+        // Give the transparent system-bar insets the same solid surface as the
+        // reader controls. This prevents page-white/black content from showing
+        // through behind the status and navigation bars on older Android versions.
+        window.statusBarColor = controlsColor
+        window.navigationBarColor = controlsColor
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.navigationBarDividerColor = controlsColor
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
         }
         ViewCompat.requestApplyInsets(viewBinding.root)
     }
