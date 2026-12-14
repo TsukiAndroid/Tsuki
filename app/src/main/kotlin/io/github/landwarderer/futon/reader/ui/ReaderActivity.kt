@@ -485,10 +485,23 @@ class ReaderActivity :
         // AppBarLayout. Keep it transparent so the alpha surface behind it shows.
         viewBinding.toolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
 
-        // Keep DockedToolbarLayout's own U-shaped cut-out drawable. Tinting that
-        // native background (rather than replacing it) preserves its silhouette.
+        // Match the floating top bar with a rounded bottom control surface.
+        // Use the same alpha-bearing color directly so the transparency slider
+        // continues to reveal manga artwork behind the docked controls.
         viewBinding.toolbarDocked?.let { docked ->
-            ViewCompat.setBackgroundTintList(docked, ColorStateList.valueOf(controlsColor))
+            docked.background = if (isFloating) {
+                GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    setColor(controlsColor)
+                    if (stroke > 0) setStroke(stroke, outline)
+                    cornerRadii = floatArrayOf(
+                        radius, radius, radius, radius,
+                        radius, radius, radius, radius,
+                    )
+                }
+            } else {
+                android.graphics.drawable.ColorDrawable(controlsColor)
+            }
         }
         viewBinding.appbarTop.elevation = 0f
         viewBinding.toolbarDocked?.elevation = 0f
