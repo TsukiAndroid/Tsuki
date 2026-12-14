@@ -184,6 +184,7 @@ class ReaderConfigSheet :
             R.id.switch_transparent_controls -> {
                 settings.isReaderTransparentControls = isChecked
                 viewBinding?.sliderControlsOpacity?.isVisible = isChecked
+                findParentCallback(Callback::class.java)?.onReaderChromeChanged()
             }
             R.id.switch_screen_lock_rotation -> {
                 orientationHelper.isLocked = isChecked
@@ -205,7 +206,10 @@ class ReaderConfigSheet :
 
     override fun onValueChange(slider: Slider, value: Float, fromUser: Boolean) {
         when (slider.id) {
-            R.id.slider_controls_opacity -> settings.readerControlsOpacity = value.toInt()
+            R.id.slider_controls_opacity -> {
+                settings.readerControlsOpacity = value.toInt()
+                findParentCallback(Callback::class.java)?.onReaderChromeChanged()
+            }
             R.id.slider_double_sensitivity -> settings.readerDoublePagesSensitivity = value / 100f
         }
     }
@@ -289,5 +293,8 @@ class ReaderConfigSheet :
         fun onScrollTimerClick(isLongClick: Boolean)
 
         fun onBookmarkClick()
+
+        /** Called immediately when the reader controls' transparency changes. */
+        fun onReaderChromeChanged()
     }
 }
