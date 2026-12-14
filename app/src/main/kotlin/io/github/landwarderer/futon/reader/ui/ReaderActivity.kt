@@ -210,13 +210,6 @@ class ReaderActivity :
     }
 
     override fun onDestroy() {
-        readerPageClipListener?.let { listener ->
-            if (viewBinding.root.viewTreeObserver.isAlive) {
-                viewBinding.root.viewTreeObserver.removeOnPreDrawListener(listener)
-            }
-        }
-        readerPageClipListener = null
-
         if (isFinishing) {
             viewModel.finishMoonlogSession()
         }
