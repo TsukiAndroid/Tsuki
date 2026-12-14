@@ -451,22 +451,47 @@ class ReaderActivity :
 
     override fun onResume() {
         super.onResume()
-        val color = MaterialColors.getColor(viewBinding.appbarTop, com.google.android.material.R.attr.colorSurface)
+        applyReaderChrome()
+    }
+
+    /**
+     * Apply opacity to the actual toolbar backgrounds, not just their parent
+     * views. AppBarLayout and DockedToolbarLayout draw their own backgrounds,
+     * so setBackgroundColor on the container alone can leave an opaque surface
+     * covering the requested alpha.
+     */
+    private fun applyReaderChrome() {
+        val color = MaterialColors.getColor(
+            viewBinding.appbarTop,
+            com.google.android.material.R.attr.colorSurface,
+        )
         val controlsColor = if (settings.isReaderTransparentControls) {
-            ColorUtils.setAlphaComponent(color, settings.readerControlsOpacity * 255 / 100)
+            ColorUtils.setAlphaComponent(color, settings.readerControlsOpacity.coerceIn(0, 100) * 255 / 100)
         } else {
             color
         }
+
         if (settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT) {
             applyMoonlightReaderChrome(controlsColor)
         } else {
-            viewBinding.appbarTop.setBackgroundColor(controlsColor)
-            viewBinding.toolbarDocked?.setBackgroundColor(controlsColor)
+            // Classic/default reader keeps its original edge-to-edge geometry,
+            // while both control surfaces still receive the configured alpha.
+            ViewCompat.setBackgroundTintList(viewBinding.appbarTop, ColorStateList.valueOf(controlsColor))
+            viewBinding.toolbarDocked?.let {
+                ViewCompat.setBackgroundTintList(it, ColorStateList.valueOf(controlsColor))
+                it.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    marginStart = 0
+                    marginEnd = 0
+                    bottomMargin = 0
+                }
+            }
+            viewBinding.appbarTop.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                marginStart = 0
+                marginEnd = 0
+                topMargin = 0
+            }
         }
 
-        // Give the transparent system-bar insets the same solid surface as the
-        // reader controls. This prevents page-white/black content from showing
-        // through behind the status and navigation bars on older Android versions.
         window.statusBarColor = controlsColor
         window.navigationBarColor = controlsColor
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -491,7 +516,11 @@ class ReaderActivity :
             shape = GradientDrawable.RECTANGLE
             setColor(controlsColor)
             if (stroke > 0) setStroke(stroke, outline)
-            cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, radius, radius, radius, radius)
+            cornerRadii = if (isFloating) {
+                floatArrayOf(radius, radius, radius, radius, radius, radius, radius, radius)
+            } else {
+                floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)
+            }
         }
         // Preserve DockedToolbarLayout's native U-shaped background and only
         // tint it. Replacing the background drawable flattens its cut-out shape.
@@ -578,6 +607,10 @@ class ReaderActivity :
 
     override fun onBookmarkClick() {
         viewModel.toggleBookmark()
+    }
+
+    override fun onReaderChromeChanged() {
+        applyReaderChrome()
     }
 
     override fun onSavePageClick() {
