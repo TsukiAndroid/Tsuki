@@ -6,7 +6,6 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Build
 import android.graphics.drawable.GradientDrawable
-import android.graphics.Rect
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -120,7 +119,6 @@ class ReaderActivity :
     private lateinit var touchHelper: TapGridDispatcher
     private lateinit var controlDelegate: ReaderControlDelegate
     private var gestureInsets: Insets = Insets.NONE
-    private var readerPageClipListener: android.view.ViewTreeObserver.OnPreDrawListener? = null
     private lateinit var readerManager: ReaderManager
     private val hideUiRunnable = Runnable { setUiIsVisible(false) }
 
@@ -132,24 +130,6 @@ class ReaderActivity :
         setContentView(ActivityReaderBinding.inflate(layoutInflater))
         readerManager = ReaderManager(supportFragmentManager, viewBinding.container, settings)
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
-        // Keep manga artwork out of the translucent reader-control regions.
-        // The controls retain their configured opacity; only the page viewport is clipped.
-        readerPageClipListener = android.view.ViewTreeObserver.OnPreDrawListener {
-            val container = viewBinding.container
-            if (viewBinding.appbarTop.isVisible && container.width > 0 && container.height > 0) {
-                val top = (viewBinding.appbarTop.y + viewBinding.appbarTop.height)
-                    .toInt().coerceIn(0, container.height)
-                val bottom = viewBinding.toolbarDocked?.let { docked ->
-                    (docked.y - container.y).toInt().coerceIn(top, container.height)
-                } ?: container.height
-                val clip = Rect(0, top, container.width, bottom)
-                if (container.clipBounds != clip) container.clipBounds = clip
-            } else if (container.clipBounds != null) {
-                container.clipBounds = null
-            }
-            true
-        }.also { viewBinding.root.viewTreeObserver.addOnPreDrawListener(it) }
-
         touchHelper = TapGridDispatcher(viewBinding.root, this)
         scrollTimer = scrollTimerFactory.create(resources, this, this)
         pageSaveHelper = pageSaveHelperFactory.create(this)
@@ -471,26 +451,9 @@ class ReaderActivity :
             color
         }
 
-        if (settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT) {
-            applyMoonlightReaderChrome(controlsColor)
-        } else {
-            // Classic/default reader keeps its original edge-to-edge geometry,
-            // while both control surfaces still receive the configured alpha.
-            ViewCompat.setBackgroundTintList(viewBinding.appbarTop, ColorStateList.valueOf(controlsColor))
-            viewBinding.toolbarDocked?.let {
-                ViewCompat.setBackgroundTintList(it, ColorStateList.valueOf(controlsColor))
-                it.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                    marginStart = 0
-                    marginEnd = 0
-                    bottomMargin = 0
-                }
-            }
-            viewBinding.appbarTop.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                marginStart = 0
-                marginEnd = 0
-                topMargin = 0
-            }
-        }
+        // The layout selector is a reader setting, not a Moonlight-only switch.
+        // Apply it regardless of the selected app-wide interface.
+        applyMoonlightReaderChrome(controlsColor)
 
         window.statusBarColor = controlsColor
         window.navigationBarColor = controlsColor
@@ -512,18 +475,25 @@ class ReaderActivity :
         val stroke = if (isFloating) density.toInt().coerceAtLeast(1) else 0
         val outline = MaterialColors.getColor(viewBinding.appbarTop, com.google.android.material.R.attr.colorOutlineVariant)
 
-        viewBinding.appbarTop.background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            setColor(controlsColor)
-            if (stroke > 0) setStroke(stroke, outline)
-            cornerRadii = if (isFloating) {
-                floatArrayOf(radius, radius, radius, radius, radius, radius, radius, radius)
-            } else {
-                floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)
+        viewBinding.appbarTop.background = if (isFloating) {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(controlsColor)
+                if (stroke > 0) setStroke(stroke, outline)
+                cornerRadii = floatArrayOf(
+                    radius, radius, radius, radius,
+                    radius, radius, radius, radius,
+                )
             }
+        } else {
+            android.graphics.drawable.ColorDrawable(controlsColor)
         }
-        // Preserve DockedToolbarLayout's native U-shaped background and only
-        // tint it. Replacing the background drawable flattens its cut-out shape.
+        // MaterialToolbar otherwise paints its own opaque themed surface over
+        // AppBarLayout. Keep it transparent so the alpha surface behind it shows.
+        viewBinding.toolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+
+        // Keep DockedToolbarLayout's own U-shaped cut-out drawable. Tinting that
+        // native background (rather than replacing it) preserves its silhouette.
         viewBinding.toolbarDocked?.let { docked ->
             ViewCompat.setBackgroundTintList(docked, ColorStateList.valueOf(controlsColor))
         }
