@@ -493,11 +493,14 @@ class ReaderActivity :
             if (stroke > 0) setStroke(stroke, outline)
             cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, radius, radius, radius, radius)
         }
-        viewBinding.toolbarDocked?.background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            setColor(controlsColor)
-            if (stroke > 0) setStroke(stroke, outline)
-            cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+        // DockedToolbarLayout owns the reader's U-shaped cut-out silhouette.
+        // Tint its card surface instead of replacing its background with a rectangle.
+        viewBinding.toolbarDocked?.setCardBackgroundColor(controlsColor)
+        if (isFloating) {
+            viewBinding.toolbarDocked?.strokeWidth = stroke
+            viewBinding.toolbarDocked?.strokeColor = outline
+        } else {
+            viewBinding.toolbarDocked?.strokeWidth = 0
         }
         viewBinding.appbarTop.elevation = 0f
         viewBinding.toolbarDocked?.elevation = 0f
