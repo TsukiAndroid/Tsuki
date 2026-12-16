@@ -161,7 +161,9 @@ val Manga.moonlogContentType: String
                         org.koitharu.kotatsu.parsers.model.ContentType.IMAGE_SET,
                         org.koitharu.kotatsu.parsers.model.ContentType.ARTIST_CG,
                         org.koitharu.kotatsu.parsers.model.ContentType.GAME_CG -> "MANGA"
-                        org.koitharu.kotatsu.parsers.model.ContentType.OTHER -> "UNKNOWN"
+                        org.koitharu.kotatsu.parsers.model.ContentType.OTHER,
+                        // BOOK is not currently supported by Tsuki's reader/content model.
+                        org.koitharu.kotatsu.parsers.model.ContentType.BOOK -> "UNKNOWN"
                 }
                 is io.github.landwarderer.futon.mihon.model.MihonMangaSource -> when (unwrapped.contentType) {
                         io.github.landwarderer.futon.mihon.parsers.model.ContentType.NOVEL,
