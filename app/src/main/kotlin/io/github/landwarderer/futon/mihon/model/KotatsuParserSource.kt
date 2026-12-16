@@ -22,6 +22,8 @@ data class KotatsuParserSource(
         org.koitharu.kotatsu.parsers.model.ContentType.IMAGE_SET -> ContentType.IMAGE_SET
         org.koitharu.kotatsu.parsers.model.ContentType.ARTIST_CG -> ContentType.ARTIST_CG
         org.koitharu.kotatsu.parsers.model.ContentType.GAME_CG -> ContentType.GAME_CG
+        // Mihon has no BOOK equivalent; retain it as an unclassified source.
+        org.koitharu.kotatsu.parsers.model.ContentType.BOOK -> ContentType.OTHER
     }
     val isBroken: Boolean get() = mangaSource.isBroken
 }

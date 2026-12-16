@@ -54,6 +54,7 @@ import io.github.landwarderer.futon.details.ui.pager.pages.MangaPageFetcher
 import io.github.landwarderer.futon.details.ui.pager.pages.MangaPageKeyer
 import io.github.landwarderer.futon.local.data.CacheDir
 import io.github.landwarderer.futon.local.data.FaviconCache
+import io.github.landwarderer.futon.core.cache.CachePolicy
 import io.github.landwarderer.futon.local.data.LocalStorageCache
 import io.github.landwarderer.futon.local.data.LocalStorageChanges
 import io.github.landwarderer.futon.local.data.PageCache
@@ -115,6 +116,7 @@ interface AppModule {
 				val rootDir = context.externalCacheDir ?: context.cacheDir
 				DiskCache.Builder()
 					.directory(rootDir.resolve(CacheDir.THUMBS.dir))
+					.apply { CachePolicy.thumbsBytesOrNull(context)?.let { maxSizeBytes(it) } }
 					.build()
 			}
 			val okHttpClientLazy = lazy {
@@ -205,7 +207,7 @@ interface AppModule {
 		) = LocalStorageCache(
 			context = context,
 			dir = CacheDir.PAGES,
-			defaultSize = FileSize.MEGABYTES.convert(200, FileSize.BYTES),
+			defaultSize = CachePolicy.pagesBytes(context, FileSize.MEGABYTES.convert(200, FileSize.BYTES)),
 			minSize = FileSize.MEGABYTES.convert(20, FileSize.BYTES),
 		)
 

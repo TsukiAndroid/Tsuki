@@ -4,12 +4,15 @@ import android.Manifest
 import android.app.PendingIntent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.Animatable
 import android.graphics.drawable.GradientDrawable
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewGroup.MarginLayoutParams
 import androidx.activity.viewModels
 import androidx.appcompat.view.ActionMode
@@ -20,6 +23,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.PendingIntentCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.inputmethod.EditorInfoCompat
@@ -77,6 +81,7 @@ import io.github.landwarderer.futon.favourites.ui.container.FavouritesContainerF
 import io.github.landwarderer.futon.history.ui.HistoryListFragment
 import io.github.landwarderer.futon.tracker.ui.feed.FeedFragment
 import io.github.landwarderer.futon.local.ui.LocalIndexUpdateService
+import io.github.landwarderer.futon.core.cache.CacheCleaner
 import io.github.landwarderer.futon.local.ui.LocalStorageCleanupWorker
 import io.github.landwarderer.futon.main.ui.owners.AppBarOwner
 import io.github.landwarderer.futon.main.ui.owners.BottomNavOwner
@@ -101,6 +106,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import android.animation.ObjectAnimator
+import android.widget.FrameLayout
 import android.widget.ImageView
 import coil3.ImageLoader
 import coil3.request.ImageRequest
@@ -124,6 +130,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
         @Inject
         lateinit var announcementRepository: AnnouncementRepository
+
+        @Inject
+        lateinit var cacheCleaner: CacheCleaner
 
         @Inject
         lateinit var coil: ImageLoader
@@ -158,8 +167,22 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         }
 
         override fun onCreate(savedInstanceState: Bundle?) {
+                val splashScreen = installSplashScreen()
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityMainBinding.inflate(layoutInflater))
+                // The system draws the launch screen; just fade it out once the first frame is ready.
+                splashScreen.setOnExitAnimationListener { splash ->
+                        splash.view.animate()
+                                .alpha(0f)
+                                .setDuration(180L)
+                                .withEndAction { splash.remove() }
+                                .start()
+                }
+                // Low priority, well after startup: honours the user's cache auto clean-up schedule.
+                lifecycleScope.launch(Dispatchers.IO) {
+                        delay(12_000L)
+                        cacheCleaner.runIfDue()
+                }
                 setSupportActionBar(viewBinding.searchBar)
                 lifecycleScope.launch {
                         repeatOnLifecycle(Lifecycle.State.RESUMED) {

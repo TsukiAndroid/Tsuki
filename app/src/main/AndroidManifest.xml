@@ -67,7 +67,8 @@
 
                 <activity
                         android:name="io.github.landwarderer.futon.main.ui.MainActivity"
-                        android:exported="true">
+                        android:exported="true"
+                        android:theme="@style/Theme.Tsuki.Starting">
                         <intent-filter>
                                 <action android:name="android.intent.action.MAIN" />
                                 <category android:name="android.intent.category.LAUNCHER" />
@@ -380,6 +381,10 @@
                 <activity
                         android:name="io.github.landwarderer.futon.stats.ui.StatsActivity"
                         android:label="@string/reading_stats" />
+                <activity
+                        android:name="io.github.landwarderer.futon.achievements.ui.ProfileActivity"
+                        android:exported="false"
+                        android:label="@string/profile_title" />
                 <activity
                         android:name="io.github.landwarderer.futon.moonlog.ui.MoonlogActivity"
                         android:exported="false"
