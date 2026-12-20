@@ -111,6 +111,14 @@ Tsuki is a one-person project and contributions are very welcome! Whether you kn
 
 Join the Discord: https://discord.gg/gXsesG8G7H
 
+## Repository activity
+
+<p align="center">
+  <a href="https://star-history.com/#TsukiAndroid/Tsuki&Date">
+    <img src="https://api.star-history.com/svg?repos=TsukiAndroid/Tsuki&type=Date" width="100%" alt="Tsuki star history"/>
+  </a>
+</p>
+
 ---
 
 ## 🙏 Credits
