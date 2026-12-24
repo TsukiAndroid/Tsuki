@@ -121,7 +121,9 @@ object ReadingProfiles {
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty()) {
                     val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-                    val values = prefs.all.filterKeys { it in supportedKeys }
+                    val values = prefs.all.mapNotNull { (key, value) ->
+                        if (key in supportedKeys && value != null) key to value else null
+                    }.toMap()
                     val updated = readCustomProfiles(prefs).toMutableMap()
                     updated[name] = values
                     writeCustomProfiles(prefs, updated)
