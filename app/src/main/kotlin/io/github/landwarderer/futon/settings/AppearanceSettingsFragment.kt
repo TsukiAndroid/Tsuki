@@ -221,6 +221,7 @@ class AppearanceSettingsFragment :
         findPreference<SliderPreference>(AppSettings.KEY_DETAILS_BACKGROUND_BRIGHTNESS)?.isVisible = isMoonlight
         findPreference<SliderPreference>(AppSettings.KEY_DETAILS_BACKGROUND_BLUR_INTENSITY)?.isVisible = isMoonlight
         findPreference<SliderPreference>(AppSettings.KEY_DETAILS_BACKGROUND_ANIMATION_SPEED)?.isVisible = isMoonlight
+        findPreference<Preference>("details_background_settings")?.isVisible = isMoonlight
     }
 
     private fun postRestart() {
