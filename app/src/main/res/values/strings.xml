@@ -1746,6 +1746,16 @@
     <string name="home_banner_rotation_interval_summary">Choose how often the Home banner and Explore suggestions advance automatically, from 1 to 10 seconds.</string>
     <string name="home_banner_blur_intensity_value">%1$s\nCurrent intensity: %2$d/10</string>
     <string name="home_banner_animation_speed_value">%1$s\nCurrent zoom cycle: %2$d seconds</string>
+    <string name="details_background_settings">Manga details background</string>
+    <string name="details_background_brightness">Background brightness</string>
+    <string name="details_background_brightness_summary">Adjust the manga cover brightness. Higher values make the background lighter.</string>
+    <string name="details_background_brightness_value">%1$s\nCurrent brightness: %2$d%%</string>
+    <string name="details_background_blur">Background blur</string>
+    <string name="details_background_blur_summary">Use the same soft blur as the Home banner. Set to 0 for no blur.</string>
+    <string name="details_background_blur_value">%1$s\nCurrent blur: %2$d/10</string>
+    <string name="details_background_animation_speed">Background animation speed</string>
+    <string name="details_background_animation_speed_summary">Choose how long one full zoom cycle takes. Default matches the Home banner.</string>
+    <string name="details_background_animation_speed_value">%1$s\nCurrent zoom cycle: %2$d seconds</string>
     <string name="home_banner_rotation_interval_value">%1$s\nCurrent rotation interval: %2$d seconds</string>
     <string name="home_recommended_title">Picked for you</string>
     <string name="home_shelf_new_badge">+%1$d</string>
