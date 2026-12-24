@@ -61,7 +61,7 @@ object ReadingProfiles {
         )),
     )
 
-    fun show(context: Context, onApplied: (() -> Unit)? = null) {
+    fun show(context: Context, onApplied: ((Map<String, Any>) -> Unit)? = null) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val custom = readCustomProfiles(prefs)
         val names = presets.map { it.name } + custom.keys
@@ -79,7 +79,7 @@ object ReadingProfiles {
                 if (values != null) {
                     applyValues(prefs, values)
                     Toast.makeText(context, "$name profile applied", Toast.LENGTH_SHORT).show()
-                    onApplied?.invoke()
+                    onApplied?.invoke(values)
                 }
             }
             .setPositiveButton("Save current") { _, _ -> promptToSave(context) }
