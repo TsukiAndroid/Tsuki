@@ -48,6 +48,7 @@ import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_
 import com.google.android.material.search.SearchView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.backups.ui.periodical.PeriodicalBackupService
 import io.github.landwarderer.futon.browser.AdListUpdateService
@@ -503,6 +504,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
          * still installed and can receive a normal in-place update.
          */
         private fun showApplicationIdMigrationNoticeIfNeeded() {
+                // The migration reminder is only for users still running the legacy app IDs.
+                // Fresh installs of the replacement app must never be asked to migrate.
+                if (!BuildConfig.APPLICATION_ID.startsWith("com.space4414.tsuki")) return
+
                 val migrationPrefs = getSharedPreferences("application_id_migration", MODE_PRIVATE)
                 if (migrationPrefs.getBoolean("notice_dismissed", false)) return
 
