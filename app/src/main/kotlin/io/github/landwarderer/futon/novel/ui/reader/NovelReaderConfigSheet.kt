@@ -11,6 +11,7 @@ import io.github.landwarderer.futon.databinding.SheetNovelReaderConfigBinding
 import io.github.landwarderer.futon.novel.data.model.NovelReadingMode
 import io.github.landwarderer.futon.novel.data.model.NovelTextAlign
 import io.github.landwarderer.futon.novel.data.model.NovelTheme
+import io.github.landwarderer.futon.reader.ui.config.ReadingProfiles
 
 class NovelReaderConfigSheet : BottomSheetDialogFragment() {
 
@@ -40,6 +41,13 @@ class NovelReaderConfigSheet : BottomSheetDialogFragment() {
 
 		bindCurrentSettings()
 		setupListeners()
+		binding.buttonReadingProfiles.setOnClickListener {
+			ReadingProfiles.show(requireContext()) {
+				currentSettings = NovelReaderSettings.load(requireContext())
+				bindCurrentSettings()
+				callback?.onNovelSettingsChanged(currentSettings)
+			}
+		}
 	}
 
 	override fun onDestroyView() {
