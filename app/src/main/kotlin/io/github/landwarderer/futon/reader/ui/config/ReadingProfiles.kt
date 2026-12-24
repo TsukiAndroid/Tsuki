@@ -61,10 +61,17 @@ object ReadingProfiles {
         )),
     )
 
-    fun show(context: Context, onApplied: ((Map<String, Any>) -> Unit)? = null) {
+    fun show(
+        context: Context,
+        includeNovel: Boolean = false,
+        onApplied: ((Map<String, Any>) -> Unit)? = null,
+    ) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        val custom = readCustomProfiles(prefs)
-        val names = presets.map { it.name } + custom.keys
+        val visiblePresets = presets.filter { it.name == "Light Novel" == includeNovel }
+        val custom = readCustomProfiles(prefs).mapValues { (_, values) ->
+            values.filterKeys { it.startsWith("novel_") == includeNovel }
+        }.filterValues { it.isNotEmpty() }
+        val names = visiblePresets.map { it.name } + custom.keys
         val adapter = android.widget.ArrayAdapter(
             context,
             android.R.layout.simple_list_item_1,
@@ -75,14 +82,14 @@ object ReadingProfiles {
             .setMessage("Switch between saved setups for different kinds of reading.")
             .setAdapter(adapter) { _, which ->
                 val name = names[which]
-                val values = presets.firstOrNull { it.name == name }?.values ?: custom[name]
+                val values = visiblePresets.firstOrNull { it.name == name }?.values ?: custom[name]
                 if (values != null) {
                     applyValues(prefs, values)
                     Toast.makeText(context, "$name profile applied", Toast.LENGTH_SHORT).show()
                     onApplied?.invoke(values)
                 }
             }
-            .setPositiveButton("Save current") { _, _ -> promptToSave(context) }
+            .setPositiveButton("Save current") { _, _ -> promptToSave(context, includeNovel) }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
 
@@ -107,7 +114,7 @@ object ReadingProfiles {
         }
     }
 
-    private fun promptToSave(context: Context) {
+    private fun promptToSave(context: Context, includeNovel: Boolean) {
         val input = EditText(context).apply {
             hint = "Profile name"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
@@ -122,7 +129,7 @@ object ReadingProfiles {
                 if (name.isNotEmpty()) {
                     val prefs = PreferenceManager.getDefaultSharedPreferences(context)
                     val values = prefs.all.mapNotNull { (key, value) ->
-                        if (key in supportedKeys && value != null) key to value else null
+                        if (key in supportedKeys && key.startsWith("novel_") == includeNovel && value != null) key to value else null
                     }.toMap()
                     val updated = readCustomProfiles(prefs).toMutableMap()
                     updated[name] = values
