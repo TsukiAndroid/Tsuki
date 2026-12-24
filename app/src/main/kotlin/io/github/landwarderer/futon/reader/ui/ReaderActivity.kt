@@ -408,23 +408,34 @@ class ReaderActivity :
             viewBinding.infoBar.isGone = isUiVisible || (!viewModel.isInfoBarEnabled.value)
             viewBinding.infoBar.isTimeVisible = isFullscreen
             updateScrollTimerButton()
-            // Optionally keep Android's status/navigation bars immersive even while
-            // reader controls are shown. The setting only overrides the reader's
-            // fullscreen behavior while controls are visible.
-            systemUiController.setSystemUiVisible(
-                if (isUiVisible) {
-                    !settings.isReaderSystemBarsHiddenWithControls
-                } else {
-                    !isFullscreen
-                },
-            )
             viewBinding.root.requestApplyInsets()
+        }
+        updateSystemBarsVisibility(isUiVisible)
+    }
+
+    /**
+     * Keep the app-wide immersive preference in force inside the reader too.
+     * The reader-specific option additionally controls whether system bars may
+     * appear while reader controls are visible in fullscreen mode.
+     */
+    private fun updateSystemBarsVisibility(isUiVisible: Boolean) {
+        val hideSystemBars = settings.isAppImmersiveModeEnabled ||
+            (settings.isReaderFullscreenEnabled &&
+                (!isUiVisible || settings.isReaderSystemBarsHiddenWithControls))
+        systemUiController.setSystemUiVisible(!hideSystemBars)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::viewBinding.isInitialized) {
+            updateSystemBarsVisibility(viewBinding.appbarTop.isVisible)
         }
     }
 
     override fun onResume() {
         super.onResume()
         applyReaderChrome()
+        updateSystemBarsVisibility(viewBinding.appbarTop.isVisible)
     }
 
     /**
