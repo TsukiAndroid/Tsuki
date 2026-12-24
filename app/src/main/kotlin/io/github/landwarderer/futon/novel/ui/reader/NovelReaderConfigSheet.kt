@@ -42,7 +42,7 @@ class NovelReaderConfigSheet : BottomSheetDialogFragment() {
 		bindCurrentSettings()
 		setupListeners()
 		binding.buttonReadingProfiles.setOnClickListener {
-			ReadingProfiles.show(requireContext()) {
+			ReadingProfiles.show(requireContext(), includeNovel = true) {
 				currentSettings = NovelReaderSettings.load(requireContext())
 				bindCurrentSettings()
 				callback?.onNovelSettingsChanged(currentSettings)
