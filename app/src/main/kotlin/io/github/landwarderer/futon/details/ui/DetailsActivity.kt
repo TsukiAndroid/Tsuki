@@ -3,6 +3,8 @@ package io.github.landwarderer.futon.details.ui
 import android.app.assist.AssistContent
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.os.Bundle
 import android.text.SpannedString
 import android.view.Gravity
@@ -174,7 +176,7 @@ class DetailsActivity :
                 // Apply user-defined cover background transparency
                 val alphaFraction = settings.coverBackgroundAlpha / 100f
                 viewBinding.imageViewBlurBackground?.alpha = alphaFraction
-                viewBinding.imageViewBlurBackground?.let { GlassEffectHelper.applyBlurBackground(it) }
+                applyDetailsBackgroundBrightness()
                 viewBinding.containerBottomSheet?.let { sheet ->
                         sheet.setOnClickListener(this)
                         sheet.addOnLayoutChangeListener(this)
@@ -251,7 +253,7 @@ class DetailsActivity :
                         val maxPanX = background.width * 0.025f
                         val maxPanY = background.height * 0.015f
                         backgroundAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-                                duration = settings.homeBannerAnimationSpeedSeconds.coerceIn(4, 30) * 1_000L
+                                duration = settings.detailsBackgroundAnimationSpeedSeconds.coerceIn(4, 30) * 1_000L
                                 interpolator = AccelerateDecelerateInterpolator()
                                 repeatCount = ValueAnimator.INFINITE
                                 repeatMode = ValueAnimator.REVERSE
@@ -688,12 +690,19 @@ class DetailsActivity :
                 viewBinding.chipsTags.setChips(tags)
         }
 
+        private fun applyDetailsBackgroundBrightness() {
+                val brightness = settings.detailsBackgroundBrightness.coerceIn(50, 200) / 100f
+                val matrix = ColorMatrix().apply {
+                        setScale(brightness, brightness, brightness, 1f)
+                }
+                viewBinding.imageViewBlurBackground?.colorFilter = ColorMatrixColorFilter(matrix)
+        }
+
         private fun loadCover(imageUrl: String?) {
                 viewBinding.imageViewCover.setImageAsync(imageUrl, viewModel.getMangaOrNull())
                 val bgView = viewBinding.imageViewBlurBackground ?: return
-                bgView.setImageAsync(imageUrl, viewModel.getMangaOrNull())
-                // API 23-30 fallback blur: run after the image draw pass completes
-                bgView.post { GlassEffectHelper.blurImageView(bgView) }
+                bgView.setBannerAsync(imageUrl, viewModel.getMangaOrNull(), settings.detailsBackgroundBlurIntensity)
+                applyDetailsBackgroundBrightness()
         }
 
         private fun String.withEstimatedTime(time: ReadingTime?): String {
