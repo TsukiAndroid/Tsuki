@@ -614,6 +614,7 @@
       transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
     .showcase-arrow:hover { transform: translateY(-2px); background: var(--neon-soft); border-color: rgba(183,156,255,0.45); }
+    .showcase-arrow:focus-visible, .showcase-dot:focus-visible, .showcase-track:focus-visible { outline: 2px solid var(--moon-glow); outline-offset: 4px; }
     .showcase-dots { display: flex; align-items: center; justify-content: center; gap: 7px; }
     .showcase-dot {
       width: 7px;
@@ -1114,7 +1115,7 @@
       <p class="section-desc">A little tour of Tsuki. Explore the interface, find your next story, and settle into your own reading rhythm.</p>
     </div>
     <div class="showcase-shell reveal" id="showcaseShell">
-      <div class="showcase-track" id="showcaseTrack" tabindex="0" aria-label="Tsuki app screenshots">
+      <div class="showcase-track" id="showcaseTrack" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Tsuki app screenshots">
       <figure class="showcase-slide is-active">
         <img src="/screenshots/screenshot_1.png" alt="Tsuki app screenshot 1" fetchpriority="high" decoding="async" />
         <figcaption><span>TSUKI INTERFACE</span><span>01 / 09</span></figcaption>
@@ -1154,7 +1155,7 @@
       </div>
       <div class="showcase-controls">
         <button class="showcase-arrow" id="showcasePrev" type="button" aria-label="Previous screenshot">‹</button>
-        <div class="showcase-dots" id="showcaseDots" aria-label="Choose screenshot">
+        <div class="showcase-dots" id="showcaseDots" role="group" aria-label="Choose screenshot">
           <button class="showcase-dot is-active" type="button" data-slide="0" aria-label="Show screenshot 1" aria-current="true"></button>
           <button class="showcase-dot" type="button" data-slide="1" aria-label="Show screenshot 2" aria-current="false"></button>
           <button class="showcase-dot" type="button" data-slide="2" aria-label="Show screenshot 3" aria-current="false"></button>
@@ -1565,7 +1566,7 @@
 
 <!-- Live Download versions + per-architecture links (fetches from GitHub Releases) -->
 <script>
-  // GitHub doesn't have native Stable/Beta/Alpha channels — we infer them:
+  // GitHub doesn't have a native Stable/Beta channel — we infer both:
   // Stable = latest non-prerelease. Beta = a prerelease whose tag or name
   // contains "beta". Alpha builds are intentionally not listed on the site.
   //
@@ -1693,7 +1694,9 @@
     function goTo(index) {
       const target = (index + slides.length) % slides.length;
       const slide = slides[target];
-      const left = slide.offsetLeft - track.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
+      const trackRect = track.getBoundingClientRect();
+      const slideRect = slide.getBoundingClientRect();
+      const left = track.scrollLeft + (slideRect.left - trackRect.left) - (track.clientWidth - slide.clientWidth) / 2;
       track.scrollTo({ left, behavior: reduceMotion ? 'auto' : 'smooth' });
       paintActive(target);
     }
