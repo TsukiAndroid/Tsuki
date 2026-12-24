@@ -1,11 +1,13 @@
 package io.github.landwarderer.futon.details.ui
 
 import android.app.assist.AssistContent
+import android.animation.ValueAnimator
 import android.content.Context
 import android.os.Bundle
 import android.text.SpannedString
 import android.view.Gravity
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.Toast
@@ -138,6 +140,8 @@ class DetailsActivity :
         private lateinit var menuProvider: DetailsMenuProvider
         private lateinit var infoBinding: LayoutDetailsTableBinding
 
+        private var backgroundAnimator: ValueAnimator? = null
+
         override val bottomSheet: View?
                 get() = viewBinding.containerBottomSheet
 
@@ -212,6 +216,66 @@ class DetailsActivity :
                         appShortcutManager = shortcutManager,
                 )
                 addMenuProvider(menuProvider)
+        }
+
+        override fun onResume() {
+                super.onResume()
+                startBackgroundAnimation()
+        }
+
+        override fun onPause() {
+                stopBackgroundAnimation()
+                super.onPause()
+        }
+
+        /**
+         * Recreates the slow Ken Burns-style movement used by Kujaku's detail banner.
+         * The image remains a normal CoverImageView, so Coil loading, source metadata,
+         * blur handling, and existing transparency settings stay unchanged.
+         */
+        private fun startBackgroundAnimation() {
+                val background = viewBinding.imageViewBlurBackground ?: return
+                if (!settings.homeBannerAnimations) return
+
+                background.post {
+                        if (!isResumed || !settings.homeBannerAnimations || background.width == 0 || background.height == 0) {
+                                return@post
+                        }
+                        backgroundAnimator?.cancel()
+                        background.scaleX = 1f
+                        background.scaleY = 1f
+                        background.translationX = 0f
+                        background.translationY = 0f
+
+                        val maxPanX = background.width * 0.025f
+                        val maxPanY = background.height * 0.015f
+                        backgroundAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                                duration = settings.homeBannerAnimationSpeedSeconds.coerceIn(4, 30) * 1_000L
+                                interpolator = AccelerateDecelerateInterpolator()
+                                repeatCount = ValueAnimator.INFINITE
+                                repeatMode = ValueAnimator.REVERSE
+                                addUpdateListener { animator ->
+                                        val progress = animator.animatedValue as Float
+                                        val scale = 1f + (0.10f * progress)
+                                        background.scaleX = scale
+                                        background.scaleY = scale
+                                        background.translationX = -maxPanX * progress
+                                        background.translationY = maxPanY * progress
+                                }
+                                start()
+                        }
+                }
+        }
+
+        private fun stopBackgroundAnimation() {
+                backgroundAnimator?.cancel()
+                backgroundAnimator = null
+                viewBinding.imageViewBlurBackground?.apply {
+                        scaleX = 1f
+                        scaleY = 1f
+                        translationX = 0f
+                        translationY = 0f
+                }
         }
 
         /**
