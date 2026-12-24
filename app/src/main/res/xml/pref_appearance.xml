@@ -165,7 +165,9 @@
             android:stepSize="1"
             app:defaultValue="4" />
 
-        <PreferenceCategory android:title="@string/details_background_settings">
+        <PreferenceCategory
+            android:key="details_background_settings"
+            android:title="@string/details_background_settings">
             <io.github.landwarderer.futon.settings.utils.SliderPreference
                 android:key="details_background_brightness"
                 android:title="@string/details_background_brightness"
