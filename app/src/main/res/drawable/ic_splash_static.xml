@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Final frame of avd_splash, drawn instantly. Used as the launch icon on
+    Android 6-11, where the system's starting window cannot play animations
+    (the animated version starts fully transparent and would look blank).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="320dp"
+    android:viewportWidth="320"
+    android:viewportHeight="320">
+    <path
+        android:fillColor="#EADDFF"
+        android:pathData="M 160 60 A 100 100 0 1 1 160 260 A 100 100 0 1 1 160 60 Z" />
+    <path
+        android:fillColor="#6750A4"
+        android:fillType="evenOdd"
+        android:pathData="M 160 82 A 78 78 0 1 1 160 238 A 78 78 0 1 1 160 82 Z M 178 84 A 66 66 0 1 0 178 216 A 66 66 0 1 0 178 84 Z" />
+</vector>

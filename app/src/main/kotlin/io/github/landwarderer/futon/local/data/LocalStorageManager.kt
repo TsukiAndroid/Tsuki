@@ -19,6 +19,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Cache
 import io.github.landwarderer.futon.core.LocalizedAppContext
 import io.github.landwarderer.futon.core.exceptions.NonFileUriException
+import io.github.landwarderer.futon.core.cache.CachePolicy
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.util.ext.computeSize
 import io.github.landwarderer.futon.core.util.ext.getStorageName
@@ -50,7 +51,7 @@ class LocalStorageManager @Inject constructor(
 	fun createHttpCache(): Cache {
 		val directory = File(context.externalCacheDir ?: context.cacheDir, "http")
 		directory.mkdirs()
-		val maxSize = calculateDiskCacheSize(directory)
+		val maxSize = CachePolicy.httpBytes(context, calculateDiskCacheSize(directory))
 		return Cache(directory, maxSize)
 	}
 

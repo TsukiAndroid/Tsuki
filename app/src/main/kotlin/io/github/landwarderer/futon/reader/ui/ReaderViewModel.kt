@@ -146,7 +146,7 @@ class ReaderViewModel @Inject constructor(
     val uiState = MutableStateFlow<ReaderUiState?>(null)
 
     // Normal reader launches omit the incognito extra; treat that as non-incognito.
-    val isIncognitoMode = MutableStateFlow(savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO) ?: false)
+    val isIncognitoMode = MutableStateFlow(savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO))
 
     val content = MutableStateFlow(ReaderContent(emptyList(), null))
 
@@ -482,10 +482,10 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    fun setIncognitoMode(value: Boolean, dontAskAgain: Boolean) {
+    fun setIncognitoMode(value: Boolean) {
         isIncognitoMode.value = value
-        if (dontAskAgain) {
-            settings.incognitoModeForNsfw = if (value) TriStateOption.ENABLED else TriStateOption.DISABLED
+        getMangaOrNull()?.let { manga ->
+            settings.setIncognitoModeForManga(manga.id, value)
         }
     }
 

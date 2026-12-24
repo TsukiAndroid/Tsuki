@@ -3,6 +3,7 @@ package io.github.landwarderer.futon.moonlight.ui
 import android.content.Context
 import android.util.AttributeSet
 import androidx.annotation.AttrRes
+import androidx.preference.PreferenceManager
 import coil3.request.transformations
 import coil3.size.Dimension
 import coil3.size.Size
@@ -26,7 +27,7 @@ class BannerImageView @JvmOverloads constructor(
     }
 
     override fun newRequestBuilder() = super.newRequestBuilder().apply {
-        transformations(listOf(BannerBlurTransformation()))
+        transformations(listOf(BannerBlurTransformation(radius = PreferenceManager.getDefaultSharedPreferences(context).getInt("home_banner_blur_intensity", 2).coerceIn(0, 10))))
     }
 
     fun setBannerAsync(url: String?, manga: Manga?) = enqueueRequest(
