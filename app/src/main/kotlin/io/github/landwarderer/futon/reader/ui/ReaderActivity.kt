@@ -121,6 +121,9 @@ class ReaderActivity :
     private var gestureInsets: Insets = Insets.NONE
     private lateinit var readerManager: ReaderManager
     private val hideUiRunnable = Runnable { setUiIsVisible(false) }
+    // Keep the last toolbar visibility state without touching BaseActivity's
+    // private-set ViewBinding property from window-focus callbacks.
+    private var readerControlsVisible: Boolean = true
 
     // Tracks whether the foldable device is in an unfolded state (half-opened or flat)
     private var isFoldUnfolded: Boolean = false
@@ -391,6 +394,7 @@ class ReaderActivity :
     }
 
     private fun setUiIsVisible(isUiVisible: Boolean) {
+        readerControlsVisible = isUiVisible
         if (viewBinding.appbarTop.isVisible != isUiVisible) {
             if (isAnimationsEnabled) {
                 val transition = TransitionSet()
@@ -427,8 +431,8 @@ class ReaderActivity :
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && ::viewBinding.isInitialized) {
-            updateSystemBarsVisibility(viewBinding.appbarTop.isVisible)
+        if (hasFocus) {
+            updateSystemBarsVisibility(readerControlsVisible)
         }
     }
 
