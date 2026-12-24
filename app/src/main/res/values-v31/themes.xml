@@ -9,6 +9,14 @@
 
 	<style name="Theme.Tsuki" parent="Base.V31.Tsuki" />
 
+	<!-- Android 12+: the system plays the animated logo itself. -->
+	<style name="Theme.Tsuki.Starting" parent="Theme.SplashScreen">
+		<item name="windowSplashScreenBackground">@color/tsuki_splash_background</item>
+		<item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash</item>
+		<item name="windowSplashScreenAnimationDuration">@integer/splash_screen_duration</item>
+		<item name="postSplashScreenTheme">@style/Theme.Tsuki</item>
+	</style>
+
 	<style name="Theme.Tsuki.AppWidgetContainer" parent="@android:style/Theme.DeviceDefault.DayNight">
 		<item name="android:colorBackground">@color/m3_ref_palette_dynamic_secondary95</item>
 		<item name="android:panelColorBackground">@color/m3_ref_palette_dynamic_secondary90</item>

@@ -1,10 +1,10 @@
 package io.github.landwarderer.futon.reader.ui
 
 import android.app.assist.AssistContent
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.Build
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.KeyEvent
@@ -54,7 +54,6 @@ import io.github.landwarderer.futon.core.prefs.ReaderMode
 import io.github.landwarderer.futon.core.prefs.MoonlightReaderControlsLayout
 import io.github.landwarderer.futon.core.ui.BaseFullscreenActivity
 import io.github.landwarderer.futon.core.ui.dialog.buildAlertDialog
-import io.github.landwarderer.futon.core.ui.dialog.setCheckbox
 import io.github.landwarderer.futon.core.ui.util.MenuInvalidator
 import io.github.landwarderer.futon.core.ui.widgets.ZoomControl
 import io.github.landwarderer.futon.core.util.IdlingDetector
@@ -409,30 +408,59 @@ class ReaderActivity :
             viewBinding.infoBar.isGone = isUiVisible || (!viewModel.isInfoBarEnabled.value)
             viewBinding.infoBar.isTimeVisible = isFullscreen
             updateScrollTimerButton()
-            systemUiController.setSystemUiVisible(isUiVisible || !isFullscreen)
+            // Optionally keep Android's status/navigation bars immersive even while
+            // reader controls are shown. The setting only overrides the reader's
+            // fullscreen behavior while controls are visible.
+            systemUiController.setSystemUiVisible(
+                if (isUiVisible) {
+                    !settings.isReaderSystemBarsHiddenWithControls
+                } else {
+                    !isFullscreen
+                },
+            )
             viewBinding.root.requestApplyInsets()
         }
     }
 
     override fun onResume() {
         super.onResume()
-        val color = MaterialColors.getColor(viewBinding.appbarTop, com.google.android.material.R.attr.colorSurface)
+        applyReaderChrome()
+    }
+
+    /**
+     * Apply opacity to the actual toolbar backgrounds, not just their parent
+     * views. AppBarLayout and DockedToolbarLayout draw their own backgrounds,
+     * so setBackgroundColor on the container alone can leave an opaque surface
+     * covering the requested alpha.
+     */
+    private fun applyReaderChrome() {
+        val color = MaterialColors.getColor(
+            viewBinding.appbarTop,
+            com.google.android.material.R.attr.colorSurface,
+        )
         val controlsColor = if (settings.isReaderTransparentControls) {
-            ColorUtils.setAlphaComponent(color, settings.readerControlsOpacity * 255 / 100)
+            ColorUtils.setAlphaComponent(color, settings.readerControlsOpacity.coerceIn(0, 100) * 255 / 100)
         } else {
             color
         }
-        if (settings.uiInterface == io.github.landwarderer.futon.core.prefs.UiInterface.MOONLIGHT) {
-            applyMoonlightReaderChrome(controlsColor)
-        } else {
-            viewBinding.appbarTop.setBackgroundColor(controlsColor)
-            viewBinding.toolbarDocked?.setBackgroundColor(controlsColor)
+
+        // The layout selector is a reader setting, not a Moonlight-only switch.
+        // Apply it regardless of the selected app-wide interface.
+        applyMoonlightReaderChrome(controlsColor)
+
+        window.statusBarColor = controlsColor
+        window.navigationBarColor = controlsColor
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.navigationBarDividerColor = controlsColor
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
         }
         ViewCompat.requestApplyInsets(viewBinding.root)
     }
 
-    /** Floating, outlined Moonlight controls without changing reader input or rendering. */
-    /** Floating or edge-to-edge Moonlight controls; reader gestures and rendering stay unchanged. */
+    /** Apply the selected Moonlight toolbar appearance without adding overlay views. */
     private fun applyMoonlightReaderChrome(controlsColor: Int) {
         val density = resources.displayMetrics.density
         val isFloating = settings.moonlightReaderControlsLayout == MoonlightReaderControlsLayout.FLOATING
@@ -440,17 +468,40 @@ class ReaderActivity :
         val stroke = if (isFloating) density.toInt().coerceAtLeast(1) else 0
         val outline = MaterialColors.getColor(viewBinding.appbarTop, com.google.android.material.R.attr.colorOutlineVariant)
 
-        viewBinding.appbarTop.background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            setColor(controlsColor)
-            if (stroke > 0) setStroke(stroke, outline)
-            cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, radius, radius, radius, radius)
+        viewBinding.appbarTop.background = if (isFloating) {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(controlsColor)
+                if (stroke > 0) setStroke(stroke, outline)
+                cornerRadii = floatArrayOf(
+                    radius, radius, radius, radius,
+                    radius, radius, radius, radius,
+                )
+            }
+        } else {
+            android.graphics.drawable.ColorDrawable(controlsColor)
         }
-        viewBinding.toolbarDocked?.background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            setColor(controlsColor)
-            if (stroke > 0) setStroke(stroke, outline)
-            cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+        // MaterialToolbar otherwise paints its own opaque themed surface over
+        // AppBarLayout. Keep it transparent so the alpha surface behind it shows.
+        viewBinding.toolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+
+        // Match the floating top bar with a rounded bottom control surface.
+        // Use the same alpha-bearing color directly so the transparency slider
+        // continues to reveal manga artwork behind the docked controls.
+        viewBinding.toolbarDocked?.let { docked ->
+            docked.background = if (isFloating) {
+                GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    setColor(controlsColor)
+                    if (stroke > 0) setStroke(stroke, outline)
+                    cornerRadii = floatArrayOf(
+                        radius, radius, radius, radius,
+                        radius, radius, radius, radius,
+                    )
+                }
+            } else {
+                android.graphics.drawable.ColorDrawable(controlsColor)
+            }
         }
         viewBinding.appbarTop.elevation = 0f
         viewBinding.toolbarDocked?.elevation = 0f
@@ -532,6 +583,10 @@ class ReaderActivity :
 
     override fun onBookmarkClick() {
         viewModel.toggleBookmark()
+    }
+
+    override fun onReaderChromeChanged() {
+        applyReaderChrome()
     }
 
     override fun onSavePageClick() {
@@ -640,23 +695,18 @@ class ReaderActivity :
 
     private fun askForIncognitoMode() {
         buildAlertDialog(this, isCentered = true) {
-            var dontAskAgain = false
-            val listener = DialogInterface.OnClickListener { _, which ->
-                if (which == DialogInterface.BUTTON_NEUTRAL) {
-                    finishAfterTransition()
-                } else {
-                    viewModel.setIncognitoMode(which == DialogInterface.BUTTON_POSITIVE, dontAskAgain)
-                }
-            }
-            setCheckbox(R.string.dont_ask_again, dontAskAgain) { _, isChecked ->
-                dontAskAgain = isChecked
-            }
             setIcon(R.drawable.ic_incognito)
             setTitle(R.string.incognito_mode)
             setMessage(R.string.incognito_mode_hint_nsfw)
-            setPositiveButton(R.string.incognito, listener)
-            setNegativeButton(R.string.disable, listener)
-            setNeutralButton(android.R.string.cancel, listener)
+            setPositiveButton(R.string.incognito) { _, _ ->
+                viewModel.setIncognitoMode(true)
+            }
+            setNegativeButton(R.string.disable) { _, _ ->
+                viewModel.setIncognitoMode(false)
+            }
+            setNeutralButton(android.R.string.cancel) { _, _ ->
+                finishAfterTransition()
+            }
             setOnCancelListener { finishAfterTransition() }
             setCancelable(true)
         }.show()

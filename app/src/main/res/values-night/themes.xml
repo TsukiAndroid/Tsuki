@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+        <style name="Theme.Tsuki.Starting" parent="Theme.SplashScreen">
+                <item name="windowSplashScreenBackground">@color/m3_sys_color_dynamic_dark_surface</item>
+                <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash</item>
+                <item name="windowSplashScreenAnimationDuration">@integer/splash_screen_duration</item>
+                <item name="postSplashScreenTheme">@style/Theme.Tsuki</item>
+        </style>
+
         <style name="ThemeOverlay.Tsuki" parent="ThemeOverlay.Material3.Dark">
                 <item name="android:navigationBarColor">@android:color/transparent</item>
                 <item name="android:windowBackground">?android:colorBackground</item>
