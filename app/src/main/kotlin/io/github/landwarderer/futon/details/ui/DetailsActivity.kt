@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
 import androidx.core.text.method.LinkMovementMethodCompat
@@ -238,7 +239,7 @@ class DetailsActivity :
                 if (!settings.homeBannerAnimations) return
 
                 background.post {
-                        if (!isResumed || !settings.homeBannerAnimations || background.width == 0 || background.height == 0) {
+                        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || !settings.homeBannerAnimations || background.width == 0 || background.height == 0) {
                                 return@post
                         }
                         backgroundAnimator?.cancel()
