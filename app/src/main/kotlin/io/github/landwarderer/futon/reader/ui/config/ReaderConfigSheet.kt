@@ -142,7 +142,17 @@ class ReaderConfigSheet :
     override fun onClick(v: View) {
         when (v.id) {
             R.id.button_reading_profiles -> {
-                ReadingProfiles.show(requireContext())
+                ReadingProfiles.show(requireContext()) { profile ->
+                    val profileMode = (profile["reader_mode"] as? String)
+                        ?.let { runCatching { ReaderMode.valueOf(it) }.getOrNull() }
+                    when (profileMode) {
+                        ReaderMode.STANDARD -> viewBinding?.buttonStandard?.isChecked = true
+                        ReaderMode.REVERSED -> viewBinding?.buttonReversed?.isChecked = true
+                        ReaderMode.VERTICAL -> viewBinding?.buttonVertical?.isChecked = true
+                        ReaderMode.WEBTOON -> viewBinding?.buttonWebtoon?.isChecked = true
+                        null -> Unit
+                    }
+                }
             }
 
             R.id.button_settings -> {
