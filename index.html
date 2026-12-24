@@ -68,7 +68,6 @@
       --muted: #7a75a0;
       --stable: #5cffb0;
       --beta: #ffb85c;
-      --alpha: #ff5c8a;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -416,17 +415,6 @@
       transform: translateY(-2px);
     }
 
-    .btn-alpha {
-      background: rgba(255,92,138,0.1);
-      border: 1px solid rgba(255,92,138,0.3);
-      color: var(--alpha);
-    }
-    .btn-alpha:hover {
-      background: rgba(255,92,138,0.18);
-      box-shadow: 0 0 20px rgba(255,92,138,0.2);
-      transform: translateY(-2px);
-    }
-
     .btn-github {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -511,6 +499,153 @@
       font-size: 1rem;
       line-height: 1.7;
       max-width: 500px;
+    }
+
+
+    /* ── App screenshot showcase ── */
+    #screenshots {
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(124,92,255,0.13), transparent 58%),
+        linear-gradient(180deg, var(--bg), #0b0916 55%, var(--bg));
+    }
+    .showcase-inner { max-width: 1180px; margin: 0 auto; }
+    .showcase-header { text-align: center; margin: 0 auto 2.5rem; }
+    .showcase-header .section-desc { margin: 0 auto; }
+    .showcase-title { margin-bottom: 0.8rem; }
+    .showcase-shell {
+      position: relative;
+      padding: 1.2rem 0 0.5rem;
+      border: 1px solid rgba(200,184,255,0.11);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012));
+      box-shadow: 0 30px 100px rgba(0,0,0,0.28), inset 0 1px rgba(255,255,255,0.04);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .showcase-shell::before {
+      content: '';
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(124,92,255,0.16);
+      filter: blur(90px);
+      pointer-events: none;
+    }
+    .showcase-track {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      overflow-x: auto;
+      padding: 1.25rem max(1.25rem, calc((100% - 285px) / 2)) 1.6rem;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .showcase-track::-webkit-scrollbar { display: none; }
+    .showcase-slide {
+      flex: 0 0 clamp(215px, 25vw, 285px);
+      min-width: 0;
+      padding: 9px;
+      border: 1px solid rgba(200,184,255,0.13);
+      border-radius: 25px;
+      background: linear-gradient(155deg, rgba(36,29,57,0.98), rgba(13,11,22,0.98));
+      box-shadow: 0 18px 42px rgba(0,0,0,0.3);
+      scroll-snap-align: center;
+      opacity: 0.72;
+      transform: scale(0.94);
+      transition: transform 0.45s cubic-bezier(0.2,0.8,0.2,1), opacity 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+    }
+    .showcase-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+      border-color: rgba(183,156,255,0.55);
+      box-shadow: 0 24px 65px rgba(0,0,0,0.42), 0 0 35px rgba(124,92,255,0.13);
+    }
+    .showcase-slide img {
+      display: block;
+      width: 100%;
+      height: min(66vh, 550px);
+      min-height: 340px;
+      object-fit: contain;
+      border-radius: 17px;
+      background: #090812;
+    }
+    .showcase-slide figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 0.55rem 0.45rem;
+      color: var(--muted);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+    }
+    .showcase-slide figcaption span:last-child { color: var(--moon-glow); }
+    .showcase-controls {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 0.4rem 1.2rem 1.1rem;
+    }
+    .showcase-arrow {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--moon);
+      background: rgba(255,255,255,0.045);
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .showcase-arrow:hover { transform: translateY(-2px); background: var(--neon-soft); border-color: rgba(183,156,255,0.45); }
+    .showcase-dots { display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .showcase-dot {
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border: 0;
+      border-radius: 50px;
+      background: rgba(200,184,255,0.28);
+      cursor: pointer;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .showcase-dot.is-active { width: 22px; background: var(--moon-glow); }
+    .showcase-count { min-width: 48px; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+    .showcase-hint { margin: 0 1rem 1.1rem; color: var(--muted); font-size: 0.72rem; text-align: center; letter-spacing: 0.05em; }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2,0.8,0.2,1); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      #screenshots { padding: 4.5rem 1rem; }
+      .showcase-shell { border-radius: 21px; }
+      .showcase-track { gap: 0.8rem; padding-left: 10vw; padding-right: 10vw; }
+      .showcase-slide { flex-basis: 78vw; border-radius: 21px; }
+      .showcase-slide img { height: min(65vh, 540px); min-height: 300px; }
+      .showcase-controls { gap: 0.65rem; }
+      .showcase-dot { width: 6px; height: 6px; }
+      .showcase-dot.is-active { width: 17px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .showcase-track { scroll-behavior: auto; }
+      .showcase-slide, .showcase-arrow, .showcase-dot, .reveal { transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
     }
 
     /* ── Features page ── */
@@ -614,7 +749,6 @@
     .dl-card:hover { transform: translateY(-4px); }
     .dl-card.is-stable:hover { border-color: rgba(92,255,176,0.35); box-shadow: 0 8px 40px rgba(92,255,176,0.1); }
     .dl-card.is-beta:hover { border-color: rgba(255,184,92,0.35); box-shadow: 0 8px 40px rgba(255,184,92,0.1); }
-    .dl-card.is-alpha:hover { border-color: rgba(255,92,138,0.35); box-shadow: 0 8px 40px rgba(255,92,138,0.1); }
 
     .dl-badge {
       display: inline-block;
@@ -627,7 +761,6 @@
     }
     .dl-badge.is-stable { background: rgba(92,255,176,0.1); color: var(--stable); border: 1px solid rgba(92,255,176,0.3); }
     .dl-badge.is-beta { background: rgba(255,184,92,0.1); color: var(--beta); border: 1px solid rgba(255,184,92,0.3); }
-    .dl-badge.is-alpha { background: rgba(255,92,138,0.1); color: var(--alpha); border: 1px solid rgba(255,92,138,0.3); }
 
     .dl-card h3 {
       font-family: 'Cinzel', serif;
@@ -667,7 +800,6 @@
     }
     .arch-pill.is-stable:hover:not(.is-disabled) { border-color: var(--stable); color: var(--stable); background: rgba(92,255,176,0.08); }
     .arch-pill.is-beta:hover:not(.is-disabled) { border-color: var(--beta); color: var(--beta); background: rgba(255,184,92,0.08); }
-    .arch-pill.is-alpha:hover:not(.is-disabled) { border-color: var(--alpha); color: var(--alpha); background: rgba(255,92,138,0.08); }
     .arch-pill.is-disabled {
       opacity: 0.35;
       cursor: not-allowed;
@@ -973,8 +1105,76 @@
   </div>
 </section>
 
+<!-- App screenshots -->
+<section id="screenshots" aria-labelledby="showcase-title">
+  <div class="showcase-inner">
+    <div class="showcase-header reveal">
+      <span class="section-tag">A look inside</span>
+      <h2 class="section-title showcase-title" id="showcase-title">Your next read, in view.</h2>
+      <p class="section-desc">A little tour of Tsuki. Explore the interface, find your next story, and settle into your own reading rhythm.</p>
+    </div>
+    <div class="showcase-shell reveal" id="showcaseShell">
+      <div class="showcase-track" id="showcaseTrack" tabindex="0" aria-label="Tsuki app screenshots">
+      <figure class="showcase-slide is-active">
+        <img src="/screenshots/screenshot_1.png" alt="Tsuki app screenshot 1" fetchpriority="high" decoding="async" />
+        <figcaption><span>TSUKI INTERFACE</span><span>01 / 09</span></figcaption>
+      </figure>
+      <figure class="showcase-slide">
+        <img src="/screenshots/screenshot_2.png" alt="Tsuki app screenshot 2" loading="lazy" decoding="async" />
+        <figcaption><span>TSUKI INTERFACE</span><span>02 / 09</span></figcaption>
+      </figure>
+      <figure class="showcase-slide">
+        <img src="/screenshots/screenshot_3.png" alt="Tsuki app screenshot 3" loading="lazy" decoding="async" />
+        <figcaption><span>TSUKI INTERFACE</span><span>03 / 09</span></figcaption>
+      </figure>
+      <figure class="showcase-slide">
+        <img src="/screenshots/screenshot_4.png" alt="Tsuki app screenshot 4" loading="lazy" decoding="async" />
+        <figcaption><span>TSUKI INTERFACE</span><span>04 / 09</span></figcaption>
+      </figure>
+      <figure class="showcase-slide">
+        <img src="/screenshots/screenshot_5.png" alt="Tsuki app screenshot 5" loading="lazy" decoding="async" />
+        <figcaption><span>TSUKI INTERFACE</span><span>05 / 09</span></figcaption>
+      </figure>
+      <figure class="showcase-slide">
+        <img src="/screenshots/screenshot_6.png" alt="Tsuki app screenshot 6" loading="lazy" decoding="async" />
+        <figcaption><span>TSUKI INTERFACE</span><span>06 / 09</span></figcaption>
+      </figure>
+      <figure class="showcase-slide">
+        <img src="/screenshots/screenshot_8.png" alt="Tsuki app screenshot 8" loading="lazy" decoding="async" />
+        <figcaption><span>TSUKI INTERFACE</span><span>07 / 09</span></figcaption>
+      </figure>
+      <figure class="showcase-slide">
+        <img src="/screenshots/screenshot_9.png" alt="Tsuki app screenshot 9" loading="lazy" decoding="async" />
+        <figcaption><span>TSUKI INTERFACE</span><span>08 / 09</span></figcaption>
+      </figure>
+      <figure class="showcase-slide">
+        <img src="/screenshots/screenshot_10.png" alt="Tsuki app screenshot 10" loading="lazy" decoding="async" />
+        <figcaption><span>TSUKI INTERFACE</span><span>09 / 09</span></figcaption>
+      </figure>
+      </div>
+      <div class="showcase-controls">
+        <button class="showcase-arrow" id="showcasePrev" type="button" aria-label="Previous screenshot">‹</button>
+        <div class="showcase-dots" id="showcaseDots" aria-label="Choose screenshot">
+          <button class="showcase-dot is-active" type="button" data-slide="0" aria-label="Show screenshot 1" aria-current="true"></button>
+          <button class="showcase-dot" type="button" data-slide="1" aria-label="Show screenshot 2" aria-current="false"></button>
+          <button class="showcase-dot" type="button" data-slide="2" aria-label="Show screenshot 3" aria-current="false"></button>
+          <button class="showcase-dot" type="button" data-slide="3" aria-label="Show screenshot 4" aria-current="false"></button>
+          <button class="showcase-dot" type="button" data-slide="4" aria-label="Show screenshot 5" aria-current="false"></button>
+          <button class="showcase-dot" type="button" data-slide="5" aria-label="Show screenshot 6" aria-current="false"></button>
+          <button class="showcase-dot" type="button" data-slide="6" aria-label="Show screenshot 7" aria-current="false"></button>
+          <button class="showcase-dot" type="button" data-slide="7" aria-label="Show screenshot 8" aria-current="false"></button>
+          <button class="showcase-dot" type="button" data-slide="8" aria-label="Show screenshot 9" aria-current="false"></button>
+        </div>
+        <span class="showcase-count" id="showcaseCount" aria-live="polite">01 / 09</span>
+        <button class="showcase-arrow" id="showcaseNext" type="button" aria-label="Next screenshot">›</button>
+      </div>
+      <p class="showcase-hint">Swipe or use the arrows to explore</p>
+    </div>
+  </div>
+</section>
+
 <!-- Stats -->
-<div class="stats">
+<div class="stats reveal">
   <div class="stat">
     <div class="stat-number">1200+</div>
     <div class="stat-label">Built-in Sources</div>
@@ -1005,7 +1205,7 @@
   <div class="download-inner">
     <span class="section-tag">Get started</span>
     <h2 class="section-title">Download Tsuki</h2>
-    <p class="section-desc">Pick the build that's right for you. Stable is recommended for most readers — Beta and Alpha get new features first, in exchange for a rougher ride.</p>
+    <p class="section-desc">Pick the build that's right for you. Stable is recommended for most readers. Beta gives you an early look at new features, with the occasional rough edge.</p>
 
     <div class="download-cards">
       <div class="dl-card is-stable">
@@ -1028,17 +1228,6 @@
           <a class="arch-pill is-beta is-disabled" data-arch="arm64" href="#">ARM64</a>
           <a class="arch-pill is-beta is-disabled" data-arch="arm32" href="#">ARM32</a>
           <a class="arch-pill is-beta is-disabled" data-arch="universal" href="#">Universal</a>
-        </div>
-      </div>
-      <div class="dl-card is-alpha">
-        <span class="dl-badge is-alpha">Bleeding edge</span>
-        <h3>Alpha</h3>
-        <div class="dl-version" id="alphaVersion">Checking version…</div>
-        <p>Latest experimental builds. Expect rough edges.</p>
-        <div class="arch-pills" id="alphaPills">
-          <a class="arch-pill is-alpha is-disabled" data-arch="arm64" href="#">ARM64</a>
-          <a class="arch-pill is-alpha is-disabled" data-arch="arm32" href="#">ARM32</a>
-          <a class="arch-pill is-alpha is-disabled" data-arch="universal" href="#">Universal</a>
         </div>
       </div>
     </div>
@@ -1377,9 +1566,8 @@
 <!-- Live Download versions + per-architecture links (fetches from GitHub Releases) -->
 <script>
   // GitHub doesn't have native Stable/Beta/Alpha channels — we infer them:
-  // Stable = latest non-prerelease. Beta/Alpha = prereleases matched by
-  // "beta"/"alpha" appearing in the tag or release name. If your releases
-  // don't include those words, name them that way for accurate labeling here.
+  // Stable = latest non-prerelease. Beta = a prerelease whose tag or name
+  // contains "beta". Alpha builds are intentionally not listed on the site.
   //
   // Architecture detection is also a naming-convention guess, matched against
   // each release asset's filename:
@@ -1393,7 +1581,6 @@
     if (!stableVersionEl) return;
 
     const betaVersionEl = document.getElementById('betaVersion');
-    const alphaVersionEl = document.getElementById('alphaVersion');
 
     const setUnknown = (el) => { if (el) { el.textContent = 'Version unavailable'; } };
 
@@ -1445,15 +1632,14 @@
       const releases = await res.json();
 
       if (!Array.isArray(releases) || releases.length === 0) {
-        setUnknown(stableVersionEl); setUnknown(betaVersionEl); setUnknown(alphaVersionEl);
+        setUnknown(stableVersionEl); setUnknown(betaVersionEl);
         return;
       }
 
       const live = releases.filter(r => !r.draft);
       const stable = live.find(r => !r.prerelease);
       const prereleases = live.filter(r => r.prerelease);
-      const beta = prereleases.find(r => /beta/i.test(`${r.tag_name} ${r.name}`)) || prereleases[0];
-      const alpha = prereleases.find(r => /alpha/i.test(`${r.tag_name} ${r.name}`)) || prereleases.find(r => r !== beta) || beta;
+      const beta = prereleases.find(r => /beta/i.test(`${r.tag_name} ${r.name}`));
 
       const applyVersion = (rel, versionEl) => {
         if (!rel) { setUnknown(versionEl); return; }
@@ -1463,18 +1649,113 @@
 
       applyVersion(stable, stableVersionEl);
       applyVersion(beta, betaVersionEl);
-      applyVersion(alpha, alphaVersionEl);
 
       applyPills(stable, 'stablePills');
       applyPills(beta, 'betaPills');
-      applyPills(alpha, 'alphaPills');
     } catch (err) {
       console.error('Version fetch failed:', err);
-      setUnknown(stableVersionEl); setUnknown(betaVersionEl); setUnknown(alphaVersionEl);
+      setUnknown(stableVersionEl); setUnknown(betaVersionEl);
     }
   }
 
   loadDownloadVersions();
+</script>
+
+
+<!-- Screenshot carousel + gentle scroll reveals -->
+<script>
+  (() => {
+    const track = document.getElementById('showcaseTrack');
+    const shell = document.getElementById('showcaseShell');
+    if (!track || !shell) return;
+
+    const slides = Array.from(track.querySelectorAll('.showcase-slide'));
+    const dots = Array.from(document.querySelectorAll('.showcase-dot'));
+    const count = document.getElementById('showcaseCount');
+    const prev = document.getElementById('showcasePrev');
+    const next = document.getElementById('showcaseNext');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let activeIndex = 0;
+    let autoplayId = null;
+    let scrollFrame = null;
+
+    function paintActive(index) {
+      activeIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === activeIndex));
+      dots.forEach((dot, i) => {
+        const active = i === activeIndex;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+      if (count) count.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    }
+
+    function goTo(index) {
+      const target = (index + slides.length) % slides.length;
+      const slide = slides[target];
+      const left = slide.offsetLeft - track.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
+      track.scrollTo({ left, behavior: reduceMotion ? 'auto' : 'smooth' });
+      paintActive(target);
+    }
+
+    function syncFromScroll() {
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      scrollFrame = requestAnimationFrame(() => {
+        const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+        let nearest = 0;
+        let distance = Infinity;
+        slides.forEach((slide, i) => {
+          const rect = slide.getBoundingClientRect();
+          const currentDistance = Math.abs(rect.left + rect.width / 2 - center);
+          if (currentDistance < distance) { distance = currentDistance; nearest = i; }
+        });
+        paintActive(nearest);
+      });
+    }
+
+    function stopAutoplay() {
+      if (autoplayId) window.clearInterval(autoplayId);
+      autoplayId = null;
+    }
+    function startAutoplay() {
+      stopAutoplay();
+      if (reduceMotion || document.hidden || slides.length < 2) return;
+      autoplayId = window.setInterval(() => goTo(activeIndex + 1), 5600);
+    }
+
+    prev?.addEventListener('click', () => { goTo(activeIndex - 1); startAutoplay(); });
+    next?.addEventListener('click', () => { goTo(activeIndex + 1); startAutoplay(); });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { goTo(i); startAutoplay(); }));
+    track.addEventListener('scroll', syncFromScroll, { passive: true });
+    track.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(activeIndex - 1); startAutoplay(); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); goTo(activeIndex + 1); startAutoplay(); }
+    });
+    shell.addEventListener('mouseenter', stopAutoplay);
+    shell.addEventListener('mouseleave', startAutoplay);
+    shell.addEventListener('focusin', stopAutoplay);
+    shell.addEventListener('focusout', (event) => {
+      if (!shell.contains(event.relatedTarget)) startAutoplay();
+    });
+    document.addEventListener('visibilitychange', () => document.hidden ? stopAutoplay() : startAutoplay());
+    paintActive(0);
+    startAutoplay();
+
+    const revealItems = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window) || reduceMotion) {
+      revealItems.forEach(item => item.classList.add('is-visible'));
+    } else {
+      const observer = new IntersectionObserver((entries, activeObserver) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            activeObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+      revealItems.forEach(item => observer.observe(item));
+    }
+  })();
 </script>
 
 <!-- View routing + nav interactions -->
