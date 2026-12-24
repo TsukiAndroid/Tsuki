@@ -13,6 +13,14 @@
 		android:paddingTop="16dp"
 		android:paddingBottom="32dp">
 
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_reading_profiles"
+			style="?materialButtonOutlinedStyle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/reading_profiles"
+			app:icon="@drawable/ic_bookmark" />
+
 		<!-- Handle indicator -->
 		<com.google.android.material.bottomsheet.BottomSheetDragHandleView
 			android:layout_width="match_parent"
