@@ -86,7 +86,8 @@ object ReadingProfiles {
             .setNegativeButton(android.R.string.cancel, null)
             .create()
 
-        dialog.listView?.setOnItemLongClickListener { _, _, position, _ ->
+        dialog.show()
+        dialog.listView.setOnItemLongClickListener { _, _, position, _ ->
             val name = names[position]
             if (name in custom) {
                 AlertDialog.Builder(context)
@@ -104,7 +105,6 @@ object ReadingProfiles {
                 false
             }
         }
-        dialog.show()
     }
 
     private fun promptToSave(context: Context) {
