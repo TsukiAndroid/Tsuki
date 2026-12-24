@@ -121,6 +121,9 @@ class ReaderActivity :
     private var gestureInsets: Insets = Insets.NONE
     private lateinit var readerManager: ReaderManager
     private val hideUiRunnable = Runnable { setUiIsVisible(false) }
+    // Keep the last toolbar visibility state without touching BaseActivity's
+    // private-set ViewBinding property from window-focus callbacks.
+    private var readerControlsVisible: Boolean = true
 
     // Tracks whether the foldable device is in an unfolded state (half-opened or flat)
     private var isFoldUnfolded: Boolean = false
@@ -391,6 +394,7 @@ class ReaderActivity :
     }
 
     private fun setUiIsVisible(isUiVisible: Boolean) {
+        readerControlsVisible = isUiVisible
         if (viewBinding.appbarTop.isVisible != isUiVisible) {
             if (isAnimationsEnabled) {
                 val transition = TransitionSet()
@@ -408,23 +412,34 @@ class ReaderActivity :
             viewBinding.infoBar.isGone = isUiVisible || (!viewModel.isInfoBarEnabled.value)
             viewBinding.infoBar.isTimeVisible = isFullscreen
             updateScrollTimerButton()
-            // Optionally keep Android's status/navigation bars immersive even while
-            // reader controls are shown. The setting only overrides the reader's
-            // fullscreen behavior while controls are visible.
-            systemUiController.setSystemUiVisible(
-                if (isUiVisible) {
-                    !settings.isReaderSystemBarsHiddenWithControls
-                } else {
-                    !isFullscreen
-                },
-            )
             viewBinding.root.requestApplyInsets()
+        }
+        updateSystemBarsVisibility(isUiVisible)
+    }
+
+    /**
+     * Keep the app-wide immersive preference in force inside the reader too.
+     * The reader-specific option additionally controls whether system bars may
+     * appear while reader controls are visible in fullscreen mode.
+     */
+    private fun updateSystemBarsVisibility(isUiVisible: Boolean) {
+        val hideSystemBars = settings.isAppImmersiveModeEnabled ||
+            (settings.isReaderFullscreenEnabled &&
+                (!isUiVisible || settings.isReaderSystemBarsHiddenWithControls))
+        systemUiController.setSystemUiVisible(!hideSystemBars)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            updateSystemBarsVisibility(readerControlsVisible)
         }
     }
 
     override fun onResume() {
         super.onResume()
         applyReaderChrome()
+        updateSystemBarsVisibility(viewBinding.appbarTop.isVisible)
     }
 
     /**
