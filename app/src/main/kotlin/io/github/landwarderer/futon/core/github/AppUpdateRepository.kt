@@ -155,30 +155,55 @@ class AppUpdateRepository @Inject constructor(
         }
 
         /**
-         * Fetches the release notes for the CURRENTLY INSTALLED channel via the
-         * floating "{channel}-latest" tag that CI always reassigns on every build.
+         * Fetches the release notes belonging to this exact installed build.
          *
-         * Using a floating tag avoids the previous bug where an exact version tag
-         * like "alpha-1.219" was looked up but never exists in the releases list
-         * (only "alpha-latest" is ever created by the release workflow).
+         * The floating channel aliases (for example beta-latest) are download pointers,
+         * not release notes. Resolve the versioned release tag so the What's New dialog
+         * displays the body edited on that version's GitHub release page.
          */
         suspend fun fetchCurrentReleaseNotes(): String? = withContext(Dispatchers.IO) {
                 runCatchingCancellable {
                         val channel = BuildConfig.UPDATE_CHANNEL
-                        val floatingTag = when (channel) {
-                                "alpha" -> "alpha-latest"
-                                "beta"  -> "beta-latest"
-                                else    -> "stable-latest"
+                        // Alpha is an internal build channel and has no versioned public release.
+                        if (channel == "alpha") return@runCatchingCancellable null
+
+                        val generation = if (BuildConfig.APPLICATION_ID.startsWith("app.tsuki")) {
+                                "new"
+                        } else {
+                                "legacy"
                         }
+                        val version = BuildConfig.VERSION_NAME.removePrefix("v")
+                        val candidateTags = when (channel) {
+                                "beta" -> listOf(
+                                        "beta-$generation-v$version",
+                                        "beta-v$version",
+                                )
+                                "stable" -> listOf(
+                                        "stable-$generation-v$version",
+                                        "v$version",
+                                )
+                                else -> emptyList()
+                        }
+                        if (candidateTags.isEmpty()) return@runCatchingCancellable null
 
-                        val tagUrl = "https://api.github.com/repos/TsukiAndroid/Tsuki/releases/tags/$floatingTag"
-                        val request = Request.Builder().get().url(tagUrl).build()
-                        val body = okHttp.newCall(request).await().body?.string() ?: return@runCatchingCancellable null
+                        val request = Request.Builder()
+                                .get()
+                                .url("$releasesUrl")
+                                .build()
+                        val responseBody = okHttp.newCall(request).await().body?.string()
+                                ?: return@runCatchingCancellable null
+                        val releases = JSONArray(responseBody)
 
-                        val release = JSONObject(body)
-                        if (release.has("message")) return@runCatchingCancellable null
+                        val matchingRelease = (0 until releases.length())
+                                .asSequence()
+                                .map { releases.getJSONObject(it) }
+                                .firstOrNull { release ->
+                                        !release.optBoolean("draft", false) &&
+                                                candidateTags.contains(release.optString("tag_name"))
+                                }
+                                ?: return@runCatchingCancellable null
 
-                        release.optString("body", "").ifEmpty { null }
+                        matchingRelease.optString("body", "").takeIf { it.isNotBlank() }
                 }.onFailure {
                         it.printStackTraceDebug("AppUpdateRepository::fetchCurrentReleaseNotes")
                 }.getOrNull()
