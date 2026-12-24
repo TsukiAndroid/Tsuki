@@ -107,6 +107,7 @@ class ReaderConfigSheet :
         binding.buttonScreenRotate.setOnClickListener(this)
         binding.buttonSettings.setOnClickListener(this)
         binding.buttonImageServer.setOnClickListener(this)
+        binding.buttonReadingProfiles.setOnClickListener(this)
         binding.buttonColorFilter.setOnClickListener(this)
         binding.buttonScrollTimer.setOnClickListener(this)
         binding.buttonBookmark.setOnClickListener(this)
@@ -140,6 +141,10 @@ class ReaderConfigSheet :
 
     override fun onClick(v: View) {
         when (v.id) {
+            R.id.button_reading_profiles -> {
+                ReadingProfiles.show(requireContext())
+            }
+
             R.id.button_settings -> {
                 router.openReaderSettings()
                 dismissAllowingStateLoss()
