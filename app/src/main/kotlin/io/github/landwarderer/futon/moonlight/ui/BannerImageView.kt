@@ -37,6 +37,15 @@ class BannerImageView @JvmOverloads constructor(
             .build(),
     )
 
+    /** Uses the same blur transformation as Home, with a caller-specific intensity. */
+    fun setBannerAsync(url: String?, manga: Manga?, blurIntensity: Int) = enqueueRequest(
+        newRequestBuilder()
+            .transformations(listOf(BannerBlurTransformation(radius = blurIntensity.coerceIn(0, 10))))
+            .data(url)
+            .mangaExtra(manga)
+            .build(),
+    )
+
     private companion object {
         const val DECODE_WIDTH = 256
         const val DECODE_HEIGHT = 384
