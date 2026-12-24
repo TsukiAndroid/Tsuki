@@ -123,21 +123,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
 
                 applyDashboardSections()
 
-                view.findViewById<View>(R.id.card_explore).setOnClickListener {
-                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_explore)
-                }
-                view.findViewById<View>(R.id.card_favourites).setOnClickListener {
-                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_favorites)
-                }
-                view.findViewById<View>(R.id.card_history).setOnClickListener {
-                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_history)
-                }
-                view.findViewById<View>(R.id.card_bookmarks).setOnClickListener {
-                        router.openBookmarks()
-                }
-                view.findViewById<View>(R.id.card_downloads).setOnClickListener {
-                        router.openDownloads()
-                }
         }
  
         private fun renderRecentManga(manga: List<Manga>) {
@@ -340,57 +325,12 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 val recentContainer = root.findViewById<LinearLayout>(R.id.recent_manga_container)
                 applyRecentMangaCardSize(recentContainer)
 
-                val quickAccessGrid = root.findViewById<android.widget.GridLayout>(R.id.grid_quick_access)
-                quickAccessGrid.columnCount = if (settings.homeQuickAccessCompact) 1 else 2
-
-                val quickItems = listOf(
-                        R.id.card_explore to "explore",
-                        R.id.card_favourites to "library",
-                        R.id.card_history to "history",
-                        R.id.card_bookmarks to "bookmarks",
-                        R.id.card_downloads to "downloads",
-                )
-                val quickAccessDescriptions = mapOf(
-                        "explore" to (R.string.home_explore_title to R.string.home_explore_summary),
-                        "library" to (R.string.home_favourites_title to R.string.home_favourites_summary),
-                        "history" to (R.string.home_history_title to R.string.home_history_summary),
-                        "bookmarks" to (R.string.home_bookmarks_title to R.string.home_bookmarks_summary),
-                        "downloads" to (R.string.home_downloads_title to R.string.home_downloads_summary),
-                )
-                quickItems.forEach { (id, key) ->
-                        val card = root.findViewById<View>(id)
-                        card.isVisible = key in sections
-                        quickAccessDescriptions[key]?.let { (title, summary) ->
-                                card.contentDescription = getString(title) + ". " + getString(summary)
-                        }
-                }
-                applyQuickAccessOrder(root, quickItems)
-                val hasQuickAccessItems = quickItems.any { it.second in sections }
-                root.findViewById<View>(R.id.section_quick_access).isVisible = hasQuickAccessItems
-                root.findViewById<View>(R.id.textView_quick_access_title).isVisible = hasQuickAccessItems
-        }
-
-        private fun applyQuickAccessOrder(
-                root: View,
-                quickItems: List<Pair<Int, String>>,
-        ) {
-                val grid = root.findViewById<android.widget.GridLayout>(R.id.grid_quick_access)
-                val viewsByKey = quickItems.associate { (id, key) -> key to root.findViewById<View>(id) }
-                val orderedViews = settings.homeQuickAccessOrder.mapNotNull(viewsByKey::get)
-                orderedViews.forEach { child ->
-                        val currentIndex = grid.indexOfChild(child)
-                        if (currentIndex >= 0) {
-                                grid.removeViewAt(currentIndex)
-                                grid.addView(child)
-                        }
-                }
         }
 
         private fun applyDashboardOrder(root: View) {
                 val container = root.findViewById<LinearLayout>(R.id.home_body) ?: return
                 val sectionViews = mapOf(
                         "recent_manga" to root.findViewById<View>(R.id.section_recent_manga),
-                        "quick_access" to root.findViewById<View>(R.id.section_quick_access),
                 )
                 // Keep the welcome header in place, then append dashboard sections in
                 // their saved order. Inserting at index + 2 is unsafe here: after the
