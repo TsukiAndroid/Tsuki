@@ -363,8 +363,17 @@ class DetailsActivity :
                                                 // actual menu item, not just the first layout pass.
                                                 styleButton(action, action as? ImageButton)
                                                 if (action is ActionMenuItemView) {
+                                                        // ActionMenuItemView carries default horizontal insets
+                                                        // intended for a rectangular toolbar. Remove them so
+                                                        // its glyph sits at the true centre of the circular
+                                                        // 48dp touch target, matching the navigation button.
                                                         action.gravity = android.view.Gravity.CENTER
+                                                        action.textAlignment = View.TEXT_ALIGNMENT_CENTER
+                                                        action.setPadding(0, 0, 0, 0)
+                                                        action.compoundDrawablePadding = 0
                                                         action.compoundDrawablesRelative.filterNotNull().forEach { icon ->
+                                                                val iconSize = (24f * density).roundToInt()
+                                                                icon.setBounds(0, 0, iconSize, iconSize)
                                                                 DrawableCompat.setTint(icon, content)
                                                         }
                                                 }
