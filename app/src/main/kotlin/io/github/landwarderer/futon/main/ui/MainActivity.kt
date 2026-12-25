@@ -168,11 +168,18 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
         }
 
         override fun onCreate(savedInstanceState: Bundle?) {
-                val splashScreen = installSplashScreen()
+                // Android 12+ has a native system splash screen. Avoid the
+                // AndroidX compatibility splash on Android 6–11: its extra
+                // launch window delays the first usable frame on older devices.
+                val splashScreen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        installSplashScreen()
+                } else {
+                        null
+                }
                 super.onCreate(savedInstanceState)
                 setContentView(ActivityMainBinding.inflate(layoutInflater))
-                // The system draws the launch screen; just fade it out once the first frame is ready.
-                splashScreen.setOnExitAnimationListener { splash ->
+                // Fade out the native Android 12+ splash once the first frame is ready.
+                splashScreen?.setOnExitAnimationListener { splash ->
                         splash.view.animate()
                                 .alpha(0f)
                                 .setDuration(180L)
