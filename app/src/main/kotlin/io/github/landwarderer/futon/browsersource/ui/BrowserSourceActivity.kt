@@ -47,6 +47,10 @@ import io.github.landwarderer.futon.webviewsource.data.ChapterPatternDetector
 import io.github.landwarderer.futon.webviewsource.data.anilist.WebViewAniListRepository
 import io.github.landwarderer.futon.webviewsource.ui.anilist.LinkAniListSheet
 import io.github.landwarderer.futon.scrobbling.mal.data.MALRepository
+import io.github.landwarderer.futon.scrobbling.common.domain.ScrobblerRepositoryMap
+import io.github.landwarderer.futon.scrobbling.common.domain.model.ScrobblerService
+import io.github.landwarderer.futon.scrobbling.common.ui.ScrobblerAuthHelper
+import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.scrobbling.common.domain.model.ScrobblerManga
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.ReaderIntent
@@ -94,6 +98,9 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
     @Inject lateinit var webViewSourceRepository: WebViewSourceRepository
     @Inject lateinit var webViewAniListRepository: WebViewAniListRepository
     @Inject lateinit var malRepository: MALRepository
+    @Inject lateinit var scrobblerRepositories: ScrobblerRepositoryMap
+    @Inject lateinit var scrobblerAuthHelper: ScrobblerAuthHelper
+    @Inject lateinit var mangaDatabase: MangaDatabase
 
     private lateinit var binding: ActivityBrowserSourceBinding
     private lateinit var mangaSitePrompt: MangaSitePrompt
@@ -234,6 +241,16 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
 
         io.github.landwarderer.futon.R.id.action_browser_source_link_mal -> {
             showMalLinkDialog()
+            true
+        }
+
+        io.github.landwarderer.futon.R.id.action_browser_source_link_kitsu -> {
+            showScrobblerLinkDialog(ScrobblerService.KITSU)
+            true
+        }
+
+        io.github.landwarderer.futon.R.id.action_browser_source_link_shikimori -> {
+            showScrobblerLinkDialog(ScrobblerService.SHIKIMORI)
             true
         }
 
@@ -801,6 +818,103 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
             addedAt = now,
             lastReadAt = null,
         ).also { webViewSourceRepository.save(it) }
+    }
+
+            // Kitsu and Shikimori use Tsuki's shared scrobbling records. Their
+            // repositories persist the remote list-entry ID against this source ID.
+            listOf(ScrobblerService.KITSU, ScrobblerService.SHIKIMORI).forEach { service ->
+                val repository = scrobblerRepositories[service]
+                if (repository.isAuthorized) {
+                    val linked = mangaDatabase.getScrobblingDao().find(service.id, sourceId)
+                    if (linked != null && chapterNumber > linked.chapter && chapterNumber > lastSyncedTrackerChapters.getOrDefault(service, -1)) {
+                        runCatching {
+                            repository.updateRate(linked.id, sourceId, chapterNumber)
+                        }.onSuccess {
+                            lastSyncedTrackerChapters[service] = chapterNumber
+                        }.onFailure {
+                            android.util.Log.w("BrowserSourceTracking", service.name + " progress sync failed", it)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private val lastSyncedTrackerChapters = mutableMapOf<ScrobblerService, Int>()
+
+    /** Search and link a Kitsu or Shikimori entry to this Browser Source. */
+    private fun showScrobblerLinkDialog(service: ScrobblerService) {
+        if (sourceId == -1L) {
+            Snackbar.make(binding.webView, "Save this website as a Browser Source before linking tracking.", Snackbar.LENGTH_LONG).show()
+            return
+        }
+        val repository = scrobblerRepositories[service]
+        if (!repository.isAuthorized) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Connect " + service.name)
+                .setMessage("Connect your " + service.name + " account in Tsuki's Scrobbling settings, then return here to link this manga.")
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton("Connect") { _, _ ->
+                    scrobblerAuthHelper.startAuth(this, service).onFailure {
+                        Snackbar.make(binding.webView, "Could not start " + service.name + " login: " + it.message, Snackbar.LENGTH_LONG).show()
+                    }
+                }
+                .show()
+            return
+        }
+        lifecycleScope.launch {
+            val existing = mangaDatabase.getScrobblingDao().find(service.id, sourceId)
+            if (existing != null) {
+                Snackbar.make(binding.webView, "This Browser Source is already linked to " + service.name + ".", Snackbar.LENGTH_LONG).show()
+                return@launch
+            }
+            val queryInput = android.widget.EditText(this@BrowserSourceActivity).apply {
+                hint = "Manga title"
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                setText(currentPageTitle.ifBlank { sourceName })
+            }
+            MaterialAlertDialogBuilder(this@BrowserSourceActivity)
+                .setTitle("Link " + service.name)
+                .setView(queryInput)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton("Search", null)
+                .show()
+                .also { dialog ->
+                    dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                        val query = queryInput.text?.toString().orEmpty().trim()
+                        if (query.isBlank()) return@setOnClickListener
+                        dialog.dismiss()
+                        lifecycleScope.launch {
+                            runCatching { repository.findManga(query, 0) }
+                                .onSuccess { results ->
+                                    if (results.isEmpty()) {
+                                        Snackbar.make(binding.webView, "No " + service.name + " matches found.", Snackbar.LENGTH_LONG).show()
+                                    } else {
+                                        MaterialAlertDialogBuilder(this@BrowserSourceActivity)
+                                            .setTitle("Choose the matching manga")
+                                            .setItems(results.map { it.name }.toTypedArray()) { _, index ->
+                                                val selected = results[index]
+                                                lifecycleScope.launch {
+                                                    runCatching { repository.createRate(sourceId, selected.id) }
+                                                        .onSuccess {
+                                                            Snackbar.make(binding.webView, "Linked to " + service.name + ": " + selected.name, Snackbar.LENGTH_LONG).show()
+                                                        }
+                                                        .onFailure {
+                                                            Snackbar.make(binding.webView, "Could not link " + service.name + ": " + (it.message ?: "unknown error"), Snackbar.LENGTH_LONG).show()
+                                                        }
+                                                }
+                                            }
+                                            .setNegativeButton(android.R.string.cancel, null)
+                                            .show()
+                                    }
+                                }
+                                .onFailure {
+                                    Snackbar.make(binding.webView, service.name + " search failed: " + (it.message ?: "unknown error"), Snackbar.LENGTH_LONG).show()
+                                }
+                        }
+                    }
+                }
+        }
     }
 
     /** Search and link a MyAnimeList entry to this Browser Source. */
