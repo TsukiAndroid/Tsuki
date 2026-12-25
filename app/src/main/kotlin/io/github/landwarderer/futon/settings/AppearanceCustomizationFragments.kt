@@ -36,3 +36,24 @@ class AppearanceTabBackgroundSettingsFragment :
     }
 }
 
+
+@AndroidEntryPoint
+class DetailsBackgroundSettingsFragment :
+    BasePreferenceFragment(R.string.details_background_settings) {
+
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        addPreferencesFromResource(R.xml.pref_details_background)
+        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("details_background_brightness")
+            ?.summaryProvider = io.github.landwarderer.futon.settings.utils.SliderPreference.SummaryProvider { pref ->
+                getString(R.string.details_background_brightness_value, getString(R.string.details_background_brightness_summary), pref.value)
+            }
+        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("details_background_blur_intensity")
+            ?.summaryProvider = io.github.landwarderer.futon.settings.utils.SliderPreference.SummaryProvider { pref ->
+                getString(R.string.details_background_blur_value, getString(R.string.details_background_blur_summary), pref.value)
+            }
+        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("details_background_animation_speed")
+            ?.summaryProvider = io.github.landwarderer.futon.settings.utils.SliderPreference.SummaryProvider { pref ->
+                getString(R.string.details_background_animation_speed_value, getString(R.string.details_background_animation_speed_summary), pref.value)
+            }
+    }
+}
