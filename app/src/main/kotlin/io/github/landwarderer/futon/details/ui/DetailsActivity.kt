@@ -174,7 +174,13 @@ class DetailsActivity :
                         viewBinding.textViewDescription.maxLines = Int.MAX_VALUE - 1
                 }
                 // Apply user-defined cover background transparency
-                val alphaFraction = settings.coverBackgroundAlpha / 100f
+                // Moonlight needs the cover at full opacity; its dedicated scrim below
+                // controls text contrast without washing out the image itself.
+                val alphaFraction = if (settings.uiInterface == UiInterface.MOONLIGHT) {
+                        1f
+                } else {
+                        settings.coverBackgroundAlpha / 100f
+                }
                 viewBinding.imageViewBlurBackground?.alpha = alphaFraction
                 applyDetailsBackgroundBrightness()
                 viewBinding.containerBottomSheet?.let { sheet ->
@@ -287,6 +293,11 @@ class DetailsActivity :
          */
         private fun applyMoonlightDetailsStyle() {
                 if (settings.uiInterface != UiInterface.MOONLIGHT) return
+
+                // The old 40% cover opacity plus a 40% black scrim hid almost all
+                // cover detail. Keep the image vivid and use a lighter scrim instead.
+                viewBinding.root.findViewById<View>(R.id.view_details_background_scrim)?.alpha = 0.18f
+                viewBinding.root.findViewById<View>(R.id.view_details_background_gradient)?.alpha = 0.72f
 
                 val density = resources.displayMetrics.density
                 val surfaceColor = MaterialColors.getColor(
@@ -692,9 +703,17 @@ class DetailsActivity :
 
         private fun applyDetailsBackgroundBrightness() {
                 val brightness = settings.detailsBackgroundBrightness.coerceIn(50, 200) / 100f
-                val matrix = ColorMatrix().apply {
-                        setScale(brightness, brightness, brightness, 1f)
-                }
+                // A small positive lift at higher values raises dark cover details too.
+                // Pure scaling cannot brighten pixels that are already close to black.
+                val lift = ((brightness - 1f) * 32f).coerceIn(-16f, 32f)
+                val matrix = ColorMatrix(
+                        floatArrayOf(
+                                brightness, 0f, 0f, 0f, lift,
+                                0f, brightness, 0f, 0f, lift,
+                                0f, 0f, brightness, 0f, lift,
+                                0f, 0f, 0f, 1f, 0f,
+                        ),
+                )
                 viewBinding.imageViewBlurBackground?.colorFilter = ColorMatrixColorFilter(matrix)
         }
 
