@@ -376,10 +376,13 @@ class DetailsActivity :
                 // The chapter sheet is a FragmentContainerView, not a MaterialCardView.
                 // Give it an opaque rounded surface so the animated image cannot peek
                 // through its rounded top corners as pale square fragments.
-                viewBinding.containerBottomSheet?.background = GradientDrawable().apply {
-                        val radius = 24f * density
-                        cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-                        setColor(surfaceColor)
+                viewBinding.containerBottomSheet?.apply {
+                        background = GradientDrawable().apply {
+                                val radius = 24f * density
+                                cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+                                setColor(surfaceColor)
+                        }
+                        clipToOutline = true
                 }
 
                 listOfNotNull(
