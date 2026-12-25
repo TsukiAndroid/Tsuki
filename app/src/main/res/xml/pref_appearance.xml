@@ -165,36 +165,10 @@
             android:stepSize="1"
             app:defaultValue="4" />
 
-        <PreferenceCategory
+        <PreferenceScreen
+            android:fragment="io.github.landwarderer.futon.settings.DetailsBackgroundSettingsFragment"
             android:key="details_background_settings"
-            android:title="@string/details_background_settings">
-            <io.github.landwarderer.futon.settings.utils.SliderPreference
-                android:key="details_background_brightness"
-                android:title="@string/details_background_brightness"
-                android:summary="@string/details_background_brightness_summary"
-                android:valueFrom="50"
-                android:valueTo="200"
-                android:stepSize="5"
-                app:defaultValue="125" />
-
-            <io.github.landwarderer.futon.settings.utils.SliderPreference
-                android:key="details_background_blur_intensity"
-                android:title="@string/details_background_blur"
-                android:summary="@string/details_background_blur_summary"
-                android:valueFrom="0"
-                android:valueTo="10"
-                android:stepSize="1"
-                app:defaultValue="2" />
-
-            <io.github.landwarderer.futon.settings.utils.SliderPreference
-                android:key="details_background_animation_speed"
-                android:title="@string/details_background_animation_speed"
-                android:summary="@string/details_background_animation_speed_summary"
-                android:valueFrom="4"
-                android:valueTo="30"
-                android:stepSize="1"
-                app:defaultValue="16" />
-        </PreferenceCategory>
+            android:title="@string/details_background_settings" />
 
         <SwitchPreferenceCompat
             android:defaultValue="true"
