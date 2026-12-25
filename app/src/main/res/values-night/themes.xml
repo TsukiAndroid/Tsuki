@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-        <style name="Theme.Tsuki.Starting" parent="Theme.SplashScreen">
-                <item name="windowSplashScreenBackground">@color/m3_sys_color_dynamic_dark_surface</item>
-                <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash</item>
-                <item name="windowSplashScreenAnimationDuration">@integer/splash_screen_duration</item>
-                <item name="postSplashScreenTheme">@style/Theme.Tsuki</item>
-        </style>
+        <!-- Legacy Android uses the app theme directly; Android 12+ overrides this in values-v31. -->
+        <style name="Theme.Tsuki.Starting" parent="Theme.Tsuki" />
 
         <style name="ThemeOverlay.Tsuki" parent="ThemeOverlay.Material3.Dark">
                 <item name="android:navigationBarColor">@android:color/transparent</item>
