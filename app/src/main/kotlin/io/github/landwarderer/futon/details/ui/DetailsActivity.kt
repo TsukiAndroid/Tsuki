@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.widget.ImageButton
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.view.menu.ActionMenuItemView
@@ -349,7 +350,8 @@ class DetailsActivity :
                         }
                         imageButton?.apply {
                                 imageTintList = ColorStateList.valueOf(content)
-                                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                                setPadding(0, 0, 0, 0)
+                                scaleType = android.widget.ImageView.ScaleType.CENTER
                         }
                 }
 
@@ -371,9 +373,21 @@ class DetailsActivity :
                                                         action.textAlignment = View.TEXT_ALIGNMENT_CENTER
                                                         action.setPadding(0, 0, 0, 0)
                                                         action.compoundDrawablePadding = 0
-                                                        action.compoundDrawablesRelative.filterNotNull().forEach { icon ->
-                                                                val iconSize = (24f * density).roundToInt()
-                                                                icon.setBounds(0, 0, iconSize, iconSize)
+                                                        val icon = action.compoundDrawablesRelative[0]
+                                                        if (icon != null) {
+                                                                // Menu icons are start-aligned by TextView even when
+                                                                // the menu item itself is centred. Give the drawable
+                                                                // a full 48dp slot with equal side insets so its
+                                                                // visible 24dp glyph is centred in the circle.
+                                                                if (icon !is InsetDrawable) {
+                                                                        val iconSize = (24f * density).roundToInt()
+                                                                        icon.setBounds(0, 0, iconSize, iconSize)
+                                                                        val inset = (12f * density).roundToInt()
+                                                                        action.setCompoundDrawablesRelative(
+                                                                                InsetDrawable(icon, inset, 0, inset, 0),
+                                                                                null, null, null,
+                                                                        )
+                                                                }
                                                                 DrawableCompat.setTint(icon, content)
                                                         }
                                                 }
@@ -422,12 +436,11 @@ class DetailsActivity :
                 // Give it an opaque rounded surface so the animated image cannot peek
                 // through its rounded top corners as pale square fragments.
                 viewBinding.containerBottomSheet?.apply {
-                        background = GradientDrawable().apply {
-                                val radius = 24f * density
-                                cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-                                setColor(surfaceColor)
-                        }
-                        clipToOutline = true
+                        // Use the same opaque surface all the way into the two
+                        // upper corners. This prevents the animated cover from showing
+                        // through as differently coloured wedges around the sheet.
+                        background = android.graphics.drawable.ColorDrawable(surfaceColor)
+                        clipToOutline = false
                 }
 
                 listOfNotNull(
