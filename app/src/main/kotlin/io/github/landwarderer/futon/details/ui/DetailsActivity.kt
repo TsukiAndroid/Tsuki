@@ -211,7 +211,7 @@ class DetailsActivity :
 
                 val appRouter = router
                 viewModel.mangaDetails.filterNotNull().observe(this, ::onMangaUpdated)
-                viewModel.coverUrl.observe(this, ::loadCover)
+                // Register before observing coverUrl because LiveData may emit immediately.
                 // Derive a restrained accent from the actual cover image.
                 viewBinding.imageViewCover.addImageRequestListener(object : ImageRequest.Listener {
                         override fun onSuccess(request: ImageRequest, result: coil3.request.SuccessResult) {
@@ -224,6 +224,7 @@ class DetailsActivity :
                                 }
                         }
                 })
+                viewModel.coverUrl.observe(this, ::loadCover)
                 viewModel.onMangaRemoved.observeEvent(this, ::onMangaRemoved)
                 viewModel.onError
                         .filterNot { appRouter.isChapterPagesSheetShown() }
