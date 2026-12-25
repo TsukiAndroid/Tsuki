@@ -3,6 +3,16 @@ package io.github.landwarderer.futon.details.ui
 import android.app.assist.AssistContent
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.widget.ImageButton
+import androidx.appcompat.widget.ActionMenuView
+import androidx.appcompat.view.menu.ActionMenuItemView
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.view.children
+import com.google.android.material.appbar.MaterialToolbar
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.os.Bundle
@@ -291,6 +301,55 @@ class DetailsActivity :
          * Give the existing details panels Moonlight surfaces without changing
          * the chapter layout, cover treatment, or any Classic presentation.
          */
+        /**
+         * The background and its scrims are siblings declared after the AppBarLayout,
+         * so they otherwise draw over the toolbar. Keep it above the background and
+         * give its navigation/action icons the same round glass treatment as Home.
+         */
+        private fun styleMoonlightDetailsToolbar() {
+                val toolbar = findViewById<MaterialToolbar>(R.id.toolbar) ?: return
+                val density = resources.displayMetrics.density
+                val primary = MaterialColors.getColor(toolbar, androidx.appcompat.R.attr.colorPrimary)
+                val content = MaterialColors.getColor(toolbar, com.google.android.material.R.attr.colorOnSurface)
+                val glassBackground = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(ColorUtils.setAlphaComponent(primary, 0x26))
+                        setStroke(density.roundToInt().coerceAtLeast(1), ColorUtils.setAlphaComponent(primary, 0x88))
+                }
+                toolbar.setBackgroundColor(Color.TRANSPARENT)
+                toolbar.setTitleTextColor(content)
+                toolbar.setNavigationIconTint(content)
+                toolbar.navigationIcon?.mutate()?.let { DrawableCompat.setTint(it, content) }
+                toolbar.overflowIcon?.mutate()?.let { DrawableCompat.setTint(it, content) }
+
+                fun styleActions() {
+                        toolbar.children.forEach { child ->
+                                when (child) {
+                                        is ImageButton -> {
+                                                child.background = glassBackground.constantState?.newDrawable()?.mutate()
+                                                child.imageTintList = ColorStateList.valueOf(content)
+                                        }
+                                        is ActionMenuView -> child.children.forEach { action ->
+                                                action.background = glassBackground.constantState?.newDrawable()?.mutate()
+                                                if (action is ActionMenuItemView) {
+                                                        action.compoundDrawablesRelative.filterNotNull().forEach { icon ->
+                                                                DrawableCompat.setTint(icon, content)
+                                                        }
+                                                } else if (action is ImageButton) {
+                                                        action.imageTintList = ColorStateList.valueOf(content)
+                                                }
+                                        }
+                                }
+                        }
+                }
+                toolbar.post {
+                        viewBinding.appbar.bringToFront()
+                        viewBinding.appbar.elevation = 12f * density
+                        toolbar.elevation = 12f * density
+                        styleActions()
+                }
+        }
+
         private fun applyMoonlightDetailsStyle() {
                 if (settings.uiInterface != UiInterface.MOONLIGHT) return
 
@@ -298,6 +357,7 @@ class DetailsActivity :
                 // cover detail. Keep the image vivid and use a lighter scrim instead.
                 viewBinding.root.findViewById<View>(R.id.view_details_background_scrim)?.alpha = 0.18f
                 viewBinding.root.findViewById<View>(R.id.view_details_background_gradient)?.alpha = 0.72f
+                styleMoonlightDetailsToolbar()
 
                 val density = resources.displayMetrics.density
                 val surfaceColor = MaterialColors.getColor(
@@ -312,6 +372,15 @@ class DetailsActivity :
                         viewBinding.root,
                         androidx.appcompat.R.attr.colorPrimary,
                 )
+
+                // The chapter sheet is a FragmentContainerView, not a MaterialCardView.
+                // Give it an opaque rounded surface so the animated image cannot peek
+                // through its rounded top corners as pale square fragments.
+                viewBinding.containerBottomSheet?.background = GradientDrawable().apply {
+                        val radius = 24f * density
+                        cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+                        setColor(surfaceColor)
+                }
 
                 listOfNotNull(
                         infoBinding.cardDetails,
