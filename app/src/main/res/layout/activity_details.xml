@@ -31,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="500dp"
         android:scaleType="centerCrop"
-        android:alpha="0.5"
+        android:alpha="1.0"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -39,6 +39,7 @@
         tools:background="@tools:sample/backgrounds/scenic[5]" />
 
     <View
+        android:id="@+id/view_details_background_gradient"
         android:layout_width="match_parent"
         android:layout_height="500dp"
         android:background="@drawable/gradient_fade_bottom"
@@ -47,6 +48,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <View
+        android:id="@+id/view_details_background_scrim"
         android:layout_width="match_parent"
         android:layout_height="500dp"
         android:background="@drawable/bg_scrim_dark"
