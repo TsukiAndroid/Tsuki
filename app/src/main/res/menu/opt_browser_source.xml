@@ -14,6 +14,10 @@
         android:title="Link MyAnimeList" />
 
     <item
+        android:id="@+id/action_browser_source_tracker_manager"
+        android:title="Tracker Manager" />
+
+    <item
         android:id="@+id/action_browser_source_link_anilist"
         android:title="@string/action_link_anilist" />
 
