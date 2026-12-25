@@ -16,6 +16,7 @@ import androidx.core.view.children
 import com.google.android.material.appbar.MaterialToolbar
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.text.SpannedString
 import android.view.Gravity
@@ -26,6 +27,7 @@ import android.view.ViewTreeObserver
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
 import androidx.core.text.method.LinkMovementMethodCompat
@@ -38,6 +40,7 @@ import androidx.core.view.updatePaddingRelative
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.transition.TransitionManager
 import coil3.ImageLoader
+import coil3.toBitmap
 import coil3.request.ImageRequest
 import coil3.request.allowRgb565
 import coil3.request.crossfade
@@ -49,6 +52,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.combine
@@ -206,6 +212,18 @@ class DetailsActivity :
                 val appRouter = router
                 viewModel.mangaDetails.filterNotNull().observe(this, ::onMangaUpdated)
                 viewModel.coverUrl.observe(this, ::loadCover)
+                // Derive a restrained accent from the actual cover image.
+                viewBinding.imageViewCover.addImageRequestListener(object : ImageRequest.Listener {
+                        override fun onSuccess(request: ImageRequest, result: coil3.request.SuccessResult) {
+                                if (settings.uiInterface != UiInterface.MOONLIGHT || request.data != viewModel.coverUrl.value) return
+                                lifecycleScope.launch(Dispatchers.Default) {
+                                        val accent = extractCoverAccent(result.image.toBitmap())
+                                        withContext(Dispatchers.Main) {
+                                                if (!isFinishing && request.data == viewModel.coverUrl.value) applyCoverAccent(accent)
+                                        }
+                                }
+                        }
+                })
                 viewModel.onMangaRemoved.observeEvent(this, ::onMangaRemoved)
                 viewModel.onError
                         .filterNot { appRouter.isChapterPagesSheetShown() }
@@ -825,6 +843,56 @@ class DetailsActivity :
         private fun onTagsChanged(tags: Collection<ChipsView.ChipModel>) {
                 viewBinding.chipsTags.isVisible = tags.isNotEmpty()
                 viewBinding.chipsTags.setChips(tags)
+        }
+
+        /**
+         * Select a dominant saturated hue, ignoring near-black, near-white and
+         * low-saturation pixels. The small sampling grid keeps this inexpensive.
+         */
+        private fun extractCoverAccent(bitmap: Bitmap): Int {
+                val bins = 24
+                val weights = FloatArray(bins)
+                val hueSums = FloatArray(bins)
+                val saturationSums = FloatArray(bins)
+                val lightnessSums = FloatArray(bins)
+                val hsl = FloatArray(3)
+                val stepX = (bitmap.width / 64).coerceAtLeast(1)
+                val stepY = (bitmap.height / 64).coerceAtLeast(1)
+                for (y in 0 until bitmap.height step stepY) {
+                        for (x in 0 until bitmap.width step stepX) {
+                                ColorUtils.colorToHSL(bitmap.getPixel(x, y), hsl)
+                                val saturation = hsl[1]
+                                val lightness = hsl[2]
+                                if (saturation < 0.22f || lightness < 0.16f || lightness > 0.86f) continue
+                                val bin = ((hsl[0] / 360f) * bins).toInt().coerceIn(0, bins - 1)
+                                val weight = saturation * (1f - kotlin.math.abs(lightness - 0.5f))
+                                weights[bin] += weight
+                                hueSums[bin] += hsl[0] * weight
+                                saturationSums[bin] += saturation * weight
+                                lightnessSums[bin] += lightness * weight
+                        }
+                }
+                val best = weights.indices.maxByOrNull { weights[it] } ?: return MaterialColors.getColor(viewBinding.root, androidx.appcompat.R.attr.colorPrimary)
+                val total = weights[best]
+                if (total <= 0f) return MaterialColors.getColor(viewBinding.root, androidx.appcompat.R.attr.colorPrimary)
+                return ColorUtils.HSLToColor(floatArrayOf(
+                        hueSums[best] / total,
+                        (saturationSums[best] / total).coerceIn(0.42f, 0.78f),
+                        (lightnessSums[best] / total).coerceIn(0.42f, 0.66f),
+                ))
+        }
+
+        /** Apply the cover hue only to small interactive accents, not large surfaces. */
+        private fun applyCoverAccent(color: Int) {
+                if (settings.uiInterface != UiInterface.MOONLIGHT) return
+                infoBinding.progress.setIndicatorColor(color)
+                viewBinding.chipFavorite.setTextColor(color)
+                viewBinding.chipFavorite.chipIconTint = ColorStateList.valueOf(color)
+                val surface = MaterialColors.getColor(viewBinding.root, materialR.attr.colorSurfaceContainerHigh)
+                viewBinding.chipFavorite.chipBackgroundColor = ColorStateList.valueOf(ColorUtils.blendARGB(surface, color, 0.12f))
+                listOf(R.id.button_description_more, R.id.button_scrobbling_more, R.id.button_related_more).forEach { id ->
+                        viewBinding.root.findViewById<android.widget.Button>(id)?.setTextColor(color)
+                }
         }
 
         private fun applyDetailsBackgroundBrightness() {
