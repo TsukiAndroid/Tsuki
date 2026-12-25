@@ -41,6 +41,9 @@ import io.github.landwarderer.futon.settings.sources.SourceSettingsFragment
 import io.github.landwarderer.futon.settings.sources.adapter.SourceConfigAdapter
 import io.github.landwarderer.futon.settings.sources.adapter.SourceConfigListener
 import io.github.landwarderer.futon.settings.sources.model.SourceConfigItem
+import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
+import io.github.landwarderer.futon.customsource.domain.CustomMangaSource
+import io.github.landwarderer.futon.customsource.domain.CustomSourceType
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -54,6 +57,9 @@ class SourcesManageFragment :
 
 	@Inject
 	lateinit var shortcutManager: AppShortcutManager
+
+	@Inject
+	lateinit var customSourcesRepository: CustomSourcesRepository
 
 	private var reorderHelper: ItemTouchHelper? = null
 	private var sourcesAdapter: SourceConfigAdapter? = null
@@ -130,15 +136,18 @@ class SourcesManageFragment :
 
 	override fun onItemClick(item: SourceConfigItem.SourceItem) {
 		val source = item.source
-		if (source is io.github.landwarderer.futon.customsource.domain.CustomMangaSource &&
-			source.source.type == io.github.landwarderer.futon.customsource.domain.CustomSourceType.BROWSER_SOURCE
-		) {
+		// Resolve by the stable custom-source ID as well as the concrete wrapper.
+		// This keeps Browser Source taps working if source deserialization happened
+		// before CustomSourcesRepository's in-memory lookup was available.
+		val customSource = (source as? CustomMangaSource)?.source
+			?: CustomMangaSource.extractId(source.name)?.let(customSourcesRepository::findById)
+		if (customSource?.type == CustomSourceType.BROWSER_SOURCE) {
 			startActivity(
 				io.github.landwarderer.futon.browsersource.ui.BrowserSourceActivity.createIntent(
 					requireContext(),
-					source.source.id,
-					source.source.displayName,
-					source.source.cleanBaseUrl,
+					customSource.id,
+					customSource.displayName,
+					customSource.cleanBaseUrl,
 				),
 			)
 		} else {
