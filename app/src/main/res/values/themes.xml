@@ -93,17 +93,8 @@
         <!--== Default Theme ==-->
         <style name="Theme.Tsuki" parent="Base.Theme.Tsuki" />
 
-        <!--
-                Launch screen for Android 6 through 11. The system draws this window before any
-                of our code runs, so it uses a static logo (an animation would start invisible).
-                Android 12+ uses the animated version from values-v31.
-        -->
-        <style name="Theme.Tsuki.Starting" parent="Theme.SplashScreen">
-                <item name="windowSplashScreenBackground">@color/tsuki_splash_background</item>
-                <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_static</item>
-                <item name="windowSplashScreenAnimationDuration">@integer/splash_screen_duration</item>
-                <item name="postSplashScreenTheme">@style/Theme.Tsuki</item>
-        </style>
+        <!-- Legacy Android uses the app theme directly to avoid the compatibility splash window. -->
+        <style name="Theme.Tsuki.Starting" parent="Theme.Tsuki" />
 
         <!-- Base ThemeOverlay -->
         <style name="ThemeOverlay.Tsuki" parent="ThemeOverlay.Material3.Light" />
