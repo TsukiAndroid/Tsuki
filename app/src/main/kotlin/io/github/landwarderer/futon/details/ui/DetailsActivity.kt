@@ -316,11 +316,8 @@ class DetailsActivity :
                 val buttonMargin = (2f * density).roundToInt()
                 val primary = MaterialColors.getColor(toolbar, androidx.appcompat.R.attr.colorPrimary)
                 val content = MaterialColors.getColor(toolbar, com.google.android.material.R.attr.colorOnSurface)
-                val glassBackground = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(ColorUtils.setAlphaComponent(primary, 0x26))
-                        setStroke(density.roundToInt().coerceAtLeast(1), ColorUtils.setAlphaComponent(content, 0x66))
-                }
+                // Keep toolbar actions floating directly over the animated cover.
+                // Their touch targets remain 48dp, but no circular glass chip is drawn.
 
                 // Keep the animated cover visible continuously behind the status bar,
                 // toolbar and its floating glass actions. The app bar must not paint
@@ -334,11 +331,10 @@ class DetailsActivity :
                 toolbar.overflowIcon?.mutate()?.let { DrawableCompat.setTint(it, content) }
 
                 fun styleButton(button: View, imageButton: ImageButton? = null) {
-                        button.background = glassBackground.constantState?.newDrawable()?.mutate()
+                        button.background = null
                         button.minimumWidth = 0
                         button.minimumHeight = 0
-                        button.setPadding((8f * density).roundToInt(), (8f * density).roundToInt(),
-                                (8f * density).roundToInt(), (8f * density).roundToInt())
+                        button.setPadding(0, 0, 0, 0)
                         button.layoutParams = button.layoutParams.apply {
                                 width = buttonSize
                                 height = buttonSize
