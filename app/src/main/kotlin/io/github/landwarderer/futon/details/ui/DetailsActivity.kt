@@ -309,43 +309,68 @@ class DetailsActivity :
         private fun styleMoonlightDetailsToolbar() {
                 val toolbar = findViewById<MaterialToolbar>(R.id.toolbar) ?: return
                 val density = resources.displayMetrics.density
+                val buttonSize = (40f * density).roundToInt()
+                val buttonMargin = (3f * density).roundToInt()
                 val primary = MaterialColors.getColor(toolbar, androidx.appcompat.R.attr.colorPrimary)
                 val content = MaterialColors.getColor(toolbar, com.google.android.material.R.attr.colorOnSurface)
                 val glassBackground = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(ColorUtils.setAlphaComponent(primary, 0x26))
-                        setStroke(density.roundToInt().coerceAtLeast(1), ColorUtils.setAlphaComponent(primary, 0x88))
+                        setStroke(density.roundToInt().coerceAtLeast(1), ColorUtils.setAlphaComponent(content, 0x66))
                 }
+
+                // Keep the animated cover visible continuously behind the status bar,
+                // toolbar and its floating glass actions. The app bar must not paint
+                // its own opaque theme surface over the background.
+                viewBinding.appbar.setBackgroundColor(Color.TRANSPARENT)
                 toolbar.setBackgroundColor(Color.TRANSPARENT)
+                viewBinding.root.findViewById<View>(R.id.appbar)?.setBackgroundColor(Color.TRANSPARENT)
                 toolbar.setTitleTextColor(content)
                 toolbar.setNavigationIconTint(content)
                 toolbar.navigationIcon?.mutate()?.let { DrawableCompat.setTint(it, content) }
                 toolbar.overflowIcon?.mutate()?.let { DrawableCompat.setTint(it, content) }
 
+                fun styleButton(button: View, imageButton: ImageButton? = null) {
+                        button.background = glassBackground.constantState?.newDrawable()?.mutate()
+                        button.minimumWidth = 0
+                        button.minimumHeight = 0
+                        button.setPadding((8f * density).roundToInt(), (8f * density).roundToInt(),
+                                (8f * density).roundToInt(), (8f * density).roundToInt())
+                        button.layoutParams = button.layoutParams.apply {
+                                width = buttonSize
+                                height = buttonSize
+                        }
+                        (button.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+                                params.marginStart = buttonMargin
+                                params.marginEnd = buttonMargin
+                                button.layoutParams = params
+                        }
+                        imageButton?.apply {
+                                imageTintList = ColorStateList.valueOf(content)
+                                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                        }
+                }
+
                 fun styleActions() {
                         toolbar.children.forEach { child ->
                                 when (child) {
-                                        is ImageButton -> {
-                                                child.background = glassBackground.constantState?.newDrawable()?.mutate()
-                                                child.imageTintList = ColorStateList.valueOf(content)
-                                        }
+                                        is ImageButton -> styleButton(child, child)
                                         is ActionMenuView -> child.children.forEach { action ->
-                                                action.background = glassBackground.constantState?.newDrawable()?.mutate()
+                                                styleButton(action, action as? ImageButton)
                                                 if (action is ActionMenuItemView) {
                                                         action.compoundDrawablesRelative.filterNotNull().forEach { icon ->
                                                                 DrawableCompat.setTint(icon, content)
                                                         }
-                                                } else if (action is ImageButton) {
-                                                        action.imageTintList = ColorStateList.valueOf(content)
                                                 }
                                         }
                                 }
                         }
                 }
                 toolbar.post {
+                        viewBinding.appbar.background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
                         viewBinding.appbar.bringToFront()
-                        viewBinding.appbar.elevation = 12f * density
-                        toolbar.elevation = 12f * density
+                        viewBinding.appbar.elevation = 0f
+                        toolbar.elevation = 0f
                         styleActions()
                 }
         }
