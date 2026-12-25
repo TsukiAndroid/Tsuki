@@ -309,8 +309,10 @@ class DetailsActivity :
         private fun styleMoonlightDetailsToolbar() {
                 val toolbar = findViewById<MaterialToolbar>(R.id.toolbar) ?: return
                 val density = resources.displayMetrics.density
-                val buttonSize = (40f * density).roundToInt()
-                val buttonMargin = (3f * density).roundToInt()
+                // Match the navigation button's touch target and diameter across
+                // every toolbar action (back, share, download and overflow).
+                val buttonSize = (48f * density).roundToInt()
+                val buttonMargin = (2f * density).roundToInt()
                 val primary = MaterialColors.getColor(toolbar, androidx.appcompat.R.attr.colorPrimary)
                 val content = MaterialColors.getColor(toolbar, com.google.android.material.R.attr.colorOnSurface)
                 val glassBackground = GradientDrawable().apply {
@@ -356,8 +358,12 @@ class DetailsActivity :
                                 when (child) {
                                         is ImageButton -> styleButton(child, child)
                                         is ActionMenuView -> child.children.forEach { action ->
+                                                // AppCompat can recreate action-item views after the
+                                                // toolbar first lays out. Reapply the circle to each
+                                                // actual menu item, not just the first layout pass.
                                                 styleButton(action, action as? ImageButton)
                                                 if (action is ActionMenuItemView) {
+                                                        action.gravity = android.view.Gravity.CENTER
                                                         action.compoundDrawablesRelative.filterNotNull().forEach { icon ->
                                                                 DrawableCompat.setTint(icon, content)
                                                         }
@@ -366,12 +372,17 @@ class DetailsActivity :
                                 }
                         }
                 }
+                toolbar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                        styleActions()
+                }
                 toolbar.post {
                         viewBinding.appbar.background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
                         viewBinding.appbar.bringToFront()
                         viewBinding.appbar.elevation = 0f
                         toolbar.elevation = 0f
                         styleActions()
+                        // Menu items may be attached one frame after the toolbar itself.
+                        toolbar.post { styleActions() }
                 }
         }
 
