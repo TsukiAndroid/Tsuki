@@ -8,7 +8,9 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
@@ -74,6 +76,7 @@ import org.koitharu.kotatsu.parsers.model.MangaPage
 import org.koitharu.kotatsu.parsers.model.MangaState
 import javax.inject.Inject
 import kotlin.coroutines.resume
+import kotlin.math.abs
 
 /**
  * Website-first browser and reading surface for BROWSER_SOURCE custom sources.
@@ -1191,6 +1194,97 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
         // controls hidden rather than prompting users to leave the web reading flow.
         binding.fabOpenReader.hide()
         binding.fabAddToLibrary.hide()
+        setupTrackerBubble()
+    }
+
+    /**
+     * Browser Source-only quick tracker. This view lives in activity_browser_source.xml
+     * and is never attached to Kotatsu parser screens or the native manga reader.
+     */
+    private fun setupTrackerBubble() {
+        val available = sourceId != -1L
+        binding.fabTrackerBubble.isVisible = available
+        binding.trackerBubblePanel.isVisible = false
+        if (!available) return
+
+        binding.trackerBubbleSourceTitle.text = sourceName.ifBlank { getString(R.string.app_name) }
+        binding.fabTrackerBubble.setOnClickListener {
+            binding.trackerBubblePanel.isVisible = !binding.trackerBubblePanel.isVisible
+        }
+        binding.btnTrackerBubbleHide.setOnClickListener {
+            binding.trackerBubblePanel.isVisible = false
+        }
+        binding.btnTrackerBubbleManage.setOnClickListener {
+            binding.trackerBubblePanel.isVisible = false
+            showTrackerManager()
+        }
+        binding.btnTrackerBubbleMarkRead.setOnClickListener {
+            binding.trackerBubblePanel.isVisible = false
+            markCurrentBrowserChapterRead()
+        }
+
+        // Assistive-touch style dragging, constrained to the Browser Source window.
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        var downX = 0f
+        var downY = 0f
+        var dragging = false
+        binding.fabTrackerBubble.setOnTouchListener { view, event ->
+            val parent = view.parent as? View ?: return@setOnTouchListener false
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX
+                    downY = event.rawY
+                    dragging = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downX
+                    val dy = event.rawY - downY
+                    if (dragging || abs(dx) > touchSlop || abs(dy) > touchSlop) {
+                        dragging = true
+                        val targetX = (view.x + dx).coerceIn(0f, (parent.width - view.width).toFloat())
+                        val targetY = (view.y + dy).coerceIn(0f, (parent.height - view.height).toFloat())
+                        view.translationX = targetX - view.left
+                        view.translationY = targetY - view.top
+                        downX = event.rawX
+                        downY = event.rawY
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!dragging) view.performClick()
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> true
+                else -> false
+            }
+        }
+    }
+
+    private fun markCurrentBrowserChapterRead() {
+        val url = binding.webView.url
+        if (url.isNullOrBlank()) return
+        lifecycleScope.launch {
+            val entry = webViewSourceRepository.getById(sourceId) ?: createTrackingEntry()
+            val pattern = entry.chapterUrlPattern ?: ChapterPatternDetector.detect(url)
+            val chapter = ChapterPatternDetector.extractChapter(url, pattern)
+            if (chapter == null || chapter <= 0f) {
+                Snackbar.make(
+                    binding.webView,
+                    "Tsuki couldn't identify this chapter. Use Edit progress to enter it manually.",
+                    Snackbar.LENGTH_LONG,
+                ).show()
+                showTrackerManager()
+                return@launch
+            }
+            syncTrackingProgress(url)
+            val label = if (chapter % 1f == 0f) chapter.toInt().toString() else chapter.toString()
+            Snackbar.make(
+                binding.webView,
+                "Chapter $label detected. Updating your linked trackers.",
+                Snackbar.LENGTH_SHORT,
+            ).show()
+        }
     }
 
     private fun maybeShowOpenReaderFab() {
