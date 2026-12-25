@@ -1,15 +1,31 @@
 package io.github.landwarderer.futon.details.ui
 
 import android.app.assist.AssistContent
+import android.animation.ValueAnimator
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.widget.ImageButton
+import androidx.appcompat.widget.ActionMenuView
+import androidx.appcompat.view.menu.ActionMenuItemView
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.view.children
+import com.google.android.material.appbar.MaterialToolbar
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.os.Bundle
 import android.text.SpannedString
 import android.view.Gravity
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
 import androidx.core.text.method.LinkMovementMethodCompat
@@ -138,6 +154,8 @@ class DetailsActivity :
         private lateinit var menuProvider: DetailsMenuProvider
         private lateinit var infoBinding: LayoutDetailsTableBinding
 
+        private var backgroundAnimator: ValueAnimator? = null
+
         override val bottomSheet: View?
                 get() = viewBinding.containerBottomSheet
 
@@ -167,9 +185,15 @@ class DetailsActivity :
                         viewBinding.textViewDescription.maxLines = Int.MAX_VALUE - 1
                 }
                 // Apply user-defined cover background transparency
-                val alphaFraction = settings.coverBackgroundAlpha / 100f
+                // Moonlight needs the cover at full opacity; its dedicated scrim below
+                // controls text contrast without washing out the image itself.
+                val alphaFraction = if (settings.uiInterface == UiInterface.MOONLIGHT) {
+                        1f
+                } else {
+                        settings.coverBackgroundAlpha / 100f
+                }
                 viewBinding.imageViewBlurBackground?.alpha = alphaFraction
-                viewBinding.imageViewBlurBackground?.let { GlassEffectHelper.applyBlurBackground(it) }
+                applyDetailsBackgroundBrightness()
                 viewBinding.containerBottomSheet?.let { sheet ->
                         sheet.setOnClickListener(this)
                         sheet.addOnLayoutChangeListener(this)
@@ -214,12 +238,181 @@ class DetailsActivity :
                 addMenuProvider(menuProvider)
         }
 
+        override fun onResume() {
+                super.onResume()
+                startBackgroundAnimation()
+        }
+
+        override fun onPause() {
+                stopBackgroundAnimation()
+                super.onPause()
+        }
+
+        /**
+         * Recreates the slow Ken Burns-style movement used by Kujaku's detail banner.
+         * The image remains a normal CoverImageView, so Coil loading, source metadata,
+         * blur handling, and existing transparency settings stay unchanged.
+         */
+        private fun startBackgroundAnimation() {
+                val background = viewBinding.imageViewBlurBackground ?: return
+                if (!settings.homeBannerAnimations) return
+
+                background.post {
+                        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || !settings.homeBannerAnimations || background.width == 0 || background.height == 0) {
+                                return@post
+                        }
+                        backgroundAnimator?.cancel()
+                        background.scaleX = 1f
+                        background.scaleY = 1f
+                        background.translationX = 0f
+                        background.translationY = 0f
+
+                        val maxPanX = background.width * 0.025f
+                        val maxPanY = background.height * 0.015f
+                        backgroundAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                                duration = settings.detailsBackgroundAnimationSpeedSeconds.coerceIn(4, 30) * 1_000L
+                                interpolator = AccelerateDecelerateInterpolator()
+                                repeatCount = ValueAnimator.INFINITE
+                                repeatMode = ValueAnimator.REVERSE
+                                addUpdateListener { animator ->
+                                        val progress = animator.animatedValue as Float
+                                        val scale = 1f + (0.10f * progress)
+                                        background.scaleX = scale
+                                        background.scaleY = scale
+                                        background.translationX = -maxPanX * progress
+                                        background.translationY = maxPanY * progress
+                                }
+                                start()
+                        }
+                }
+        }
+
+        private fun stopBackgroundAnimation() {
+                backgroundAnimator?.cancel()
+                backgroundAnimator = null
+                viewBinding.imageViewBlurBackground?.apply {
+                        scaleX = 1f
+                        scaleY = 1f
+                        translationX = 0f
+                        translationY = 0f
+                }
+        }
+
         /**
          * Give the existing details panels Moonlight surfaces without changing
          * the chapter layout, cover treatment, or any Classic presentation.
          */
+        /**
+         * The background and its scrims are siblings declared after the AppBarLayout,
+         * so they otherwise draw over the toolbar. Keep it above the background and
+         * give its navigation/action icons the same round glass treatment as Home.
+         */
+        private fun styleMoonlightDetailsToolbar() {
+                val toolbar = findViewById<MaterialToolbar>(R.id.toolbar) ?: return
+                val density = resources.displayMetrics.density
+                // Match the navigation button's touch target and diameter across
+                // every toolbar action (back, share, download and overflow).
+                val buttonSize = (48f * density).roundToInt()
+                val buttonMargin = (2f * density).roundToInt()
+                val primary = MaterialColors.getColor(toolbar, androidx.appcompat.R.attr.colorPrimary)
+                val content = MaterialColors.getColor(toolbar, com.google.android.material.R.attr.colorOnSurface)
+                // Keep toolbar actions floating directly over the animated cover.
+                // Their touch targets remain 48dp, but no circular glass chip is drawn.
+
+                // Keep the animated cover visible continuously behind the status bar,
+                // toolbar and its floating glass actions. The app bar must not paint
+                // its own opaque theme surface over the background.
+                viewBinding.appbar.setBackgroundColor(Color.TRANSPARENT)
+                toolbar.setBackgroundColor(Color.TRANSPARENT)
+                viewBinding.root.findViewById<View>(R.id.appbar)?.setBackgroundColor(Color.TRANSPARENT)
+                toolbar.setTitleTextColor(content)
+                toolbar.setNavigationIconTint(content)
+                toolbar.navigationIcon?.mutate()?.let { DrawableCompat.setTint(it, content) }
+                toolbar.overflowIcon?.mutate()?.let { DrawableCompat.setTint(it, content) }
+
+                fun styleButton(button: View, imageButton: ImageButton? = null) {
+                        button.background = null
+                        button.minimumWidth = 0
+                        button.minimumHeight = 0
+                        button.setPadding(0, 0, 0, 0)
+                        button.layoutParams = button.layoutParams.apply {
+                                width = buttonSize
+                                height = buttonSize
+                        }
+                        (button.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+                                params.marginStart = buttonMargin
+                                params.marginEnd = buttonMargin
+                                button.layoutParams = params
+                        }
+                        imageButton?.apply {
+                                imageTintList = ColorStateList.valueOf(content)
+                                setPadding(0, 0, 0, 0)
+                                scaleType = android.widget.ImageView.ScaleType.CENTER
+                        }
+                }
+
+                fun styleActions() {
+                        toolbar.children.forEach { child ->
+                                when (child) {
+                                        is ImageButton -> styleButton(child, child)
+                                        is ActionMenuView -> child.children.forEach { action ->
+                                                // AppCompat can recreate action-item views after the
+                                                // toolbar first lays out. Reapply the circle to each
+                                                // actual menu item, not just the first layout pass.
+                                                styleButton(action, action as? ImageButton)
+                                                if (action is ActionMenuItemView) {
+                                                        // ActionMenuItemView carries default horizontal insets
+                                                        // intended for a rectangular toolbar. Remove them so
+                                                        // its glyph sits at the true centre of the circular
+                                                        // 48dp touch target, matching the navigation button.
+                                                        action.gravity = android.view.Gravity.CENTER
+                                                        action.textAlignment = View.TEXT_ALIGNMENT_CENTER
+                                                        action.setPadding(0, 0, 0, 0)
+                                                        action.compoundDrawablePadding = 0
+                                                        val icon = action.compoundDrawablesRelative[0]
+                                                        if (icon != null) {
+                                                                // Menu icons are start-aligned by TextView even when
+                                                                // the menu item itself is centred. Give the drawable
+                                                                // a full 48dp slot with equal side insets so its
+                                                                // visible 24dp glyph is centred in the circle.
+                                                                if (icon !is InsetDrawable) {
+                                                                        val iconSize = (24f * density).roundToInt()
+                                                                        icon.setBounds(0, 0, iconSize, iconSize)
+                                                                        val inset = (12f * density).roundToInt()
+                                                                        action.setCompoundDrawablesRelative(
+                                                                                InsetDrawable(icon, inset, 0, inset, 0),
+                                                                                null, null, null,
+                                                                        )
+                                                                }
+                                                                DrawableCompat.setTint(icon, content)
+                                                        }
+                                                }
+                                        }
+                                }
+                        }
+                }
+                toolbar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                        styleActions()
+                }
+                toolbar.post {
+                        viewBinding.appbar.background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+                        viewBinding.appbar.bringToFront()
+                        viewBinding.appbar.elevation = 0f
+                        toolbar.elevation = 0f
+                        styleActions()
+                        // Menu items may be attached one frame after the toolbar itself.
+                        toolbar.post { styleActions() }
+                }
+        }
+
         private fun applyMoonlightDetailsStyle() {
                 if (settings.uiInterface != UiInterface.MOONLIGHT) return
+
+                // The old 40% cover opacity plus a 40% black scrim hid almost all
+                // cover detail. Keep the image vivid and use a lighter scrim instead.
+                viewBinding.root.findViewById<View>(R.id.view_details_background_scrim)?.alpha = 0.18f
+                viewBinding.root.findViewById<View>(R.id.view_details_background_gradient)?.alpha = 0.72f
+                styleMoonlightDetailsToolbar()
 
                 val density = resources.displayMetrics.density
                 val surfaceColor = MaterialColors.getColor(
@@ -234,6 +427,17 @@ class DetailsActivity :
                         viewBinding.root,
                         androidx.appcompat.R.attr.colorPrimary,
                 )
+
+                // The chapter sheet is a FragmentContainerView, not a MaterialCardView.
+                // Give it an opaque rounded surface so the animated image cannot peek
+                // through its rounded top corners as pale square fragments.
+                viewBinding.containerBottomSheet?.apply {
+                        // Use the same opaque surface all the way into the two
+                        // upper corners. This prevents the animated cover from showing
+                        // through as differently coloured wedges around the sheet.
+                        background = android.graphics.drawable.ColorDrawable(surfaceColor)
+                        clipToOutline = false
+                }
 
                 listOfNotNull(
                         infoBinding.cardDetails,
@@ -623,12 +827,27 @@ class DetailsActivity :
                 viewBinding.chipsTags.setChips(tags)
         }
 
+        private fun applyDetailsBackgroundBrightness() {
+                val brightness = settings.detailsBackgroundBrightness.coerceIn(50, 200) / 100f
+                // A small positive lift at higher values raises dark cover details too.
+                // Pure scaling cannot brighten pixels that are already close to black.
+                val lift = ((brightness - 1f) * 32f).coerceIn(-16f, 32f)
+                val matrix = ColorMatrix(
+                        floatArrayOf(
+                                brightness, 0f, 0f, 0f, lift,
+                                0f, brightness, 0f, 0f, lift,
+                                0f, 0f, brightness, 0f, lift,
+                                0f, 0f, 0f, 1f, 0f,
+                        ),
+                )
+                viewBinding.imageViewBlurBackground?.colorFilter = ColorMatrixColorFilter(matrix)
+        }
+
         private fun loadCover(imageUrl: String?) {
                 viewBinding.imageViewCover.setImageAsync(imageUrl, viewModel.getMangaOrNull())
                 val bgView = viewBinding.imageViewBlurBackground ?: return
-                bgView.setImageAsync(imageUrl, viewModel.getMangaOrNull())
-                // API 23-30 fallback blur: run after the image draw pass completes
-                bgView.post { GlassEffectHelper.blurImageView(bgView) }
+                bgView.setBannerAsync(imageUrl, viewModel.getMangaOrNull(), settings.detailsBackgroundBlurIntensity)
+                applyDetailsBackgroundBrightness()
         }
 
         private fun String.withEstimatedTime(time: ReadingTime?): String {

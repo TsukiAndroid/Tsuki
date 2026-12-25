@@ -132,6 +132,18 @@ class AppSettings internal constructor(
                 get() = prefs.getInt(KEY_HOME_BANNER_ANIMATION_SPEED, 16).coerceIn(4, 30)
                 set(value) = prefs.edit { putInt(KEY_HOME_BANNER_ANIMATION_SPEED, value.coerceIn(4, 30)) }
 
+        var detailsBackgroundBrightness: Int
+                get() = prefs.getInt(KEY_DETAILS_BACKGROUND_BRIGHTNESS, 125).coerceIn(50, 200)
+                set(value) = prefs.edit { putInt(KEY_DETAILS_BACKGROUND_BRIGHTNESS, value.coerceIn(50, 200)) }
+
+        var detailsBackgroundBlurIntensity: Int
+                get() = prefs.getInt(KEY_DETAILS_BACKGROUND_BLUR_INTENSITY, 2).coerceIn(0, 10)
+                set(value) = prefs.edit { putInt(KEY_DETAILS_BACKGROUND_BLUR_INTENSITY, value.coerceIn(0, 10)) }
+
+        var detailsBackgroundAnimationSpeedSeconds: Int
+                get() = prefs.getInt(KEY_DETAILS_BACKGROUND_ANIMATION_SPEED, 16).coerceIn(4, 30)
+                set(value) = prefs.edit { putInt(KEY_DETAILS_BACKGROUND_ANIMATION_SPEED, value.coerceIn(4, 30)) }
+
         var homeBannerRotationIntervalSeconds: Int
                 get() = prefs.getInt(KEY_HOME_BANNER_ROTATION_INTERVAL, 4).coerceIn(1, 10)
                 set(value) = prefs.edit { putInt(KEY_HOME_BANNER_ROTATION_INTERVAL, value.coerceIn(1, 10)) }
@@ -983,6 +995,9 @@ class AppSettings internal constructor(
                 const val KEY_HOME_BANNER_BLUR_INTENSITY = "home_banner_blur_intensity"
                 const val KEY_HOME_BANNER_ANIMATION_SPEED = "home_banner_animation_speed"
                 const val KEY_HOME_BANNER_ROTATION_INTERVAL = "home_banner_rotation_interval"
+                const val KEY_DETAILS_BACKGROUND_BRIGHTNESS = "details_background_brightness"
+                const val KEY_DETAILS_BACKGROUND_BLUR_INTENSITY = "details_background_blur_intensity"
+                const val KEY_DETAILS_BACKGROUND_ANIMATION_SPEED = "details_background_animation_speed"
                 const val KEY_HOME_WELCOME_HEADER_VISIBLE = "home_welcome_header_visible"
                 const val KEY_HOME_MOON_COMPANION_ENABLED = "home_moon_companion_enabled"
                 const val KEY_THEME_AMOLED = "amoled_theme"

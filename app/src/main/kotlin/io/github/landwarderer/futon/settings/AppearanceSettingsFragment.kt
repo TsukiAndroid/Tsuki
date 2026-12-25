@@ -76,6 +76,18 @@ class AppearanceSettingsFragment :
             Preference.SummaryProvider<SliderPreference> { pref ->
                 getString(R.string.home_banner_rotation_interval_value, getString(R.string.home_banner_rotation_interval_summary), pref.value)
             }
+        findPreference<SliderPreference>(AppSettings.KEY_DETAILS_BACKGROUND_BRIGHTNESS)?.summaryProvider =
+            Preference.SummaryProvider<SliderPreference> { pref ->
+                getString(R.string.details_background_brightness_value, getString(R.string.details_background_brightness_summary), pref.value)
+            }
+        findPreference<SliderPreference>(AppSettings.KEY_DETAILS_BACKGROUND_BLUR_INTENSITY)?.summaryProvider =
+            Preference.SummaryProvider<SliderPreference> { pref ->
+                getString(R.string.details_background_blur_value, getString(R.string.details_background_blur_summary), pref.value)
+            }
+        findPreference<SliderPreference>(AppSettings.KEY_DETAILS_BACKGROUND_ANIMATION_SPEED)?.summaryProvider =
+            Preference.SummaryProvider<SliderPreference> { pref ->
+                getString(R.string.details_background_animation_speed_value, getString(R.string.details_background_animation_speed_summary), pref.value)
+            }
         findPreference<ListPreference>(AppSettings.KEY_LIST_MODE)?.run {
             entryValues = ListMode.entries.names()
             setDefaultValueCompat(ListMode.GRID.name)
@@ -206,6 +218,10 @@ class AppearanceSettingsFragment :
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_BLUR_INTENSITY)?.isVisible = isMoonlight
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ANIMATION_SPEED)?.isVisible = isMoonlight
         findPreference<SliderPreference>(AppSettings.KEY_HOME_BANNER_ROTATION_INTERVAL)?.isVisible = isMoonlight
+        findPreference<SliderPreference>(AppSettings.KEY_DETAILS_BACKGROUND_BRIGHTNESS)?.isVisible = isMoonlight
+        findPreference<SliderPreference>(AppSettings.KEY_DETAILS_BACKGROUND_BLUR_INTENSITY)?.isVisible = isMoonlight
+        findPreference<SliderPreference>(AppSettings.KEY_DETAILS_BACKGROUND_ANIMATION_SPEED)?.isVisible = isMoonlight
+        findPreference<Preference>("details_background_settings")?.isVisible = isMoonlight
     }
 
     private fun postRestart() {
