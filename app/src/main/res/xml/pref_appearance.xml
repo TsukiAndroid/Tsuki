@@ -168,8 +168,7 @@
         <PreferenceScreen
             android:fragment="io.github.landwarderer.futon.settings.DetailsBackgroundSettingsFragment"
             android:key="details_background_settings"
-            android:title="@string/details_background_settings"
-            android:summary="@string/details_background_settings_summary" />
+            android:title="@string/details_background_settings" />
 
         <SwitchPreferenceCompat
             android:defaultValue="true"
