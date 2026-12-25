@@ -1,10 +1,12 @@
 package io.github.landwarderer.futon.settings
 
 import android.os.Bundle
+import androidx.preference.Preference
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.ui.BasePreferenceFragment
 import io.github.landwarderer.futon.settings.utils.PercentSummaryProvider
+import io.github.landwarderer.futon.settings.utils.SliderPreference
 
 @AndroidEntryPoint
 class AppearanceNavigationSettingsFragment :
@@ -12,17 +14,17 @@ class AppearanceNavigationSettingsFragment :
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_appearance_navigation)
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("nav_bar_alpha")
+        findPreference<SliderPreference>("nav_bar_alpha")
             ?.summaryProvider = PercentSummaryProvider()
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("search_bar_alpha")
+        findPreference<SliderPreference>("search_bar_alpha")
             ?.summaryProvider = PercentSummaryProvider()
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("adaptive_nav_bar_fill_opacity")
+        findPreference<SliderPreference>("adaptive_nav_bar_fill_opacity")
             ?.summaryProvider = PercentSummaryProvider()
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("nav_bar_blur")
+        findPreference<SliderPreference>("nav_bar_blur")
             ?.summaryProvider = PercentSummaryProvider()
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("nav_bar_blur_tint")
+        findPreference<SliderPreference>("nav_bar_blur_tint")
             ?.summaryProvider = PercentSummaryProvider()
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("continue_button_alpha")
+        findPreference<SliderPreference>("continue_button_alpha")
             ?.summaryProvider = PercentSummaryProvider()
     }
 }
@@ -36,24 +38,35 @@ class AppearanceTabBackgroundSettingsFragment :
     }
 }
 
-
 @AndroidEntryPoint
 class DetailsBackgroundSettingsFragment :
     BasePreferenceFragment(R.string.details_background_settings) {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_details_background)
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("details_background_brightness")
-            ?.summaryProvider = androidx.preference.Preference.SummaryProvider { pref ->
-                getString(R.string.details_background_brightness_value, getString(R.string.details_background_brightness_summary), pref.value)
+        findPreference<SliderPreference>("details_background_brightness")
+            ?.summaryProvider = Preference.SummaryProvider<SliderPreference> { pref ->
+                getString(
+                    R.string.details_background_brightness_value,
+                    getString(R.string.details_background_brightness_summary),
+                    pref.value,
+                )
             }
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("details_background_blur_intensity")
-            ?.summaryProvider = androidx.preference.Preference.SummaryProvider { pref ->
-                getString(R.string.details_background_blur_value, getString(R.string.details_background_blur_summary), pref.value)
+        findPreference<SliderPreference>("details_background_blur_intensity")
+            ?.summaryProvider = Preference.SummaryProvider<SliderPreference> { pref ->
+                getString(
+                    R.string.details_background_blur_value,
+                    getString(R.string.details_background_blur_summary),
+                    pref.value,
+                )
             }
-        findPreference<io.github.landwarderer.futon.settings.utils.SliderPreference>("details_background_animation_speed")
-            ?.summaryProvider = androidx.preference.Preference.SummaryProvider { pref ->
-                getString(R.string.details_background_animation_speed_value, getString(R.string.details_background_animation_speed_summary), pref.value)
+        findPreference<SliderPreference>("details_background_animation_speed")
+            ?.summaryProvider = Preference.SummaryProvider<SliderPreference> { pref ->
+                getString(
+                    R.string.details_background_animation_speed_value,
+                    getString(R.string.details_background_animation_speed_summary),
+                    pref.value,
+                )
             }
     }
 }
