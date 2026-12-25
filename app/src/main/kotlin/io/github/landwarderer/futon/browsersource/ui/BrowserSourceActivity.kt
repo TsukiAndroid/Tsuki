@@ -82,7 +82,7 @@ import kotlin.coroutines.resume
  *  - Compact site-identity/search field with back, forward, and refresh navigation
  *  - Direct reading in the website's own WebView page
  *  - EasyList/EasyPrivacy network filtering and supported cosmetic filters
- *  - Optional AniList and MyAnimeList linking with chapter-progress synchronization
+ *  - Optional AniList, MyAnimeList, Kitsu, and Shikimori linking with chapter-progress synchronization
  *  - Reading history and last-visited URL persistence
  *  - Persistent website cookies through Android's CookieManager
  */
