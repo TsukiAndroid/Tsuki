@@ -18,6 +18,14 @@
         android:title="@string/action_link_anilist" />
 
     <item
+        android:id="@+id/action_browser_source_link_kitsu"
+        android:title="Link Kitsu" />
+
+    <item
+        android:id="@+id/action_browser_source_link_shikimori"
+        android:title="Link Shikimori" />
+
+    <item
         android:id="@+id/action_browser_source_adblock"
         android:title="@string/browser_source_adblock_toggle" />
 
