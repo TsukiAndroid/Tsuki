@@ -797,6 +797,24 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
                     }.onSuccess { lastSyncedMalChapter = maxOf(lastSyncedMalChapter, it) }
                 }
             }
+
+            // Kitsu and Shikimori use Tsuki's shared scrobbling records. Their
+            // repositories persist the remote list-entry ID against this source ID.
+            listOf(ScrobblerService.KITSU, ScrobblerService.SHIKIMORI).forEach { service ->
+                val repository = scrobblerRepositories[service]
+                if (repository.isAuthorized) {
+                    val linked = mangaDatabase.getScrobblingDao().find(service.id, sourceId)
+                    if (linked != null && chapterNumber > linked.chapter && chapterNumber > lastSyncedTrackerChapters.getOrDefault(service, -1)) {
+                        runCatching {
+                            repository.updateRate(linked.id, sourceId, chapterNumber)
+                        }.onSuccess {
+                            lastSyncedTrackerChapters[service] = chapterNumber
+                        }.onFailure {
+                            android.util.Log.w("BrowserSourceTracking", service.name + " progress sync failed", it)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -818,26 +836,6 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
             addedAt = now,
             lastReadAt = null,
         ).also { webViewSourceRepository.save(it) }
-    }
-
-            // Kitsu and Shikimori use Tsuki's shared scrobbling records. Their
-            // repositories persist the remote list-entry ID against this source ID.
-            listOf(ScrobblerService.KITSU, ScrobblerService.SHIKIMORI).forEach { service ->
-                val repository = scrobblerRepositories[service]
-                if (repository.isAuthorized) {
-                    val linked = mangaDatabase.getScrobblingDao().find(service.id, sourceId)
-                    if (linked != null && chapterNumber > linked.chapter && chapterNumber > lastSyncedTrackerChapters.getOrDefault(service, -1)) {
-                        runCatching {
-                            repository.updateRate(linked.id, sourceId, chapterNumber)
-                        }.onSuccess {
-                            lastSyncedTrackerChapters[service] = chapterNumber
-                        }.onFailure {
-                            android.util.Log.w("BrowserSourceTracking", service.name + " progress sync failed", it)
-                        }
-                    }
-                }
-            }
-        }
     }
 
     private val lastSyncedTrackerChapters = mutableMapOf<ScrobblerService, Int>()
