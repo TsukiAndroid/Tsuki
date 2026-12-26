@@ -109,7 +109,7 @@ class NovelReaderActivity :
 					viewModel.updateScrollProgress(percent)
 				}
 			},
-			onChapterProgress = { chapterIndex, percent ->
+			onChapterProgressChanged = { chapterIndex, percent ->
 				if (!isSliderTracking) {
 					viewModel.updateChapterProgress(chapterIndex, percent)
 				}
