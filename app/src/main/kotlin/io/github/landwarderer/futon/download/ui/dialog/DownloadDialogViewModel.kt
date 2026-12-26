@@ -84,7 +84,7 @@ class DownloadDialogViewModel @Inject constructor(
 				isOptionsLoading.value = false
 			}
 		}
-		loadAvailableDestinations()
+		if (!isNovelDownload) loadAvailableDestinations()
 	}
 
 	fun confirm(
