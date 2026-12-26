@@ -1,0 +1,232 @@
+package io.github.landwarderer.futon.novel.data.download
+
+import android.annotation.SuppressLint
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.ServiceInfo
+import android.net.Uri
+import android.os.Build
+import androidx.core.content.ContextCompat
+import androidx.hilt.work.HiltWorker
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ForegroundInfo
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.await
+import dagger.Reusable
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.landwarderer.futon.core.parser.MangaDataRepository
+import io.github.landwarderer.futon.core.parser.MangaRepository
+import io.github.landwarderer.futon.core.util.ext.getDisplayMessage
+import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
+import io.github.landwarderer.futon.download.domain.DownloadState
+import io.github.landwarderer.futon.download.ui.worker.DownloadNotificationFactory
+import io.github.landwarderer.futon.download.ui.worker.DownloadTask
+import io.github.landwarderer.futon.download.ui.worker.PausingHandle
+import io.github.landwarderer.futon.download.ui.worker.PausingReceiver
+import io.github.landwarderer.futon.local.data.LocalStorageChanges
+import io.github.landwarderer.futon.local.domain.model.LocalManga
+import io.github.landwarderer.futon.novel.data.NovelStorageManager
+import io.github.landwarderer.futon.novel.data.epub.NovelEpubWriter
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+
+@HiltWorker
+class NovelDownloadWorker @AssistedInject constructor(
+    @Assisted appContext: Context,
+    @Assisted params: WorkerParameters,
+    private val mangaDataRepository: MangaDataRepository,
+    private val mangaRepositoryFactory: MangaRepository.Factory,
+    private val novelStorageManager: NovelStorageManager,
+    @LocalStorageChanges private val localStorageChanges: MutableSharedFlow<LocalManga?>,
+    notificationFactoryFactory: DownloadNotificationFactory.Factory,
+) : CoroutineWorker(appContext, params) {
+
+    private val task = DownloadTask(params.inputData)
+    private val notificationFactory = notificationFactoryFactory.create(params.id, task.isSilent)
+    private val notificationManager = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    @Volatile
+    private var lastState: DownloadState? = null
+
+    override suspend fun doWork(): Result {
+        setForeground(getForegroundInfo())
+        return try {
+            val manga = mangaDataRepository.findMangaById(task.mangaId, withChapters = true)
+                ?: error("Novel could not be found in the library cache")
+            val initialState = DownloadState(manga = manga, isIndeterminate = true)
+            lastState = initialState
+            publish(initialState)
+
+            val pauseHandle = PausingHandle()
+            if (task.isPaused) pauseHandle.pause()
+            withContext(pauseHandle) {
+                downloadNovel(manga)
+            }
+            Result.success(checkNotNull(lastState).toWorkData())
+        } catch (error: CancellationException) {
+            withContext(NonCancellable) {
+                lastState?.let { state ->
+                    notificationManager.notify(id.hashCode(), notificationFactory.create(state.copy(isStopped = true)))
+                }
+            }
+            Result.failure()
+        } catch (error: Exception) {
+            error.printStackTraceDebug("NovelDownloadWorker")
+            val manga = mangaDataRepository.findMangaById(task.mangaId, withChapters = true)
+            if (manga != null) {
+                val failed = DownloadState(
+                    manga = manga,
+                    isIndeterminate = false,
+                    error = error,
+                    errorMessage = error.getDisplayMessage(applicationContext.resources),
+                )
+                lastState = failed
+                publish(failed)
+                Result.failure(failed.toWorkData())
+            } else {
+                Result.failure()
+            }
+        } finally {
+            notificationManager.cancel(id.hashCode())
+        }
+    }
+
+    override suspend fun getForegroundInfo(): ForegroundInfo {
+        val notification = notificationFactory.create(lastState)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ForegroundInfo(id.hashCode(), notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            ForegroundInfo(id.hashCode(), notification)
+        }
+    }
+
+    private suspend fun downloadNovel(manga: org.koitharu.kotatsu.parsers.model.Manga) {
+        val pauseHandle = PausingHandle.current()
+        val receiver = PausingReceiver(id, pauseHandle)
+        ContextCompat.registerReceiver(
+            applicationContext,
+            receiver,
+            PausingReceiver.createIntentFilter(id),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+
+        var outputFile: File? = null
+        try {
+            val repository = mangaRepositoryFactory.create(manga.source)
+            val details = if (manga.chapters.isNullOrEmpty() || manga.description.isNullOrEmpty()) {
+                repository.getDetails(manga)
+            } else {
+                manga
+            }
+            val allChapters = details.chapters.orEmpty()
+            val selectedIds = task.chaptersIds?.toSet()
+            val chapters = allChapters.filter { selectedIds == null || it.id in selectedIds }
+            check(chapters.isNotEmpty()) { "No chapters were selected for download" }
+            if (selectedIds != null) {
+                check(chapters.size == selectedIds.size) { "Some selected chapters are no longer available at the source" }
+            }
+
+            mangaDataRepository.storeManga(details, replaceExisting = true)
+            val savedName = details.title
+                .replace(Regex("[\\\\/:*?\"<>|]"), "_")
+                .trim()
+                .take(90)
+                .ifBlank { "Novel" }
+            outputFile = File(novelStorageManager.novelsDir, "\${savedName}_\${details.id}.epub")
+
+            val chapterContent = ArrayList<Pair<org.koitharu.kotatsu.parsers.model.MangaChapter, String>>(chapters.size)
+            for ((index, chapter) in chapters.withIndex()) {
+                pauseHandle.yield()
+                val pages = repository.getPages(chapter)
+                val html = pages.joinToString("\n") { page ->
+                    page.url.takeIf { it.isNotBlank() }
+                        ?: error("The source returned an empty chapter")
+                }
+                check(html.isNotBlank()) { "Chapter content is empty: \${chapter.title}" }
+                chapterContent += chapter to html
+
+                val state = DownloadState(
+                    manga = details,
+                    isIndeterminate = false,
+                    totalChapters = chapters.size,
+                    currentChapter = index,
+                    totalPages = 1,
+                    currentPage = 0,
+                    downloadedChapters = index + 1,
+                )
+                publish(state)
+            }
+
+            pauseHandle.yield()
+            val completedFile = NovelEpubWriter.create(outputFile, details, chapterContent)
+            val localNovel = novelStorageManager.importNovel(Uri.fromFile(completedFile))
+                ?: error("The EPUB was created but Tsuki could not add it to Local Novels")
+            val localManga = LocalManga(localNovel)
+            localStorageChanges.emit(localManga)
+
+            val completeState = DownloadState(
+                manga = details,
+                isIndeterminate = false,
+                totalChapters = chapters.size,
+                currentChapter = chapters.size.coerceAtLeast(1) - 1,
+                totalPages = 1,
+                currentPage = 0,
+                downloadedChapters = chapters.size,
+                localManga = localManga,
+            )
+            publish(completeState)
+        } finally {
+            withContext(NonCancellable) {
+                applicationContext.unregisterReceiver(receiver)
+            }
+        }
+    }
+
+    private suspend fun publish(state: DownloadState) {
+        lastState = state
+        notificationManager.notify(id.hashCode(), notificationFactory.create(state))
+        setProgress(state.toWorkData())
+    }
+
+    @Reusable
+    class Scheduler @Inject constructor(
+        private val mangaDataRepository: MangaDataRepository,
+        private val workManager: WorkManager,
+    ) {
+        suspend fun schedule(tasks: Collection<Pair<org.koitharu.kotatsu.parsers.model.Manga, DownloadTask>>) {
+            if (tasks.isEmpty()) return
+            val requests = tasks.map { (manga, task) ->
+                mangaDataRepository.storeManga(manga, replaceExisting = true)
+                OneTimeWorkRequestBuilder<NovelDownloadWorker>()
+                    .setConstraints(
+                        Constraints.Builder()
+                            .setRequiredNetworkType(
+                                if (task.allowMeteredNetwork) NetworkType.CONNECTED else NetworkType.UNMETERED,
+                            )
+                            .build(),
+                    )
+                    .addTag("download")
+                    .keepResultsForAtLeast(30, TimeUnit.DAYS)
+                    .setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.SECONDS)
+                    .setInputData(task.toData())
+                    .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                    .build()
+            }
+            workManager.enqueue(requests).await()
+        }
+    }
+}
