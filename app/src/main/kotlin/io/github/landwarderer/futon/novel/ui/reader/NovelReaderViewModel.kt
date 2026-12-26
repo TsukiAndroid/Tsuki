@@ -1,7 +1,6 @@
 package io.github.landwarderer.futon.novel.ui.reader
 
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.AppRouter
@@ -80,7 +79,6 @@ class NovelReaderViewModel @Inject constructor(
 	private var epubParser: EpubParser? = null
 	private var pdfHelper: PdfRendererHelper? = null
 	private var moonlogStartedAt: Long? = null
-	private var pendingRestoreScroll = 0f
 	private var moonlogCompleted = 0
 	private val moonlogChapterIds = mutableSetOf<Long>()
 
@@ -173,17 +171,17 @@ class NovelReaderViewModel @Inject constructor(
 					historyChapterIndex != null -> historyChapterIndex
 					else -> 0
 				}.coerceIn(0, (chapterList.size - 1).coerceAtLeast(0))
-				pendingRestoreScroll = when {
+				val restoreScroll = when {
 					initialState != null && initialState.chapterId == chapterList.getOrNull(startIdx)?.id ->
 						(initialState.scroll / 100f).coerceIn(0f, 1f)
 					lastHistory != null && lastHistory.chapterId == chapterList.getOrNull(startIdx)?.id ->
 						(lastHistory.scroll / 100f).coerceIn(0f, 1f)
 					else -> 0f
 				}
-				_scrollProgress.value = pendingRestoreScroll
+				_scrollProgress.value = restoreScroll
 
 				if (chapterList.isNotEmpty()) {
-					loadChapterAtIndex(startIdx, pendingRestoreScroll)
+					loadChapterAtIndex(startIdx, restoreScroll)
 				} else {
 					_chapterContent.value = "<div style='padding: 32px; text-align: center;'><p>No chapters found for this novel.</p></div>"
 				}
@@ -346,10 +344,13 @@ class NovelReaderViewModel @Inject constructor(
 		val chaps = _chapters.value
 		val chapterIndex = _currentChapterIndex.value.coerceIn(0, (chaps.size - 1).coerceAtLeast(0))
 		val chapterProgress = percent.coerceIn(0f, 1f)
-		val seriesProgress = if (chaps.isEmpty()) {
+		val currentBranch = chap.branch
+		val branchChapters = chaps.filter { it.branch == currentBranch }
+		val branchIndex = branchChapters.indexOfFirst { it.id == chap.id }.coerceAtLeast(0)
+		val seriesProgress = if (branchChapters.isEmpty()) {
 			chapterProgress
 		} else {
-			((chapterIndex + chapterProgress) / chaps.size.toFloat()).coerceIn(0f, 1f)
+			((branchIndex + chapterProgress) / branchChapters.size.toFloat()).coerceIn(0f, 1f)
 		}
 		historyUpdateUseCase.invokeAsync(
 			manga = cur.copy(chapters = chaps),
