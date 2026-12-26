@@ -327,7 +327,7 @@ class DownloadsViewModel @Inject constructor(
 			return chapters.mapNotNullTo(ArrayList(size)) {
 				if (chapterIds == null || it.id in chapterIds) {
 					val isDownloaded = if (isNovel) {
-						it.title?.trim()?.lowercase() in localChapterTitles
+						it.title?.trim()?.lowercase()?.let(localChapterTitles::contains) == true
 					} else {
 						it.id in localChapterIds
 					}
