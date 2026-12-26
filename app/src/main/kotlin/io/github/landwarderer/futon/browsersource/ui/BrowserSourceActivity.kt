@@ -1400,7 +1400,8 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
         val bitmap = Bitmap.createBitmap(webView.width, webView.height, Bitmap.Config.ARGB_8888)
         return try {
             webView.draw(Canvas(bitmap))
-            val directory = File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "BrowserSourceScreenshots")
+            val picturesDirectory = getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: filesDir
+            val directory = File(picturesDirectory, "BrowserSourceScreenshots")
             if (!directory.exists() && !directory.mkdirs()) error("Could not create screenshot folder")
             val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
             val file = File(directory, "Tsuki_Browser_$stamp.png")
