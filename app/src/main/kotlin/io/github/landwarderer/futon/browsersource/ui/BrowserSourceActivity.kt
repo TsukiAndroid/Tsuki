@@ -784,6 +784,9 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
                     lastReadAt = now,
                 )
             )
+            if (!binding.trackerChapterNumber.hasFocus()) {
+                binding.trackerChapterNumber.setText(formatTrackerChapter(chapter))
+            }
 
             val chapterNumber = chapter.toInt()
             if (chapterNumber <= 0) return@launch
