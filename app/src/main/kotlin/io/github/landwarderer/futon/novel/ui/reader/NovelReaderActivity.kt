@@ -109,6 +109,11 @@ class NovelReaderActivity :
 					viewModel.updateScrollProgress(percent)
 				}
 			},
+			onChapterProgress = { chapterIndex, percent ->
+				if (!isSliderTracking) {
+					viewModel.updateChapterProgress(chapterIndex, percent)
+				}
+			},
 			onNearBottomReached = {
 				viewModel.loadNextChapterForInfiniteScroll()
 			},
@@ -203,10 +208,10 @@ class NovelReaderActivity :
 			}
 		}
 
-		viewModel.onChapterAppended.observeEvent(this) { (title, html) ->
+		viewModel.onChapterAppended.observeEvent(this) { (chapterIndex, title, html) ->
 			val quotedTitle = org.json.JSONObject.quote(title)
 			val quotedHtml = org.json.JSONObject.quote(html)
-			viewBinding.webView.evaluateJavascript("appendChapter($quotedTitle, $quotedHtml);", null)
+			viewBinding.webView.evaluateJavascript("appendChapter($chapterIndex, $quotedTitle, $quotedHtml);", null)
 		}
 
 		viewModel.scrollProgress.observe(this) { percent ->
@@ -218,7 +223,12 @@ class NovelReaderActivity :
 
 	private fun renderChapterContent(html: String) {
 		val title = viewModel.currentChapter.value?.title ?: ""
-		val fullDoc = NovelHtmlTemplate.buildDocument(title, html, readerSettings)
+		val fullDoc = NovelHtmlTemplate.buildDocument(
+			title = title,
+			initialChapterHtml = html,
+			settings = readerSettings,
+			initialChapterIndex = viewModel.currentChapterIndex.value,
+		)
 		val chapterUrl = viewModel.currentChapter.value?.url?.substringBefore('#')
 		val isOnline = !chapterUrl.isNullOrEmpty() && (chapterUrl.startsWith("http://") || chapterUrl.startsWith("https://"))
 		val baseUrl = if (isOnline) chapterUrl else "https://futon.reader/"
