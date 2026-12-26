@@ -34,6 +34,7 @@ import io.github.landwarderer.futon.download.ui.worker.PausingReceiver
 import io.github.landwarderer.futon.local.data.LocalStorageChanges
 import io.github.landwarderer.futon.local.domain.model.LocalManga
 import io.github.landwarderer.futon.novel.data.NovelStorageManager
+import io.github.landwarderer.futon.novel.data.epub.EpubParser
 import io.github.landwarderer.futon.novel.data.epub.NovelEpubWriter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -172,7 +173,25 @@ class NovelDownloadWorker @AssistedInject constructor(
             }
 
             pauseHandle.yield()
-            val completedFile = NovelEpubWriter.create(outputFile, details, chapterContent)
+            // Preserve chapters from an earlier partial download when adding more chapters later.
+            val newlyDownloaded = chapterContent.associate { it.first.id to it.second }
+            val existingByTitle = if (outputFile.exists()) {
+                val parser = EpubParser(outputFile)
+                parser.parseBook()?.chapters.orEmpty().mapNotNull { savedChapter ->
+                    parser.getChapterHtml(savedChapter.href)?.let { html ->
+                        savedChapter.title.trim().lowercase() to html
+                    }
+                }.toMap()
+            } else {
+                emptyMap()
+            }
+            val mergedContent = details.chapters.orEmpty().mapNotNull { chapter ->
+                val html = newlyDownloaded[chapter.id]
+                    ?: existingByTitle[chapter.title.orEmpty().trim().lowercase()]
+                html?.let { chapter to it }
+            }
+            check(mergedContent.isNotEmpty()) { "No chapter content was available to package" }
+            val completedFile = NovelEpubWriter.create(outputFile, details, mergedContent)
             val localNovel = novelStorageManager.importNovel(Uri.fromFile(completedFile))
                 ?: error("The EPUB was created but Tsuki could not add it to Local Novels")
             val localManga = LocalManga(localNovel)
