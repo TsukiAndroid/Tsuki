@@ -132,6 +132,10 @@ object NovelHtmlTemplate {
 						}
 					} else {
 						const scrollY = window.scrollY || window.pageYOffset;
+						const documentMaxScroll = Math.max(
+							(document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight,
+							0
+						);
 						const sections = Array.from(document.querySelectorAll('.novel-chapter'));
 						let activeSection = sections[0];
 						const viewportCenter = window.innerHeight * 0.5;
@@ -150,7 +154,7 @@ object NovelHtmlTemplate {
 							window.AndroidNovelBridge.onChapterProgress(chapterIndex, chapterPercent);
 						}
 						// Check near bottom (within 800px)
-						if (maxScroll - scrollY < 800) {
+						if (documentMaxScroll - scrollY < 800) {
 							if (!isNearBottomNotified) {
 								isNearBottomNotified = true;
 								if (window.AndroidNovelBridge) {
