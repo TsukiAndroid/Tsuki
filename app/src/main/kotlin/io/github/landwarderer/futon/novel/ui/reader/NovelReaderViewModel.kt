@@ -36,7 +36,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class NovelReaderViewModel @Inject constructor(
-	savedStateHandle: SavedStateHandle,
+	private val savedStateHandle: SavedStateHandle,
 	private val mangaDataRepository: MangaDataRepository,
 	private val database: MangaDatabase,
 	private val mangaRepositoryFactory: io.github.landwarderer.futon.core.parser.MangaRepository.Factory,
@@ -284,8 +284,21 @@ class NovelReaderViewModel @Inject constructor(
 		_currentChapterIndex.value = chapterIndex
 		_currentChapter.value = chapter
 		_scrollProgress.value = safePercent
+		savedStateHandle[ReaderIntent.EXTRA_STATE] = ReaderState(
+			chapterId = chapter.id,
+			page = chapterIndex,
+			scroll = (safePercent * 100f).toInt(),
+		)
 		saveReadingProgress(safePercent)
 		recordMoonlogProgress(safePercent)
+	}
+
+	/**
+	 * Flush the last reader position when the Activity is backgrounded or closed.
+	 * The WebView asks the bridge for one final scroll sample before this is called.
+	 */
+	fun saveCurrentProgress() {
+		saveReadingProgress(_scrollProgress.value)
 	}
 
 	private fun recordMoonlogProgress(percent: Float) {
@@ -352,13 +365,15 @@ class NovelReaderViewModel @Inject constructor(
 		} else {
 			((branchIndex + chapterProgress) / branchChapters.size.toFloat()).coerceIn(0f, 1f)
 		}
+		val readerState = ReaderState(
+			chapterId = chap.id,
+			page = chapterIndex,
+			scroll = (chapterProgress * 100f).toInt(),
+		)
+		savedStateHandle[ReaderIntent.EXTRA_STATE] = readerState
 		historyUpdateUseCase.invokeAsync(
 			manga = cur.copy(chapters = chaps),
-			readerState = ReaderState(
-				chapterId = chap.id,
-				page = chapterIndex,
-				scroll = (chapterProgress * 100).toInt(),
-			),
+			readerState = readerState,
 			percent = seriesProgress,
 		)
 	}
