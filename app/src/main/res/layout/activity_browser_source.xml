@@ -234,8 +234,11 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:minWidth="0dp"
-                    android:text="−"
-                    android:textSize="22sp"
+                    android:contentDescription="Decrease chapter"
+                    app:icon="@drawable/ic_remove"
+                    app:iconGravity="textStart"
+                    app:iconSize="24dp"
+                    app:iconTint="?attr/colorOnSurface"
                     app:cornerRadius="24dp" />
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -261,8 +264,11 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:minWidth="0dp"
-                    android:text="+"
-                    android:textSize="22sp"
+                    android:contentDescription="Increase chapter"
+                    app:icon="@drawable/ic_add"
+                    app:iconGravity="textStart"
+                    app:iconSize="24dp"
+                    app:iconTint="?attr/colorOnSurface"
                     app:cornerRadius="24dp" />
             </LinearLayout>
 
@@ -297,7 +303,11 @@
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:minWidth="0dp"
-                    android:text="AL"
+                    android:contentDescription="AniList"
+                    app:icon="@drawable/ic_anilist"
+                    app:iconGravity="textStart"
+                    app:iconSize="24dp"
+                    app:iconTint="?attr/colorOnSurface"
                     android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -308,7 +318,11 @@
                     android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
                     android:minWidth="0dp"
-                    android:text="MAL"
+                    android:contentDescription="MyAnimeList"
+                    app:icon="@drawable/ic_mal"
+                    app:iconGravity="textStart"
+                    app:iconSize="24dp"
+                    app:iconTint="?attr/colorOnSurface"
                     android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -319,7 +333,11 @@
                     android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
                     android:minWidth="0dp"
-                    android:text="K"
+                    android:contentDescription="Kitsu"
+                    app:icon="@drawable/ic_kitsu"
+                    app:iconGravity="textStart"
+                    app:iconSize="24dp"
+                    app:iconTint="?attr/colorOnSurface"
                     android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -330,7 +348,11 @@
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:minWidth="0dp"
-                    android:text="S"
+                    android:contentDescription="Shikimori"
+                    app:icon="@drawable/ic_shikimori"
+                    app:iconGravity="textStart"
+                    app:iconSize="24dp"
+                    app:iconTint="?attr/colorOnSurface"
                     android:textSize="12sp" />
             </LinearLayout>
 
