@@ -22,6 +22,7 @@ import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.model.LocalNovelSource
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
 import io.github.landwarderer.futon.core.parser.MangaRepository
 import io.github.landwarderer.futon.core.ui.BaseViewModel
@@ -343,7 +344,7 @@ class DownloadsViewModel @Inject constructor(
 		}
 		emit(mapChapters())
 		localStorageChanges.collect {
-			if (it?.manga?.id == manga.id || manga.source is NovelParserSource) {
+			if (it?.manga?.id == manga.id || (manga.source is NovelParserSource && it?.manga?.source == LocalNovelSource)) {
 				emit(mapChapters())
 			}
 		}
