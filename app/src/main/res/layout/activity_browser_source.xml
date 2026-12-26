@@ -354,7 +354,7 @@
                     android:layout_weight="1"
                     android:minWidth="0dp"
                     android:text="Screenshot"
-                    app:icon="@drawable/ic_camera" />
+                    />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_tracker_bubble_settings"
@@ -365,7 +365,7 @@
                     android:layout_weight="1"
                     android:minWidth="0dp"
                     android:text="Icon opacity"
-                    app:icon="@drawable/ic_settings" />
+                    />
             </LinearLayout>
 
             <LinearLayout
