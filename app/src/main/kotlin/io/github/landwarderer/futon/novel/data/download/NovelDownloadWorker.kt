@@ -125,7 +125,6 @@ class NovelDownloadWorker @AssistedInject constructor(
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
 
-        var outputFile: File? = null
         try {
             val repository = mangaRepositoryFactory.create(manga.source)
             val details = if (manga.chapters.isNullOrEmpty() || manga.description.isNullOrEmpty()) {
@@ -147,7 +146,7 @@ class NovelDownloadWorker @AssistedInject constructor(
                 .trim()
                 .take(90)
                 .ifBlank { "Novel" }
-            outputFile = File(novelStorageManager.novelsDir, "${savedName}_${details.id}.epub")
+            val outputFile = File(novelStorageManager.novelsDir, "${savedName}_${details.id}.epub")
 
             val chapterContent = ArrayList<Pair<org.koitharu.kotatsu.parsers.model.MangaChapter, String>>(chapters.size)
             for ((index, chapter) in chapters.withIndex()) {
