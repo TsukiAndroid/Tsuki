@@ -1239,6 +1239,7 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
             binding.trackerBubblePanel.isVisible = !binding.trackerBubblePanel.isVisible
         }
         binding.btnTrackerBubbleHide.setOnClickListener {
+            persistManualBrowserChapter()
             binding.trackerBubblePanel.isVisible = false
             binding.trackerBubbleOpacityContainer.isVisible = false
         }
@@ -1257,6 +1258,7 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
         binding.btnTrackerChapterDecrease.setOnClickListener { adjustTrackerChapter(-1f) }
         binding.btnTrackerChapterIncrease.setOnClickListener { adjustTrackerChapter(1f) }
         binding.btnTrackerBubbleSync.setOnClickListener {
+            persistManualBrowserChapter()
             syncManualChapterToLinkedTrackers()
         }
         binding.btnTrackerAnilist.setOnClickListener { openTrackerShortcut(ScrobblerService.ANILIST) }
@@ -1318,11 +1320,36 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
         binding.trackerChapterNumber.text?.toString()?.trim()?.replace(',', '.')?.toFloatOrNull()
             ?.takeIf { it >= 0f }
 
+    /**
+     * Persist the manually selected chapter in the Browser Source record itself.
+     * Tracker services are remote destinations; they are not the source of truth
+     * for the chapter shown when this Browser Source is opened again.
+     */
+    private fun persistManualBrowserChapter() {
+        val chapter = currentTrackerChapter() ?: return
+        if (sourceId == -1L) return
+        val currentPageUrl = binding.webView.url
+        lifecycleScope.launch {
+            val existing = webViewSourceRepository.getById(sourceId) ?: createTrackingEntry()
+            val pattern = existing.chapterUrlPattern
+                ?: currentPageUrl?.let { ChapterPatternDetector.detect(it) }
+            webViewSourceRepository.save(
+                existing.copy(
+                    chapterUrlPattern = pattern,
+                    lastReadUrl = currentPageUrl ?: existing.lastReadUrl,
+                    lastReadChapter = chapter,
+                    lastReadAt = System.currentTimeMillis(),
+                )
+            )
+        }
+    }
+
     private fun adjustTrackerChapter(delta: Float) {
         val current = currentTrackerChapter() ?: 0f
         val updated = (current + delta).coerceAtLeast(0f)
         binding.trackerChapterNumber.setText(formatTrackerChapter(updated))
         binding.trackerChapterNumber.setSelection(binding.trackerChapterNumber.text?.length ?: 0)
+        persistManualBrowserChapter()
     }
 
     private fun openTrackerShortcut(service: ScrobblerService) {
@@ -1624,6 +1651,7 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
     override fun onPause() {
+        persistManualBrowserChapter()
         binding.webView.onPause()
         val currentUrl = binding.webView.url
         if (!currentUrl.isNullOrEmpty() && sourceId != -1L) {
