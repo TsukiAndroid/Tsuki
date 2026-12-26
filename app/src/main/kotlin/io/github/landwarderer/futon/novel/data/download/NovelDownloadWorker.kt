@@ -146,7 +146,7 @@ class NovelDownloadWorker @AssistedInject constructor(
                 .trim()
                 .take(90)
                 .ifBlank { "Novel" }
-            outputFile = File(novelStorageManager.novelsDir, "\${savedName}_\${details.id}.epub")
+            outputFile = File(novelStorageManager.novelsDir, "${savedName}_${details.id}.epub")
 
             val chapterContent = ArrayList<Pair<org.koitharu.kotatsu.parsers.model.MangaChapter, String>>(chapters.size)
             for ((index, chapter) in chapters.withIndex()) {
@@ -156,7 +156,7 @@ class NovelDownloadWorker @AssistedInject constructor(
                     page.url.takeIf { it.isNotBlank() }
                         ?: error("The source returned an empty chapter")
                 }
-                check(html.isNotBlank()) { "Chapter content is empty: \${chapter.title}" }
+                check(html.isNotBlank()) { "Chapter content is empty: ${chapter.title}" }
                 chapterContent += chapter to html
 
                 val state = DownloadState(
