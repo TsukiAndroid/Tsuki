@@ -22,7 +22,7 @@ object NovelEpubWriter {
         require(chapters.isNotEmpty()) { "There are no chapters to save" }
         destination.parentFile?.let { check(it.exists() || it.mkdirs()) }
 
-        val temporary = File(destination.parentFile, "\${destination.name}.tmp")
+        val temporary = File(destination.parentFile, "${destination.name}.tmp")
         try {
             ZipOutputStream(FileOutputStream(temporary)).use { zip ->
                 val mimeBytes = "application/epub+zip".toByteArray(Charsets.US_ASCII)
@@ -45,7 +45,7 @@ object NovelEpubWriter {
                 )
 
                 val chapterEntries = chapters.mapIndexed { index, pair ->
-                    val fileName = "chapter_\${(index + 1).toString().padStart(4, '0')}.xhtml"
+                    val fileName = "chapter_${(index + 1).toString().padStart(4, '0')}.xhtml"
                     Triple(fileName, pair.first, pair.second)
                 }
                 val manifest = buildString {
@@ -65,11 +65,11 @@ object NovelEpubWriter {
 <package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="book-id">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:title>$title</dc:title>
-    <dc:creator>\${xmlEscape(author)}</dc:creator>
+    <dc:creator>${xmlEscape(author)}</dc:creator>
     <dc:language>en</dc:language>
-    <dc:identifier id="book-id">urn:uuid:\${UUID.nameUUIDFromBytes(manga.url.toByteArray(Charsets.UTF_8))}</dc:identifier>
-    <dc:description>\${xmlEscape(description)}</dc:description>
-    <dc:source>\${xmlEscape(manga.publicUrl)}</dc:source>
+    <dc:identifier id="book-id">urn:uuid:${UUID.nameUUIDFromBytes(manga.url.toByteArray(Charsets.UTF_8))}</dc:identifier>
+    <dc:description>${xmlEscape(description)}</dc:description>
+    <dc:source>${xmlEscape(manga.publicUrl)}</dc:source>
   </metadata>
   <manifest>$manifest</manifest>
   <spine toc="ncx">$spine</spine>
@@ -77,7 +77,7 @@ object NovelEpubWriter {
                 )
 
                 val navPoints = chapterEntries.mapIndexed { index, (fileName, chapter, _) ->
-                    """<navPoint id="navPoint$index" playOrder="\${index + 1}"><navLabel><text>\${xmlEscape(chapter.title ?: "Chapter \${index + 1}")}</text></navLabel><content src="Text/$fileName"/></navPoint>"""
+                    """<navPoint id="navPoint$index" playOrder="${index + 1}"><navLabel><text>${xmlEscape(chapter.title ?: "Chapter ${index + 1}")}</text></navLabel><content src="Text/$fileName"/></navPoint>"""
                 }.joinToString("")
                 zip.addTextEntry(
                     "OEBPS/toc.ncx",
@@ -97,7 +97,7 @@ object NovelEpubWriter {
                         .escapeMode(Entities.EscapeMode.xhtml)
                         .charset(Charsets.UTF_8)
                     val body = document.body().html()
-                    val chapterTitle = xmlEscape(chapter.title ?: "Chapter \${index + 1}")
+                    val chapterTitle = xmlEscape(chapter.title ?: "Chapter ${index + 1}")
                     val xhtml = """<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head><title>$chapterTitle</title><meta charset="UTF-8"/></head>
