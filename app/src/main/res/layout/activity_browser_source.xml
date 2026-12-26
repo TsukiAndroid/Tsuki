@@ -270,6 +270,14 @@
                     app:insetBottom="0dp" />
             </LinearLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_tracker_bubble_sync"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Update linked trackers"
+                app:icon="@drawable/ic_check" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
