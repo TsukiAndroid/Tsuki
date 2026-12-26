@@ -3,6 +3,8 @@ package io.github.landwarderer.futon.browsersource.ui
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Environment
 import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
@@ -64,6 +66,11 @@ import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
 import io.github.landwarderer.futon.customsource.domain.CustomMangaSource
 import io.github.landwarderer.futon.databinding.ActivityBrowserSourceBinding
 import kotlinx.coroutines.Dispatchers
+import java.io.File
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -1208,22 +1215,54 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
         if (!available) return
 
         binding.trackerBubbleSourceTitle.text = sourceName.ifBlank { getString(R.string.app_name) }
+        val prefs = getSharedPreferences("browser_source_tracker_bubble", Context.MODE_PRIVATE)
+        val opacityKey = "opacity_$sourceId"
+        val savedTransparency = prefs.getInt(opacityKey, 0).coerceIn(0, 80)
+        binding.trackerBubbleOpacity.progress = savedTransparency
+        applyTrackerBubbleTransparency(savedTransparency)
+
+        lifecycleScope.launch {
+            val entry = webViewSourceRepository.getById(sourceId)
+            val detected = binding.webView.url?.let { url ->
+                ChapterPatternDetector.extractChapter(url, entry?.chapterUrlPattern ?: ChapterPatternDetector.detect(url))
+            }
+            val initialChapter = entry?.lastReadChapter ?: detected
+            if (initialChapter != null && !binding.trackerChapterNumber.hasFocus()) {
+                binding.trackerChapterNumber.setText(formatTrackerChapter(initialChapter))
+            }
+        }
+
         binding.fabTrackerBubble.setOnClickListener {
             binding.trackerBubblePanel.isVisible = !binding.trackerBubblePanel.isVisible
         }
         binding.btnTrackerBubbleHide.setOnClickListener {
             binding.trackerBubblePanel.isVisible = false
+            binding.trackerBubbleOpacityContainer.isVisible = false
         }
-        binding.btnTrackerBubbleManage.setOnClickListener {
-            binding.trackerBubblePanel.isVisible = false
-            showTrackerManager()
+        binding.btnTrackerBubbleSettings.setOnClickListener {
+            binding.trackerBubbleOpacityContainer.isVisible = !binding.trackerBubbleOpacityContainer.isVisible
         }
-        binding.btnTrackerBubbleMarkRead.setOnClickListener {
-            binding.trackerBubblePanel.isVisible = false
-            markCurrentBrowserChapterRead()
-        }
+        binding.trackerBubbleOpacity.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
+                applyTrackerBubbleTransparency(progress)
+                if (fromUser) prefs.edit().putInt(opacityKey, progress).apply()
+            }
+            override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) = Unit
+        })
 
-        // Assistive-touch style dragging, constrained to the Browser Source window.
+        binding.btnTrackerChapterDecrease.setOnClickListener { adjustTrackerChapter(-1f) }
+        binding.btnTrackerChapterIncrease.setOnClickListener { adjustTrackerChapter(1f) }
+        binding.btnTrackerBubbleSync.setOnClickListener {
+            syncManualChapterToLinkedTrackers()
+        }
+        binding.btnTrackerAnilist.setOnClickListener { openTrackerShortcut(ScrobblerService.ANILIST) }
+        binding.btnTrackerMal.setOnClickListener { openTrackerShortcut(ScrobblerService.MAL) }
+        binding.btnTrackerKitsu.setOnClickListener { openTrackerShortcut(ScrobblerService.KITSU) }
+        binding.btnTrackerShikimori.setOnClickListener { openTrackerShortcut(ScrobblerService.SHIKIMORI) }
+        binding.btnTrackerBubbleScreenshot.setOnClickListener { captureBrowserPageScreenshot() }
+
+        // Assistive-touch style dragging, constrained to this Browser Source window.
         val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         var downX = 0f
         var downY = 0f
@@ -1258,6 +1297,119 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
                 MotionEvent.ACTION_CANCEL -> true
                 else -> false
             }
+        }
+    }
+
+    private fun applyTrackerBubbleTransparency(progress: Int) {
+        val alpha = (255 * (1f - progress.coerceIn(0, 80) / 100f)).toInt().coerceIn(51, 255)
+        binding.fabTrackerBubble.imageAlpha = alpha
+        binding.fabTrackerBubble.background.alpha = alpha
+        binding.trackerBubbleOpacityValue.text = "${100 - progress.coerceIn(0, 80)}%"
+    }
+
+    private fun formatTrackerChapter(chapter: Float): String =
+        if (chapter % 1f == 0f) chapter.toInt().toString() else chapter.toString()
+
+    private fun currentTrackerChapter(): Float? =
+        binding.trackerChapterNumber.text?.toString()?.trim()?.replace(',', '.')?.toFloatOrNull()
+            ?.takeIf { it >= 0f }
+
+    private fun adjustTrackerChapter(delta: Float) {
+        val current = currentTrackerChapter() ?: 0f
+        val updated = (current + delta).coerceAtLeast(0f)
+        binding.trackerChapterNumber.setText(formatTrackerChapter(updated))
+        binding.trackerChapterNumber.setSelection(binding.trackerChapterNumber.text?.length ?: 0)
+    }
+
+    private fun openTrackerShortcut(service: ScrobblerService) {
+        if (sourceId == -1L) return
+        lifecycleScope.launch {
+            val source = webViewSourceRepository.getById(sourceId) ?: createTrackingEntry()
+            val linked = when (service) {
+                ScrobblerService.ANILIST -> source.anilistId != null
+                ScrobblerService.MAL -> source.malId != null
+                ScrobblerService.KITSU, ScrobblerService.SHIKIMORI ->
+                    mangaDatabase.getScrobblingDao().find(service.id, sourceId) != null
+            }
+            if (linked) {
+                manageBrowserSourceTracker(service)
+            } else {
+                when (service) {
+                    ScrobblerService.ANILIST ->
+                        LinkAniListSheet.newInstance(sourceId, sourceName).show(supportFragmentManager, LinkAniListSheet.TAG)
+                    ScrobblerService.MAL -> showMalLinkDialog()
+                    ScrobblerService.KITSU, ScrobblerService.SHIKIMORI -> showScrobblerLinkDialog(service)
+                }
+            }
+        }
+    }
+
+    /** Explicit manual sync uses the chapter field and updates only linked Browser Source entries. */
+    private fun syncManualChapterToLinkedTrackers() {
+        val chapter = currentTrackerChapter()
+        if (chapter == null) {
+            binding.trackerChapterNumber.error = "Enter a valid chapter number"
+            return
+        }
+        val chapterNumber = chapter.toInt()
+        if (chapterNumber < 0) return
+        lifecycleScope.launch {
+            val source = webViewSourceRepository.getById(sourceId) ?: createTrackingEntry()
+            val results = mutableListOf<String>()
+            suspend fun update(name: String, action: suspend () -> Unit) {
+                runCatching { action() }
+                    .onSuccess { results += "$name ✓" }
+                    .onFailure { results += "$name failed" }
+            }
+            source.anilistId?.let { id ->
+                update("AniList") {
+                    check(webViewAniListRepository.syncProgress(id, chapterNumber)) { "AniList update failed" }
+                    lastSyncedAniListChapter = chapterNumber
+                }
+            }
+            source.malId?.let { id ->
+                if (malRepository.isAuthorized) update("MAL") {
+                    malRepository.updateRate(id, sourceId, chapterNumber)
+                    lastSyncedMalChapter = chapterNumber
+                }
+            }
+            listOf(ScrobblerService.KITSU, ScrobblerService.SHIKIMORI).forEach { service ->
+                val linked = mangaDatabase.getScrobblingDao().find(service.id, sourceId)
+                if (linked != null && scrobblerRepositories[service].isAuthorized) {
+                    update(service.name) {
+                        scrobblerRepositories[service].updateRate(linked.id, sourceId, chapterNumber)
+                        lastSyncedTrackerChapters[service] = chapterNumber
+                    }
+                }
+            }
+            if (results.isEmpty()) {
+                Snackbar.make(binding.webView, "No trackers are linked to this Browser Source yet.", Snackbar.LENGTH_LONG).show()
+            } else {
+                Snackbar.make(binding.webView, results.joinToString("  ·  "), Snackbar.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    /** Saves the visible Browser Source WebView viewport without requesting overlay or storage permissions. */
+    private fun captureBrowserPageScreenshot() {
+        val webView = binding.webView
+        if (webView.width <= 0 || webView.height <= 0) return
+        val bitmap = Bitmap.createBitmap(webView.width, webView.height, Bitmap.Config.ARGB_8888)
+        return try {
+            webView.draw(Canvas(bitmap))
+            val directory = File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "BrowserSourceScreenshots")
+            if (!directory.exists() && !directory.mkdirs()) error("Could not create screenshot folder")
+            val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+            val file = File(directory, "Tsuki_Browser_$stamp.png")
+            FileOutputStream(file).use { output ->
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) { "Screenshot encoding failed" }
+                output.flush()
+            }
+            Toast.makeText(this, "Screenshot saved in Tsuki/BrowserSourceScreenshots", Toast.LENGTH_LONG).show()
+        } catch (error: Exception) {
+            Toast.makeText(this, "Could not capture screenshot: ${error.message}", Toast.LENGTH_LONG).show()
+        } finally {
+            bitmap.recycle()
         }
     }
 
