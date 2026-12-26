@@ -148,10 +148,17 @@ object NovelHtmlTemplate {
 						}
 						if (activeSection && window.AndroidNovelBridge) {
 							const chapterIndex = parseInt(activeSection.dataset.chapterIndex || '0', 10);
-							const chapterTop = activeSection.offsetTop;
-							const chapterMaxScroll = Math.max(activeSection.offsetHeight - window.innerHeight, 1);
-							const chapterPercent = Math.min(1.0, Math.max(0.0, (scrollY - chapterTop) / chapterMaxScroll));
-							window.AndroidNovelBridge.onChapterProgress(chapterIndex, chapterPercent);
+							const sectionRect = activeSection.getBoundingClientRect();
+							const chapterTop = sectionRect.top + scrollY;
+							const chapterHeight = Math.max(activeSection.offsetHeight, 1);
+							const chapterMaxScroll = chapterHeight - window.innerHeight;
+							const chapterPercent = chapterMaxScroll > 0
+								? (scrollY - chapterTop) / chapterMaxScroll
+								: (sectionRect.bottom <= viewportCenter ? 1.0 : 0.0);
+							window.AndroidNovelBridge.onChapterProgress(
+								chapterIndex,
+								Math.min(1.0, Math.max(0.0, chapterPercent))
+							);
 						}
 						// Check near bottom (within 800px)
 						if (documentMaxScroll - scrollY < 800) {
