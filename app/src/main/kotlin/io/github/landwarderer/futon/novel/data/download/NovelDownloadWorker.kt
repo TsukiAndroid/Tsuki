@@ -39,11 +39,13 @@ import io.github.landwarderer.futon.novel.data.epub.NovelEpubWriter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import okio.IOException
 
 @HiltWorker
 class NovelDownloadWorker @AssistedInject constructor(
@@ -149,26 +151,38 @@ class NovelDownloadWorker @AssistedInject constructor(
             val outputFile = File(novelStorageManager.novelsDir, "${savedName}_${details.id}.epub")
 
             val chapterContent = ArrayList<Pair<org.koitharu.kotatsu.parsers.model.MangaChapter, String>>(chapters.size)
+            var completedChapters = 0
             for ((index, chapter) in chapters.withIndex()) {
                 pauseHandle.yield()
-                val pages = repository.getPages(chapter)
+                publish(
+                    DownloadState(
+                        manga = details,
+                        isIndeterminate = true,
+                        totalChapters = chapters.size,
+                        currentChapter = index,
+                        downloadedChapters = completedChapters,
+                    ),
+                )
+                val pages = runFailsafe { repository.getPages(chapter) } ?: continue
                 val html = pages.joinToString("\n") { page ->
                     page.url.takeIf { it.isNotBlank() }
                         ?: error("The source returned an empty chapter")
                 }
                 check(html.isNotBlank()) { "Chapter content is empty: ${chapter.title}" }
                 chapterContent += chapter to html
+                completedChapters++
 
-                val state = DownloadState(
-                    manga = details,
-                    isIndeterminate = false,
-                    totalChapters = chapters.size,
-                    currentChapter = index,
-                    totalPages = 1,
-                    currentPage = 0,
-                    downloadedChapters = index + 1,
+                publish(
+                    DownloadState(
+                        manga = details,
+                        isIndeterminate = false,
+                        totalChapters = chapters.size,
+                        currentChapter = index,
+                        totalPages = 1,
+                        currentPage = 0,
+                        downloadedChapters = completedChapters,
+                    ),
                 )
-                publish(state)
             }
 
             pauseHandle.yield()
@@ -210,6 +224,40 @@ class NovelDownloadWorker @AssistedInject constructor(
         } finally {
             withContext(NonCancellable) {
                 applicationContext.unregisterReceiver(receiver)
+            }
+        }
+    }
+
+    private suspend fun <T> runFailsafe(block: suspend () -> T): T? {
+        var attemptsLeft = 2
+        while (true) {
+            PausingHandle.current().yield()
+            try {
+                return block()
+            } catch (error: IOException) {
+                if (attemptsLeft > 0) {
+                    attemptsLeft--
+                    delay(2_000L)
+                    continue
+                }
+                val pauseHandle = PausingHandle.current()
+                if (pauseHandle.skipAllErrors()) return null
+                val previous = checkNotNull(lastState)
+                publish(
+                    previous.copy(
+                        isPaused = true,
+                        error = error,
+                        errorMessage = error.getDisplayMessage(applicationContext.resources),
+                    ),
+                )
+                pauseHandle.pause()
+                try {
+                    pauseHandle.awaitResumed()
+                    if (pauseHandle.skipCurrentError()) return null
+                } finally {
+                    publish(previous.copy(isPaused = false, error = null, errorMessage = null))
+                }
+                attemptsLeft = 2
             }
         }
     }
