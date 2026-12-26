@@ -72,10 +72,8 @@ class NovelReaderActivity :
 
 	override fun onPause() {
 		// Sample the WebView's final position before Android backgrounds it.
-		if (::viewBinding.isInitialized) {
-			viewBinding.webView.evaluateJavascript("notifyScroll();", null)
-			viewModel.saveCurrentProgress()
-		}
+		viewBinding.webView.evaluateJavascript("notifyScroll();", null)
+		viewModel.saveCurrentProgress()
 		super.onPause()
 	}
 
