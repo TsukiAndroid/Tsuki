@@ -78,6 +78,7 @@ class NovelReaderViewModel @Inject constructor(
 	private var epubParser: EpubParser? = null
 	private var pdfHelper: PdfRendererHelper? = null
 	private var moonlogStartedAt: Long? = null
+	private var pendingRestoreScroll = 0f
 	private var moonlogCompleted = 0
 	private val moonlogChapterIds = mutableSetOf<Long>()
 
@@ -156,21 +157,31 @@ class NovelReaderViewModel @Inject constructor(
 
 				_chapters.value = chapterList
 
-				// Determine start chapter
-				val targetChapterId = initialState?.chapterId
-				val startIdx = if (targetChapterId != null) {
-					chapterList.indexOfFirst { it.id == targetChapterId }.coerceAtLeast(0)
-				} else {
-					val lastHistory = historyRepository.getOne(current)
-					if (lastHistory != null) {
-						chapterList.indexOfFirst { it.id == lastHistory.chapterId }.coerceAtLeast(0)
-					} else {
-						0
-					}
+				// Restore both the chapter and the position within that chapter.
+				val lastHistory = historyRepository.getOne(current)
+				val targetChapterId = initialState?.chapterId ?: lastHistory?.chapterId
+				val historyChapterIndex = lastHistory?.let { history ->
+					chapterList.indexOfFirst { it.id == history.chapterId }
+						.takeIf { it >= 0 }
+						?: history.page.takeIf { it in chapterList.indices }
 				}
+				val startIdx = when {
+					targetChapterId != null -> chapterList.indexOfFirst { it.id == targetChapterId }
+						.takeIf { it >= 0 } ?: historyChapterIndex ?: 0
+					historyChapterIndex != null -> historyChapterIndex
+					else -> 0
+				}.coerceIn(0, (chapterList.size - 1).coerceAtLeast(0))
+				pendingRestoreScroll = when {
+					initialState != null && initialState.chapterId == chapterList.getOrNull(startIdx)?.id ->
+						(initialState.scroll / 100f).coerceIn(0f, 1f)
+					lastHistory != null && lastHistory.chapterId == chapterList.getOrNull(startIdx)?.id ->
+						(lastHistory.scroll / 100f).coerceIn(0f, 1f)
+					else -> 0f
+				}
+				_scrollProgress.value = pendingRestoreScroll
 
 				if (chapterList.isNotEmpty()) {
-					loadChapterAtIndex(startIdx)
+					loadChapterAtIndex(startIdx, pendingRestoreScroll)
 				} else {
 					_chapterContent.value = "<div style='padding: 32px; text-align: center;'><p>No chapters found for this novel.</p></div>"
 				}
@@ -183,12 +194,13 @@ class NovelReaderViewModel @Inject constructor(
 		}
 	}
 
-	fun loadChapterAtIndex(index: Int) {
+	fun loadChapterAtIndex(index: Int, restoreScroll: Float = 0f) {
 		val list = _chapters.value
 		if (index !in list.indices) return
 		val target = list[index]
 		_currentChapterIndex.value = index
 		_currentChapter.value = target
+		_scrollProgress.value = restoreScroll.coerceIn(0f, 1f)
 
 		launchJob(Dispatchers.IO) {
 			_isReadingLoading.value = true
@@ -199,7 +211,7 @@ class NovelReaderViewModel @Inject constructor(
 				} else {
 					_chapterContent.value = content
 				}
-				saveReadingProgress(0f)
+				saveReadingProgress(_scrollProgress.value)
 			} catch (e: Exception) {
 				e.printStackTraceDebug()
 				_chapterContent.value = "<div style='padding: 32px; text-align: center;'><p>Error loading chapter.</p></div>"
@@ -265,9 +277,10 @@ class NovelReaderViewModel @Inject constructor(
 	}
 
 	fun updateScrollProgress(percent: Float) {
-		_scrollProgress.value = percent
-		saveReadingProgress(percent)
-		recordMoonlogProgress(percent)
+		val safePercent = percent.coerceIn(0f, 1f)
+		_scrollProgress.value = safePercent
+		saveReadingProgress(safePercent)
+		recordMoonlogProgress(safePercent)
 	}
 
 	private fun recordMoonlogProgress(percent: Float) {
@@ -325,12 +338,19 @@ class NovelReaderViewModel @Inject constructor(
 		val chap = _currentChapter.value ?: return
 		viewModelScope.launch(Dispatchers.IO) {
 			val chaps = _chapters.value
+			val chapterIndex = _currentChapterIndex.value.coerceIn(0, (chaps.size - 1).coerceAtLeast(0))
+			val chapterProgress = percent.coerceIn(0f, 1f)
+			val seriesProgress = if (chaps.isEmpty()) {
+				chapterProgress
+			} else {
+				((chapterIndex + chapterProgress) / chaps.size.toFloat()).coerceIn(0f, 1f)
+			}
 			historyRepository.addOrUpdate(
 				manga = cur.copy(chapters = chaps),
 				chapterId = chap.id,
-				page = _currentChapterIndex.value,
-				scroll = (percent * 100).toInt(),
-				percent = percent,
+				page = chapterIndex,
+				scroll = (chapterProgress * 100).toInt(),
+				percent = seriesProgress,
 				force = false,
 			)
 		}
