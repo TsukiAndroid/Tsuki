@@ -70,8 +70,20 @@ class NovelReaderActivity :
 		observeViewModel()
 	}
 
+	override fun onPause() {
+		// Sample the WebView's final position before Android backgrounds it.
+		if (::viewBinding.isInitialized) {
+			viewBinding.webView.evaluateJavascript("notifyScroll();", null)
+			viewModel.saveCurrentProgress()
+		}
+		super.onPause()
+	}
+
 	override fun onDestroy() {
-		if (isFinishing) viewModel.finishMoonlogSession()
+		if (isFinishing) {
+			viewModel.saveCurrentProgress()
+			viewModel.finishMoonlogSession()
+		}
 		viewBinding.webView.destroy()
 		super.onDestroy()
 	}
@@ -130,7 +142,7 @@ class NovelReaderActivity :
 			override fun onPageFinished(view: WebView?, url: String?) {
 				super.onPageFinished(view, url)
 				val savedScroll = viewModel.scrollProgress.value.coerceIn(0f, 1f)
-				view?.evaluateJavascript("scrollToPercent($savedScroll);", null)
+				view?.evaluateJavascript("scrollToPercent($savedScroll); notifyScroll();", null)
 			}
 
 			override fun shouldInterceptRequest(
