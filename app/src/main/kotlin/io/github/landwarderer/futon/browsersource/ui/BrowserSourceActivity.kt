@@ -1304,10 +1304,11 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
     }
 
     private fun applyTrackerBubbleTransparency(progress: Int) {
-        val alpha = (255 * (1f - progress.coerceIn(0, 80) / 100f)).toInt().coerceIn(51, 255)
-        binding.fabTrackerBubble.imageAlpha = alpha
-        binding.fabTrackerBubble.background.alpha = alpha
-        binding.trackerBubbleOpacityValue.text = "${100 - progress.coerceIn(0, 80)}%"
+        // FAB backgrounds may be null on older Android versions/themes. Apply alpha
+        // to the whole view instead of dereferencing its background drawable.
+        val normalized = progress.coerceIn(0, 80)
+        binding.fabTrackerBubble.alpha = (100 - normalized) / 100f
+        binding.trackerBubbleOpacityValue.text = "${100 - normalized}%"
     }
 
     private fun formatTrackerChapter(chapter: Float): String =
