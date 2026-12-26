@@ -73,7 +73,7 @@ class NovelReaderViewModel @Inject constructor(
 	private val _isPdf = MutableStateFlow(false)
 	val isPdf: StateFlow<Boolean> = _isPdf.asStateFlow()
 
-	val onChapterAppended = MutableEventFlow<Pair<String, String>>() // title, html
+	val onChapterAppended = MutableEventFlow<Triple<Int, String, String>>() // chapter index, title, html
 
 	private var epubParser: EpubParser? = null
 	private var pdfHelper: PdfRendererHelper? = null
@@ -232,15 +232,13 @@ class NovelReaderViewModel @Inject constructor(
 		val nextIdx = _currentChapterIndex.value + 1
 		if (nextIdx !in list.indices) return
 		val nextChapter = list[nextIdx]
+		saveReadingProgress(1f)
 
 		launchJob(Dispatchers.IO) {
 			try {
 				val html = fetchChapterHtml(nextChapter)
 				if (!html.isNullOrBlank()) {
-					_currentChapterIndex.value = nextIdx
-					_currentChapter.value = nextChapter
-					onChapterAppended.call(Pair(nextChapter.title.orEmpty(), html))
-					saveReadingProgress(0f)
+					onChapterAppended.call(Triple(nextIdx, nextChapter.title.orEmpty(), html))
 				}
 			} catch (e: Exception) {
 				e.printStackTraceDebug()
@@ -277,7 +275,14 @@ class NovelReaderViewModel @Inject constructor(
 	}
 
 	fun updateScrollProgress(percent: Float) {
+		updateChapterProgress(_currentChapterIndex.value, percent)
+	}
+
+	fun updateChapterProgress(chapterIndex: Int, percent: Float) {
+		val chapter = _chapters.value.getOrNull(chapterIndex) ?: return
 		val safePercent = percent.coerceIn(0f, 1f)
+		_currentChapterIndex.value = chapterIndex
+		_currentChapter.value = chapter
 		_scrollProgress.value = safePercent
 		saveReadingProgress(safePercent)
 		recordMoonlogProgress(safePercent)
