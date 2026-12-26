@@ -22,6 +22,7 @@ import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.model.LocalNovelSource
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
 import io.github.landwarderer.futon.core.parser.MangaRepository
 import io.github.landwarderer.futon.core.ui.BaseViewModel
@@ -41,6 +42,8 @@ import io.github.landwarderer.futon.list.ui.model.LoadingState
 import io.github.landwarderer.futon.local.data.LocalMangaRepository
 import io.github.landwarderer.futon.local.data.LocalStorageChanges
 import io.github.landwarderer.futon.local.domain.model.LocalManga
+import io.github.landwarderer.futon.novel.data.NovelStorageManager
+import io.github.landwarderer.futon.novel.data.source.NovelParserSource
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
@@ -55,6 +58,7 @@ class DownloadsViewModel @Inject constructor(
 	private val mangaRepositoryFactory: MangaRepository.Factory,
 	@LocalStorageChanges private val localStorageChanges: MutableSharedFlow<LocalManga?>,
 	private val localMangaRepository: LocalMangaRepository,
+	private val novelStorageManager: NovelStorageManager,
 ) : BaseViewModel() {
 
 	private val mangaCache = LongSparseArray<Manga>()
@@ -307,14 +311,31 @@ class DownloadsViewModel @Inject constructor(
 
 		suspend fun mapChapters(): List<DownloadChapter> {
 			val size = chapterIds?.size ?: chapters.size
-			val localChapters =
+			val isNovel = manga.source is NovelParserSource
+			val localChapterIds = if (isNovel) {
+				emptySet()
+			} else {
 				localMangaRepository.findSavedManga(manga)?.manga?.chapters?.mapToSet { it.id }.orEmpty()
+			}
+			val localChapterTitles = if (isNovel) {
+				novelStorageManager.getAllNovels()
+					.firstOrNull { it.title.equals(manga.title, ignoreCase = true) }
+					?.chapters.orEmpty()
+					.mapNotNullTo(HashSet()) { it.title?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
+			} else {
+				emptySet()
+			}
 			return chapters.mapNotNullTo(ArrayList(size)) {
 				if (chapterIds == null || it.id in chapterIds) {
+					val isDownloaded = if (isNovel) {
+						it.title?.trim()?.lowercase()?.let(localChapterTitles::contains) == true
+					} else {
+						it.id in localChapterIds
+					}
 					DownloadChapter(
 						number = it.numberString(),
 						name = it.name,
-						isDownloaded = it.id in localChapters,
+						isDownloaded = isDownloaded,
 					)
 				} else {
 					null
@@ -323,7 +344,7 @@ class DownloadsViewModel @Inject constructor(
 		}
 		emit(mapChapters())
 		localStorageChanges.collect {
-			if (it?.manga?.id == manga.id) {
+			if (it?.manga?.id == manga.id || (manga.source is NovelParserSource && it?.manga?.source == LocalNovelSource)) {
 				emit(mapChapters())
 			}
 		}

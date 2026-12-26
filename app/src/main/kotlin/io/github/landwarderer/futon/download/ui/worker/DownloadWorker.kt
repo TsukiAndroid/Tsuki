@@ -57,6 +57,7 @@ import io.github.landwarderer.futon.core.util.progress.RealtimeEtaEstimator
 import io.github.landwarderer.futon.download.domain.DownloadProgress
 import io.github.landwarderer.futon.download.domain.DownloadState
 import io.github.landwarderer.futon.local.data.LocalMangaRepository
+import io.github.landwarderer.futon.novel.data.download.NovelDownloadWorker
 import io.github.landwarderer.futon.local.data.LocalStorageCache
 import io.github.landwarderer.futon.local.data.LocalStorageChanges
 import io.github.landwarderer.futon.local.data.PageCache
@@ -550,13 +551,24 @@ class DownloadWorker @AssistedInject constructor(
 				if (work.state.isFinished) {
 					continue
 				}
-				val request = OneTimeWorkRequestBuilder<DownloadWorker>()
-					.setConstraints(constraints)
-					.addTag(TAG)
-					.setId(work.id)
-					.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-					.build()
-				workManager.awaitUpdateWork(request)
+				val workerClassName = workManager.getWorkSpec(work.id)?.workerClassName
+				if (workerClassName == NovelDownloadWorker::class.java.name) {
+					val request = OneTimeWorkRequestBuilder<NovelDownloadWorker>()
+						.setConstraints(constraints)
+						.addTag(TAG)
+						.setId(work.id)
+						.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+						.build()
+					workManager.awaitUpdateWork(request)
+				} else {
+					val request = OneTimeWorkRequestBuilder<DownloadWorker>()
+						.setConstraints(constraints)
+						.addTag(TAG)
+						.setId(work.id)
+						.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+						.build()
+					workManager.awaitUpdateWork(request)
+				}
 			}
 		}
 
