@@ -236,9 +236,7 @@
                     android:minWidth="0dp"
                     android:text="−"
                     android:textSize="22sp"
-                    app:cornerRadius="24dp"
-                    app:insetTop="0dp"
-                    app:insetBottom="0dp" />
+                    app:cornerRadius="24dp" />
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/tracker_chapter_number"
@@ -265,9 +263,7 @@
                     android:minWidth="0dp"
                     android:text="+"
                     android:textSize="22sp"
-                    app:cornerRadius="24dp"
-                    app:insetTop="0dp"
-                    app:insetBottom="0dp" />
+                    app:cornerRadius="24dp" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
