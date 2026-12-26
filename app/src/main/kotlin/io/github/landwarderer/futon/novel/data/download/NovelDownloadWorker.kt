@@ -45,7 +45,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
-import okio.IOException
 
 @HiltWorker
 class NovelDownloadWorker @AssistedInject constructor(
@@ -217,7 +216,7 @@ class NovelDownloadWorker @AssistedInject constructor(
                 currentChapter = chapters.size.coerceAtLeast(1) - 1,
                 totalPages = 1,
                 currentPage = 0,
-                downloadedChapters = chapters.size,
+                downloadedChapters = completedChapters,
                 localManga = localManga,
             )
             publish(completeState)
@@ -234,7 +233,9 @@ class NovelDownloadWorker @AssistedInject constructor(
             PausingHandle.current().yield()
             try {
                 return block()
-            } catch (error: IOException) {
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
                 if (attemptsLeft > 0) {
                     attemptsLeft--
                     delay(2_000L)
