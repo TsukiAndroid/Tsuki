@@ -24,6 +24,7 @@ import io.github.landwarderer.futon.core.ErrorReporterReceiver
 import io.github.landwarderer.futon.core.LocalizedAppContext
 import io.github.landwarderer.futon.core.model.LocalMangaSource
 import io.github.landwarderer.futon.core.model.isNsfw
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.util.ext.getDrawableOrThrow
 import io.github.landwarderer.futon.core.util.ext.getNotificationIconSize
