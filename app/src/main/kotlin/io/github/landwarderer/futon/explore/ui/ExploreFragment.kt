@@ -52,6 +52,7 @@ import io.github.landwarderer.futon.list.ui.model.ListHeader
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import io.github.landwarderer.futon.customsource.domain.CustomMangaSource
+import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
 import io.github.landwarderer.futon.browsersource.ui.BrowserSourceActivity
 import io.github.landwarderer.futon.customsource.domain.CustomSourceType
 import io.github.landwarderer.futon.customsource.ui.visualpicker.VisualRuleBuilderActivity
@@ -75,6 +76,9 @@ class ExploreFragment :
 
         @Inject
         lateinit var connectionWarmer: ConnectionWarmer
+
+        @Inject
+        lateinit var customSourcesRepository: CustomSourcesRepository
 
         private val viewModel by viewModels<ExploreViewModel>()
         private var exploreAdapter: ExploreAdapter? = null
@@ -213,22 +217,31 @@ class ExploreFragment :
                         return
                 }
                 val mangaSource = item.source.mangaSource
-                if (mangaSource is CustomMangaSource && mangaSource.source.type == CustomSourceType.BROWSER_SOURCE) {
+                // A saved custom source can be reconstructed as an anonymous MangaSource
+                // when its repository instance was not ready during deserialization.
+                // Resolve it by its stable CUSTOM_<id> name before choosing the destination.
+                val customSource = (mangaSource as? CustomMangaSource)?.source
+                        ?: CustomMangaSource.extractId(mangaSource.name)?.let(customSourcesRepository::findById)
+                if (customSource?.type == CustomSourceType.BROWSER_SOURCE) {
                         // DNS + TLS warm-up in parallel with the activity transition, so by
                         // the time BrowserSourceActivity's WebView calls loadUrl() the
                         // connection to this host is already established.
-                        connectionWarmer.warm(mangaSource.source.cleanBaseUrl, viewLifecycleOwner.lifecycleScope)
+                        connectionWarmer.warm(customSource.cleanBaseUrl, viewLifecycleOwner.lifecycleScope)
                         val intent = BrowserSourceActivity.createIntent(
                                 requireContext(),
-                                mangaSource.source.id,
-                                mangaSource.source.displayName,
-                                mangaSource.source.cleanBaseUrl,
+                                customSource.id,
+                                customSource.displayName,
+                                customSource.cleanBaseUrl,
                         )
                         startActivity(intent)
                         return
                 }
-                if (mangaSource is CustomMangaSource && mangaSource.source.type == CustomSourceType.WEBVIEW) {
-                        router.openBrowser(mangaSource.source.cleanBaseUrl, mangaSource, mangaSource.displayTitle)
+                if (customSource?.type == CustomSourceType.WEBVIEW) {
+                        router.openBrowser(
+                                customSource.cleanBaseUrl,
+                                CustomMangaSource(customSource),
+                                customSource.displayName,
+                        )
                         return
                 }
                 router.openList(item.source, null, null)

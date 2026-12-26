@@ -14,8 +14,20 @@
         android:title="Link MyAnimeList" />
 
     <item
+        android:id="@+id/action_browser_source_tracker_manager"
+        android:title="Tracker Manager" />
+
+    <item
         android:id="@+id/action_browser_source_link_anilist"
         android:title="@string/action_link_anilist" />
+
+    <item
+        android:id="@+id/action_browser_source_link_kitsu"
+        android:title="Link Kitsu" />
+
+    <item
+        android:id="@+id/action_browser_source_link_shikimori"
+        android:title="Link Shikimori" />
 
     <item
         android:id="@+id/action_browser_source_adblock"
