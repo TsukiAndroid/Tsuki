@@ -127,11 +127,13 @@ class NovelDownloadWorker @AssistedInject constructor(
 
         try {
             val repository = mangaRepositoryFactory.create(manga.source)
-            val details = if (manga.chapters.isNullOrEmpty() || manga.description.isNullOrEmpty()) {
-                repository.getDetails(manga)
-            } else {
-                manga
-            }
+            // Chapter URLs can be stale or corrupted in the persisted library entry. Novel
+            // sources return HTML as MangaPage.url, but MangaChapter.url must remain a real
+            // HTTP(S) URL. Clear the source cache and reload details before downloading so
+            // a previous page payload can never be reused as a chapter URL.
+            (repository as? io.github.landwarderer.futon.core.parser.CachingMangaRepository)
+                ?.invalidateCache()
+            val details = repository.getDetails(manga)
             val allChapters = details.chapters.orEmpty()
             val selectedIds = task.chaptersIds?.toSet()
             val chapters = allChapters.filter { selectedIds == null || it.id in selectedIds }
@@ -152,6 +154,12 @@ class NovelDownloadWorker @AssistedInject constructor(
             var completedChapters = 0
             for ((index, chapter) in chapters.withIndex()) {
                 checkIsPaused()
+                check(
+                    chapter.url.startsWith("https://", ignoreCase = true) ||
+                        chapter.url.startsWith("http://", ignoreCase = true),
+                ) {
+                    "The source returned an invalid chapter URL for ${chapter.title}. Refresh the novel details and try again."
+                }
                 publish(
                     DownloadState(
                         manga = details,
