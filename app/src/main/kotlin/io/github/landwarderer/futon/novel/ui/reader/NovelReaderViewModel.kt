@@ -1,7 +1,6 @@
 package io.github.landwarderer.futon.novel.ui.reader
 
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.AppRouter
@@ -17,6 +16,7 @@ import io.github.landwarderer.futon.core.util.ext.MutableEventFlow
 import io.github.landwarderer.futon.core.util.ext.call
 import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
 import io.github.landwarderer.futon.history.data.HistoryRepository
+import io.github.landwarderer.futon.history.domain.HistoryUpdateUseCase
 import io.github.landwarderer.futon.novel.data.epub.EpubParser
 import io.github.landwarderer.futon.novel.data.pdf.PdfRendererHelper
 import io.github.landwarderer.futon.core.nav.ReaderIntent
@@ -36,11 +36,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class NovelReaderViewModel @Inject constructor(
-	savedStateHandle: SavedStateHandle,
+	private val savedStateHandle: SavedStateHandle,
 	private val mangaDataRepository: MangaDataRepository,
 	private val database: MangaDatabase,
 	private val mangaRepositoryFactory: io.github.landwarderer.futon.core.parser.MangaRepository.Factory,
 	private val historyRepository: HistoryRepository,
+	private val historyUpdateUseCase: HistoryUpdateUseCase,
 	val settings: AppSettings,
 ) : BaseViewModel() {
 
@@ -73,7 +74,7 @@ class NovelReaderViewModel @Inject constructor(
 	private val _isPdf = MutableStateFlow(false)
 	val isPdf: StateFlow<Boolean> = _isPdf.asStateFlow()
 
-	val onChapterAppended = MutableEventFlow<Pair<String, String>>() // title, html
+	val onChapterAppended = MutableEventFlow<Triple<Int, String, String>>() // chapter index, title, html
 
 	private var epubParser: EpubParser? = null
 	private var pdfHelper: PdfRendererHelper? = null
@@ -156,21 +157,31 @@ class NovelReaderViewModel @Inject constructor(
 
 				_chapters.value = chapterList
 
-				// Determine start chapter
-				val targetChapterId = initialState?.chapterId
-				val startIdx = if (targetChapterId != null) {
-					chapterList.indexOfFirst { it.id == targetChapterId }.coerceAtLeast(0)
-				} else {
-					val lastHistory = historyRepository.getOne(current)
-					if (lastHistory != null) {
-						chapterList.indexOfFirst { it.id == lastHistory.chapterId }.coerceAtLeast(0)
-					} else {
-						0
-					}
+				// Restore both the chapter and the position within that chapter.
+				val lastHistory = historyRepository.getOne(current)
+				val targetChapterId = initialState?.chapterId ?: lastHistory?.chapterId
+				val historyChapterIndex = lastHistory?.let { history ->
+					chapterList.indexOfFirst { it.id == history.chapterId }
+						.takeIf { it >= 0 }
+						?: history.page.takeIf { it in chapterList.indices }
 				}
+				val startIdx = when {
+					targetChapterId != null -> chapterList.indexOfFirst { it.id == targetChapterId }
+						.takeIf { it >= 0 } ?: historyChapterIndex ?: 0
+					historyChapterIndex != null -> historyChapterIndex
+					else -> 0
+				}.coerceIn(0, (chapterList.size - 1).coerceAtLeast(0))
+				val restoreScroll = when {
+					initialState != null && initialState.chapterId == chapterList.getOrNull(startIdx)?.id ->
+						(initialState.scroll / 100f).coerceIn(0f, 1f)
+					lastHistory != null && lastHistory.chapterId == chapterList.getOrNull(startIdx)?.id ->
+						(lastHistory.scroll / 100f).coerceIn(0f, 1f)
+					else -> 0f
+				}
+				_scrollProgress.value = restoreScroll
 
 				if (chapterList.isNotEmpty()) {
-					loadChapterAtIndex(startIdx)
+					loadChapterAtIndex(startIdx, restoreScroll)
 				} else {
 					_chapterContent.value = "<div style='padding: 32px; text-align: center;'><p>No chapters found for this novel.</p></div>"
 				}
@@ -183,12 +194,13 @@ class NovelReaderViewModel @Inject constructor(
 		}
 	}
 
-	fun loadChapterAtIndex(index: Int) {
+	fun loadChapterAtIndex(index: Int, restoreScroll: Float = 0f) {
 		val list = _chapters.value
 		if (index !in list.indices) return
 		val target = list[index]
 		_currentChapterIndex.value = index
 		_currentChapter.value = target
+		_scrollProgress.value = restoreScroll.coerceIn(0f, 1f)
 
 		launchJob(Dispatchers.IO) {
 			_isReadingLoading.value = true
@@ -199,7 +211,7 @@ class NovelReaderViewModel @Inject constructor(
 				} else {
 					_chapterContent.value = content
 				}
-				saveReadingProgress(0f)
+				saveReadingProgress(_scrollProgress.value)
 			} catch (e: Exception) {
 				e.printStackTraceDebug()
 				_chapterContent.value = "<div style='padding: 32px; text-align: center;'><p>Error loading chapter.</p></div>"
@@ -220,15 +232,13 @@ class NovelReaderViewModel @Inject constructor(
 		val nextIdx = _currentChapterIndex.value + 1
 		if (nextIdx !in list.indices) return
 		val nextChapter = list[nextIdx]
+		saveReadingProgress(1f)
 
 		launchJob(Dispatchers.IO) {
 			try {
 				val html = fetchChapterHtml(nextChapter)
 				if (!html.isNullOrBlank()) {
-					_currentChapterIndex.value = nextIdx
-					_currentChapter.value = nextChapter
-					onChapterAppended.call(Pair(nextChapter.title.orEmpty(), html))
-					saveReadingProgress(0f)
+					onChapterAppended.call(Triple(nextIdx, nextChapter.title.orEmpty(), html))
 				}
 			} catch (e: Exception) {
 				e.printStackTraceDebug()
@@ -265,9 +275,30 @@ class NovelReaderViewModel @Inject constructor(
 	}
 
 	fun updateScrollProgress(percent: Float) {
-		_scrollProgress.value = percent
-		saveReadingProgress(percent)
-		recordMoonlogProgress(percent)
+		updateChapterProgress(_currentChapterIndex.value, percent)
+	}
+
+	fun updateChapterProgress(chapterIndex: Int, percent: Float) {
+		val chapter = _chapters.value.getOrNull(chapterIndex) ?: return
+		val safePercent = percent.coerceIn(0f, 1f)
+		_currentChapterIndex.value = chapterIndex
+		_currentChapter.value = chapter
+		_scrollProgress.value = safePercent
+		savedStateHandle[ReaderIntent.EXTRA_STATE] = ReaderState(
+			chapterId = chapter.id,
+			page = chapterIndex,
+			scroll = (safePercent * 100f).toInt(),
+		)
+		saveReadingProgress(safePercent)
+		recordMoonlogProgress(safePercent)
+	}
+
+	/**
+	 * Flush the last reader position when the Activity is backgrounded or closed.
+	 * The WebView asks the bridge for one final scroll sample before this is called.
+	 */
+	fun saveCurrentProgress() {
+		saveReadingProgress(_scrollProgress.value)
 	}
 
 	private fun recordMoonlogProgress(percent: Float) {
@@ -323,17 +354,28 @@ class NovelReaderViewModel @Inject constructor(
 	private fun saveReadingProgress(percent: Float) {
 		val cur = _manga.value ?: return
 		val chap = _currentChapter.value ?: return
-		viewModelScope.launch(Dispatchers.IO) {
-			val chaps = _chapters.value
-			historyRepository.addOrUpdate(
-				manga = cur.copy(chapters = chaps),
-				chapterId = chap.id,
-				page = _currentChapterIndex.value,
-				scroll = (percent * 100).toInt(),
-				percent = percent,
-				force = false,
-			)
+		val chaps = _chapters.value
+		val chapterIndex = _currentChapterIndex.value.coerceIn(0, (chaps.size - 1).coerceAtLeast(0))
+		val chapterProgress = percent.coerceIn(0f, 1f)
+		val currentBranch = chap.branch
+		val branchChapters = chaps.filter { it.branch == currentBranch }
+		val branchIndex = branchChapters.indexOfFirst { it.id == chap.id }.coerceAtLeast(0)
+		val seriesProgress = if (branchChapters.isEmpty()) {
+			chapterProgress
+		} else {
+			((branchIndex + chapterProgress) / branchChapters.size.toFloat()).coerceIn(0f, 1f)
 		}
+		val readerState = ReaderState(
+			chapterId = chap.id,
+			page = chapterIndex,
+			scroll = (chapterProgress * 100f).toInt(),
+		)
+		savedStateHandle[ReaderIntent.EXTRA_STATE] = readerState
+		historyUpdateUseCase.invokeAsync(
+			manga = cur.copy(chapters = chaps),
+			readerState = readerState,
+			percent = seriesProgress,
+		)
 	}
 
 	fun getPdfHelper(): PdfRendererHelper? = pdfHelper

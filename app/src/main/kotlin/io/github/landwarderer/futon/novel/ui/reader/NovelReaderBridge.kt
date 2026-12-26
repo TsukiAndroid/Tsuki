@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 class NovelReaderBridge(
 	private val scope: CoroutineScope,
 	private val onScroll: (percent: Float) -> Unit,
+	private val onChapterProgressChanged: (chapterIndex: Int, percent: Float) -> Unit,
 	private val onNearBottomReached: () -> Unit,
 	private val onCenterTapped: () -> Unit,
 	private val onPageChange: (currentPage: Int, totalPages: Int) -> Unit,
@@ -17,6 +18,13 @@ class NovelReaderBridge(
 	fun onScrollProgress(percent: Float) {
 		scope.launch(Dispatchers.Main) {
 			onScroll(percent)
+		}
+	}
+
+	@JavascriptInterface
+	fun onChapterProgress(chapterIndex: Int, percent: Float) {
+		scope.launch(Dispatchers.Main) {
+			onChapterProgressChanged(chapterIndex, percent)
 		}
 	}
 

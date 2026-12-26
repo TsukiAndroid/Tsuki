@@ -8,6 +8,7 @@ object NovelHtmlTemplate {
 		title: String,
 		initialChapterHtml: String,
 		settings: NovelReaderSettings,
+		initialChapterIndex: Int = 0,
 	): String {
 		val cssVars = settings.toCssVariables()
 		val isPaged = settings.readingMode == NovelReadingMode.PAGED
@@ -109,7 +110,9 @@ object NovelHtmlTemplate {
 		<body>
 			<div id="reader-container">
 				<div id="content">
-					$initialChapterHtml
+					<section class="novel-chapter" data-chapter-index="$initialChapterIndex">
+						$initialChapterHtml
+					</section>
 				</div>
 			</div>
 
@@ -125,17 +128,40 @@ object NovelHtmlTemplate {
 						const total = Math.round(container.scrollWidth / window.innerWidth) || 1;
 						if (window.AndroidNovelBridge) {
 							window.AndroidNovelBridge.onPageChanged(cur, total);
-							window.AndroidNovelBridge.onScrollProgress(cur / total);
+							window.AndroidNovelBridge.onScrollProgress(total <= 1 ? 1.0 : (cur - 1) / (total - 1));
 						}
 					} else {
 						const scrollY = window.scrollY || window.pageYOffset;
-						const maxScroll = (document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight;
-						const percent = maxScroll > 0 ? (scrollY / maxScroll) : 0;
-						if (window.AndroidNovelBridge) {
-							window.AndroidNovelBridge.onScrollProgress(Math.min(1.0, Math.max(0.0, percent)));
+						const documentMaxScroll = Math.max(
+							(document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight,
+							0
+						);
+						const sections = Array.from(document.querySelectorAll('.novel-chapter'));
+						let activeSection = sections[0];
+						const viewportCenter = window.innerHeight * 0.5;
+						for (const section of sections) {
+							const rect = section.getBoundingClientRect();
+							if (rect.top <= viewportCenter && rect.bottom >= viewportCenter) {
+								activeSection = section;
+								break;
+							}
+						}
+						if (activeSection && window.AndroidNovelBridge) {
+							const chapterIndex = parseInt(activeSection.dataset.chapterIndex || '0', 10);
+							const sectionRect = activeSection.getBoundingClientRect();
+							const chapterTop = sectionRect.top + scrollY;
+							const chapterHeight = Math.max(activeSection.offsetHeight, 1);
+							const chapterMaxScroll = chapterHeight - window.innerHeight;
+							const chapterPercent = chapterMaxScroll > 0
+								? (scrollY - chapterTop) / chapterMaxScroll
+								: (sectionRect.bottom <= viewportCenter ? 1.0 : 0.0);
+							window.AndroidNovelBridge.onChapterProgress(
+								chapterIndex,
+								Math.min(1.0, Math.max(0.0, chapterPercent))
+							);
 						}
 						// Check near bottom (within 800px)
-						if (maxScroll - scrollY < 800) {
+						if (documentMaxScroll - scrollY < 800) {
 							if (!isNearBottomNotified) {
 								isNearBottomNotified = true;
 								if (window.AndroidNovelBridge) {
@@ -190,19 +216,23 @@ object NovelHtmlTemplate {
 					}
 				});
 
-				function appendChapter(title, chapterHtml) {
+				function appendChapter(chapterIndex, title, chapterHtml) {
 					const content = document.getElementById('content');
 					if (!content) return;
+					const section = document.createElement('section');
+					section.className = 'novel-chapter';
+					section.dataset.chapterIndex = chapterIndex;
 					const divider = document.createElement('div');
 					divider.className = 'chapter-divider';
 					divider.innerHTML = '<h2>' + title + '</h2>';
-					content.appendChild(divider);
+					section.appendChild(divider);
 
 					const tempDiv = document.createElement('div');
 					tempDiv.innerHTML = chapterHtml;
 					while (tempDiv.firstChild) {
-						content.appendChild(tempDiv.firstChild);
+						section.appendChild(tempDiv.firstChild);
 					}
+					content.appendChild(section);
 					isNearBottomNotified = false;
 				}
 
