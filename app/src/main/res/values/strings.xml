@@ -1585,6 +1585,7 @@
     <string name="novel_scroll_continuous">Continuous Scroll</string>
     <string name="novel_scroll_paged">Page Flip</string>
     <string name="download_novel">Download novel</string>
+    <string name="novel_downloading">Downloading novel…</string>
     <string name="novel_import_file">Import Novel (.epub, .pdf)</string>
     <string name="add_folder">Add Folder</string>
     <string name="select_files">Select Files</string>
