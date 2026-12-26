@@ -17,6 +17,7 @@ import io.github.landwarderer.futon.core.util.ext.MutableEventFlow
 import io.github.landwarderer.futon.core.util.ext.call
 import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
 import io.github.landwarderer.futon.history.data.HistoryRepository
+import io.github.landwarderer.futon.history.domain.HistoryUpdateUseCase
 import io.github.landwarderer.futon.novel.data.epub.EpubParser
 import io.github.landwarderer.futon.novel.data.pdf.PdfRendererHelper
 import io.github.landwarderer.futon.core.nav.ReaderIntent
@@ -41,6 +42,7 @@ class NovelReaderViewModel @Inject constructor(
 	private val database: MangaDatabase,
 	private val mangaRepositoryFactory: io.github.landwarderer.futon.core.parser.MangaRepository.Factory,
 	private val historyRepository: HistoryRepository,
+	private val historyUpdateUseCase: HistoryUpdateUseCase,
 	val settings: AppSettings,
 ) : BaseViewModel() {
 
@@ -341,24 +343,23 @@ class NovelReaderViewModel @Inject constructor(
 	private fun saveReadingProgress(percent: Float) {
 		val cur = _manga.value ?: return
 		val chap = _currentChapter.value ?: return
-		viewModelScope.launch(Dispatchers.IO) {
-			val chaps = _chapters.value
-			val chapterIndex = _currentChapterIndex.value.coerceIn(0, (chaps.size - 1).coerceAtLeast(0))
-			val chapterProgress = percent.coerceIn(0f, 1f)
-			val seriesProgress = if (chaps.isEmpty()) {
-				chapterProgress
-			} else {
-				((chapterIndex + chapterProgress) / chaps.size.toFloat()).coerceIn(0f, 1f)
-			}
-			historyRepository.addOrUpdate(
-				manga = cur.copy(chapters = chaps),
+		val chaps = _chapters.value
+		val chapterIndex = _currentChapterIndex.value.coerceIn(0, (chaps.size - 1).coerceAtLeast(0))
+		val chapterProgress = percent.coerceIn(0f, 1f)
+		val seriesProgress = if (chaps.isEmpty()) {
+			chapterProgress
+		} else {
+			((chapterIndex + chapterProgress) / chaps.size.toFloat()).coerceIn(0f, 1f)
+		}
+		historyUpdateUseCase.invokeAsync(
+			manga = cur.copy(chapters = chaps),
+			readerState = ReaderState(
 				chapterId = chap.id,
 				page = chapterIndex,
 				scroll = (chapterProgress * 100).toInt(),
-				percent = seriesProgress,
-				force = false,
-			)
-		}
+			),
+			percent = seriesProgress,
+		)
 	}
 
 	fun getPdfHelper(): PdfRendererHelper? = pdfHelper
