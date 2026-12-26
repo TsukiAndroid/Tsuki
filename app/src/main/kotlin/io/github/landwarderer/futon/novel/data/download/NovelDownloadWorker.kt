@@ -42,6 +42,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.withContext
+import org.koitharu.kotatsu.parsers.model.MangaListFilter
+import org.koitharu.kotatsu.parsers.model.SortOrder
 import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -127,19 +129,43 @@ class NovelDownloadWorker @AssistedInject constructor(
 
         try {
             val repository = mangaRepositoryFactory.create(manga.source)
-            // Chapter URLs can be stale or corrupted in the persisted library entry. Novel
-            // sources return HTML as MangaPage.url, but MangaChapter.url must remain a real
-            // HTTP(S) URL. Clear the source cache and reload details before downloading so
-            // a previous page payload can never be reused as a chapter URL.
+            // Never trust the Manga/Chapter objects restored from the download queue as the
+            // source of network addresses. A previous reader page payload can be persisted in
+            // the wrong URL field; asking the source listing for this title gives us fresh,
+            // canonical manga and chapter URLs before any page request is made.
             (repository as? io.github.landwarderer.futon.core.parser.CachingMangaRepository)
                 ?.invalidateCache()
-            val details = repository.getDetails(manga)
-            val allChapters = details.chapters.orEmpty()
+            val sourceMatches = repository.getList(
+                0,
+                SortOrder.RELEVANCE,
+                MangaListFilter(query = manga.title),
+            )
+            val canonicalManga = sourceMatches.firstOrNull {
+                it.title.trim().equals(manga.title.trim(), ignoreCase = true) && it.url.isHttpUrl()
+            } ?: sourceMatches.firstOrNull {
+                it.url.isHttpUrl() && it.publicUrl == manga.publicUrl
+            } ?: error("Could not find a fresh source entry for \"${manga.title}\". Open the novel from its source and try again.")
+
             val selectedIds = task.chaptersIds?.toSet()
-            val chapters = allChapters.filter { selectedIds == null || it.id in selectedIds }
+            val selectedTitles = manga.chapters.orEmpty()
+                .filter { selectedIds == null || it.id in selectedIds }
+                .mapNotNull { it.title?.trim()?.takeIf(String::isNotEmpty) }
+                .toSet()
+            val details = repository.getDetails(canonicalManga)
+            val allChapters = details.chapters.orEmpty()
+            val chapters = if (selectedIds == null) {
+                allChapters
+            } else {
+                allChapters.filter { chapter ->
+                    chapter.id in selectedIds ||
+                        chapter.title?.trim()?.let(selectedTitles::contains) == true
+                }
+            }
             check(chapters.isNotEmpty()) { "No chapters were selected for download" }
             if (selectedIds != null) {
-                check(chapters.size == selectedIds.size) { "Some selected chapters are no longer available at the source" }
+                check(chapters.size >= selectedTitles.size) {
+                    "Some selected chapters are no longer available at the source"
+                }
             }
 
             mangaDataRepository.storeManga(details, replaceExisting = true)
@@ -232,6 +258,11 @@ class NovelDownloadWorker @AssistedInject constructor(
                 applicationContext.unregisterReceiver(receiver)
             }
         }
+    }
+
+    private fun String.isHttpUrl(): Boolean {
+        return startsWith("https://", ignoreCase = true) ||
+            startsWith("http://", ignoreCase = true)
     }
 
     private suspend fun checkIsPaused() {
