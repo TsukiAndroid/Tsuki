@@ -117,8 +117,7 @@ class NovelDownloadWorker @AssistedInject constructor(
     }
 
     private suspend fun downloadNovel(manga: org.koitharu.kotatsu.parsers.model.Manga) {
-        val pauseHandle = PausingHandle.current()
-        val receiver = PausingReceiver(id, pauseHandle)
+        val receiver = PausingReceiver(id, PausingHandle.current())
         ContextCompat.registerReceiver(
             applicationContext,
             receiver,
@@ -152,7 +151,7 @@ class NovelDownloadWorker @AssistedInject constructor(
             val chapterContent = ArrayList<Pair<org.koitharu.kotatsu.parsers.model.MangaChapter, String>>(chapters.size)
             var completedChapters = 0
             for ((index, chapter) in chapters.withIndex()) {
-                pauseHandle.yield()
+                checkIsPaused()
                 publish(
                     DownloadState(
                         manga = details,
@@ -184,7 +183,7 @@ class NovelDownloadWorker @AssistedInject constructor(
                 )
             }
 
-            pauseHandle.yield()
+            checkIsPaused()
             // Preserve chapters from an earlier partial download when adding more chapters later.
             val newlyDownloaded = chapterContent.associate { it.first.id to it.second }
             val existingByTitle = if (outputFile.exists()) {
@@ -227,10 +226,22 @@ class NovelDownloadWorker @AssistedInject constructor(
         }
     }
 
+    private suspend fun checkIsPaused() {
+        val pauseHandle = PausingHandle.current()
+        if (!pauseHandle.isPaused) return
+        val previous = checkNotNull(lastState)
+        publish(previous.copy(isPaused = true))
+        try {
+            pauseHandle.awaitResumed()
+        } finally {
+            publish(previous.copy(isPaused = false))
+        }
+    }
+
     private suspend fun <T> runFailsafe(block: suspend () -> T): T? {
         var attemptsLeft = 2
         while (true) {
-            PausingHandle.current().yield()
+            checkIsPaused()
             try {
                 return block()
             } catch (error: CancellationException) {
