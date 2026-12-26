@@ -122,6 +122,12 @@ class NovelReaderActivity :
 		viewBinding.webView.addJavascriptInterface(bridge, "AndroidNovelBridge")
 
 		viewBinding.webView.webViewClient = object : WebViewClient() {
+			override fun onPageFinished(view: WebView?, url: String?) {
+				super.onPageFinished(view, url)
+				val savedScroll = viewModel.scrollProgress.value.coerceIn(0f, 1f)
+				view?.evaluateJavascript("scrollToPercent($savedScroll);", null)
+			}
+
 			override fun shouldInterceptRequest(
 				view: WebView?,
 				request: WebResourceRequest?,
