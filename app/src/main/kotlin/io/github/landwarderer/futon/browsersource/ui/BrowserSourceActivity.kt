@@ -21,6 +21,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import io.github.landwarderer.futon.browser.cloudflare.CloudflareBypassManager
 import io.github.landwarderer.futon.browser.cloudflare.CloudflareDetector
 import io.github.landwarderer.futon.browser.cloudflare.CloudflareWebView
@@ -50,6 +52,7 @@ import io.github.landwarderer.futon.webviewsource.data.WebViewSourceRepository
 import io.github.landwarderer.futon.webviewsource.data.ChapterPatternDetector
 import io.github.landwarderer.futon.webviewsource.data.anilist.WebViewAniListRepository
 import io.github.landwarderer.futon.webviewsource.ui.anilist.LinkAniListSheet
+import io.github.landwarderer.futon.webviewsource.ui.anilist.AniListSearchAdapter
 import io.github.landwarderer.futon.scrobbling.mal.data.MALRepository
 import io.github.landwarderer.futon.scrobbling.common.domain.ScrobblerRepositoryMap
 import io.github.landwarderer.futon.scrobbling.common.domain.model.ScrobblerService
@@ -1096,22 +1099,17 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
                                     if (results.isEmpty()) {
                                         Snackbar.make(binding.webView, "No " + service.name + " matches found.", Snackbar.LENGTH_LONG).show()
                                     } else {
-                                        MaterialAlertDialogBuilder(this@BrowserSourceActivity)
-                                            .setTitle("Choose the matching manga")
-                                            .setItems(results.map { it.name }.toTypedArray()) { _, index ->
-                                                val selected = results[index]
-                                                lifecycleScope.launch {
-                                                    runCatching { repository.createRate(sourceId, selected.id) }
-                                                        .onSuccess {
-                                                            Snackbar.make(binding.webView, "Linked to " + service.name + ": " + selected.name, Snackbar.LENGTH_LONG).show()
-                                                        }
-                                                        .onFailure {
-                                                            Snackbar.make(binding.webView, "Could not link " + service.name + ": " + (it.message ?: "unknown error"), Snackbar.LENGTH_LONG).show()
-                                                        }
-                                                }
+                                        showMangaSearchResults(results) { selected ->
+                                            lifecycleScope.launch {
+                                                runCatching { repository.createRate(sourceId, selected.id) }
+                                                    .onSuccess {
+                                                        Snackbar.make(binding.webView, "Linked to " + service.name + ": " + selected.name, Snackbar.LENGTH_LONG).show()
+                                                    }
+                                                    .onFailure {
+                                                        Snackbar.make(binding.webView, "Could not link " + service.name + ": " + (it.message ?: "unknown error"), Snackbar.LENGTH_LONG).show()
+                                                    }
                                             }
-                                            .setNegativeButton(android.R.string.cancel, null)
-                                            .show()
+                                        }
                                     }
                                 }
                                 .onFailure {
@@ -1165,24 +1163,45 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
     }
 
     private fun showMalSearchResults(results: List<ScrobblerManga>) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Choose the matching manga")
-            .setItems(results.map { it.name }.toTypedArray()) { _, index ->
-                val selected = results[index]
-                lifecycleScope.launch {
-                    val entry = webViewSourceRepository.getById(sourceId) ?: createTrackingEntry()
-                    runCatching {
-                        malRepository.createRate(sourceId, selected.id)
-                        webViewSourceRepository.save(entry.copy(malId = selected.id.toInt()))
-                    }.onSuccess {
-                        Snackbar.make(binding.webView, "Linked to MyAnimeList: " + selected.name, Snackbar.LENGTH_LONG).show()
-                    }.onFailure {
-                        Snackbar.make(binding.webView, "Could not link MyAnimeList: " + (it.message ?: "unknown error"), Snackbar.LENGTH_LONG).show()
-                    }
+        showMangaSearchResults(results) { selected ->
+            lifecycleScope.launch {
+                val entry = webViewSourceRepository.getById(sourceId) ?: createTrackingEntry()
+                runCatching {
+                    malRepository.createRate(sourceId, selected.id)
+                    webViewSourceRepository.save(entry.copy(malId = selected.id.toInt()))
+                }.onSuccess {
+                    Snackbar.make(binding.webView, "Linked to MyAnimeList: " + selected.name, Snackbar.LENGTH_LONG).show()
+                }.onFailure {
+                    Snackbar.make(binding.webView, "Could not link MyAnimeList: " + (it.message ?: "unknown error"), Snackbar.LENGTH_LONG).show()
                 }
             }
+        }
+    }
+
+    /** Cover-first picker shared by MAL, Kitsu and Shikimori search results. */
+    private fun showMangaSearchResults(
+        results: List<ScrobblerManga>,
+        onSelected: (ScrobblerManga) -> Unit,
+    ) {
+        lateinit var dialog: androidx.appcompat.app.AlertDialog
+        val adapter = AniListSearchAdapter { selected ->
+            dialog.dismiss()
+            onSelected(selected)
+        }
+        val list = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@BrowserSourceActivity)
+            this.adapter = adapter
+            setHasFixedSize(true)
+            clipToPadding = false
+            setPadding(0, 8, 0, 8)
+        }
+        adapter.submitList(results)
+        dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Choose the matching manga")
+            .setView(list)
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create()
+        dialog.show()
     }
 
     /** Shows only the site identity until the user focuses the address/search field. */
@@ -1421,12 +1440,22 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
         }
     }
 
-    /** Saves the visible Browser Source WebView viewport without requesting overlay or storage permissions. */
+    /** Captures only the webpage viewport, temporarily removing Browser Source overlays. */
     private fun captureBrowserPageScreenshot() {
         val webView = binding.webView
         if (webView.width <= 0 || webView.height <= 0) return
+        val wasPanelVisible = binding.trackerBubblePanel.isVisible
+        val wasBubbleVisible = binding.fabTrackerBubble.isVisible
+        val wasReaderFabVisible = binding.fabOpenReader.isVisible
+        val wasLibraryFabVisible = binding.fabAddToLibrary.isVisible
         val bitmap = Bitmap.createBitmap(webView.width, webView.height, Bitmap.Config.ARGB_8888)
-        return try {
+        try {
+            // The screenshot action is intentionally webpage-only. Hide every floating
+            // Browser Source control while drawing, then restore the exact previous state.
+            binding.trackerBubblePanel.isVisible = false
+            binding.fabTrackerBubble.isVisible = false
+            binding.fabOpenReader.isVisible = false
+            binding.fabAddToLibrary.isVisible = false
             webView.draw(Canvas(bitmap))
             val picturesDirectory = getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: filesDir
             val directory = File(picturesDirectory, "BrowserSourceScreenshots")
@@ -1437,11 +1466,15 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
                 check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) { "Screenshot encoding failed" }
                 output.flush()
             }
-            Toast.makeText(this, "Screenshot saved in Tsuki/BrowserSourceScreenshots", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Webpage screenshot saved in Tsuki/BrowserSourceScreenshots", Toast.LENGTH_LONG).show()
         } catch (error: Exception) {
             Toast.makeText(this, "Could not capture screenshot: ${error.message}", Toast.LENGTH_LONG).show()
         } finally {
             bitmap.recycle()
+            binding.trackerBubblePanel.isVisible = wasPanelVisible
+            binding.fabTrackerBubble.isVisible = wasBubbleVisible
+            binding.fabOpenReader.isVisible = wasReaderFabVisible
+            binding.fabAddToLibrary.isVisible = wasLibraryFabVisible
         }
     }
 
