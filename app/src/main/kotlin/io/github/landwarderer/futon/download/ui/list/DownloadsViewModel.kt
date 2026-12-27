@@ -23,6 +23,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.model.LocalNovelSource
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
 import io.github.landwarderer.futon.core.parser.MangaRepository
 import io.github.landwarderer.futon.core.ui.BaseViewModel
@@ -43,7 +44,6 @@ import io.github.landwarderer.futon.local.data.LocalMangaRepository
 import io.github.landwarderer.futon.local.data.LocalStorageChanges
 import io.github.landwarderer.futon.local.domain.model.LocalManga
 import io.github.landwarderer.futon.novel.data.NovelStorageManager
-import io.github.landwarderer.futon.novel.data.source.NovelParserSource
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
@@ -311,7 +311,7 @@ class DownloadsViewModel @Inject constructor(
 
 		suspend fun mapChapters(): List<DownloadChapter> {
 			val size = chapterIds?.size ?: chapters.size
-			val isNovel = manga.source is NovelParserSource
+			val isNovel = manga.isNovel
 			val localChapterIds = if (isNovel) {
 				emptySet()
 			} else {
