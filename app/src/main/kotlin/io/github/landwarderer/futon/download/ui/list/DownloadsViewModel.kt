@@ -327,7 +327,6 @@ class DownloadsViewModel @Inject constructor(
 			} else {
 				localMangaRepository.findSavedManga(manga)?.manga?.chapters?.mapToSet { it.id }.orEmpty()
 			}
-			val localChapterIds = localNovelChapters.mapTo(HashSet()) { it.id }
 			val localChapterTitles = localNovelChapters
 				.mapNotNullTo(HashSet()) { it.title?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
 			return chapters.mapNotNullTo(ArrayList(size)) {
