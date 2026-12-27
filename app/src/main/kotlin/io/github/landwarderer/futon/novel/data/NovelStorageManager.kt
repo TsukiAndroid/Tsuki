@@ -112,6 +112,9 @@ class NovelStorageManager @Inject constructor(
 
 			val title = file.nameWithoutExtension
 			val mangaId = file.absolutePath.longHashCode()
+			// Local novel URLs are consumed by URI-based storage and reader APIs.
+			// Keep the file scheme instead of persisting a bare /storage/... path.
+			val fileUri = Uri.fromFile(file).toString()
 
 			val manga = if (isEpub) {
 				val epubParser = EpubParser(file)
@@ -134,8 +137,8 @@ class NovelStorageManager @Inject constructor(
 					id = mangaId,
 					title = book?.title ?: title,
 					altTitle = null,
-					url = file.absolutePath,
-					publicUrl = file.absolutePath,
+					url = fileUri,
+					publicUrl = fileUri,
 					rating = -1f,
 					isNsfw = false,
 					coverUrl = "",
@@ -169,8 +172,8 @@ class NovelStorageManager @Inject constructor(
 					id = mangaId,
 					title = title,
 					altTitle = null,
-					url = file.absolutePath,
-					publicUrl = file.absolutePath,
+					url = fileUri,
+					publicUrl = fileUri,
 					rating = -1f,
 					isNsfw = false,
 					coverUrl = "",
