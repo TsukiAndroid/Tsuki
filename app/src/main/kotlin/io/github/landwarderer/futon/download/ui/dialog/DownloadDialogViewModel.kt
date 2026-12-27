@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.model.getPreferredBranch
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.parser.MangaRepository
@@ -23,7 +24,6 @@ import io.github.landwarderer.futon.history.data.HistoryRepository
 import io.github.landwarderer.futon.local.data.LocalMangaRepository
 import io.github.landwarderer.futon.local.data.LocalStorageManager
 import io.github.landwarderer.futon.novel.data.download.NovelDownloadWorker
-import io.github.landwarderer.futon.novel.data.source.NovelParserSource
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
@@ -52,7 +52,7 @@ class DownloadDialogViewModel @Inject constructor(
 	val manga = savedStateHandle.require<Array<ParcelableManga>>(AppRouter.KEY_MANGA).map {
 		it.manga
 	}
-	val isNovelDownload = manga.isNotEmpty() && manga.all { it.source is NovelParserSource }
+	val isNovelDownload = manga.isNotEmpty() && manga.all { it.isNovel }
 	private val mangaDetails = suspendLazy {
 		coroutineScope {
 			manga.map { m ->
@@ -104,7 +104,7 @@ class DownloadDialogViewModel @Inject constructor(
 					isPaused = !startNow,
 					isSilent = false,
 					chaptersIds = chaptersMacro.getChaptersIds(m.id, chapters)?.toLongArray(),
-					destination = if (m.source is NovelParserSource) null else destination?.file,
+					destination = if (m.isNovel) null else destination?.file,
 					format = if (m.source is NovelParserSource) null else format,
 					allowMeteredNetwork = allowMetered,
 				)
