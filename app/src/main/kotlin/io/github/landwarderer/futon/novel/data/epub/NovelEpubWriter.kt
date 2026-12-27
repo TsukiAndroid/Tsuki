@@ -45,7 +45,7 @@ object NovelEpubWriter {
                 )
 
                 val chapterEntries = chapters.mapIndexed { index, pair ->
-                    val fileName = "chapter_${(index + 1).toString().padStart(4, '0')}.xhtml"
+                    val fileName = "chapter_${pair.first.id}.xhtml"
                     Triple(fileName, pair.first, pair.second)
                 }
                 val manifest = buildString {
