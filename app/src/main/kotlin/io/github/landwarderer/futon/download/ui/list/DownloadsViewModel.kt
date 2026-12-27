@@ -344,7 +344,7 @@ class DownloadsViewModel @Inject constructor(
 		}
 		emit(mapChapters())
 		localStorageChanges.collect {
-			if (it?.manga?.id == manga.id || (manga.source is NovelParserSource && it?.manga?.source == LocalNovelSource)) {
+			if (it?.manga?.id == manga.id || (manga.isNovel && it?.manga?.source == LocalNovelSource)) {
 				emit(mapChapters())
 			}
 		}
