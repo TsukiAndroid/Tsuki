@@ -489,6 +489,7 @@ class DownloadWorker @AssistedInject constructor(
 		@ApplicationContext private val context: Context,
 		private val mangaDataRepository: MangaDataRepository,
 		private val workManager: WorkManager,
+		private val novelDownloadScheduler: NovelDownloadWorker.Scheduler,
 	) {
 
 		fun observeWorks(): Flow<List<WorkInfo>> = workManager
