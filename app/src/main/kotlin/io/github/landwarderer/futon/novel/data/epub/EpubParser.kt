@@ -101,7 +101,10 @@ class EpubParser(private val file: File) {
 						.replace('_', ' ')
 						.replaceFirstChar { it.uppercase() }
 				EpubChapter(
-					id = resolved.longHashCode(),
+					id = Regex("chapter_(-?\\d+)\\.xhtml$", RegexOption.IGNORE_CASE)
+						.find(item.href.substringAfterLast('/'))
+						?.groupValues?.get(1)?.toLongOrNull()
+						?: resolved.longHashCode(),
 					title = chapterTitle,
 					href = resolved,
 					index = spine.indexOf(idref),
