@@ -105,10 +105,10 @@ class DownloadDialogViewModel @Inject constructor(
 					isSilent = false,
 					chaptersIds = chaptersMacro.getChaptersIds(m.id, chapters)?.toLongArray(),
 					destination = if (m.isNovel) null else destination?.file,
-					format = if (m.source is NovelParserSource) null else format,
+					format = if (m.isNovel) null else format,
 					allowMeteredNetwork = allowMetered,
 				)
-				if (m.source is NovelParserSource) novelTasks += m to task else mangaTasks += m to task
+				if (m.isNovel) novelTasks += m to task else mangaTasks += m to task
 			}
 			if (mangaTasks.isNotEmpty()) scheduler.schedule(mangaTasks)
 			if (novelTasks.isNotEmpty()) novelDownloadScheduler.schedule(novelTasks)
