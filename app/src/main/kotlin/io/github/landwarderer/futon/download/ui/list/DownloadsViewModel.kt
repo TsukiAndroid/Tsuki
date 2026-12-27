@@ -312,11 +312,6 @@ class DownloadsViewModel @Inject constructor(
 		suspend fun mapChapters(): List<DownloadChapter> {
 			val size = chapterIds?.size ?: chapters.size
 			val isNovel = manga.isNovel
-			val localChapterIds = if (isNovel) {
-				emptySet()
-			} else {
-				localMangaRepository.findSavedManga(manga)?.manga?.chapters?.mapToSet { it.id }.orEmpty()
-			}
 			val localNovelChapters = if (isNovel) {
 				novelStorageManager.getAllNovels()
 					.firstOrNull {
@@ -326,6 +321,11 @@ class DownloadsViewModel @Inject constructor(
 					?.chapters.orEmpty()
 			} else {
 				emptyList()
+			}
+			val localChapterIds = if (isNovel) {
+				localNovelChapters.mapTo(HashSet()) { it.id }
+			} else {
+				localMangaRepository.findSavedManga(manga)?.manga?.chapters?.mapToSet { it.id }.orEmpty()
 			}
 			val localChapterIds = localNovelChapters.mapTo(HashSet()) { it.id }
 			val localChapterTitles = localNovelChapters
