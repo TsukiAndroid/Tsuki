@@ -317,18 +317,24 @@ class DownloadsViewModel @Inject constructor(
 			} else {
 				localMangaRepository.findSavedManga(manga)?.manga?.chapters?.mapToSet { it.id }.orEmpty()
 			}
-			val localChapterTitles = if (isNovel) {
+			val localNovelChapters = if (isNovel) {
 				novelStorageManager.getAllNovels()
-					.firstOrNull { it.title.equals(manga.title, ignoreCase = true) }
+					.firstOrNull {
+						it.title.equals(manga.title, ignoreCase = true) ||
+							it.publicUrl == manga.publicUrl
+					}
 					?.chapters.orEmpty()
-					.mapNotNullTo(HashSet()) { it.title?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
 			} else {
-				emptySet()
+				emptyList()
 			}
+			val localChapterIds = localNovelChapters.mapTo(HashSet()) { it.id }
+			val localChapterTitles = localNovelChapters
+				.mapNotNullTo(HashSet()) { it.title?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
 			return chapters.mapNotNullTo(ArrayList(size)) {
 				if (chapterIds == null || it.id in chapterIds) {
 					val isDownloaded = if (isNovel) {
-						it.title?.trim()?.lowercase()?.let(localChapterTitles::contains) == true
+						it.id in localChapterIds ||
+							it.title?.trim()?.lowercase()?.let(localChapterTitles::contains) == true
 					} else {
 						it.id in localChapterIds
 					}
