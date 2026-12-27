@@ -28,6 +28,7 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.image.BitmapDecoderCompat
 import io.github.landwarderer.futon.core.model.ids
 import io.github.landwarderer.futon.core.model.isLocal
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.core.network.MangaHttpClient
 import io.github.landwarderer.futon.core.network.imageproxy.ImageProxyInterceptor
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
@@ -66,6 +67,7 @@ import io.github.landwarderer.futon.local.data.input.LocalMangaParser
 import io.github.landwarderer.futon.local.data.output.LocalMangaOutput
 import io.github.landwarderer.futon.local.domain.MangaLock
 import io.github.landwarderer.futon.local.domain.model.LocalManga
+import io.github.landwarderer.futon.novel.data.download.NovelDownloadWorker
 import org.koitharu.kotatsu.parsers.exception.TooManyRequestExceptions
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
@@ -576,7 +578,18 @@ class DownloadWorker @AssistedInject constructor(
 			if (tasks.isEmpty()) {
 				return
 			}
-			val requests = tasks.map { (manga, task) ->
+			// Several app entry points (chapter list, reader, tracker and queue) use
+			// this scheduler directly. Route novels here as a final safety net so
+			// HTML stored in MangaPage.url never reaches the image downloader.
+			val novelTasks = tasks.filter { (manga, _) -> manga.isNovel }
+			if (novelTasks.isNotEmpty()) {
+				novelDownloadScheduler.schedule(novelTasks)
+			}
+			val mangaTasks = tasks.filterNot { (manga, _) -> manga.isNovel }
+			if (mangaTasks.isEmpty()) {
+				return
+			}
+			val requests = mangaTasks.map { (manga, task) ->
 				mangaDataRepository.storeManga(manga, replaceExisting = true)
 				OneTimeWorkRequestBuilder<DownloadWorker>()
 					.setConstraints(createConstraints(task.allowMeteredNetwork))
