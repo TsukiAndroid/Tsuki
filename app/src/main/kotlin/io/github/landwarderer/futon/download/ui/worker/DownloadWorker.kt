@@ -67,7 +67,6 @@ import io.github.landwarderer.futon.local.data.input.LocalMangaParser
 import io.github.landwarderer.futon.local.data.output.LocalMangaOutput
 import io.github.landwarderer.futon.local.domain.MangaLock
 import io.github.landwarderer.futon.local.domain.model.LocalManga
-import io.github.landwarderer.futon.novel.data.download.NovelDownloadWorker
 import org.koitharu.kotatsu.parsers.exception.TooManyRequestExceptions
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
