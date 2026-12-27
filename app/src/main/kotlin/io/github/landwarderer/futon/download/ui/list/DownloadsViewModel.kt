@@ -315,8 +315,12 @@ class DownloadsViewModel @Inject constructor(
 			val localNovelChapters = if (isNovel) {
 				novelStorageManager.getAllNovels()
 					.firstOrNull {
+						// Downloaded EPUBs are named with the source manga ID. Their
+						// imported title/publicUrl describe the local file, not the
+						// original online source, so use the stable ID as well.
 						it.title.equals(manga.title, ignoreCase = true) ||
-							it.publicUrl == manga.publicUrl
+							it.publicUrl == manga.publicUrl ||
+							it.url.substringAfterLast('/').endsWith("_${manga.id}.epub", ignoreCase = true)
 					}
 					?.chapters.orEmpty()
 			} else {
