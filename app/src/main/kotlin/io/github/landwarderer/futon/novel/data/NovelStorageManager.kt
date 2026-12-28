@@ -148,7 +148,7 @@ class NovelStorageManager @Inject constructor(
 				try {
 					val manifest = JSONObject(manifestFile.readText())
 					val matches = manifest.optLong("sourceMangaId", Long.MIN_VALUE) == manga.id ||
-						manifest.optString("sourceUrl") == manga.publicUrl
+						manga.publicUrl.isNotBlank() && manifest.optString("sourceUrl") == manga.publicUrl
 					if (!matches) continue
 					val chapters = manifest.optJSONArray("chapters") ?: continue
 					for (index in 0 until chapters.length()) {
@@ -166,7 +166,7 @@ class NovelStorageManager @Inject constructor(
 	private fun String?.normalizedNovelTitle(): String = this.orEmpty()
 		.trim()
 		.lowercase()
-		.replace(Regex("\\\\s+"), " ")
+		.replace(Regex("\\s+"), " ")
 
 	private suspend fun parseFileToManga(file: File): Manga? {
 		return try {
