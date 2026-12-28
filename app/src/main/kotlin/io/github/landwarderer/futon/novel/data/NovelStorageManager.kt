@@ -21,6 +21,8 @@ import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.parsers.util.longHashCode
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
@@ -103,6 +105,68 @@ class NovelStorageManager @Inject constructor(
 		}
 		novels
 	}
+
+	/** Writes a sidecar manifest linking an EPUB back to its online novel and chapter IDs. */
+	fun writeDownloadManifest(file: File, sourceManga: Manga, chapters: List<MangaChapter>) {
+		val sourceChapters = sourceManga.chapters.orEmpty()
+		val manifest = JSONObject()
+			.put("version", 1)
+			.put("sourceMangaId", sourceManga.id)
+			.put("sourceUrl", sourceManga.publicUrl)
+			.put("title", sourceManga.title)
+		val chapterArray = JSONArray()
+		for (chapter in chapters) {
+			val sourceChapter = sourceChapters.firstOrNull { it.id == chapter.id }
+				?: sourceChapters.firstOrNull {
+					it.title.normalizedNovelTitle() == chapter.title.normalizedNovelTitle()
+				}
+			chapterArray.put(
+				JSONObject()
+					.put("sourceChapterId", sourceChapter?.id ?: chapter.id)
+					.put("canonicalChapterId", chapter.id)
+					.put("title", chapter.title.orEmpty()),
+			)
+		}
+		manifest.put("chapters", chapterArray)
+		val destination = File(file.parentFile, "${file.name}.index.json")
+		val temporary = File(destination.parentFile, "${destination.name}.tmp")
+		temporary.writeText(manifest.toString())
+		check(temporary.renameTo(destination) || (destination.delete() && temporary.renameTo(destination))) {
+			"Unable to save novel download index"
+		}
+	}
+
+	/** Returns original source chapter IDs from manifests, independent of EPUB-local IDs. */
+	suspend fun getDownloadedChapterIds(manga: Manga): Set<Long> = withContext(Dispatchers.IO) {
+		val result = HashSet<Long>()
+		for (directory in getNovelDirectories()) {
+			val files = directory.listFiles() ?: continue
+			for (file in files) {
+				if (!file.isFile || !file.extension.equals("epub", ignoreCase = true)) continue
+				val manifestFile = File(file.parentFile, "${file.name}.index.json")
+				if (!manifestFile.isFile) continue
+				try {
+					val manifest = JSONObject(manifestFile.readText())
+					val matches = manifest.optLong("sourceMangaId", Long.MIN_VALUE) == manga.id ||
+						manifest.optString("sourceUrl") == manga.publicUrl
+					if (!matches) continue
+					val chapters = manifest.optJSONArray("chapters") ?: continue
+					for (index in 0 until chapters.length()) {
+						val chapter = chapters.optJSONObject(index) ?: continue
+						if (chapter.has("sourceChapterId")) result.add(chapter.getLong("sourceChapterId"))
+					}
+				} catch (e: Exception) {
+					e.printStackTraceDebug("NovelStorageManager::manifest")
+				}
+			}
+		}
+		result
+	}
+
+	private fun String?.normalizedNovelTitle(): String = this.orEmpty()
+		.trim()
+		.lowercase()
+		.replace(Regex("\\\\s+"), " ")
 
 	private suspend fun parseFileToManga(file: File): Manga? {
 		return try {
