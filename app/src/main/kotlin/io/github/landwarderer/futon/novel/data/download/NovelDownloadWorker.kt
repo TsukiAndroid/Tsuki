@@ -169,12 +169,18 @@ class NovelDownloadWorker @AssistedInject constructor(
             }
 
             mangaDataRepository.storeManga(details, replaceExisting = true)
-            val savedName = details.title
-                .replace(Regex("[\\\\/:*?\"<>|]"), "_")
-                .trim()
-                .take(90)
-                .ifBlank { "Novel" }
-            val outputFile = File(novelStorageManager.novelsDir, "${savedName}_${details.id}.epub")
+            val outputDirectory = novelStorageManager.getDownloadDirectory(details)
+            val outputFile = File(outputDirectory, "Novel Chapters.epub")
+            // Carry forward partial EPUBs created by earlier builds, which were stored
+            // directly under novels/ instead of inside a per-novel directory.
+            if (!outputFile.exists()) {
+                val legacyFile = novelStorageManager.novelsDir.listFiles().orEmpty()
+                    .firstOrNull {
+                        it.isFile && it.extension.equals("epub", ignoreCase = true) &&
+                            it.name.endsWith("_${details.id}.epub", ignoreCase = true)
+                    }
+                legacyFile?.copyTo(outputFile, overwrite = false)
+            }
 
             val chapterContent = ArrayList<Pair<org.koitharu.kotatsu.parsers.model.MangaChapter, String>>(chapters.size)
             var completedChapters = 0
@@ -237,9 +243,8 @@ class NovelDownloadWorker @AssistedInject constructor(
             }
             check(mergedContent.isNotEmpty()) { "No chapter content was available to package" }
             val completedFile = NovelEpubWriter.create(outputFile, details, mergedContent)
-            // Keep source IDs in a sidecar index because EPUB-local chapter identity alone
-            // is not a reliable link back to the online source after importing the book.
-            novelStorageManager.writeDownloadManifest(completedFile, manga, mergedContent.map { it.first }, details.id)
+            // Persist the same rich manga/chapter metadata used by local manga downloads.
+            novelStorageManager.writeDownloadIndex(outputDirectory, details, mergedContent.map { it.first })
             val localNovel = novelStorageManager.importNovel(Uri.fromFile(completedFile))
                 ?: error("The EPUB was created but Tsuki could not add it to Local Novels")
             val localManga = LocalManga(localNovel)
