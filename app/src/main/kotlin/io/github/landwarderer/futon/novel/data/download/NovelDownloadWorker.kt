@@ -169,7 +169,8 @@ class NovelDownloadWorker @AssistedInject constructor(
             }
 
             mangaDataRepository.storeManga(details, replaceExisting = true)
-            val outputDirectory = novelStorageManager.getDownloadDirectory(details)
+            val indexedManga = details.copy(id = manga.id)
+            val outputDirectory = novelStorageManager.getDownloadDirectory(indexedManga)
             val outputFile = File(outputDirectory, "Novel Chapters.epub")
             // Carry forward partial EPUBs created by earlier builds, which were stored
             // directly under novels/ instead of inside a per-novel directory.
@@ -244,7 +245,7 @@ class NovelDownloadWorker @AssistedInject constructor(
             check(mergedContent.isNotEmpty()) { "No chapter content was available to package" }
             val completedFile = NovelEpubWriter.create(outputFile, details, mergedContent)
             // Persist the same rich manga/chapter metadata used by local manga downloads.
-            novelStorageManager.writeDownloadIndex(outputDirectory, details.copy(id = manga.id), mergedContent.map { it.first })
+            novelStorageManager.writeDownloadIndex(outputDirectory, indexedManga, mergedContent.map { it.first })
             val localNovel = novelStorageManager.importNovel(Uri.fromFile(completedFile))
                 ?: error("The EPUB was created but Tsuki could not add it to Local Novels")
             val localManga = LocalManga(localNovel)
