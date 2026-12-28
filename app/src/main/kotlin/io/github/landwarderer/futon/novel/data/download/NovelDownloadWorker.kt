@@ -239,7 +239,7 @@ class NovelDownloadWorker @AssistedInject constructor(
             val completedFile = NovelEpubWriter.create(outputFile, details, mergedContent)
             // Keep source IDs in a sidecar index because EPUB-local chapter identity alone
             // is not a reliable link back to the online source after importing the book.
-            novelStorageManager.writeDownloadManifest(completedFile, manga, mergedContent.map { it.first })
+            novelStorageManager.writeDownloadManifest(completedFile, manga, mergedContent.map { it.first }, details.id)
             val localNovel = novelStorageManager.importNovel(Uri.fromFile(completedFile))
                 ?: error("The EPUB was created but Tsuki could not add it to Local Novels")
             val localManga = LocalManga(localNovel)
