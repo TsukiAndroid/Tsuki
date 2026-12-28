@@ -205,9 +205,10 @@ class NovelStorageManager @Inject constructor(
 				val epubParser = EpubParser(file)
 				val book = epubParser.parseBook()
 				val indexedManga = MangaIndex.read(File(file.parentFile, "index.json"))?.getMangaInfo()
+				val indexedChapters = indexedManga?.chapters.orEmpty()
 				val epubChapters = book?.chapters.orEmpty()
-				val chapters = if (indexedManga?.chapters?.isNotEmpty() == true) {
-					indexedManga.chapters.mapNotNull { savedChapter ->
+				val chapters = if (indexedChapters.isNotEmpty()) {
+					indexedChapters.mapNotNull { savedChapter ->
 						val epubChapter = epubChapters.firstOrNull { it.id == savedChapter.id }
 							?: epubChapters.firstOrNull {
 								it.title.normalizedNovelTitle() == savedChapter.title.normalizedNovelTitle()
