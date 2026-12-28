@@ -16,12 +16,12 @@ import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
 import io.github.landwarderer.futon.core.util.ext.resolveFile
 import io.github.landwarderer.futon.core.util.ext.toFileOrNull
 import io.github.landwarderer.futon.novel.data.epub.EpubParser
+import io.github.landwarderer.futon.local.data.MangaIndex
 import io.github.landwarderer.futon.novel.data.pdf.PdfRendererHelper
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.parsers.util.longHashCode
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -88,13 +88,14 @@ class NovelStorageManager @Inject constructor(
 		for (dir in directories) {
 			try {
 				if (!dir.exists() || !dir.isDirectory || !dir.isReadable()) continue
-				val files = dir.listFiles() ?: continue
+				// Downloaded novels live one folder per book; continue accepting older
+				// standalone EPUB/PDF files directly inside the selected directory.
+				val files = dir.walkTopDown().filter { file ->
+					!file.isHidden && !file.name.startsWith(".") &&
+						file.isFile && file.isReadable() && isSupportedFile(file)
+				}.toList()
 				for (file in files) {
-					if (file.isHidden || file.name.startsWith(".")) continue
-					if (!file.isFile || !file.isReadable()) continue
-					if (!isSupportedFile(file)) continue
 					if (!seenPaths.add(file.absolutePath)) continue
-
 					parseFileToManga(file)?.let { novels.add(it) }
 				}
 			} catch (e: CancellationException) {
@@ -106,60 +107,72 @@ class NovelStorageManager @Inject constructor(
 		novels
 	}
 
-	/** Writes a sidecar manifest linking an EPUB back to its online novel and chapter IDs. */
-	fun writeDownloadManifest(file: File, sourceManga: Manga, chapters: List<MangaChapter>, canonicalMangaId: Long? = null) {
-		val sourceChapters = sourceManga.chapters.orEmpty()
-		val manifest = JSONObject()
-			.put("version", 1)
-			.put("sourceMangaId", sourceManga.id)
-			.put("canonicalMangaId", canonicalMangaId ?: sourceManga.id)
-			.put("sourceUrl", sourceManga.publicUrl)
-			.put("title", sourceManga.title)
-		val chapterArray = JSONArray()
-		for (chapter in chapters) {
-			val sourceChapter = sourceChapters.firstOrNull { it.id == chapter.id }
-				?: sourceChapters.firstOrNull {
-					it.title.normalizedNovelTitle() == chapter.title.normalizedNovelTitle()
-				}
-			chapterArray.put(
-				JSONObject()
-					.put("sourceChapterId", sourceChapter?.id ?: chapter.id)
-					.put("canonicalChapterId", chapter.id)
-					.put("title", chapter.title.orEmpty()),
-			)
+	/** Returns the stable per-novel folder, avoiding collisions between same-title books. */
+	fun getDownloadDirectory(manga: Manga): File {
+		val safeName = manga.title
+			.replace(Regex("[\\\\/:*?\\"<>|]"), "_")
+			.trim()
+			.take(80)
+			.ifBlank { "Novel" }
+		var directory = File(novelsDir, safeName)
+		val existingIndex = directory.takeIf { it.isDirectory }
+			?.let { MangaIndex.read(File(it, "index.json"))?.getMangaInfo() }
+		if (directory.exists() && existingIndex?.id != manga.id) {
+			directory = File(novelsDir, "${safeName}_${manga.id}")
 		}
-		manifest.put("chapters", chapterArray)
-		val destination = File(file.parentFile, "${file.name}.index.json")
-		val temporary = File(destination.parentFile, "${destination.name}.tmp")
-		temporary.writeText(manifest.toString())
+		check(directory.exists() || directory.mkdirs()) { "Unable to create novel download folder" }
+		return directory
+	}
+
+	/** Writes the same manga/chapter metadata format used by local manga downloads. */
+	fun writeDownloadIndex(directory: File, manga: Manga, chapters: List<MangaChapter>) {
+		val index = MangaIndex(null)
+		index.setMangaInfo(manga.copy(chapters = emptyList()))
+		chapters.forEachIndexed { position, chapter ->
+			index.addChapter(IndexedValue(position, chapter), null)
+		}
+		val destination = File(directory, "index.json")
+		val temporary = File(directory, "index.json.tmp")
+		temporary.writeText(index.toString())
 		check(temporary.renameTo(destination) || (destination.delete() && temporary.renameTo(destination))) {
 			"Unable to save novel download index"
 		}
 	}
 
-	/** Returns original source chapter IDs from manifests, independent of EPUB-local IDs. */
+	/** Returns downloaded source chapter IDs from each novel's local manga-style index. */
 	suspend fun getDownloadedChapterIds(manga: Manga): Set<Long> = withContext(Dispatchers.IO) {
 		val result = HashSet<Long>()
 		for (directory in getNovelDirectories()) {
-			val files = directory.listFiles() ?: continue
-			for (file in files) {
-				if (!file.isFile || !file.extension.equals("epub", ignoreCase = true)) continue
-				val manifestFile = File(file.parentFile, "${file.name}.index.json")
-				if (!manifestFile.isFile) continue
+			if (!directory.isDirectory || !directory.isReadable()) continue
+			val indexFiles = directory.walkTopDown()
+				.filter { it.isFile && it.name.equals("index.json", ignoreCase = true) }
+				.toList()
+			for (indexFile in indexFiles) {
+				val indexedManga = MangaIndex.read(indexFile)?.getMangaInfo() ?: continue
+				if (indexedManga.id == manga.id ||
+					(manga.publicUrl.isNotBlank() && indexedManga.publicUrl == manga.publicUrl)
+				) {
+					indexedManga.chapters.orEmpty().mapTo(result) { it.id }
+				}
+			}
+			// Compatibility with EPUBs produced by earlier PR #57 builds.
+			val legacyIndexes = directory.listFiles().orEmpty()
+				.filter { it.isFile && it.name.endsWith(".epub.index.json", ignoreCase = true) }
+			for (legacyIndex in legacyIndexes) {
 				try {
-					val manifest = JSONObject(manifestFile.readText())
+					val manifest = JSONObject(legacyIndex.readText())
 					val matches = manifest.optLong("sourceMangaId", Long.MIN_VALUE) == manga.id ||
 						manifest.optLong("canonicalMangaId", Long.MIN_VALUE) == manga.id ||
-						manga.publicUrl.isNotBlank() && manifest.optString("sourceUrl") == manga.publicUrl
+						(manga.publicUrl.isNotBlank() && manifest.optString("sourceUrl") == manga.publicUrl)
 					if (!matches) continue
 					val chapters = manifest.optJSONArray("chapters") ?: continue
-					for (index in 0 until chapters.length()) {
-						val chapter = chapters.optJSONObject(index) ?: continue
+					for (i in 0 until chapters.length()) {
+						val chapter = chapters.optJSONObject(i) ?: continue
 						if (chapter.has("sourceChapterId")) result.add(chapter.getLong("sourceChapterId"))
 						if (chapter.has("canonicalChapterId")) result.add(chapter.getLong("canonicalChapterId"))
 					}
 				} catch (e: Exception) {
-					e.printStackTraceDebug("NovelStorageManager::manifest")
+					e.printStackTraceDebug("NovelStorageManager::legacyIndex")
 				}
 			}
 		}
@@ -169,7 +182,7 @@ class NovelStorageManager @Inject constructor(
 	private fun String?.normalizedNovelTitle(): String = this.orEmpty()
 		.trim()
 		.lowercase()
-		.replace(Regex("\\s+"), " ")
+		.replace(Regex("\\\\s+"), " ")
 
 	private suspend fun parseFileToManga(file: File): Manga? {
 		return try {
@@ -186,37 +199,64 @@ class NovelStorageManager @Inject constructor(
 			val manga = if (isEpub) {
 				val epubParser = EpubParser(file)
 				val book = epubParser.parseBook()
-				val chapters = book?.chapters?.map { ec ->
-					MangaChapter(
-						id = ec.id,
-						title = ec.title,
-						number = ec.index.toFloat(),
-						volume = 0,
-						url = ec.href,
-						uploadDate = 0L,
-						source = LocalNovelSource,
-						scanlator = null,
-						branch = null,
-					)
-				} ?: emptyList()
+				val indexedManga = MangaIndex.read(File(file.parentFile, "index.json"))?.getMangaInfo()
+				val epubChapters = book?.chapters.orEmpty()
+				val chapters = if (indexedManga?.chapters?.isNotEmpty() == true) {
+					indexedManga.chapters.mapNotNull { savedChapter ->
+						val epubChapter = epubChapters.firstOrNull { it.id == savedChapter.id }
+							?: epubChapters.firstOrNull {
+								it.title.normalizedNovelTitle() == savedChapter.title.normalizedNovelTitle()
+							}
+						epubChapter?.let {
+							savedChapter.copy(url = it.href, source = LocalNovelSource)
+						}
+					}
+				} else {
+					epubChapters.map { ec ->
+						MangaChapter(
+							id = ec.id,
+							title = ec.title,
+							number = ec.index.toFloat(),
+							volume = 0,
+							url = ec.href,
+							uploadDate = 0L,
+							source = LocalNovelSource,
+							scanlator = null,
+							branch = null,
+						)
+					}
+				}
 
-				Manga(
-					id = mangaId,
-					title = book?.title ?: title,
-					altTitle = null,
-					url = fileUri,
-					publicUrl = fileUri,
-					rating = -1f,
-					isNsfw = false,
-					coverUrl = "",
-					tags = emptySet<MangaTag>(),
-					state = null,
-					author = book?.author,
-					largeCoverUrl = null,
-					description = book?.description,
-					chapters = chapters,
-					source = LocalNovelSource,
-				)
+				if (indexedManga != null) {
+					indexedManga.copy(
+						id = mangaId,
+						title = book?.title ?: indexedManga.title,
+						url = fileUri,
+						publicUrl = fileUri,
+						coverUrl = "",
+						largeCoverUrl = null,
+						chapters = chapters,
+						source = LocalNovelSource,
+					)
+				} else {
+					Manga(
+						id = mangaId,
+						title = book?.title ?: title,
+						altTitle = null,
+						url = fileUri,
+						publicUrl = fileUri,
+						rating = -1f,
+						isNsfw = false,
+						coverUrl = "",
+						tags = emptySet<MangaTag>(),
+						state = null,
+						author = book?.author,
+						largeCoverUrl = null,
+						description = book?.description,
+						chapters = chapters,
+						source = LocalNovelSource,
+					)
+				}
 			} else {
 				val pdfHelper = PdfRendererHelper(file)
 				val count = pdfHelper.pageCount
