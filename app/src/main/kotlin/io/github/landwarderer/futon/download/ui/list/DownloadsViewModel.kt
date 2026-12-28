@@ -312,6 +312,15 @@ class DownloadsViewModel @Inject constructor(
 		suspend fun mapChapters(): List<DownloadChapter> {
 			val size = chapterIds?.size ?: chapters.size
 			val isNovel = manga.isNovel
+			// Source chapter IDs can change when a parser refreshes details after queueing.
+			// Keep selected novel chapters visible by matching their titles as a fallback.
+			val selectedNovelTitles = if (isNovel && chapterIds != null) {
+				manga.chapters.orEmpty()
+					.filter { it.id in chapterIds }
+					.mapNotNullTo(HashSet()) { it.title?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
+			} else {
+				emptySet()
+			}
 			val localNovelChapters = if (isNovel) {
 				novelStorageManager.getAllNovels()
 					.firstOrNull {
@@ -341,7 +350,9 @@ class DownloadsViewModel @Inject constructor(
 			val localChapterTitles = localNovelChapters
 				.mapNotNullTo(HashSet()) { it.title?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
 			return chapters.mapNotNullTo(ArrayList(size)) {
-				if (chapterIds == null || it.id in chapterIds) {
+				if (chapterIds == null || it.id in chapterIds ||
+					(isNovel && it.title?.trim()?.lowercase()?.let(selectedNovelTitles::contains) == true)
+				) {
 					val isDownloaded = if (isNovel) {
 						it.id in manifestChapterIds ||
 							it.id in localChapterIds ||
