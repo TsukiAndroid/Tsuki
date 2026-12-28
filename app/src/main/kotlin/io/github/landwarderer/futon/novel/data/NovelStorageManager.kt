@@ -107,11 +107,12 @@ class NovelStorageManager @Inject constructor(
 	}
 
 	/** Writes a sidecar manifest linking an EPUB back to its online novel and chapter IDs. */
-	fun writeDownloadManifest(file: File, sourceManga: Manga, chapters: List<MangaChapter>) {
+	fun writeDownloadManifest(file: File, sourceManga: Manga, chapters: List<MangaChapter>, canonicalMangaId: Long? = null) {
 		val sourceChapters = sourceManga.chapters.orEmpty()
 		val manifest = JSONObject()
 			.put("version", 1)
 			.put("sourceMangaId", sourceManga.id)
+			.put("canonicalMangaId", canonicalMangaId ?: sourceManga.id)
 			.put("sourceUrl", sourceManga.publicUrl)
 			.put("title", sourceManga.title)
 		val chapterArray = JSONArray()
@@ -148,12 +149,14 @@ class NovelStorageManager @Inject constructor(
 				try {
 					val manifest = JSONObject(manifestFile.readText())
 					val matches = manifest.optLong("sourceMangaId", Long.MIN_VALUE) == manga.id ||
+						manifest.optLong("canonicalMangaId", Long.MIN_VALUE) == manga.id ||
 						manga.publicUrl.isNotBlank() && manifest.optString("sourceUrl") == manga.publicUrl
 					if (!matches) continue
 					val chapters = manifest.optJSONArray("chapters") ?: continue
 					for (index in 0 until chapters.length()) {
 						val chapter = chapters.optJSONObject(index) ?: continue
 						if (chapter.has("sourceChapterId")) result.add(chapter.getLong("sourceChapterId"))
+						if (chapter.has("canonicalChapterId")) result.add(chapter.getLong("canonicalChapterId"))
 					}
 				} catch (e: Exception) {
 					e.printStackTraceDebug("NovelStorageManager::manifest")
