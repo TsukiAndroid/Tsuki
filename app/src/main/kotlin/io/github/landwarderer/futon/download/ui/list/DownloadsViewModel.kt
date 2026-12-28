@@ -331,12 +331,20 @@ class DownloadsViewModel @Inject constructor(
 			} else {
 				localMangaRepository.findSavedManga(manga)?.manga?.chapters?.mapToSet { it.id }.orEmpty()
 			}
+			// Prefer the manifest's original source IDs; local EPUB IDs and file titles
+			// are only compatibility fallbacks for EPUBs created before the manifest.
+			val manifestChapterIds = if (isNovel) {
+				novelStorageManager.getDownloadedChapterIds(manga)
+			} else {
+				emptySet()
+			}
 			val localChapterTitles = localNovelChapters
 				.mapNotNullTo(HashSet()) { it.title?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
 			return chapters.mapNotNullTo(ArrayList(size)) {
 				if (chapterIds == null || it.id in chapterIds) {
 					val isDownloaded = if (isNovel) {
-						it.id in localChapterIds ||
+						it.id in manifestChapterIds ||
+							it.id in localChapterIds ||
 							it.title?.trim()?.lowercase()?.let(localChapterTitles::contains) == true
 					} else {
 						it.id in localChapterIds
