@@ -110,7 +110,12 @@ class NovelStorageManager @Inject constructor(
 	/** Returns the stable per-novel folder, avoiding collisions between same-title books. */
 	fun getDownloadDirectory(manga: Manga): File {
 		val safeName = manga.title
-			.replace(Regex("[\\\\/:*?\\"<>|]"), "_")
+			.map { character ->
+				if (character == '/' || character == '\\' || character == ':' || character == '*' ||
+					character == '?' || character == '"' || character == '<' || character == '>' || character == '|'
+				) '_' else character
+			}
+			.joinToString("")
 			.trim()
 			.take(80)
 			.ifBlank { "Novel" }
