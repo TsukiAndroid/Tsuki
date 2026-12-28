@@ -117,7 +117,7 @@ class NovelStorageManager @Inject constructor(
 		var directory = File(novelsDir, safeName)
 		val existingIndex = directory.takeIf { it.isDirectory }
 			?.let { MangaIndex.read(File(it, "index.json"))?.getMangaInfo() }
-		if (directory.exists() && existingIndex?.id != manga.id) {
+		if (directory.exists() && existingIndex != null && existingIndex.id != manga.id) {
 			directory = File(novelsDir, "${safeName}_${manga.id}")
 		}
 		check(directory.exists() || directory.mkdirs()) { "Unable to create novel download folder" }
@@ -182,7 +182,7 @@ class NovelStorageManager @Inject constructor(
 	private fun String?.normalizedNovelTitle(): String = this.orEmpty()
 		.trim()
 		.lowercase()
-		.replace(Regex("\\\\s+"), " ")
+		.replace(Regex("\\s+"), " ")
 
 	private suspend fun parseFileToManga(file: File): Manga? {
 		return try {
