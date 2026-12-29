@@ -6,6 +6,7 @@ import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
 import io.github.landwarderer.futon.core.db.MangaDatabase
+import io.github.landwarderer.futon.core.model.LocalNovelSource
 import io.github.landwarderer.futon.core.model.isNsfw
 import io.github.landwarderer.futon.core.model.moonlogContentType
 import io.github.landwarderer.futon.moonlog.data.ReadingEventEntity
@@ -17,10 +18,12 @@ import io.github.landwarderer.futon.core.util.ext.call
 import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
 import io.github.landwarderer.futon.history.data.HistoryRepository
 import io.github.landwarderer.futon.history.domain.HistoryUpdateUseCase
+import io.github.landwarderer.futon.novel.data.NovelStorageManager
 import io.github.landwarderer.futon.novel.data.epub.EpubParser
 import io.github.landwarderer.futon.novel.data.pdf.PdfRendererHelper
 import io.github.landwarderer.futon.core.nav.ReaderIntent
 import io.github.landwarderer.futon.reader.ui.ReaderState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -31,7 +34,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
-import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
@@ -42,6 +44,7 @@ class NovelReaderViewModel @Inject constructor(
 	private val mangaRepositoryFactory: io.github.landwarderer.futon.core.parser.MangaRepository.Factory,
 	private val historyRepository: HistoryRepository,
 	private val historyUpdateUseCase: HistoryUpdateUseCase,
+	private val novelStorageManager: NovelStorageManager,
 	val settings: AppSettings,
 ) : BaseViewModel() {
 
@@ -78,6 +81,11 @@ class NovelReaderViewModel @Inject constructor(
 
 	private var epubParser: EpubParser? = null
 	private var pdfHelper: PdfRendererHelper? = null
+
+	// Downloaded EPUB of an *online* novel: chapters present in it are read offline.
+	private var offlineParser: EpubParser? = null
+	private var offlineHrefById: Map<Long, String> = emptyMap()
+
 	private var moonlogStartedAt: Long? = null
 	private var moonlogCompleted = 0
 	private val moonlogChapterIds = mutableSetOf<Long>()
@@ -107,10 +115,9 @@ class NovelReaderViewModel @Inject constructor(
 					return@launchJob
 				}
 
-				val mangaFile = current.url.let { url ->
-					if (url.startsWith("file://")) File(url.removePrefix("file://"))
-					else File(url)
-				}
+				// Decode the URL properly: Uri.fromFile() percent-encodes spaces and the old
+				// removePrefix("file://") never found files like "Novel Chapters.epub".
+				val mangaFile = NovelStorageManager.fileFromUrl(current.url)
 
 				val isPdfFile = mangaFile.exists() && mangaFile.extension.equals("pdf", ignoreCase = true)
 				val isEpubFile = mangaFile.exists() && mangaFile.extension.equals("epub", ignoreCase = true)
@@ -149,10 +156,42 @@ class NovelReaderViewModel @Inject constructor(
 						)
 					}
 				} else {
-					// Online novel or database chapters
+					// Online novel: use the downloaded EPUB (if any) for chapters saved offline.
+					var offlineChapters: List<MangaChapter> = emptyList()
+					if (current.source != LocalNovelSource) {
+						novelStorageManager.findDownloadedEpub(current)?.let { downloaded ->
+							val parser = EpubParser(downloaded)
+							val book = parser.parseBook()
+							if (book != null && book.chapters.isNotEmpty()) {
+								offlineParser = parser
+								offlineHrefById = book.chapters.associate { it.id to it.href }
+								offlineChapters = book.chapters.map { ec ->
+									MangaChapter(
+										id = ec.id,
+										title = ec.title,
+										number = ec.index.toFloat(),
+										volume = 0,
+										url = ec.href,
+										uploadDate = 0L,
+										source = current.source,
+										scanlator = null,
+										branch = null,
+									)
+								}
+							}
+						}
+					}
 					val repo = mangaRepositoryFactory.create(current.source)
-					val fullDetails = repo.getDetails(current)
-					fullDetails.chapters.orEmpty()
+					val remoteChapters = try {
+						repo.getDetails(current).chapters.orEmpty()
+					} catch (e: CancellationException) {
+						throw e
+					} catch (e: Exception) {
+						// Offline: fall back to whatever was downloaded.
+						if (offlineChapters.isEmpty()) throw e
+						emptyList()
+					}
+					remoteChapters.ifEmpty { offlineChapters }
 				}
 
 				_chapters.value = chapterList
@@ -250,6 +289,15 @@ class NovelReaderViewModel @Inject constructor(
 		val parser = epubParser
 		if (parser != null) {
 			return@withContext parser.getChapterHtml(chapter.url)
+		}
+
+		// Online novel whose chapter was downloaded: read it from the local EPUB first.
+		val offlineHref = offlineHrefById[chapter.id]
+		if (offlineHref != null) {
+			val offlineHtml = offlineParser?.getChapterHtml(offlineHref)
+			if (!offlineHtml.isNullOrBlank()) {
+				return@withContext offlineHtml
+			}
 		}
 
 		val curManga = _manga.value ?: return@withContext null
