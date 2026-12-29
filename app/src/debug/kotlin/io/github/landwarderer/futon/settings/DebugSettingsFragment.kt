@@ -3,7 +3,7 @@ package io.github.landwarderer.futon.settings
 import android.os.Bundle
 import androidx.preference.Preference
 import leakcanary.LeakCanary
-import io.github.landwarderer.futon.FutonApp
+import io.github.landwarderer.futon.TsukiApp
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.model.TestMangaSource
 import io.github.landwarderer.futon.core.nav.router
@@ -15,7 +15,7 @@ class DebugSettingsFragment : BasePreferenceFragment(R.string.debug), Preference
 	Preference.OnPreferenceClickListener {
 
 	private val application
-		get() = requireContext().applicationContext as FutonApp
+		get() = requireContext().applicationContext as TsukiApp
 
 	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
 		addPreferencesFromResource(R.xml.pref_debug)
