@@ -25,7 +25,7 @@ import io.github.landwarderer.futon.core.prefs.observeAsFlow
 import io.github.landwarderer.futon.core.ui.util.ReversibleAction
 import io.github.landwarderer.futon.core.util.ext.call
 import io.github.landwarderer.futon.core.util.ext.flattenLatest
-import io.github.landwarderer.futon.favourites.domain.FavoritesListQuickFilter
+import io.github.space4414.tsuki.favourites.domain.FavoritesListQuickFilter
 import io.github.landwarderer.futon.favourites.domain.FavouritesRepository
 import io.github.landwarderer.futon.favourites.ui.list.FavouritesListFragment.Companion.NO_ID
 import io.github.landwarderer.futon.history.domain.MarkAsReadUseCase
