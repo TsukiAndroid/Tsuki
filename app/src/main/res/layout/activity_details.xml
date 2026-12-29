@@ -26,7 +26,7 @@
 
         </com.google.android.material.appbar.AppBarLayout>
 
-    <io.github.landwarderer.futon.moonlight.ui.BannerImageView
+    <io.github.space4414.tsuki.moonlight.ui.BannerImageView
         android:id="@+id/imageView_blur_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

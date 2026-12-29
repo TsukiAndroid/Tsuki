@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.moonlight.ui
+package io.github.space4414.tsuki.moonlight.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Color

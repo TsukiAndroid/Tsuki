@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.moonlight.ui
+package io.github.space4414.tsuki.moonlight.ui
 
 import android.animation.ValueAnimator
 import android.graphics.drawable.GradientDrawable

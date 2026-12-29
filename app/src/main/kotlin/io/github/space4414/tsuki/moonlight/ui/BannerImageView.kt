@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.moonlight.ui
+package io.github.space4414.tsuki.moonlight.ui
 
 import android.content.Context
 import android.util.AttributeSet

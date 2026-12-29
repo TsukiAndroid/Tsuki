@@ -42,7 +42,7 @@ import io.github.landwarderer.futon.databinding.NavigationRailFabBinding
 import io.github.landwarderer.futon.explore.ui.ExploreFragment
 import io.github.landwarderer.futon.favourites.ui.container.FavouritesContainerFragment
 import io.github.landwarderer.futon.history.ui.HistoryListFragment
-import io.github.landwarderer.futon.moonlight.ui.MoonlightHomeFragment
+import io.github.space4414.tsuki.moonlight.ui.MoonlightHomeFragment
 import io.github.landwarderer.futon.local.ui.LocalListFragment
 import io.github.landwarderer.futon.novel.ui.local.NovelLocalListFragment
 import io.github.landwarderer.futon.suggestions.ui.SuggestionsFragment
