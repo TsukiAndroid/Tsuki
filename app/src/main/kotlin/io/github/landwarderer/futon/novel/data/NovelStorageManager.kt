@@ -184,6 +184,39 @@ class NovelStorageManager @Inject constructor(
 		result
 	}
 
+	/**
+	 * Finds the downloaded EPUB that belongs to an online novel, matching it through the
+	 * per-novel index.json written by the download worker (source manga ID or public URL).
+	 */
+	suspend fun findDownloadedEpub(manga: Manga): File? = withContext(Dispatchers.IO) {
+		for (directory in getNovelDirectories()) {
+			if (!directory.isDirectory || !directory.isReadable()) continue
+			val indexFiles = directory.walkTopDown()
+				.filter { it.isFile && it.name.equals("index.json", ignoreCase = true) }
+				.toList()
+			for (indexFile in indexFiles) {
+				val indexedManga = MangaIndex.read(indexFile)?.getMangaInfo() ?: continue
+				val matches = indexedManga.id == manga.id ||
+					(manga.publicUrl.isNotBlank() && indexedManga.publicUrl == manga.publicUrl)
+				if (!matches) continue
+				val epub = indexFile.parentFile?.listFiles().orEmpty().firstOrNull {
+					it.isFile && !it.isHidden && it.extension.equals("epub", ignoreCase = true)
+				}
+				if (epub != null) return@withContext epub
+			}
+		}
+		null
+	}
+
+	/**
+	 * Returns the downloaded copy of an online novel. Its chapters keep the original source
+	 * chapter IDs, so the details screen can match them against the online chapter list.
+	 */
+	suspend fun findSavedNovel(manga: Manga): Manga? {
+		val epub = findDownloadedEpub(manga) ?: return null
+		return parseFileToManga(epub)
+	}
+
 	private fun String?.normalizedNovelTitle(): String = this.orEmpty()
 		.trim()
 		.lowercase()
@@ -199,6 +232,8 @@ class NovelStorageManager @Inject constructor(
 			val mangaId = file.absolutePath.longHashCode()
 			// Local novel URLs are consumed by URI-based storage and reader APIs.
 			// Keep the file scheme instead of persisting a bare /storage/... path.
+			// NOTE: Uri.fromFile() percent-encodes spaces ("Novel Chapters.epub" becomes
+			// "Novel%20Chapters.epub"), so always decode with fileFromUrl() when reading it back.
 			val fileUri = Uri.fromFile(file).toString()
 
 			val manga = if (isEpub) {
@@ -327,6 +362,17 @@ class NovelStorageManager @Inject constructor(
 		fun isSupportedFile(file: File): Boolean {
 			return file.extension.equals("epub", ignoreCase = true) ||
 				file.extension.equals("pdf", ignoreCase = true)
+		}
+
+		/**
+		 * Turns a stored novel URL ("file:///...%20..." or a bare path) back into a real File.
+		 * Plain removePrefix("file://") leaves %20 in the path and the file is never found.
+		 */
+		fun fileFromUrl(url: String): File {
+			if (url.startsWith("file:", ignoreCase = true)) {
+				Uri.parse(url).path?.let { return File(it) }
+			}
+			return File(url.removePrefix("file://"))
 		}
 	}
 }
