@@ -75,6 +75,20 @@ class DetailsLoadUseCase @Inject constructor(
 	 * Suppress any network errors
 	 */
 	private suspend fun FlowCollector<MangaDetails>.loadLocal(manga: Manga, override: MangaOverride?, force: Boolean) {
+		if (manga.source == LocalNovelSource) {
+			// Downloaded novel: fresh metadata + cover from disk, and only the downloaded chapters.
+			val novel = novelStorageManager.getLocalNovelDetails(manga) ?: manga
+			emit(
+				MangaDetails(
+					manga = novel,
+					localManga = null,
+					override = override,
+					description = novel.description?.parseAsHtml(withImages = false),
+					isLoaded = true,
+				),
+			)
+			return
+		}
 		val skipNetworkLoad = !force && networkState.isOfflineOrRestricted()
 		val localDetails = localMangaRepository.getDetails(manga)
 		emit(
