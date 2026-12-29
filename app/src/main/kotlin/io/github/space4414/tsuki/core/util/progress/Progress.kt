@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.core.util.progress
+package io.github.space4414.tsuki.core.util.progress
 
 data class Progress(
 	val progress: Int,
