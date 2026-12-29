@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.achievements.ui
+package io.github.space4414.tsuki.achievements.ui
 
 import android.os.Bundle
 import android.text.InputFilter
@@ -18,8 +18,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.achievements.domain.AchievementCategory
-import io.github.landwarderer.futon.achievements.domain.AchievementProgress
+import io.github.space4414.tsuki.achievements.domain.AchievementCategory
+import io.github.space4414.tsuki.achievements.domain.AchievementProgress
 import io.github.landwarderer.futon.core.ui.BaseActivity
 import io.github.landwarderer.futon.databinding.ActivityProfileBinding
 import kotlinx.coroutines.flow.filterNotNull

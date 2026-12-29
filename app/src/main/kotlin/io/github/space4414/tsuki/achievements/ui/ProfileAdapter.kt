@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.achievements.ui
+package io.github.space4414.tsuki.achievements.ui
 
 import android.text.format.DateUtils
 import android.view.LayoutInflater
@@ -6,8 +6,8 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.achievements.domain.AchievementCategory
-import io.github.landwarderer.futon.achievements.domain.AchievementProgress
+import io.github.space4414.tsuki.achievements.domain.AchievementCategory
+import io.github.space4414.tsuki.achievements.domain.AchievementProgress
 import io.github.landwarderer.futon.databinding.ItemAchievementBinding
 import io.github.landwarderer.futon.databinding.ItemProfileHeaderBinding
 import io.github.landwarderer.futon.databinding.ItemProfileSectionBinding

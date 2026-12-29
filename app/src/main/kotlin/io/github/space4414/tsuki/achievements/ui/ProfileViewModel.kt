@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.achievements.ui
+package io.github.space4414.tsuki.achievements.ui
 
 import android.graphics.Bitmap
 import android.net.Uri
@@ -6,9 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.achievements.data.ProfileStore
-import io.github.landwarderer.futon.achievements.domain.AchievementSnapshot
-import io.github.landwarderer.futon.achievements.domain.AchievementsRepository
+import io.github.space4414.tsuki.achievements.data.ProfileStore
+import io.github.space4414.tsuki.achievements.domain.AchievementSnapshot
+import io.github.space4414.tsuki.achievements.domain.AchievementsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

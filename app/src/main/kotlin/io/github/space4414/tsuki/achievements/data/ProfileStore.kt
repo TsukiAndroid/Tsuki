@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.achievements.data
+package io.github.space4414.tsuki.achievements.data
 
 import android.content.Context
 import android.graphics.Bitmap

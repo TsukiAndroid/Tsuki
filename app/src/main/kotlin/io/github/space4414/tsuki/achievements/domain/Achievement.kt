@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.achievements.domain
+package io.github.space4414.tsuki.achievements.domain
 
 import androidx.annotation.StringRes
 import io.github.landwarderer.futon.R

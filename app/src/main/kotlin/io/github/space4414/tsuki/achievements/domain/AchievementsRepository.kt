@@ -1,7 +1,7 @@
-package io.github.landwarderer.futon.achievements.domain
+package io.github.space4414.tsuki.achievements.domain
 
-import io.github.landwarderer.futon.achievements.data.AchievementStore
-import io.github.landwarderer.futon.achievements.data.ProfileStore
+import io.github.space4414.tsuki.achievements.data.AchievementStore
+import io.github.space4414.tsuki.achievements.data.ProfileStore
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
 import kotlinx.coroutines.Dispatchers
