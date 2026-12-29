@@ -7,7 +7,7 @@ import android.os.StrictMode
 import androidx.core.content.edit
 import androidx.fragment.app.strictmode.FragmentStrictMode
 import leakcanary.LeakCanary
-import io.github.landwarderer.futon.StrictModeNotifier
+import io.github.space4414.tsuki.StrictModeNotifier
 import io.github.landwarderer.futon.core.BaseApp
 
 class TsukiApp : BaseApp() {
