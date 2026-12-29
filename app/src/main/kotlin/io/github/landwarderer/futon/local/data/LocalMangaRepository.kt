@@ -2,7 +2,9 @@ package io.github.landwarderer.futon.local.data
 
 import androidx.core.net.toFile
 import androidx.core.net.toUri
+import dagger.Lazy
 import io.github.landwarderer.futon.core.model.LocalMangaSource
+import io.github.landwarderer.futon.core.model.LocalNovelSource
 import io.github.landwarderer.futon.core.model.isLocal
 import io.github.landwarderer.futon.core.model.isNsfw
 import io.github.landwarderer.futon.core.parser.MangaRepository
@@ -18,6 +20,7 @@ import io.github.landwarderer.futon.local.data.output.LocalMangaOutput
 import io.github.landwarderer.futon.local.data.output.LocalMangaUtil
 import io.github.landwarderer.futon.local.domain.MangaLock
 import io.github.landwarderer.futon.local.domain.model.LocalManga
+import io.github.landwarderer.futon.novel.data.NovelStorageManager
 import org.koitharu.kotatsu.parsers.model.ContentRating
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
@@ -53,6 +56,8 @@ class LocalMangaRepository @Inject constructor(
 	@LocalStorageChanges private val localStorageChanges: MutableSharedFlow<LocalManga?>,
 	private val settings: AppSettings,
 	private val lock: MangaLock,
+	// Lazy: avoids a dependency cycle (NovelStorageManager -> MangaDataRepository -> ...).
+	private val novelStorageManager: Lazy<NovelStorageManager>,
 ) : MangaRepository {
 
 	override val source = LocalMangaSource
@@ -128,6 +133,11 @@ class LocalMangaRepository @Inject constructor(
 	}
 
 	override suspend fun getDetails(manga: Manga): Manga = when {
+		// Downloaded novels are EPUB files, not manga folders/archives.
+		manga.source == LocalNovelSource -> requireNotNull(novelStorageManager.get().getLocalNovelDetails(manga)) {
+			"Novel file is missing"
+		}
+
 		!manga.isLocal -> requireNotNull(findSavedManga(manga, withDetails = true)?.manga) {
 			"Manga is not local or saved"
 		}
@@ -140,6 +150,14 @@ class LocalMangaRepository @Inject constructor(
 	}
 
 	suspend fun delete(manga: Manga): Boolean {
+		if (manga.source == LocalNovelSource) {
+			val removed = novelStorageManager.get().deleteDownloadedNovel(manga)
+			if (removed) {
+				localMangaIndex.delete(manga.id)
+				localStorageChanges.emit(null)
+			}
+			return removed
+		}
 		val file = manga.url.toUri().toFile()
 		val result = file.deleteAwait()
 		if (result) {
@@ -247,6 +265,16 @@ class LocalMangaRepository @Inject constructor(
 				}.onSuccess { m ->
 					if (m != null) send(m)
 				}
+			}
+		}
+		// Novels downloaded by Tsuki are listed together with downloaded manga.
+		launch(dispatcher) {
+			runCatchingCancellable {
+				novelStorageManager.get().getDownloadedNovels()
+			}.onFailure { e ->
+				e.printStackTraceDebug("LocalMangaRepository::getRawListAsFlow(novels)")
+			}.onSuccess { novels ->
+				novels.forEach { send(it) }
 			}
 		}
 	}
