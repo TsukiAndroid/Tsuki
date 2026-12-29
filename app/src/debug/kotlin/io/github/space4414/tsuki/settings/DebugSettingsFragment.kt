@@ -9,11 +9,6 @@ import io.github.landwarderer.futon.core.model.TestMangaSource
 import io.github.landwarderer.futon.core.nav.router
 import io.github.landwarderer.futon.core.ui.BasePreferenceFragment
 import io.github.landwarderer.futon.settings.utils.SplitSwitchPreference
-import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.model.TestMangaSource
-import io.github.landwarderer.futon.core.nav.router
-import io.github.landwarderer.futon.core.ui.BasePreferenceFragment
-import io.github.landwarderer.futon.settings.utils.SplitSwitchPreference
 import org.koitharu.workinspector.WorkInspector
 
 class DebugSettingsFragment : BasePreferenceFragment(R.string.debug), Preference.OnPreferenceChangeListener,
