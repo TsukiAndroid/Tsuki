@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.core.ui
+package io.github.space4414.tsuki.core.ui
 
 import android.content.Context
 import androidx.core.content.ContextCompat

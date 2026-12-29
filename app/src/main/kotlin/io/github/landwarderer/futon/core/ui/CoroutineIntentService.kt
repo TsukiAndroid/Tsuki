@@ -14,6 +14,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
+import io.github.space4414.tsuki.core.ui.BaseService
 import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
