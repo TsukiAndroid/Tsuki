@@ -1,9 +1,14 @@
-package io.github.landwarderer.futon.settings
+package io.github.space4414.tsuki.settings
 
 import android.os.Bundle
 import androidx.preference.Preference
 import leakcanary.LeakCanary
 import io.github.space4414.tsuki.TsukiApp
+import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.model.TestMangaSource
+import io.github.landwarderer.futon.core.nav.router
+import io.github.landwarderer.futon.core.ui.BasePreferenceFragment
+import io.github.landwarderer.futon.settings.utils.SplitSwitchPreference
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.model.TestMangaSource
 import io.github.landwarderer.futon.core.nav.router
