@@ -15,8 +15,9 @@ import io.github.landwarderer.futon.core.util.ext.isReadable
 import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
 import io.github.landwarderer.futon.core.util.ext.resolveFile
 import io.github.landwarderer.futon.core.util.ext.toFileOrNull
-import io.github.landwarderer.futon.novel.data.epub.EpubParser
 import io.github.landwarderer.futon.local.data.MangaIndex
+import io.github.landwarderer.futon.local.domain.model.LocalManga
+import io.github.landwarderer.futon.novel.data.epub.EpubParser
 import io.github.landwarderer.futon.novel.data.pdf.PdfRendererHelper
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
@@ -105,6 +106,65 @@ class NovelStorageManager @Inject constructor(
 			}
 		}
 		novels
+	}
+
+	/**
+	 * Novels downloaded by Tsuki (one folder per novel with an index.json and an EPUB).
+	 * These are shown in the main "Local storage" list next to downloaded manga.
+	 */
+	suspend fun getDownloadedNovels(): List<LocalManga> = withContext(Dispatchers.IO) {
+		val result = ArrayList<LocalManga>()
+		val seenPaths = HashSet<String>()
+		for (directory in getNovelDirectories()) {
+			try {
+				if (!directory.isDirectory || !directory.isReadable()) continue
+				val indexFiles = directory.walkTopDown()
+					.maxDepth(3)
+					.filter { it.isFile && it.name.equals("index.json", ignoreCase = true) }
+					.toList()
+				for (indexFile in indexFiles) {
+					val epub = indexFile.parentFile?.listFiles().orEmpty().firstOrNull {
+						it.isFile && !it.isHidden && it.extension.equals("epub", ignoreCase = true)
+					} ?: continue
+					if (!seenPaths.add(epub.absolutePath)) continue
+					val novel = parseFileToManga(epub) ?: continue
+					result.add(LocalManga(novel, epub))
+				}
+			} catch (e: CancellationException) {
+				throw e
+			} catch (e: Throwable) {
+				e.printStackTraceDebug("NovelStorageManager::getDownloadedNovels")
+			}
+		}
+		result
+	}
+
+	/** Re-reads a local novel from disk: metadata, cover and only the downloaded chapters. */
+	suspend fun getLocalNovelDetails(manga: Manga): Manga? = withContext(Dispatchers.IO) {
+		val file = fileFromUrl(manga.url)
+		if (!file.exists() || !file.isReadable()) return@withContext null
+		parseFileToManga(file)
+	}
+
+	/** Deletes a downloaded novel together with its index and cover. */
+	suspend fun deleteDownloadedNovel(manga: Manga): Boolean = withContext(Dispatchers.IO) {
+		val file = fileFromUrl(manga.url)
+		val folder = file.parentFile
+		if (folder != null && File(folder, "index.json").isFile) {
+			// Only remove files that belong to a Tsuki novel download.
+			folder.listFiles().orEmpty().filter {
+				it.isFile && (
+					it.extension.equals("epub", ignoreCase = true) ||
+						it.name.startsWith("index.json") ||
+						it.name.endsWith(".epub.index.json", ignoreCase = true) ||
+						it.nameWithoutExtension.equals("cover", ignoreCase = true)
+					)
+			}.forEach { it.delete() }
+			folder.delete() // succeeds only when the folder is empty now
+			!file.exists()
+		} else {
+			file.delete()
+		}
 	}
 
 	/** Returns the stable per-novel folder, avoiding collisions between same-title books. */
@@ -222,6 +282,16 @@ class NovelStorageManager @Inject constructor(
 		.lowercase()
 		.replace(Regex("\\s+"), " ")
 
+	/** Cover saved next to the EPUB by the download worker (cover.jpg / cover.png / ...). */
+	private fun findLocalCoverUri(directory: File?): String? {
+		val cover = directory?.listFiles().orEmpty().firstOrNull {
+			it.isFile && it.length() > 0 &&
+				it.nameWithoutExtension.equals("cover", ignoreCase = true) &&
+				it.extension.lowercase() in COVER_EXTENSIONS
+		} ?: return null
+		return Uri.fromFile(cover).toString()
+	}
+
 	private suspend fun parseFileToManga(file: File): Manga? {
 		return try {
 			val isEpub = file.extension.equals("epub", ignoreCase = true)
@@ -274,7 +344,8 @@ class NovelStorageManager @Inject constructor(
 						title = book?.title ?: indexedManga.title,
 						url = fileUri,
 						publicUrl = fileUri,
-						coverUrl = "",
+						// Prefer the cover saved on disk; fall back to the one stored in index.json.
+						coverUrl = findLocalCoverUri(file.parentFile) ?: indexedManga.coverUrl,
 						largeCoverUrl = null,
 						chapters = chapters,
 						source = LocalNovelSource,
@@ -359,6 +430,8 @@ class NovelStorageManager @Inject constructor(
 	}
 
 	companion object {
+		private val COVER_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif", "avif")
+
 		fun isSupportedFile(file: File): Boolean {
 			return file.extension.equals("epub", ignoreCase = true) ||
 				file.extension.equals("pdf", ignoreCase = true)
