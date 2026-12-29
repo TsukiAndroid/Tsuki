@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.core.io
+package io.github.space4414.tsuki.core.io
 
 import java.io.OutputStream
 import java.util.Objects

@@ -1,6 +1,6 @@
 package io.github.landwarderer.futon.core.util.ext
 
-import io.github.landwarderer.futon.core.io.NullOutputStream
+import io.github.space4414.tsuki.core.io.NullOutputStream
 import java.io.ObjectOutputStream
 
 @Suppress("UNCHECKED_CAST")
