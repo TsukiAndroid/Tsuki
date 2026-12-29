@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.explore.ui.adapter
+package io.github.space4414.tsuki.explore.ui.adapter
 
 import android.view.View
 import io.github.landwarderer.futon.list.ui.adapter.ListHeaderClickListener

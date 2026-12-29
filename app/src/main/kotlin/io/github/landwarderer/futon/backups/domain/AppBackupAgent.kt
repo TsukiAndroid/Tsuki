@@ -12,7 +12,7 @@ import io.github.landwarderer.futon.backups.data.BackupRepository
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
-import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
+import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
 import io.github.landwarderer.futon.filter.data.SavedFiltersRepository
 import io.github.landwarderer.futon.mihon.MihonExtensionManager
 import io.github.landwarderer.futon.reader.data.TapGridSettings

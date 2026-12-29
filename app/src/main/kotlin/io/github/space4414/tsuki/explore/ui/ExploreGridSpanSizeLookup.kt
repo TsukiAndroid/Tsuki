@@ -1,8 +1,8 @@
-package io.github.landwarderer.futon.explore.ui
+package io.github.space4414.tsuki.explore.ui
 
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
-import io.github.landwarderer.futon.explore.ui.adapter.ExploreAdapter
+import io.github.space4414.tsuki.explore.ui.adapter.ExploreAdapter
 import io.github.landwarderer.futon.list.ui.adapter.ListItemType
 
 class ExploreGridSpanSizeLookup(

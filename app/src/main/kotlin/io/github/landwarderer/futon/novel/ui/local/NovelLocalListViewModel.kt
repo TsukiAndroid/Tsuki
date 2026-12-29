@@ -13,8 +13,8 @@ import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.util.ext.isFileUri
 import io.github.landwarderer.futon.core.util.ext.resolveFile
 import io.github.landwarderer.futon.core.util.ext.toFileOrNull
-import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
-import io.github.landwarderer.futon.explore.domain.ExploreRepository
+import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
+import io.github.space4414.tsuki.explore.domain.ExploreRepository
 import io.github.landwarderer.futon.filter.ui.FilterCoordinator
 import io.github.landwarderer.futon.list.domain.MangaListMapper
 import io.github.landwarderer.futon.local.data.LocalStorageChanges

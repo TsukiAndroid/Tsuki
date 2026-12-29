@@ -16,7 +16,7 @@ import io.github.landwarderer.futon.core.ui.BasePreferenceFragment
 import io.github.landwarderer.futon.core.util.ext.getQuantityStringSafe
 import io.github.landwarderer.futon.core.util.ext.observe
 import io.github.landwarderer.futon.core.util.ext.setDefaultValueCompat
-import io.github.landwarderer.futon.explore.data.SourcesSortOrder
+import io.github.space4414.tsuki.explore.data.SourcesSortOrder
 import org.koitharu.kotatsu.parsers.util.names
 
 @AndroidEntryPoint

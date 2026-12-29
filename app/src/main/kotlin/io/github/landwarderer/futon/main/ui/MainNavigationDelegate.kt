@@ -39,7 +39,7 @@ import io.github.landwarderer.futon.core.util.ext.buildBundle
 import io.github.landwarderer.futon.core.util.ext.setContentDescriptionAndTooltip
 import io.github.landwarderer.futon.core.util.ext.smoothScrollToTop
 import io.github.landwarderer.futon.databinding.NavigationRailFabBinding
-import io.github.landwarderer.futon.explore.ui.ExploreFragment
+import io.github.space4414.tsuki.explore.ui.ExploreFragment
 import io.github.space4414.tsuki.favourites.ui.container.FavouritesContainerFragment
 import io.github.landwarderer.futon.history.ui.HistoryListFragment
 import io.github.space4414.tsuki.moonlight.ui.MoonlightHomeFragment

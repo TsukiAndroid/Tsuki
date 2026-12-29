@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.explore.ui
+package io.github.space4414.tsuki.explore.ui
 
 import android.content.DialogInterface
 import android.content.Intent
@@ -23,7 +23,7 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.prefs.UiInterface
-import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
+import io.github.space4414.tsuki.explore.ui.model.RecommendationsItem
 import io.github.landwarderer.futon.main.ui.BackgroundOwner
 import javax.inject.Inject
 import io.github.landwarderer.futon.core.model.LocalMangaSource
@@ -44,9 +44,9 @@ import io.github.landwarderer.futon.core.util.ext.observe
 import io.github.landwarderer.futon.core.util.ext.observeEvent
 import io.github.landwarderer.futon.core.util.ext.systemBarsInsets
 import io.github.landwarderer.futon.databinding.FragmentExploreBinding
-import io.github.landwarderer.futon.explore.ui.adapter.ExploreAdapter
-import io.github.landwarderer.futon.explore.ui.adapter.ExploreListEventListener
-import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
+import io.github.space4414.tsuki.explore.ui.adapter.ExploreAdapter
+import io.github.space4414.tsuki.explore.ui.adapter.ExploreListEventListener
+import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
 import io.github.landwarderer.futon.list.ui.adapter.TypedListSpacingDecoration
 import io.github.landwarderer.futon.list.ui.model.ListHeader
 import org.koitharu.kotatsu.parsers.model.Manga

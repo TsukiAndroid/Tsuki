@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.explore.ui
+package io.github.space4414.tsuki.explore.ui
 
 import android.view.Menu
 import android.view.MenuInflater

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.core.db.entity.MangaSourceEntity
-import io.github.landwarderer.futon.explore.data.SourcesSortOrder
+import io.github.space4414.tsuki.explore.data.SourcesSortOrder
 import org.koitharu.kotatsu.parsers.network.CloudFlareHelper
 import org.koitharu.kotatsu.parsers.network.CloudFlareHelper.PROTECTION_CAPTCHA
 

@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.explore.data
+package io.github.space4414.tsuki.explore.data
 
 import androidx.annotation.StringRes
 import io.github.landwarderer.futon.R

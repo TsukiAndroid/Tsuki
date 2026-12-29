@@ -16,8 +16,8 @@ import io.github.landwarderer.futon.customsource.domain.CustomSourceType
 import io.github.landwarderer.futon.extensions.data.ExtensionMangaSource
 import io.github.landwarderer.futon.core.prefs.AppSettings
 import io.github.landwarderer.futon.core.util.ext.lifecycleScope
-import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
-import io.github.landwarderer.futon.explore.data.SourcesSortOrder
+import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
+import io.github.space4414.tsuki.explore.data.SourcesSortOrder
 import io.github.landwarderer.futon.mihon.MihonExtensionManager
 import io.github.landwarderer.futon.settings.sources.model.SourceConfigItem
 import kotlinx.coroutines.Dispatchers

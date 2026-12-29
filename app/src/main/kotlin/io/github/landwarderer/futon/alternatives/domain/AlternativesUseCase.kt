@@ -9,7 +9,7 @@ import kotlinx.coroutines.sync.withPermit
 import io.github.landwarderer.futon.core.model.isNovelSource
 import io.github.landwarderer.futon.core.parser.MangaRepository
 import io.github.landwarderer.futon.core.util.ext.toLocale
-import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
+import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.model.MangaSource

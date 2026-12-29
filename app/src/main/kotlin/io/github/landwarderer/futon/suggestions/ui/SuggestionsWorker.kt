@@ -59,7 +59,7 @@ import io.github.landwarderer.futon.core.util.ext.sanitize
 import io.github.landwarderer.futon.core.util.ext.takeMostFrequent
 import io.github.landwarderer.futon.core.util.ext.toBitmapOrNull
 import io.github.landwarderer.futon.core.util.ext.trySetForeground
-import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
+import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
 import io.github.landwarderer.futon.favourites.domain.FavouritesRepository
 import io.github.landwarderer.futon.history.data.HistoryRepository
 import org.koitharu.kotatsu.parsers.model.Manga

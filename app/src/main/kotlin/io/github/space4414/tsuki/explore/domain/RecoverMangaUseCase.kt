@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.explore.domain
+package io.github.space4414.tsuki.explore.domain
 
 import io.github.landwarderer.futon.core.model.isLocal
 import io.github.landwarderer.futon.core.parser.MangaDataRepository

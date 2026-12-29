@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.explore.ui.adapter
+package io.github.space4414.tsuki.explore.ui.adapter
 
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -26,10 +26,10 @@ import io.github.landwarderer.futon.databinding.ItemMoonlightExploreSourceGroupB
 import io.github.landwarderer.futon.databinding.ItemRecommendationBinding
 import io.github.landwarderer.futon.databinding.ItemRecommendationMangaBinding
 import io.github.landwarderer.futon.databinding.ItemMoonlightRecommendationMangaBinding
-import io.github.landwarderer.futon.explore.ui.model.ExploreButtons
-import io.github.landwarderer.futon.explore.ui.model.ExploreSourceGroupItem
-import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
-import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
+import io.github.space4414.tsuki.explore.ui.model.ExploreButtons
+import io.github.space4414.tsuki.explore.ui.model.ExploreSourceGroupItem
+import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
+import io.github.space4414.tsuki.explore.ui.model.RecommendationsItem
 import io.github.space4414.tsuki.moonlight.ui.createBannerPageTransformer
 import io.github.landwarderer.futon.list.ui.adapter.ListItemType
 import io.github.landwarderer.futon.list.ui.model.ListModel

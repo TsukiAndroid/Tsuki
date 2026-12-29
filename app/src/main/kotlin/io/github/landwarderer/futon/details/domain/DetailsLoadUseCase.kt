@@ -27,7 +27,7 @@ import io.github.landwarderer.futon.core.parser.MangaRepository
 import io.github.landwarderer.futon.core.ui.model.MangaOverride
 import io.github.landwarderer.futon.core.util.ext.sanitize
 import io.github.landwarderer.futon.details.data.MangaDetails
-import io.github.landwarderer.futon.explore.domain.RecoverMangaUseCase
+import io.github.space4414.tsuki.explore.domain.RecoverMangaUseCase
 import io.github.landwarderer.futon.local.data.LocalMangaRepository
 import io.github.landwarderer.futon.local.domain.model.LocalManga
 import io.github.landwarderer.futon.novel.data.NovelStorageManager

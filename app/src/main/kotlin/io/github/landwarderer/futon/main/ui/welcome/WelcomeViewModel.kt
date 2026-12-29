@@ -13,7 +13,7 @@ import io.github.landwarderer.futon.core.util.ext.mapSortedByCount
 import io.github.landwarderer.futon.core.util.ext.sortedWithSafe
 import io.github.landwarderer.futon.core.util.ext.toList
 import io.github.landwarderer.futon.core.util.ext.toLocale
-import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
+import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
 import io.github.landwarderer.futon.filter.ui.model.FilterProperty
 import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource

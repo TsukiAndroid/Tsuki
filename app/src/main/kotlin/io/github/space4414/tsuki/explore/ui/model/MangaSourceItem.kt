@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.explore.ui.model
+package io.github.space4414.tsuki.explore.ui.model
 
 import io.github.landwarderer.futon.core.model.MangaSourceInfo
 import io.github.landwarderer.futon.list.ui.model.ListModel

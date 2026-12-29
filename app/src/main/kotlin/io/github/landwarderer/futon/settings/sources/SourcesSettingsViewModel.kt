@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
 import io.github.landwarderer.futon.core.ui.BaseViewModel
-import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
+import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
 import javax.inject.Inject
 
 @HiltViewModel

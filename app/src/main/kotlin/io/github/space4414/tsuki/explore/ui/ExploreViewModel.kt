@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.explore.ui
+package io.github.space4414.tsuki.explore.ui
 
 import androidx.collection.LongSet
 import androidx.lifecycle.viewModelScope
@@ -27,12 +27,12 @@ import io.github.landwarderer.futon.core.ui.util.ReversibleAction
 import io.github.landwarderer.futon.core.util.ext.MutableEventFlow
 import io.github.landwarderer.futon.core.util.ext.call
 import io.github.landwarderer.futon.core.util.ext.combine
-import io.github.landwarderer.futon.explore.data.MangaSourcesRepository
-import io.github.landwarderer.futon.explore.domain.ExploreRepository
-import io.github.landwarderer.futon.explore.ui.model.ExploreButtons
-import io.github.landwarderer.futon.explore.ui.model.ExploreSourceGroupItem
-import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
-import io.github.landwarderer.futon.explore.ui.model.RecommendationsItem
+import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
+import io.github.space4414.tsuki.explore.domain.ExploreRepository
+import io.github.space4414.tsuki.explore.ui.model.ExploreButtons
+import io.github.space4414.tsuki.explore.ui.model.ExploreSourceGroupItem
+import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
+import io.github.space4414.tsuki.explore.ui.model.RecommendationsItem
 import io.github.landwarderer.futon.list.ui.model.EmptyHint
 import io.github.landwarderer.futon.list.ui.model.ListHeader
 import io.github.landwarderer.futon.list.ui.model.ListModel

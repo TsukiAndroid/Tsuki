@@ -25,7 +25,7 @@ import io.github.landwarderer.futon.core.util.ext.putAll
 import io.github.landwarderer.futon.core.util.ext.putEnumValue
 import io.github.landwarderer.futon.core.util.ext.takeIfReadable
 import io.github.landwarderer.futon.core.util.ext.toUriOrNull
-import io.github.landwarderer.futon.explore.data.SourcesSortOrder
+import io.github.space4414.tsuki.explore.data.SourcesSortOrder
 import io.github.landwarderer.futon.list.domain.ListSortOrder
 import io.github.landwarderer.futon.reader.domain.ReaderColorFilter
 import kotlinx.coroutines.Dispatchers

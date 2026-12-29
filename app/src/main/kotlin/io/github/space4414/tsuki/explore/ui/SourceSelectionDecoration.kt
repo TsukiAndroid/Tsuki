@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.explore.ui
+package io.github.space4414.tsuki.explore.ui
 
 import android.content.Context
 import android.graphics.Canvas
@@ -13,7 +13,7 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.ui.list.decor.AbstractSelectionItemDecoration
 import io.github.landwarderer.futon.core.util.ext.getItem
 import io.github.landwarderer.futon.core.util.ext.getThemeColor
-import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
+import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
 import androidx.appcompat.R as appcompatR
 import com.google.android.material.R as materialR
 

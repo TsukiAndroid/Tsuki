@@ -77,7 +77,7 @@ import io.github.landwarderer.futon.core.util.ext.checkNotificationPermission
 import io.github.landwarderer.futon.moonlog.ui.MoonlogActivity
 import io.github.landwarderer.futon.databinding.ActivityMainBinding
 import io.github.landwarderer.futon.details.service.MangaPrefetchService
-import io.github.landwarderer.futon.explore.ui.ExploreFragment
+import io.github.space4414.tsuki.explore.ui.ExploreFragment
 import io.github.space4414.tsuki.favourites.ui.container.FavouritesContainerFragment
 import io.github.landwarderer.futon.history.ui.HistoryListFragment
 import io.github.landwarderer.futon.tracker.ui.feed.FeedFragment

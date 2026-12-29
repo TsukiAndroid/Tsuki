@@ -1,8 +1,8 @@
-package io.github.landwarderer.futon.explore.ui.adapter
+package io.github.space4414.tsuki.explore.ui.adapter
 
 import io.github.landwarderer.futon.core.ui.BaseListAdapter
 import io.github.landwarderer.futon.core.ui.list.OnListItemClickListener
-import io.github.landwarderer.futon.explore.ui.model.MangaSourceItem
+import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
 import io.github.landwarderer.futon.list.ui.adapter.ListItemType
 import io.github.landwarderer.futon.list.ui.adapter.emptyHintAD
 import io.github.landwarderer.futon.list.ui.adapter.listHeaderAD
