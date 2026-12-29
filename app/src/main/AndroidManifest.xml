@@ -44,7 +44,7 @@
         </queries>
 
         <application
-                android:name="io.github.landwarderer.futon.TsukiApp"
+                android:name="io.github.space4414.tsuki.TsukiApp"
                 android:allowBackup="true"
                 android:backupAgent="io.github.landwarderer.futon.backups.domain.AppBackupAgent"
                 android:dataExtractionRules="@xml/backup_rules"

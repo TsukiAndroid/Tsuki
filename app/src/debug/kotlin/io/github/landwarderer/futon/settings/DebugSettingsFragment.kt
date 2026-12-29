@@ -3,7 +3,7 @@ package io.github.landwarderer.futon.settings
 import android.os.Bundle
 import androidx.preference.Preference
 import leakcanary.LeakCanary
-import io.github.landwarderer.futon.TsukiApp
+import io.github.space4414.tsuki.TsukiApp
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.model.TestMangaSource
 import io.github.landwarderer.futon.core.nav.router

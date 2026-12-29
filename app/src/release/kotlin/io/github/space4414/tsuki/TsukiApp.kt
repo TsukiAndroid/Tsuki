@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon
+package io.github.space4414.tsuki
 
 import io.github.landwarderer.futon.core.BaseApp
 

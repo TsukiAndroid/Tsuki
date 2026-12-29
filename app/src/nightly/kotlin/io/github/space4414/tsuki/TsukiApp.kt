@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon
+package io.github.space4414.tsuki
 
 import android.content.Context
 import android.content.SharedPreferences
