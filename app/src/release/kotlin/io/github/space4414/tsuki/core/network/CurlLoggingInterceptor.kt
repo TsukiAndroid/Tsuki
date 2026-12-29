@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.core.network
+package io.github.space4414.tsuki.core.network
 
 import okhttp3.Interceptor
 import okhttp3.Response

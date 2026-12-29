@@ -11,7 +11,7 @@ import okhttp3.OkHttpClient
 import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.network.BaseHttpClient
-import io.github.landwarderer.futon.core.network.CurlLoggingInterceptor
+import io.github.space4414.tsuki.core.network.CurlLoggingInterceptor
 import io.github.landwarderer.futon.scrobbling.anilist.data.AniListAuthenticator
 import io.github.landwarderer.futon.scrobbling.anilist.data.AniListInterceptor
 import io.github.landwarderer.futon.scrobbling.anilist.domain.AniListScrobbler
