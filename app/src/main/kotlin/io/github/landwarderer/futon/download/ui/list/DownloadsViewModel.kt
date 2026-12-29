@@ -22,6 +22,8 @@ import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import io.github.landwarderer.futon.R
+import io.github.landwarderer.futon.core.model.LocalNovelSource
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
 import io.github.landwarderer.futon.core.parser.MangaRepository
 import io.github.landwarderer.futon.core.ui.BaseViewModel
@@ -41,6 +43,7 @@ import io.github.landwarderer.futon.list.ui.model.LoadingState
 import io.github.landwarderer.futon.local.data.LocalMangaRepository
 import io.github.landwarderer.futon.local.data.LocalStorageChanges
 import io.github.landwarderer.futon.local.domain.model.LocalManga
+import io.github.landwarderer.futon.novel.data.NovelStorageManager
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
@@ -55,6 +58,7 @@ class DownloadsViewModel @Inject constructor(
 	private val mangaRepositoryFactory: MangaRepository.Factory,
 	@LocalStorageChanges private val localStorageChanges: MutableSharedFlow<LocalManga?>,
 	private val localMangaRepository: LocalMangaRepository,
+	private val novelStorageManager: NovelStorageManager,
 ) : BaseViewModel() {
 
 	private val mangaCache = LongSparseArray<Manga>()
@@ -307,14 +311,59 @@ class DownloadsViewModel @Inject constructor(
 
 		suspend fun mapChapters(): List<DownloadChapter> {
 			val size = chapterIds?.size ?: chapters.size
-			val localChapters =
+			val isNovel = manga.isNovel
+			// Source chapter IDs can change when a parser refreshes details after queueing.
+			// Keep selected novel chapters visible by matching their titles as a fallback.
+			val selectedNovelTitles = if (isNovel && chapterIds != null) {
+				manga.chapters.orEmpty()
+					.filter { it.id in chapterIds }
+					.mapNotNullTo(HashSet()) { it.title?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
+			} else {
+				emptySet()
+			}
+			val localNovelChapters = if (isNovel) {
+				novelStorageManager.getAllNovels()
+					.firstOrNull {
+						// Downloaded EPUBs are named with the source manga ID. Their
+						// imported title/publicUrl describe the local file, not the
+						// original online source, so use the stable ID as well.
+						it.title.equals(manga.title, ignoreCase = true) ||
+							it.publicUrl == manga.publicUrl ||
+							it.url.substringAfterLast('/').endsWith("_${manga.id}.epub", ignoreCase = true)
+					}
+					?.chapters.orEmpty()
+			} else {
+				emptyList()
+			}
+			val localChapterIds = if (isNovel) {
+				localNovelChapters.mapTo(HashSet()) { it.id }
+			} else {
 				localMangaRepository.findSavedManga(manga)?.manga?.chapters?.mapToSet { it.id }.orEmpty()
+			}
+			// Prefer the manifest's original source IDs; local EPUB IDs and file titles
+			// are only compatibility fallbacks for EPUBs created before the manifest.
+			val manifestChapterIds = if (isNovel) {
+				novelStorageManager.getDownloadedChapterIds(manga)
+			} else {
+				emptySet()
+			}
+			val localChapterTitles = localNovelChapters
+				.mapNotNullTo(HashSet()) { it.title?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
 			return chapters.mapNotNullTo(ArrayList(size)) {
-				if (chapterIds == null || it.id in chapterIds) {
+				if (chapterIds == null || it.id in chapterIds ||
+					(isNovel && it.title?.trim()?.lowercase()?.let(selectedNovelTitles::contains) == true)
+				) {
+					val isDownloaded = if (isNovel) {
+						it.id in manifestChapterIds ||
+							it.id in localChapterIds ||
+							it.title?.trim()?.lowercase()?.let(localChapterTitles::contains) == true
+					} else {
+						it.id in localChapterIds
+					}
 					DownloadChapter(
 						number = it.numberString(),
 						name = it.name,
-						isDownloaded = it.id in localChapters,
+						isDownloaded = isDownloaded,
 					)
 				} else {
 					null
@@ -323,7 +372,7 @@ class DownloadsViewModel @Inject constructor(
 		}
 		emit(mapChapters())
 		localStorageChanges.collect {
-			if (it?.manga?.id == manga.id) {
+			if (it?.manga?.id == manga.id || (manga.isNovel && it?.manga?.source == LocalNovelSource)) {
 				emit(mapChapters())
 			}
 		}

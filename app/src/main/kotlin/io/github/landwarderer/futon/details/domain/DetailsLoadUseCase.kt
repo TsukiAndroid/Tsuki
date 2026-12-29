@@ -16,7 +16,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.runInterruptible
+import io.github.landwarderer.futon.core.model.LocalNovelSource
 import io.github.landwarderer.futon.core.model.isLocal
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.core.nav.MangaIntent
 import io.github.landwarderer.futon.core.os.NetworkState
 import io.github.landwarderer.futon.core.parser.CachingMangaRepository
@@ -28,6 +30,7 @@ import io.github.landwarderer.futon.details.data.MangaDetails
 import io.github.landwarderer.futon.explore.domain.RecoverMangaUseCase
 import io.github.landwarderer.futon.local.data.LocalMangaRepository
 import io.github.landwarderer.futon.local.domain.model.LocalManga
+import io.github.landwarderer.futon.novel.data.NovelStorageManager
 import org.koitharu.kotatsu.parsers.exception.NotFoundException
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
@@ -38,6 +41,7 @@ import javax.inject.Inject
 class DetailsLoadUseCase @Inject constructor(
 	private val mangaDataRepository: MangaDataRepository,
 	private val localMangaRepository: LocalMangaRepository,
+	private val novelStorageManager: NovelStorageManager,
 	private val mangaRepositoryFactory: MangaRepository.Factory,
 	private val recoverUseCase: RecoverMangaUseCase,
 	private val imageGetter: Html.ImageGetter,
@@ -71,6 +75,20 @@ class DetailsLoadUseCase @Inject constructor(
 	 * Suppress any network errors
 	 */
 	private suspend fun FlowCollector<MangaDetails>.loadLocal(manga: Manga, override: MangaOverride?, force: Boolean) {
+		if (manga.source == LocalNovelSource) {
+			// Downloaded novel: fresh metadata + cover from disk, and only the downloaded chapters.
+			val novel = novelStorageManager.getLocalNovelDetails(manga) ?: manga
+			emit(
+				MangaDetails(
+					manga = novel,
+					localManga = null,
+					override = override,
+					description = novel.description?.parseAsHtml(withImages = false),
+					isLoaded = true,
+				),
+			)
+			return
+		}
 		val skipNetworkLoad = !force && networkState.isOfflineOrRestricted()
 		val localDetails = localMangaRepository.getDetails(manga)
 		emit(
@@ -125,7 +143,13 @@ class DetailsLoadUseCase @Inject constructor(
 		val remoteDeferred = async {
 			getDetails(manga, force)
 		}
-		val localManga = localMangaRepository.findSavedManga(manga, withDetails = true)
+		// Novels are saved as EPUBs in the novels folder, which the manga-archive lookup never
+		// scans, so they need their own lookup to be detected as downloaded.
+		val localManga = if (manga.isNovel && manga.source != LocalNovelSource) {
+			novelStorageManager.findSavedNovel(manga)?.let { LocalManga(it) }
+		} else {
+			localMangaRepository.findSavedManga(manga, withDetails = true)
+		}
 		if (localManga != null) {
 			emit(
 				MangaDetails(

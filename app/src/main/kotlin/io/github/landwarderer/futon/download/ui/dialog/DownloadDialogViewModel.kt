@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.model.getPreferredBranch
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.parser.MangaRepository
@@ -22,6 +23,7 @@ import io.github.landwarderer.futon.download.ui.worker.DownloadWorker
 import io.github.landwarderer.futon.history.data.HistoryRepository
 import io.github.landwarderer.futon.local.data.LocalMangaRepository
 import io.github.landwarderer.futon.local.data.LocalStorageManager
+import io.github.landwarderer.futon.novel.data.download.NovelDownloadWorker
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
@@ -39,6 +41,7 @@ import javax.inject.Inject
 class DownloadDialogViewModel @Inject constructor(
 	savedStateHandle: SavedStateHandle,
 	private val scheduler: DownloadWorker.Scheduler,
+	private val novelDownloadScheduler: NovelDownloadWorker.Scheduler,
 	private val localStorageManager: LocalStorageManager,
 	private val localMangaRepository: LocalMangaRepository,
 	private val mangaRepositoryFactory: MangaRepository.Factory,
@@ -49,6 +52,7 @@ class DownloadDialogViewModel @Inject constructor(
 	val manga = savedStateHandle.require<Array<ParcelableManga>>(AppRouter.KEY_MANGA).map {
 		it.manga
 	}
+	val isNovelDownload = manga.isNotEmpty() && manga.all { it.isNovel }
 	private val mangaDetails = suspendLazy {
 		coroutineScope {
 			manga.map { m ->
@@ -80,7 +84,7 @@ class DownloadDialogViewModel @Inject constructor(
 				isOptionsLoading.value = false
 			}
 		}
-		loadAvailableDestinations()
+		if (!isNovelDownload) loadAvailableDestinations()
 	}
 
 	fun confirm(
@@ -91,19 +95,23 @@ class DownloadDialogViewModel @Inject constructor(
 		allowMetered: Boolean,
 	) {
 		launchLoadingJob(Dispatchers.IO) {
-			val tasks = mangaDetails.get().map { m ->
-				val chapters = checkNotNull(m.chapters) { "Manga \"${m.title}\" cannot be loaded" }
-				m to DownloadTask(
+			val mangaTasks = ArrayList<Pair<Manga, DownloadTask>>()
+			val novelTasks = ArrayList<Pair<Manga, DownloadTask>>()
+			mangaDetails.get().forEach { m ->
+				val chapters = checkNotNull(m.chapters) { "Title \"${m.title}\" cannot be loaded" }
+				val task = DownloadTask(
 					mangaId = m.id,
 					isPaused = !startNow,
 					isSilent = false,
 					chaptersIds = chaptersMacro.getChaptersIds(m.id, chapters)?.toLongArray(),
-					destination = destination?.file,
-					format = format,
+					destination = if (m.isNovel) null else destination?.file,
+					format = if (m.isNovel) null else format,
 					allowMeteredNetwork = allowMetered,
 				)
+				if (m.isNovel) novelTasks += m to task else mangaTasks += m to task
 			}
-			scheduler.schedule(tasks)
+			if (mangaTasks.isNotEmpty()) scheduler.schedule(mangaTasks)
+			if (novelTasks.isNotEmpty()) novelDownloadScheduler.schedule(novelTasks)
 			onScheduled.call(startNow)
 		}
 	}

@@ -46,7 +46,7 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 
 	override fun onBuildDialog(builder: MaterialAlertDialogBuilder): MaterialAlertDialogBuilder {
 		return super.onBuildDialog(builder)
-			.setTitle(R.string.save_manga)
+			.setTitle(if (viewModel.isNovelDownload) R.string.download_novel else R.string.save_manga)
 			.setCancelable(true)
 	}
 
@@ -65,7 +65,8 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 		binding.buttonConfirm.setOnClickListener(this)
 		binding.textViewMore.setOnClickListener(this)
 
-		binding.textViewTip.isVisible = viewModel.manga.size == 1
+		binding.textViewTip.isVisible = viewModel.manga.size == 1 && !viewModel.isNovelDownload
+		binding.textViewMore.isVisible = !viewModel.isNovelDownload
 		binding.textViewSummary.text = viewModel.manga.joinToStringWithLimit(binding.root.context, 120) { it.title }
 
 		viewModel.isLoading.observe(viewLifecycleOwner, this::onLoadingStateChanged)
@@ -235,10 +236,11 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 	}
 
 	private fun showMoreOptions(isVisible: Boolean) = viewBinding?.apply {
-		cardFormat.isVisible = isVisible
-		textViewFormat.isVisible = isVisible
-		cardDestination.isVisible = isVisible
-		textViewDestination.isVisible = isVisible
+		val showNovelOptions = isVisible && !viewModel.isNovelDownload
+		cardFormat.isVisible = showNovelOptions
+		textViewFormat.isVisible = showNovelOptions
+		cardDestination.isVisible = showNovelOptions
+		textViewDestination.isVisible = showNovelOptions
 	}
 
 	private fun setCheckedOption(id: Int) {

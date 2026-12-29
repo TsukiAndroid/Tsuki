@@ -28,6 +28,7 @@ import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.image.BitmapDecoderCompat
 import io.github.landwarderer.futon.core.model.ids
 import io.github.landwarderer.futon.core.model.isLocal
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.core.network.MangaHttpClient
 import io.github.landwarderer.futon.core.network.imageproxy.ImageProxyInterceptor
 import io.github.landwarderer.futon.core.parser.MangaDataRepository
@@ -57,6 +58,7 @@ import io.github.landwarderer.futon.core.util.progress.RealtimeEtaEstimator
 import io.github.landwarderer.futon.download.domain.DownloadProgress
 import io.github.landwarderer.futon.download.domain.DownloadState
 import io.github.landwarderer.futon.local.data.LocalMangaRepository
+import io.github.landwarderer.futon.novel.data.download.NovelDownloadWorker
 import io.github.landwarderer.futon.local.data.LocalStorageCache
 import io.github.landwarderer.futon.local.data.LocalStorageChanges
 import io.github.landwarderer.futon.local.data.PageCache
@@ -486,6 +488,7 @@ class DownloadWorker @AssistedInject constructor(
 		@ApplicationContext private val context: Context,
 		private val mangaDataRepository: MangaDataRepository,
 		private val workManager: WorkManager,
+		private val novelDownloadScheduler: NovelDownloadWorker.Scheduler,
 	) {
 
 		fun observeWorks(): Flow<List<WorkInfo>> = workManager
@@ -550,13 +553,24 @@ class DownloadWorker @AssistedInject constructor(
 				if (work.state.isFinished) {
 					continue
 				}
-				val request = OneTimeWorkRequestBuilder<DownloadWorker>()
-					.setConstraints(constraints)
-					.addTag(TAG)
-					.setId(work.id)
-					.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-					.build()
-				workManager.awaitUpdateWork(request)
+				val workerClassName = workManager.getWorkSpec(work.id)?.workerClassName
+				if (workerClassName == NovelDownloadWorker::class.java.name) {
+					val request = OneTimeWorkRequestBuilder<NovelDownloadWorker>()
+						.setConstraints(constraints)
+						.addTag(TAG)
+						.setId(work.id)
+						.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+						.build()
+					workManager.awaitUpdateWork(request)
+				} else {
+					val request = OneTimeWorkRequestBuilder<DownloadWorker>()
+						.setConstraints(constraints)
+						.addTag(TAG)
+						.setId(work.id)
+						.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+						.build()
+					workManager.awaitUpdateWork(request)
+				}
 			}
 		}
 
@@ -564,7 +578,18 @@ class DownloadWorker @AssistedInject constructor(
 			if (tasks.isEmpty()) {
 				return
 			}
-			val requests = tasks.map { (manga, task) ->
+			// Several app entry points (chapter list, reader, tracker and queue) use
+			// this scheduler directly. Route novels here as a final safety net so
+			// HTML stored in MangaPage.url never reaches the image downloader.
+			val novelTasks = tasks.filter { (manga, _) -> manga.isNovel }
+			if (novelTasks.isNotEmpty()) {
+				novelDownloadScheduler.schedule(novelTasks)
+			}
+			val mangaTasks = tasks.filterNot { (manga, _) -> manga.isNovel }
+			if (mangaTasks.isEmpty()) {
+				return
+			}
+			val requests = mangaTasks.map { (manga, task) ->
 				mangaDataRepository.storeManga(manga, replaceExisting = true)
 				OneTimeWorkRequestBuilder<DownloadWorker>()
 					.setConstraints(createConstraints(task.allowMeteredNetwork))

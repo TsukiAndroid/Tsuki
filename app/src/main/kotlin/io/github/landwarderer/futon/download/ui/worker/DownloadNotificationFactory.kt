@@ -24,6 +24,7 @@ import io.github.landwarderer.futon.core.ErrorReporterReceiver
 import io.github.landwarderer.futon.core.LocalizedAppContext
 import io.github.landwarderer.futon.core.model.LocalMangaSource
 import io.github.landwarderer.futon.core.model.isNsfw
+import io.github.landwarderer.futon.core.model.isNovel
 import io.github.landwarderer.futon.core.nav.AppRouter
 import io.github.landwarderer.futon.core.util.ext.getDrawableOrThrow
 import io.github.landwarderer.futon.core.util.ext.getNotificationIconSize
@@ -125,7 +126,7 @@ class DownloadNotificationFactory @AssistedInject constructor(
 			builder.setContentText(context.getString(R.string.preparing_))
 		} else {
 			builder.setContentTitle(state.manga.title)
-			builder.setContentText(context.getString(R.string.manga_downloading_))
+			builder.setContentText(context.getString(if (state.manga.isNovel) R.string.novel_downloading else R.string.manga_downloading_))
 		}
 		builder.setProgress(1, 0, true)
 		builder.setSmallIcon(android.R.drawable.stat_sys_download)
