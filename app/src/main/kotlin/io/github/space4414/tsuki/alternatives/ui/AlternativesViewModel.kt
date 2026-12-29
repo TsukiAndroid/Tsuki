@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.alternatives.ui
+package io.github.space4414.tsuki.alternatives.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.alternatives.domain.AlternativesUseCase
-import io.github.landwarderer.futon.alternatives.domain.MigrateUseCase
+import io.github.space4414.tsuki.alternatives.domain.AlternativesUseCase
+import io.github.space4414.tsuki.alternatives.domain.MigrateUseCase
 import io.github.landwarderer.futon.core.model.chaptersCount
 import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
 import io.github.landwarderer.futon.core.nav.AppRouter

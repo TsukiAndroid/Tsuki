@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.alternatives.ui
+package io.github.space4414.tsuki.alternatives.ui
 
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -15,8 +15,8 @@ import coil3.ImageLoader
 import coil3.request.ImageRequest
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.alternatives.domain.AutoFixUseCase
-import io.github.landwarderer.futon.alternatives.domain.AutoFixUseCase.NoAlternativesException
+import io.github.space4414.tsuki.alternatives.domain.AutoFixUseCase
+import io.github.space4414.tsuki.alternatives.domain.AutoFixUseCase.NoAlternativesException
 import io.github.landwarderer.futon.core.ErrorReporterReceiver
 import io.github.landwarderer.futon.core.model.getTitle
 import io.github.landwarderer.futon.core.model.isNsfw

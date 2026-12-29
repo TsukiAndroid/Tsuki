@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.alternatives.domain
+package io.github.space4414.tsuki.alternatives.domain
 
 import androidx.room.withTransaction
 import io.github.landwarderer.futon.core.db.MangaDatabase

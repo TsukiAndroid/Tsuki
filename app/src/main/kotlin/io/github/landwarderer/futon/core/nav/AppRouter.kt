@@ -24,7 +24,7 @@ import androidx.lifecycle.LifecycleOwner
 import dagger.hilt.android.EntryPointAccessors
 import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.alternatives.ui.AlternativesActivity
+import io.github.space4414.tsuki.alternatives.ui.AlternativesActivity
 import io.github.landwarderer.futon.backups.ui.backup.BackupDialogFragment
 import io.github.landwarderer.futon.backups.ui.restore.RestoreDialogFragment
 import io.github.landwarderer.futon.bookmarks.ui.AllBookmarksActivity

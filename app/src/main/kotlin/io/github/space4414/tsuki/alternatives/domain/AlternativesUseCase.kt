@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.alternatives.domain
+package io.github.space4414.tsuki.alternatives.domain
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow

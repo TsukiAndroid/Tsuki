@@ -18,7 +18,7 @@ import coil3.ImageLoader
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.alternatives.ui.AutoFixService
+import io.github.space4414.tsuki.alternatives.ui.AutoFixService
 import io.github.landwarderer.futon.core.exceptions.resolve.ExceptionResolver
 import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.landwarderer.futon.core.model.isLocal

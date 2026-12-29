@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.alternatives.ui
+package io.github.space4414.tsuki.alternatives.ui
 
 import android.os.Bundle
 import android.view.View

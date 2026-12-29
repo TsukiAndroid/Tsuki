@@ -391,7 +391,7 @@
                         android:label="@string/moonlog_title"
                         android:theme="@style/Theme.Tsuki" />
                 <activity
-                        android:name="io.github.landwarderer.futon.alternatives.ui.AlternativesActivity"
+                        android:name="io.github.space4414.tsuki.alternatives.ui.AlternativesActivity"
                         android:label="@string/alternatives" />
                 <activity
                         android:name="io.github.landwarderer.futon.settings.about.AppUpdateActivity"
@@ -434,7 +434,7 @@
                         android:foregroundServiceType="dataSync"
                         android:label="@string/periodic_backups" />
                 <service
-                        android:name="io.github.landwarderer.futon.alternatives.ui.AutoFixService"
+                        android:name="io.github.space4414.tsuki.alternatives.ui.AutoFixService"
                         android:foregroundServiceType="dataSync"
                         android:label="@string/fixing_manga" />
                 <service

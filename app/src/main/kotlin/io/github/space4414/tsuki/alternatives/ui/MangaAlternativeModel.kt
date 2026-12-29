@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.alternatives.ui
+package io.github.space4414.tsuki.alternatives.ui
 
 import io.github.landwarderer.futon.core.model.chaptersCount
 import io.github.landwarderer.futon.list.ui.model.ListModel
