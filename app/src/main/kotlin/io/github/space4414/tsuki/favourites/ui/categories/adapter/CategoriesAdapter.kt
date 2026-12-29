@@ -1,0 +1,23 @@
+package io.github.space4414.tsuki.favourites.ui.categories.adapter
+
+import io.github.landwarderer.futon.core.ui.ReorderableListAdapter
+import io.github.space4414.tsuki.favourites.ui.categories.FavouriteCategoriesListListener
+import io.github.landwarderer.futon.list.ui.adapter.ListItemType
+import io.github.landwarderer.futon.list.ui.adapter.ListStateHolderListener
+import io.github.landwarderer.futon.list.ui.adapter.emptyStateListAD
+import io.github.landwarderer.futon.list.ui.adapter.loadingStateAD
+import io.github.landwarderer.futon.list.ui.model.ListModel
+
+class CategoriesAdapter(
+	onItemClickListener: FavouriteCategoriesListListener,
+	listListener: ListStateHolderListener,
+	isMoonlight: Boolean,
+) : ReorderableListAdapter<ListModel>() {
+
+	init {
+		addDelegate(ListItemType.CATEGORY_LARGE, categoryAD(onItemClickListener, isMoonlight))
+		addDelegate(ListItemType.NAV_ITEM, allCategoriesAD(onItemClickListener, isMoonlight))
+		addDelegate(ListItemType.STATE_EMPTY, emptyStateListAD(listListener))
+		addDelegate(ListItemType.STATE_LOADING, loadingStateAD())
+	}
+}

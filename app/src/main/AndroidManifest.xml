@@ -193,7 +193,7 @@
                         android:name="io.github.landwarderer.futon.tracker.ui.updates.UpdatesActivity"
                         android:label="@string/updates" />
                 <activity
-                        android:name="io.github.landwarderer.futon.favourites.ui.FavouritesActivity"
+                        android:name="io.github.space4414.tsuki.favourites.ui.FavouritesActivity"
                         android:label="@string/favourites" />
                 <activity
                         android:name="io.github.landwarderer.futon.bookmarks.ui.AllBookmarksActivity"
@@ -272,7 +272,7 @@
                         android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
                         android:windowSoftInputMode="adjustResize" />
                 <activity
-                        android:name="io.github.landwarderer.futon.favourites.ui.categories.FavouriteCategoriesActivity"
+                        android:name="io.github.space4414.tsuki.favourites.ui.categories.FavouriteCategoriesActivity"
                         android:label="@string/manage_categories" />
                 <activity
                         android:name="io.github.landwarderer.futon.widget.shelf.ShelfWidgetConfigActivity"
@@ -305,7 +305,7 @@
                         android:label="@string/downloads"
                         android:launchMode="singleTop" />
                 <activity android:name="io.github.landwarderer.futon.image.ui.ImageActivity" />
-                <activity android:name="io.github.landwarderer.futon.favourites.ui.categories.edit.FavouritesCategoryEditActivity" />
+                <activity android:name="io.github.space4414.tsuki.favourites.ui.categories.edit.FavouritesCategoryEditActivity" />
                 <activity
                         android:name="io.github.landwarderer.futon.settings.override.OverrideConfigActivity"
                         android:label="@string/edit" />

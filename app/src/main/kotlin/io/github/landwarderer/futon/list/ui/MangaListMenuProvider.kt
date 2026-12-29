@@ -7,7 +7,7 @@ import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import io.github.landwarderer.futon.R
 import io.github.landwarderer.futon.core.nav.router
-import io.github.landwarderer.futon.favourites.ui.list.FavouritesListFragment
+import io.github.space4414.tsuki.favourites.ui.list.FavouritesListFragment
 import io.github.landwarderer.futon.history.ui.HistoryListFragment
 import io.github.landwarderer.futon.list.ui.config.ListConfigSection
 import io.github.landwarderer.futon.suggestions.ui.SuggestionsFragment

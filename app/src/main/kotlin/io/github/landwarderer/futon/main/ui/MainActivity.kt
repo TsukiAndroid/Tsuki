@@ -78,7 +78,7 @@ import io.github.landwarderer.futon.moonlog.ui.MoonlogActivity
 import io.github.landwarderer.futon.databinding.ActivityMainBinding
 import io.github.landwarderer.futon.details.service.MangaPrefetchService
 import io.github.landwarderer.futon.explore.ui.ExploreFragment
-import io.github.landwarderer.futon.favourites.ui.container.FavouritesContainerFragment
+import io.github.space4414.tsuki.favourites.ui.container.FavouritesContainerFragment
 import io.github.landwarderer.futon.history.ui.HistoryListFragment
 import io.github.landwarderer.futon.tracker.ui.feed.FeedFragment
 import io.github.landwarderer.futon.local.ui.LocalIndexUpdateService

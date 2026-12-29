@@ -62,10 +62,10 @@ import io.github.landwarderer.futon.details.ui.related.RelatedMangaActivity
 import io.github.landwarderer.futon.details.ui.scrobbling.ScrobblingInfoSheet
 import io.github.landwarderer.futon.download.ui.dialog.DownloadDialogFragment
 import io.github.landwarderer.futon.download.ui.list.DownloadsActivity
-import io.github.landwarderer.futon.favourites.ui.FavouritesActivity
-import io.github.landwarderer.futon.favourites.ui.categories.FavouriteCategoriesActivity
-import io.github.landwarderer.futon.favourites.ui.categories.edit.FavouritesCategoryEditActivity
-import io.github.landwarderer.futon.favourites.ui.categories.select.FavoriteDialog
+import io.github.space4414.tsuki.favourites.ui.FavouritesActivity
+import io.github.space4414.tsuki.favourites.ui.categories.FavouriteCategoriesActivity
+import io.github.space4414.tsuki.favourites.ui.categories.edit.FavouritesCategoryEditActivity
+import io.github.space4414.tsuki.favourites.ui.categories.select.FavoriteDialog
 import io.github.landwarderer.futon.filter.ui.FilterCoordinator
 import io.github.landwarderer.futon.filter.ui.sheet.FilterSheetFragment
 import io.github.landwarderer.futon.filter.ui.tags.TagsCatalogSheet
