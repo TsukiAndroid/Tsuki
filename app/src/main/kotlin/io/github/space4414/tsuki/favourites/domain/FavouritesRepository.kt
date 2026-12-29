@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.favourites.domain
+package io.github.space4414.tsuki.favourites.domain
 
 import androidx.room.withTransaction
 import dagger.Reusable
@@ -18,11 +18,11 @@ import io.github.landwarderer.futon.core.model.FavouriteCategory
 import io.github.landwarderer.futon.core.model.toMangaSources
 import io.github.landwarderer.futon.core.ui.util.ReversibleHandle
 import io.github.landwarderer.futon.core.util.ext.mapItems
-import io.github.landwarderer.futon.favourites.data.FavouriteCategoryEntity
-import io.github.landwarderer.futon.favourites.data.FavouriteEntity
-import io.github.landwarderer.futon.favourites.data.toFavouriteCategory
-import io.github.landwarderer.futon.favourites.data.toMangaList
-import io.github.landwarderer.futon.favourites.domain.model.Cover
+import io.github.space4414.tsuki.favourites.data.FavouriteCategoryEntity
+import io.github.space4414.tsuki.favourites.data.FavouriteEntity
+import io.github.space4414.tsuki.favourites.data.toFavouriteCategory
+import io.github.space4414.tsuki.favourites.data.toMangaList
+import io.github.space4414.tsuki.favourites.domain.model.Cover
 import io.github.landwarderer.futon.list.domain.ListFilterOption
 import io.github.landwarderer.futon.list.domain.ListSortOrder
 import org.koitharu.kotatsu.parsers.model.Manga

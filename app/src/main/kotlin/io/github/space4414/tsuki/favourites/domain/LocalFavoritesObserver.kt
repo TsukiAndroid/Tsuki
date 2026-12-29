@@ -1,11 +1,11 @@
-package io.github.landwarderer.futon.favourites.domain
+package io.github.space4414.tsuki.favourites.domain
 
 import dagger.Reusable
 import kotlinx.coroutines.flow.Flow
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.db.entity.toManga
 import io.github.landwarderer.futon.core.db.entity.toMangaTags
-import io.github.landwarderer.futon.favourites.data.FavouriteManga
+import io.github.space4414.tsuki.favourites.data.FavouriteManga
 import io.github.landwarderer.futon.list.domain.ListFilterOption
 import io.github.landwarderer.futon.list.domain.ListSortOrder
 import io.github.landwarderer.futon.local.data.index.LocalMangaIndex

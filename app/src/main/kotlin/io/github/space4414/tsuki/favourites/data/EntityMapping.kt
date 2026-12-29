@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.favourites.data
+package io.github.space4414.tsuki.favourites.data
 
 import io.github.landwarderer.futon.core.db.entity.toManga
 import io.github.landwarderer.futon.core.db.entity.toMangaTags

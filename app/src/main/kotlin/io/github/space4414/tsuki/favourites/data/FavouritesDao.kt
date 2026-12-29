@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.favourites.data
+package io.github.space4414.tsuki.favourites.data
 
 import android.database.DatabaseUtils.sqlEscapeString
 import androidx.room.Dao
@@ -18,7 +18,7 @@ import org.intellij.lang.annotations.Language
 import io.github.landwarderer.futon.core.db.MangaQueryBuilder
 import io.github.landwarderer.futon.core.db.TABLE_FAVOURITES
 import io.github.landwarderer.futon.core.db.entity.MangaWithTags
-import io.github.landwarderer.futon.favourites.domain.model.Cover
+import io.github.space4414.tsuki.favourites.domain.model.Cover
 import io.github.landwarderer.futon.list.domain.ListFilterOption
 import io.github.landwarderer.futon.list.domain.ListSortOrder
 import io.github.landwarderer.futon.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED

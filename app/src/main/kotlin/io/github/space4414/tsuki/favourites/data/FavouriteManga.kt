@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.favourites.data
+package io.github.space4414.tsuki.favourites.data
 
 import androidx.room.Embedded
 import androidx.room.Junction

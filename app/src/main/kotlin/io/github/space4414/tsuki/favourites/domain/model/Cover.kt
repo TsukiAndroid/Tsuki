@@ -1,4 +1,4 @@
-package io.github.landwarderer.futon.favourites.domain.model
+package io.github.space4414.tsuki.favourites.domain.model
 
 import io.github.landwarderer.futon.core.model.MangaSource
 
