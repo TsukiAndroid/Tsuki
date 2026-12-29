@@ -1,14 +1,10 @@
 package io.github.landwarderer.futon.core.util.ext
 
-import android.os.Looper
-import android.util.Log
+import io.github.space4414.tsuki.core.util.ext.assertNotInMainThread as tsukiAssertNotInMainThread
+import io.github.space4414.tsuki.core.util.ext.printStackTraceDebug as tsukiPrintStackTraceDebug
 
-fun Throwable.printStackTraceDebug() = printStackTrace()
-
-fun Throwable.printStackTraceDebug(tag: String) = Log.e(tag, this.stackTraceToString())
-
-fun Throwable.printStackTraceDebug(tag: String, source: String) = Log.e(tag, "source: $source", this)
-
-fun assertNotInMainThread() = check(Looper.myLooper() != Looper.getMainLooper()) {
-	"Calling this from the main thread is prohibited"
-}
+/** Temporary compatibility bridge while callers migrate to the Tsuki namespace. */
+fun Throwable.printStackTraceDebug() = this.tsukiPrintStackTraceDebug()
+fun Throwable.printStackTraceDebug(tag: String) = this.tsukiPrintStackTraceDebug(tag)
+fun Throwable.printStackTraceDebug(tag: String, source: String) = this.tsukiPrintStackTraceDebug(tag, source)
+fun assertNotInMainThread() = tsukiAssertNotInMainThread()
