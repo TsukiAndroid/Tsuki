@@ -1,4 +1,6 @@
-package io.github.landwarderer.futon.core.parser
+package io.github.space4414.tsuki.core.parser
+
+import io.github.landwarderer.futon.core.parser.CachingMangaRepository
 
 import io.github.landwarderer.futon.core.cache.MemoryContentCache
 import io.github.landwarderer.futon.core.model.TestMangaSource

@@ -11,6 +11,7 @@ import io.github.landwarderer.futon.core.model.MangaSourceInfo
 import io.github.landwarderer.futon.core.model.TestMangaSource
 import io.github.landwarderer.futon.core.model.UnknownMangaSource
 import io.github.landwarderer.futon.core.parser.external.ExternalMangaRepository
+import io.github.space4414.tsuki.core.parser.TestMangaRepository
 import io.github.landwarderer.futon.core.parser.external.ExternalMangaSource
 import io.github.landwarderer.futon.customsource.data.CustomMangaRepository
 import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
