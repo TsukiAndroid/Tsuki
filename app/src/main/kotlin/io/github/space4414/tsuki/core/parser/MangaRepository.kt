@@ -202,7 +202,7 @@ interface MangaRepository {
                                                 // match — e.g. a mirror / totally new site), wrap the
                                                 // loader context so the parser talks to the user's
                                                 // domain instead.
-                                                val templateParser = loaderContext.newParserInstance(parserSource)
+                                                val templateParser = LiveMangaParser(parserSource.name, loaderContext, parsersUpdater)
                                                 val customHost = runCatching {
                                                         java.net.URI(source.source.baseUrl)
                                                                 .host?.lowercase()?.removePrefix("www.")
@@ -213,11 +213,15 @@ interface MangaRepository {
                                                 val finalParser = if (
                                                         customHost != null && customHost != parserHost
                                                 ) {
-                                                        DomainOverrideLoaderContext(
+                                                        LiveMangaParser(
+                                                        sourceName = parserSource.name,
+                                                        context = DomainOverrideLoaderContext(
                                                                 delegate = loaderContext,
                                                                 templateSource = parserSource,
                                                                 customDomain = customHost,
-                                                        ).newParserInstance(parserSource)
+                                                        ),
+                                                        updater = parsersUpdater,
+                                                )
                                                 } else {
                                                         templateParser
                                                 }
