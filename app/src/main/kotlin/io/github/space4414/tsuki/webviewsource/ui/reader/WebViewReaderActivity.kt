@@ -28,11 +28,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.db.entity.WebViewSourceEntity
 import io.github.space4414.tsuki.core.ui.dialog.buildAlertDialog
 import io.github.space4414.tsuki.core.ui.dialog.setEditText
-import io.github.landwarderer.futon.databinding.ActivityWebviewReaderBinding
+import io.github.space4414.tsuki.databinding.ActivityWebviewReaderBinding
 import io.github.space4414.tsuki.webviewsource.ui.anilist.LinkAniListSheet
 import kotlinx.coroutines.launch
 

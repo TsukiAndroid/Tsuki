@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.search.ui.suggestion.adapter
 
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.core.ui.widgets.ChipsView
-import io.github.landwarderer.futon.databinding.ItemSearchSuggestionTagsBinding
+import io.github.space4414.tsuki.databinding.ItemSearchSuggestionTagsBinding
 import org.koitharu.kotatsu.parsers.model.MangaTag
 import io.github.space4414.tsuki.search.ui.suggestion.SearchSuggestionListener
 import io.github.space4414.tsuki.search.ui.suggestion.model.SearchSuggestionItem

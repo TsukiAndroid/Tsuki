@@ -15,7 +15,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.documentfile.provider.DocumentFile
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.ZoomMode
 import io.github.space4414.tsuki.core.network.DoHProvider
 import io.github.space4414.tsuki.core.util.ext.connectivityManager

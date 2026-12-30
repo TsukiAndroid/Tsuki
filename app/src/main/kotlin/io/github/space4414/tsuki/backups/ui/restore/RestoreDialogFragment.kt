@@ -11,7 +11,7 @@ import androidx.fragment.app.viewModels
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.ui.AlertDialogFragment
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
@@ -19,7 +19,7 @@ import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.DialogRestoreBinding
+import io.github.space4414.tsuki.databinding.DialogRestoreBinding
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date

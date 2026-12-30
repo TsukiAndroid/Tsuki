@@ -16,7 +16,7 @@ import androidx.viewpager2.widget.MarginPageTransformer
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.history.domain.model.MangaWithHistory
 import io.github.space4414.tsuki.image.ui.CoverImageView
 import org.koitharu.kotatsu.parsers.model.Manga

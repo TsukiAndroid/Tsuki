@@ -36,7 +36,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.db.MangaDatabase
 import io.github.space4414.tsuki.moonlog.data.ReadingEventEntity
 import io.github.space4414.tsuki.moonlog.data.ReadingSessionEntity

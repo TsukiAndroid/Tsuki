@@ -17,10 +17,10 @@ import androidx.core.view.updatePaddingRelative
 import androidx.customview.view.AbsSavedState
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.prefs.ColorScheme
-import io.github.landwarderer.futon.databinding.ItemColorSchemeBinding
-import io.github.landwarderer.futon.databinding.PreferenceThemeBinding
+import io.github.space4414.tsuki.databinding.ItemColorSchemeBinding
+import io.github.space4414.tsuki.databinding.PreferenceThemeBinding
 import java.lang.ref.WeakReference
 import com.google.android.material.R as materialR
 

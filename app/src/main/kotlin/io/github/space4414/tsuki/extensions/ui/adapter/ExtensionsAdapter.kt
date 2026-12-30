@@ -10,7 +10,7 @@ import android.widget.Switch
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.extensions.data.AvailableExtension
 import io.github.space4414.tsuki.extensions.domain.Extension
 import io.github.space4414.tsuki.extensions.domain.ExtensionType

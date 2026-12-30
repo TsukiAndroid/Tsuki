@@ -8,7 +8,7 @@ import androidx.core.view.ancestors
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class FastScrollRecyclerView @JvmOverloads constructor(
 	context: Context,

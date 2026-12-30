@@ -9,7 +9,7 @@ import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceScreen
 import androidx.preference.get
 import dagger.Reusable
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.backups.ui.periodical.PeriodicalBackupSettingsFragment
 import io.github.space4414.tsuki.core.LocalizedAppContext
 import io.github.space4414.tsuki.settings.AppearanceSettingsFragment

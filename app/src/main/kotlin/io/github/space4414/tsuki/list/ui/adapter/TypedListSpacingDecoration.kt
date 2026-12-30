@@ -5,7 +5,7 @@ import android.graphics.Rect
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ItemDecoration
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class TypedListSpacingDecoration(
 	context: Context,

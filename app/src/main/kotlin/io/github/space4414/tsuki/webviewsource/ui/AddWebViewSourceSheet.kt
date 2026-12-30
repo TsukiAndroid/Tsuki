@@ -12,8 +12,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.databinding.SheetAddWebviewSourceBinding
+import io.github.space4414.tsuki.R
+import io.github.space4414.tsuki.databinding.SheetAddWebviewSourceBinding
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint

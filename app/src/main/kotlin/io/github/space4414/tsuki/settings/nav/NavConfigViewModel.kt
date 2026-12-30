@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.prefs.NavItem
 import io.github.space4414.tsuki.core.ui.BaseViewModel

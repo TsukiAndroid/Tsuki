@@ -10,7 +10,7 @@ import android.graphics.drawable.Drawable
 import androidx.core.graphics.ColorUtils
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.google.android.material.animation.ArgbEvaluatorCompat
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.getAnimationDuration
 import io.github.space4414.tsuki.core.util.ext.getThemeColor
 import kotlin.math.abs

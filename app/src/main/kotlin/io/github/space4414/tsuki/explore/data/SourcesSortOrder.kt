@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.explore.data
 
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 enum class SourcesSortOrder(
 	@StringRes val titleResId: Int,

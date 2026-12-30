@@ -5,7 +5,7 @@ import android.view.View
 import androidx.core.util.Consumer
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
 import io.github.space4414.tsuki.core.util.ext.isSerializable
 import org.koitharu.kotatsu.parsers.exception.ParseException

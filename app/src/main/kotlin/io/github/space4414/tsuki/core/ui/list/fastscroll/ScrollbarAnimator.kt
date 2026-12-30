@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewPropertyAnimator
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.animatorDurationScale
 
 class ScrollbarAnimator(

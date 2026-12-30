@@ -12,9 +12,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseActivity
-import io.github.landwarderer.futon.databinding.ActivityExtensionRepoBinding
+import io.github.space4414.tsuki.databinding.ActivityExtensionRepoBinding
 import io.github.space4414.tsuki.extensions.ui.adapter.ExtensionRepoAdapter
 import kotlinx.coroutines.launch
 

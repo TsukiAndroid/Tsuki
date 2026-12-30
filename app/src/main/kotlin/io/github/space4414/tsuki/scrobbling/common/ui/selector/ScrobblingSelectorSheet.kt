@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView.NO_ID
 import com.google.android.material.tabs.TabLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.ExceptionResolver
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
@@ -31,7 +31,7 @@ import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.setProgressIcon
 import io.github.space4414.tsuki.core.util.ext.setTabsEnabled
 import io.github.space4414.tsuki.core.util.ext.viewLifecycleScope
-import io.github.landwarderer.futon.databinding.SheetScrobblingSelectorBinding
+import io.github.space4414.tsuki.databinding.SheetScrobblingSelectorBinding
 import io.github.space4414.tsuki.list.ui.adapter.ListStateHolderListener
 import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration
 import io.github.space4414.tsuki.list.ui.model.ListModel

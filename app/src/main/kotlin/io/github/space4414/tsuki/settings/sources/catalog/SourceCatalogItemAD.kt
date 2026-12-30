@@ -4,7 +4,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePaddingRelative
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.getSummary
 import io.github.space4414.tsuki.core.model.getTitle
 import io.github.space4414.tsuki.core.model.isBroken
@@ -13,8 +13,8 @@ import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.drawableStart
 import io.github.space4414.tsuki.core.util.ext.getThemeDimensionPixelOffset
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.landwarderer.futon.databinding.ItemEmptyHintBinding
-import io.github.landwarderer.futon.databinding.ItemSourceCatalogBinding
+import io.github.space4414.tsuki.databinding.ItemEmptyHintBinding
+import io.github.space4414.tsuki.databinding.ItemSourceCatalogBinding
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import androidx.appcompat.R as appcompatR
 

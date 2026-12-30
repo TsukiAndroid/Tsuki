@@ -12,7 +12,7 @@ import coil3.getExtra
 import coil3.request.ImageRequest
 import com.google.android.material.animation.ArgbEvaluatorCompat
 import com.google.android.material.color.MaterialColors
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.getTitle
 import io.github.space4414.tsuki.core.util.ext.getAnimationDuration
 import io.github.space4414.tsuki.core.util.ext.mangaSourceKey

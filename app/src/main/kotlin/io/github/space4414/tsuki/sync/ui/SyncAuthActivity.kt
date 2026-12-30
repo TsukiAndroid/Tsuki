@@ -20,7 +20,7 @@ import androidx.transition.TransitionManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialSharedAxis
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.ui.util.DefaultTextWatcher
 import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
@@ -29,7 +29,7 @@ import io.github.space4414.tsuki.core.util.ext.getParcelableExtraCompat
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.landwarderer.futon.databinding.ActivitySyncAuthBinding
+import io.github.space4414.tsuki.databinding.ActivitySyncAuthBinding
 import io.github.space4414.tsuki.sync.data.SyncSettings
 import io.github.space4414.tsuki.sync.domain.SyncAuthResult
 

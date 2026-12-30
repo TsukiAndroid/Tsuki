@@ -11,12 +11,12 @@ import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseListAdapter
 import io.github.space4414.tsuki.core.util.ext.getQuantityStringSafe
 import io.github.space4414.tsuki.core.util.ext.setContentDescriptionAndTooltip
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.ItemDownloadBinding
+import io.github.space4414.tsuki.databinding.ItemDownloadBinding
 import io.github.space4414.tsuki.download.ui.list.chapters.DownloadChapter
 import io.github.space4414.tsuki.download.ui.list.chapters.downloadChapterAD
 import io.github.space4414.tsuki.list.ui.ListModelDiffCallback

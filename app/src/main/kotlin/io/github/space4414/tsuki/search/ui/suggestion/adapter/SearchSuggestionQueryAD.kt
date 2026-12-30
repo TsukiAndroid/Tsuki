@@ -2,8 +2,8 @@ package io.github.space4414.tsuki.search.ui.suggestion.adapter
 
 import android.view.View
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.databinding.ItemSearchSuggestionQueryBinding
+import io.github.space4414.tsuki.R
+import io.github.space4414.tsuki.databinding.ItemSearchSuggestionQueryBinding
 import io.github.space4414.tsuki.search.domain.SearchKind
 import io.github.space4414.tsuki.search.ui.suggestion.SearchSuggestionListener
 import io.github.space4414.tsuki.search.ui.suggestion.model.SearchSuggestionItem

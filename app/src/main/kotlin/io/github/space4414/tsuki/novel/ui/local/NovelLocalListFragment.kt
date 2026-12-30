@@ -12,7 +12,7 @@ import androidx.core.view.MenuProvider
 import androidx.fragment.app.viewModels
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.LocalNovelSource
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.os.OpenDocumentTreeHelper
@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.util.ext.addMenuProvider
 import io.github.space4414.tsuki.core.util.ext.printStackTraceDebug
 import io.github.space4414.tsuki.core.util.ext.tryLaunch
 import io.github.space4414.tsuki.core.util.ext.withArgs
-import io.github.landwarderer.futon.databinding.FragmentListBinding
+import io.github.space4414.tsuki.databinding.FragmentListBinding
 import io.github.space4414.tsuki.filter.ui.FilterCoordinator
 import io.github.space4414.tsuki.list.ui.MangaListFragment
 import io.github.space4414.tsuki.remotelist.ui.MangaSearchMenuProvider

@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.take
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.FavouriteCategory
 import io.github.space4414.tsuki.core.ui.BaseViewModel
 import io.github.space4414.tsuki.core.ui.util.ReversibleAction

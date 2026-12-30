@@ -7,7 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.backups.domain.BackupUtils
 import io.github.space4414.tsuki.backups.domain.ExternalBackupStorage
 import io.github.space4414.tsuki.core.prefs.AppSettings

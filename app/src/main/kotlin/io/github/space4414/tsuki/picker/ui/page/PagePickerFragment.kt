@@ -12,7 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.ui.BaseFragment
@@ -23,7 +23,7 @@ import io.github.space4414.tsuki.core.util.ext.consumeAll
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.showOrHide
-import io.github.landwarderer.futon.databinding.FragmentPagesBinding
+import io.github.space4414.tsuki.databinding.FragmentPagesBinding
 import io.github.space4414.tsuki.details.ui.pager.pages.PageThumbnail
 import io.github.space4414.tsuki.details.ui.pager.pages.PageThumbnailAdapter
 import io.github.space4414.tsuki.list.ui.GridSpanResolver

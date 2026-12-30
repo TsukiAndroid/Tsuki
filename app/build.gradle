@@ -32,7 +32,7 @@ def baseApplicationId = appIdGeneration == 'new' ? 'app.tsuki' : 'com.space4414.
 android {
         compileSdk = 36
         buildToolsVersion = '35.0.0'
-        namespace = 'io.github.landwarderer.futon'
+        namespace = 'io.github.space4414.tsuki'
 
         dependenciesInfo {
                 // Disables dependency metadata when building APKs (for IzzyOnDroid/F-Droid)
@@ -49,7 +49,7 @@ android {
                 versionName appVersionName
                 buildConfigField 'boolean', 'IS_FDROID', fdroidBuild.toString()
                 generatedDensities = []
-                testInstrumentationRunner 'io.github.landwarderer.futon.HiltTestRunner'
+                testInstrumentationRunner 'io.github.space4414.tsuki.HiltTestRunner'
                 ksp {
                         arg('room.generateKotlin', 'true')
                 }

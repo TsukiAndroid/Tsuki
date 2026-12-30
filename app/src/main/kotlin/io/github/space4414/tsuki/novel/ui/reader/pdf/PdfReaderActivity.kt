@@ -13,11 +13,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseFullscreenActivity
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.landwarderer.futon.databinding.ActivityPdfReaderBinding
+import io.github.space4414.tsuki.databinding.ActivityPdfReaderBinding
 
 @AndroidEntryPoint
 class PdfReaderActivity :

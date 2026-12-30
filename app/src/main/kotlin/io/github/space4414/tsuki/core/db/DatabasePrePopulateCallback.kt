@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.core.db
 import android.content.res.Resources
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import org.koitharu.kotatsu.parsers.model.SortOrder
 
 class DatabasePrePopulateCallback(private val resources: Resources) : RoomDatabase.Callback() {

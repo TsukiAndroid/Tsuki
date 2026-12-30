@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.webviewsource.ui.list
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 /**
  * Thin host Activity for [WebViewSourceListFragment].

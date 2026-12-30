@@ -15,12 +15,12 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import androidx.core.widget.TextViewCompat
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.drawableStart
 import io.github.space4414.tsuki.core.util.ext.getThemeColorStateList
 import io.github.space4414.tsuki.core.util.ext.setThemeTextAppearance
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.ViewFilterFieldBinding
+import io.github.space4414.tsuki.databinding.ViewFilterFieldBinding
 import java.util.LinkedList
 import androidx.appcompat.R as appcompatR
 import com.google.android.material.R as materialR

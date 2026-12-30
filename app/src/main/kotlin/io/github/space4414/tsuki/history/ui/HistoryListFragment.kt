@@ -7,7 +7,7 @@ import android.view.MenuItem
 import androidx.appcompat.view.ActionMode
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.ui.dialog.buildAlertDialog
 import io.github.space4414.tsuki.core.ui.list.ListSelectionController
@@ -15,7 +15,7 @@ import io.github.space4414.tsuki.core.ui.list.RecyclerScrollKeeper
 import io.github.space4414.tsuki.core.ui.util.MenuInvalidator
 import io.github.space4414.tsuki.core.util.ext.addMenuProvider
 import io.github.space4414.tsuki.core.util.ext.observe
-import io.github.landwarderer.futon.databinding.FragmentListBinding
+import io.github.space4414.tsuki.databinding.FragmentListBinding
 import io.github.space4414.tsuki.list.ui.MangaListFragment
 import io.github.space4414.tsuki.list.ui.size.DynamicItemSizeResolver
 import io.github.space4414.tsuki.main.ui.BackgroundOwner

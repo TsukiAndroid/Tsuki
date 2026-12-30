@@ -7,7 +7,7 @@ import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapte
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.ItemMangaListBinding
+import io.github.space4414.tsuki.databinding.ItemMangaListBinding
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import io.github.space4414.tsuki.list.ui.model.MangaCompactListModel
 import io.github.space4414.tsuki.list.ui.model.MangaListModel

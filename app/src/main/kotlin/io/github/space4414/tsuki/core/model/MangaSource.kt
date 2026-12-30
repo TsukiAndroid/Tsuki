@@ -9,7 +9,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.text.inSpans
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.parser.AppParsers
 import io.github.space4414.tsuki.core.parser.external.ExternalMangaSource
 import io.github.space4414.tsuki.customsource.data.CustomSourcesRepository

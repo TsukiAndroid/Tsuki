@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.scrobbling.common.domain.model
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 enum class ScrobblerService(
 	val id: Int,

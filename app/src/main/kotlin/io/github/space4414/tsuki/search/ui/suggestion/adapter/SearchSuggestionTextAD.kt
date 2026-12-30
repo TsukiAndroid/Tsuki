@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.search.ui.suggestion.adapter
 
 import android.widget.TextView
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegate
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
 import io.github.space4414.tsuki.search.ui.suggestion.model.SearchSuggestionItem
 

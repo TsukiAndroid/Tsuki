@@ -8,7 +8,7 @@ import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.ZoomMode
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.prefs.AppSettings

@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 import androidx.room.withTransaction
-import io.github.landwarderer.futon.BuildConfig
+import io.github.space4414.tsuki.BuildConfig
 import io.github.space4414.tsuki.core.LocalizedAppContext
 import io.github.space4414.tsuki.core.db.MangaDatabase
 import io.github.space4414.tsuki.core.db.dao.MangaSourcesDao

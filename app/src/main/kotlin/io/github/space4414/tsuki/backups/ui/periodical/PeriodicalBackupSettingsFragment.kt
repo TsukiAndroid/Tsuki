@@ -12,7 +12,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.os.OpenDocumentTreeHelper

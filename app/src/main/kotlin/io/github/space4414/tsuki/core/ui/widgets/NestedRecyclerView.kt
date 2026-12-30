@@ -6,7 +6,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import androidx.core.content.withStyledAttributes
 import androidx.recyclerview.widget.RecyclerView
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class NestedRecyclerView @JvmOverloads constructor(
 	context: Context,

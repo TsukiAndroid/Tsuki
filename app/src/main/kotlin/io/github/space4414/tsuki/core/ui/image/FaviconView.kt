@@ -9,7 +9,7 @@ import coil3.Image
 import coil3.asImage
 import coil3.request.Disposable
 import coil3.request.ImageRequest
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.CaptchaHandler.Companion.suppressCaptchaErrors
 import io.github.space4414.tsuki.core.image.CoilImageView
 import io.github.space4414.tsuki.core.parser.favicon.faviconUri

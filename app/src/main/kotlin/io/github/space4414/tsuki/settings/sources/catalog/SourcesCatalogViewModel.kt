@@ -4,7 +4,7 @@ import androidx.annotation.WorkerThread
 import androidx.lifecycle.viewModelScope
 import androidx.room.invalidationTrackerFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.db.MangaDatabase
 import io.github.space4414.tsuki.core.db.TABLE_SOURCES
 import io.github.space4414.tsuki.core.prefs.AppSettings

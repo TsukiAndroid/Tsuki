@@ -9,7 +9,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class IconsView @JvmOverloads constructor(
 	context: Context,

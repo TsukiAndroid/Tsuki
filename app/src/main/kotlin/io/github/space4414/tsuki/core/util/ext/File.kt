@@ -11,7 +11,7 @@ import androidx.core.database.getStringOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import org.jetbrains.annotations.Blocking
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.fs.FileSequence
 import io.github.space4414.tsuki.core.util.MimeTypes
 import java.io.BufferedReader

@@ -19,7 +19,7 @@ import androidx.work.await
 import dagger.Reusable
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.awaitUniqueWorkInfoByName
 import io.github.space4414.tsuki.core.util.ext.checkNotificationPermission
 import io.github.space4414.tsuki.settings.SettingsActivity

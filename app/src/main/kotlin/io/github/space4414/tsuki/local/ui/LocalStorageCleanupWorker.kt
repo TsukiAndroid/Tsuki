@@ -21,7 +21,7 @@ import androidx.work.WorkerParameters
 import androidx.work.await
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.parser.MangaDataRepository
 import io.github.space4414.tsuki.core.prefs.AppSettings

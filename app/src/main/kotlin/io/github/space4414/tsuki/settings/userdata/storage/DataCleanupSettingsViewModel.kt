@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runInterruptible
 import okhttp3.Cache
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.network.cookies.MutableCookieJar
 import io.github.space4414.tsuki.core.parser.MangaDataRepository
 import io.github.space4414.tsuki.core.prefs.AppSettings

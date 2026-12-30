@@ -8,13 +8,13 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegate
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.getSummary
 import io.github.space4414.tsuki.core.model.getTitle
 import io.github.space4414.tsuki.core.ui.list.OnTipCloseListener
 import io.github.space4414.tsuki.core.util.ext.drawableStart
-import io.github.landwarderer.futon.databinding.ItemSourceConfigBinding
-import io.github.landwarderer.futon.databinding.ItemTipBinding
+import io.github.space4414.tsuki.databinding.ItemSourceConfigBinding
+import io.github.space4414.tsuki.databinding.ItemTipBinding
 import io.github.space4414.tsuki.settings.sources.model.SourceConfigItem
 
 fun sourceConfigItemDelegate2(

@@ -15,7 +15,7 @@ import androidx.appcompat.R as appcompatR
 import com.google.android.material.R as materialR
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.getThemeColor
 import io.github.space4414.tsuki.customsource.domain.CustomSourceType
 import io.github.space4414.tsuki.customsource.domain.ParserTemplate

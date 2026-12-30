@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.list.ui.adapter
 
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.core.ui.widgets.TipView
-import io.github.landwarderer.futon.databinding.ItemTip2Binding
+import io.github.space4414.tsuki.databinding.ItemTip2Binding
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import io.github.space4414.tsuki.list.ui.model.TipModel
 

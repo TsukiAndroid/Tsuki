@@ -15,7 +15,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 /**
  * Bottom sheet that lets the user pick a `.json` parser template file,

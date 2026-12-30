@@ -13,8 +13,8 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.commit
 import com.google.android.material.appbar.AppBarLayout
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.BuildConfig
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.BuildConfig
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.DialogErrorObserver
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.prefs.UiInterface
@@ -23,7 +23,7 @@ import io.github.space4414.tsuki.core.ui.applyMoonlightAppBarStyle
 import io.github.space4414.tsuki.core.util.ext.consume
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.landwarderer.futon.databinding.ActivityPickerBinding
+import io.github.space4414.tsuki.databinding.ActivityPickerBinding
 import io.github.space4414.tsuki.main.ui.owners.AppBarOwner
 import io.github.space4414.tsuki.main.ui.owners.SnackbarOwner
 import org.koitharu.kotatsu.parsers.model.Manga

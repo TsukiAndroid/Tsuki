@@ -14,13 +14,13 @@ import androidx.fragment.app.viewModels
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.prefs.ListMode
 import io.github.space4414.tsuki.core.ui.sheet.BaseAdaptiveSheet
 import io.github.space4414.tsuki.core.util.ext.consume
 import io.github.space4414.tsuki.core.util.ext.setValueRounded
 import io.github.space4414.tsuki.core.util.progress.IntPercentLabelFormatter
-import io.github.landwarderer.futon.databinding.SheetListModeBinding
+import io.github.space4414.tsuki.databinding.SheetListModeBinding
 
 @AndroidEntryPoint
 class ListConfigBottomSheet :

@@ -1,6 +1,6 @@
 package io.github.space4414.tsuki.settings.utils.validation
 
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.EditTextValidator
 
 class PortNumberValidator : EditTextValidator() {

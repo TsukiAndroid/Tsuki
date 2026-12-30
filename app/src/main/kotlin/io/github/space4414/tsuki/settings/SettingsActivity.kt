@@ -17,7 +17,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.appbar.AppBarLayout
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.backups.ui.periodical.PeriodicalBackupSettingsFragment
 import io.github.space4414.tsuki.core.model.MangaSource
 import io.github.space4414.tsuki.core.nav.AppRouter
@@ -30,7 +30,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.start
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.ActivitySettingsBinding
+import io.github.space4414.tsuki.databinding.ActivitySettingsBinding
 import io.github.space4414.tsuki.main.ui.owners.AppBarOwner
 import io.github.space4414.tsuki.announcements.ui.AnnouncementsFragment
 import io.github.space4414.tsuki.settings.about.AboutSettingsFragment

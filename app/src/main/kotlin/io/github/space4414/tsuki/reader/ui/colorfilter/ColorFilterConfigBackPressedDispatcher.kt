@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.reader.ui.colorfilter
 import android.content.DialogInterface
 import androidx.activity.OnBackPressedCallback
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.call
 
 class ColorFilterConfigBackPressedDispatcher(

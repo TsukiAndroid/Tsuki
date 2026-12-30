@@ -11,7 +11,7 @@ import androidx.core.content.withStyledAttributes
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.AdapterDataObserver
 import androidx.viewpager2.widget.ViewPager2
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.getThemeColorStateList
 import io.github.space4414.tsuki.core.util.ext.measureDimension
 import io.github.space4414.tsuki.core.util.ext.resolveDp

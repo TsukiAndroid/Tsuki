@@ -16,8 +16,8 @@ import android.util.Log
 
 
 import org.jsoup.HttpStatusException
-import io.github.landwarderer.futon.BuildConfig
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.BuildConfig
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.BadBackupFormatException
 import io.github.space4414.tsuki.core.exceptions.CaughtException
 import io.github.space4414.tsuki.core.exceptions.CloudFlareBlockedException

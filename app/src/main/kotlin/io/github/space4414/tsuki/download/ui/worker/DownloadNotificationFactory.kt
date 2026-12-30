@@ -19,7 +19,7 @@ import coil3.size.Scale
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ErrorReporterReceiver
 import io.github.space4414.tsuki.core.LocalizedAppContext
 import io.github.space4414.tsuki.core.model.LocalMangaSource

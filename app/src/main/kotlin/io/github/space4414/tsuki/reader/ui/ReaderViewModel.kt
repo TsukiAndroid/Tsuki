@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.plus
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.bookmarks.domain.Bookmark
 import io.github.space4414.tsuki.bookmarks.domain.BookmarksRepository
 import io.github.space4414.tsuki.core.db.MangaDatabase

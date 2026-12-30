@@ -4,7 +4,7 @@ import android.net.Uri
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.ui.BaseViewModel
 import io.github.space4414.tsuki.core.util.ext.MutableEventFlow

@@ -43,8 +43,8 @@ import androidx.lifecycle.coroutineScope
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import androidx.work.CoroutineWorker
-import io.github.landwarderer.futon.BuildConfig
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.BuildConfig
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.main.ui.MainActivity
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers

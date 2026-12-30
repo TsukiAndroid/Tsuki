@@ -28,7 +28,7 @@ import com.google.android.material.imageview.ShapeableImageView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.os.NetworkState
 import io.github.space4414.tsuki.core.util.ext.decodeRegion
 import io.github.space4414.tsuki.core.util.ext.getAnimationDuration

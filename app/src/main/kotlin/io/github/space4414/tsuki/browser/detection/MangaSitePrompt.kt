@@ -10,7 +10,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 /**
  * Renders the three escalating UI tiers described by the universal manga-site

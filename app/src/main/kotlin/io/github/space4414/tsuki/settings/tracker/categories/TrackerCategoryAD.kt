@@ -4,7 +4,7 @@ import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.core.model.FavouriteCategory
 import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
-import io.github.landwarderer.futon.databinding.ItemCategoryCheckableMultipleBinding
+import io.github.space4414.tsuki.databinding.ItemCategoryCheckableMultipleBinding
 
 fun trackerCategoryAD(
 	listener: OnListItemClickListener<FavouriteCategory>,

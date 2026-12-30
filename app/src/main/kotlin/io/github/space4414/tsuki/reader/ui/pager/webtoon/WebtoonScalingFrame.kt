@@ -19,7 +19,7 @@ import android.widget.FrameLayout
 import android.widget.OverScroller
 import androidx.core.animation.doOnEnd
 import androidx.core.view.ViewConfigurationCompat
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.widgets.ZoomControl
 import io.github.space4414.tsuki.core.util.ext.getAnimationDuration
 import kotlin.math.roundToInt

@@ -6,7 +6,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.view.MenuProvider
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.dialog.buildAlertDialog
 import io.github.space4414.tsuki.core.util.ext.resolve
 import io.github.space4414.tsuki.core.util.ext.tryLaunch

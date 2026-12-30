@@ -17,11 +17,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.achievements.domain.AchievementCategory
 import io.github.space4414.tsuki.achievements.domain.AchievementProgress
 import io.github.space4414.tsuki.core.ui.BaseActivity
-import io.github.landwarderer.futon.databinding.ActivityProfileBinding
+import io.github.space4414.tsuki.databinding.ActivityProfileBinding
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 

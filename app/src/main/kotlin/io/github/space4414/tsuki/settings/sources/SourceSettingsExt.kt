@@ -6,7 +6,7 @@ import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.parser.EmptyMangaRepository
 import io.github.space4414.tsuki.core.parser.MangaRepository
 import io.github.space4414.tsuki.core.parser.ParserMangaRepository

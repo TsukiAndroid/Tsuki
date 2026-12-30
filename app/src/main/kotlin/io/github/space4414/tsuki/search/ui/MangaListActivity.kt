@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.LocalMangaSource
 import io.github.space4414.tsuki.core.model.LocalNovelSource
 import io.github.space4414.tsuki.core.model.MangaSource
@@ -43,7 +43,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
 import io.github.space4414.tsuki.novel.ui.local.NovelLocalListFragment
 import io.github.space4414.tsuki.core.util.ext.start
-import io.github.landwarderer.futon.databinding.ActivityMangaListBinding
+import io.github.space4414.tsuki.databinding.ActivityMangaListBinding
 import io.github.space4414.tsuki.filter.ui.FilterCoordinator
 import io.github.space4414.tsuki.filter.ui.FilterHeaderFragment
 import io.github.space4414.tsuki.filter.ui.sheet.FilterSheetFragment

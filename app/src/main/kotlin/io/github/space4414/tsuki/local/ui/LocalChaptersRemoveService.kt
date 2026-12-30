@@ -11,7 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableSharedFlow
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ErrorReporterReceiver
 import io.github.space4414.tsuki.core.model.parcelable.ParcelableManga
 import io.github.space4414.tsuki.core.ui.CoroutineIntentService

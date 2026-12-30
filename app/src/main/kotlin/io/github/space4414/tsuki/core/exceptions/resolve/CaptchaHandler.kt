@@ -26,7 +26,7 @@ import coil3.request.allowHardware
 import coil3.request.lifecycle
 import coil3.size.Scale
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.LocalizedAppContext
 import io.github.space4414.tsuki.core.db.MangaDatabase
 import io.github.space4414.tsuki.core.exceptions.CloudFlareException

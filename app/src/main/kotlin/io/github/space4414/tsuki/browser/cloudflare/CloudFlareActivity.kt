@@ -18,7 +18,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.yield
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.browser.BaseBrowserActivity
 import io.github.space4414.tsuki.core.exceptions.CloudFlareProtectedException
 import io.github.space4414.tsuki.core.exceptions.resolve.CaptchaHandler

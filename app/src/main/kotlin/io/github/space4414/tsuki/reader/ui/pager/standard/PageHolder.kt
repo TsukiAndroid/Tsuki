@@ -18,12 +18,12 @@ import androidx.core.view.setMargins
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.LifecycleOwner
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.ExceptionResolver
 import io.github.space4414.tsuki.core.model.ZoomMode
 import io.github.space4414.tsuki.core.os.NetworkState
 import io.github.space4414.tsuki.core.ui.widgets.ZoomControl
-import io.github.landwarderer.futon.databinding.ItemPageBinding
+import io.github.space4414.tsuki.databinding.ItemPageBinding
 import io.github.space4414.tsuki.reader.domain.PageLoader
 import io.github.space4414.tsuki.reader.ui.config.ReaderSettings
 import io.github.space4414.tsuki.reader.ui.pager.BasePageHolder

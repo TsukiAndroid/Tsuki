@@ -2,8 +2,8 @@ package io.github.space4414.tsuki.core.ui
 
 import android.content.Context
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import io.github.landwarderer.futon.BuildConfig
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.BuildConfig
+import io.github.space4414.tsuki.R
 
 /**
  * Explains the risks of installing executable code supplied outside the app.

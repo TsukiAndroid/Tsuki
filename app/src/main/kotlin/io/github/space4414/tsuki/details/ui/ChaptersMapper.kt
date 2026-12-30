@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.details.ui
 
 import android.content.Context
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.bookmarks.domain.Bookmark
 import io.github.space4414.tsuki.details.data.MangaDetails
 import io.github.space4414.tsuki.details.ui.model.ChapterListItem

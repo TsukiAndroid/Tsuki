@@ -5,8 +5,8 @@ import android.accounts.AccountManager
 import android.content.Context
 import okhttp3.Interceptor
 import okhttp3.Response
-import io.github.landwarderer.futon.BuildConfig
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.BuildConfig
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.db.DATABASE_VERSION
 import io.github.space4414.tsuki.core.network.CommonHeaders
 

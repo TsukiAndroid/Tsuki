@@ -27,7 +27,7 @@ import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.customsource.domain.CustomSourceType
 import io.github.space4414.tsuki.customsource.domain.ParserTemplate
 import io.github.space4414.tsuki.settings.SettingsActivity

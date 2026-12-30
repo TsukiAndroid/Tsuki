@@ -15,7 +15,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.ui.sheet.BaseAdaptiveSheet
@@ -24,7 +24,7 @@ import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.sanitize
-import io.github.landwarderer.futon.databinding.SheetScrobblingBinding
+import io.github.space4414.tsuki.databinding.SheetScrobblingBinding
 import io.github.space4414.tsuki.details.ui.DetailsViewModel
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblingInfo
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblingStatus

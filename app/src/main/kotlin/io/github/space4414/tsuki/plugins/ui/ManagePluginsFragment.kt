@@ -16,13 +16,13 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseFragment
 import io.github.space4414.tsuki.core.ui.ExternalCodeDisclosure
 import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.landwarderer.futon.databinding.FragmentManagePluginsBinding
+import io.github.space4414.tsuki.databinding.FragmentManagePluginsBinding
 import io.github.space4414.tsuki.plugins.domain.Plugin
 import kotlinx.coroutines.launch
 

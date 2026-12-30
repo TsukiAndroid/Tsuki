@@ -6,7 +6,7 @@ import android.view.MenuItem
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
 import androidx.core.view.inputmethod.EditorInfoCompat
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.util.ReversibleAction
 import io.github.space4414.tsuki.core.util.ext.call
 import io.github.space4414.tsuki.filter.ui.FilterCoordinator

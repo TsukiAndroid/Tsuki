@@ -12,7 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.async
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.browser.cloudflare.CloudFlareActivity
 import io.github.space4414.tsuki.core.exceptions.CloudFlareProtectedException
 import io.github.space4414.tsuki.core.exceptions.EmptyMangaException

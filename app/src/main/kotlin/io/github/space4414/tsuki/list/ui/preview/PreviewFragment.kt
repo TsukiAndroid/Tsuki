@@ -11,13 +11,13 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.ui.BaseFragment
 import io.github.space4414.tsuki.core.ui.widgets.ChipsView
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.FragmentPreviewBinding
+import io.github.space4414.tsuki.databinding.FragmentPreviewBinding
 import io.github.space4414.tsuki.filter.ui.FilterCoordinator
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaTag

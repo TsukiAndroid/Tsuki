@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.core.util.progress
 
 import android.content.Context
 import com.google.android.material.slider.LabelFormatter
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class IntPercentLabelFormatter(context: Context) : LabelFormatter {
 

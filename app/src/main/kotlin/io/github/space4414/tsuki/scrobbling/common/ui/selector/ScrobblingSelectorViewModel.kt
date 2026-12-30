@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.RecyclerView.NO_ID
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.ExceptionResolver
 import io.github.space4414.tsuki.core.model.parcelable.ParcelableManga
 import io.github.space4414.tsuki.core.nav.AppRouter

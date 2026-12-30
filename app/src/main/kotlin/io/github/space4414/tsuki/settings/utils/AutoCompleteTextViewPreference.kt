@@ -12,7 +12,7 @@ import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.core.content.withStyledAttributes
 import androidx.preference.EditTextPreference
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class AutoCompleteTextViewPreference @JvmOverloads constructor(
 	context: Context,

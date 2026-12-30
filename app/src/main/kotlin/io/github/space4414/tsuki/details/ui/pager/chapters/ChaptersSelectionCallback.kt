@@ -7,7 +7,7 @@ import android.widget.Toast
 import androidx.appcompat.view.ActionMode
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.LocalMangaSource
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.ui.list.BaseListSelectionCallback

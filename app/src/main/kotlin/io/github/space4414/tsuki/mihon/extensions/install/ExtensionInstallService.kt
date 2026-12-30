@@ -9,7 +9,7 @@ import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.ProgressListener
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.newCachelessCallWithProgress
-import io.github.landwarderer.futon.BuildConfig
+import io.github.space4414.tsuki.BuildConfig
 import io.github.space4414.tsuki.core.network.MangaHttpClient
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.prefs.GitHubMirror

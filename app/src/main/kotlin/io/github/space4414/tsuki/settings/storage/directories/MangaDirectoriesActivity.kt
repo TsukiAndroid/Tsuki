@@ -15,7 +15,7 @@ import androidx.core.view.updatePadding
 import com.google.android.material.snackbar.Snackbar
 import com.hannesdorfmann.adapterdelegates4.AsyncListDifferDelegationAdapter
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.space4414.tsuki.core.os.OpenDocumentTreeHelper
 import io.github.space4414.tsuki.core.ui.BaseActivity
@@ -25,7 +25,7 @@ import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.tryLaunch
-import io.github.landwarderer.futon.databinding.ActivityMangaDirectoriesBinding
+import io.github.space4414.tsuki.databinding.ActivityMangaDirectoriesBinding
 import io.github.space4414.tsuki.settings.storage.RequestStorageManagerPermissionContract
 
 @AndroidEntryPoint

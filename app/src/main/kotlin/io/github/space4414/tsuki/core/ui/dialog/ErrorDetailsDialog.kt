@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.github.AppUpdateRepository
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.nav.router
@@ -19,7 +19,7 @@ import io.github.space4414.tsuki.core.util.ext.isReportable
 import io.github.space4414.tsuki.core.util.ext.report
 import io.github.space4414.tsuki.core.util.ext.requireSerializable
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.landwarderer.futon.databinding.DialogErrorDetailsBinding
+import io.github.space4414.tsuki.databinding.DialogErrorDetailsBinding
 import javax.inject.Inject
 
 @AndroidEntryPoint

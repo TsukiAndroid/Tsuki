@@ -16,7 +16,7 @@ package io.github.space4414.tsuki.tracker.work
   import androidx.core.content.ContextCompat
   import coil3.ImageLoader
   import coil3.request.ImageRequest
-  import io.github.landwarderer.futon.R
+  import io.github.space4414.tsuki.R
   import io.github.space4414.tsuki.core.LocalizedAppContext
   import io.github.space4414.tsuki.core.model.getLocalizedTitle
   import io.github.space4414.tsuki.core.model.isNsfw

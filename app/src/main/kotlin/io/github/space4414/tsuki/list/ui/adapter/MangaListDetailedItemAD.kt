@@ -2,10 +2,10 @@ package io.github.space4414.tsuki.list.ui.adapter
 
 import androidx.core.view.isVisible
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.ItemMangaListDetailsBinding
+import io.github.space4414.tsuki.databinding.ItemMangaListDetailsBinding
 import io.github.space4414.tsuki.list.ui.ListModelDiffCallback
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import io.github.space4414.tsuki.list.ui.model.MangaDetailedListModel

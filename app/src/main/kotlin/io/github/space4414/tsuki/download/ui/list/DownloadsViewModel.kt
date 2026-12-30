@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.LocalNovelSource
 import io.github.space4414.tsuki.core.model.isNovel
 import io.github.space4414.tsuki.core.parser.MangaDataRepository

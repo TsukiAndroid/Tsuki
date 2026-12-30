@@ -12,7 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import coil3.ImageLoader
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.prefs.UiInterface
 import io.github.space4414.tsuki.core.ui.BaseActivity
@@ -23,7 +23,7 @@ import io.github.space4414.tsuki.core.ui.util.MenuInvalidator
 import io.github.space4414.tsuki.core.ui.util.ReversibleActionObserver
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.landwarderer.futon.databinding.ActivityDownloadsBinding
+import io.github.space4414.tsuki.databinding.ActivityDownloadsBinding
 import io.github.space4414.tsuki.download.ui.worker.DownloadWorker
 import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration
 import javax.inject.Inject

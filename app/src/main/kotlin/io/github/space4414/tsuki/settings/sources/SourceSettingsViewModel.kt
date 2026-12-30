@@ -7,7 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import okhttp3.HttpUrl
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.MangaSource
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.network.cookies.MutableCookieJar

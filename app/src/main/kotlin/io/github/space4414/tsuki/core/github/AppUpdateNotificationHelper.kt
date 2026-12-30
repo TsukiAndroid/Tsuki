@@ -8,7 +8,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.PendingIntentCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.checkNotificationPermission
 import io.github.space4414.tsuki.settings.about.AppUpdateActivity
 import javax.inject.Inject

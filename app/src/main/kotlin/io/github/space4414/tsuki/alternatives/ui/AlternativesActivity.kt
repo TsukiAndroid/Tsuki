@@ -8,7 +8,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import coil3.ImageLoader
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.space4414.tsuki.core.model.getTitle
 import io.github.space4414.tsuki.core.nav.router
@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.landwarderer.futon.databinding.ActivityAlternativesBinding
+import io.github.space4414.tsuki.databinding.ActivityAlternativesBinding
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType
 import io.github.space4414.tsuki.list.ui.adapter.ListStateHolderListener
 import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration

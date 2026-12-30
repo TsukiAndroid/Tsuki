@@ -4,13 +4,13 @@ import android.graphics.Typeface
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.drawableStart
 import io.github.space4414.tsuki.core.util.ext.getThemeColorStateList
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.ItemChapterBinding
+import io.github.space4414.tsuki.databinding.ItemChapterBinding
 import io.github.space4414.tsuki.details.ui.model.ChapterListItem
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import com.google.android.material.R as materialR

@@ -17,7 +17,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.parser.MangaRepository
@@ -30,7 +30,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.setValueRounded
 import io.github.space4414.tsuki.core.util.ext.viewLifecycleScope
 import io.github.space4414.tsuki.core.util.progress.IntPercentLabelFormatter
-import io.github.landwarderer.futon.databinding.SheetReaderConfigBinding
+import io.github.space4414.tsuki.databinding.SheetReaderConfigBinding
 import io.github.space4414.tsuki.reader.domain.PageLoader
 import io.github.space4414.tsuki.reader.ui.ReaderViewModel
 import io.github.space4414.tsuki.reader.ui.ScreenOrientationHelper

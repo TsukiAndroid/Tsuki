@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.core.nav
 import android.content.Context
 import android.content.Intent
 import org.koitharu.kotatsu.parsers.model.Manga
-import io.github.landwarderer.futon.BuildConfig
+import io.github.space4414.tsuki.BuildConfig
 import io.github.space4414.tsuki.bookmarks.domain.Bookmark
 import io.github.space4414.tsuki.core.model.isNovel
 import io.github.space4414.tsuki.core.model.parcelable.ParcelableManga

@@ -5,7 +5,7 @@ import androidx.collection.ArraySet
 import androidx.collection.MutableLongLongMap
 import androidx.lifecycle.SavedStateHandle
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.getPreferredBranch
 import io.github.space4414.tsuki.core.model.isNovel
 import io.github.space4414.tsuki.core.model.parcelable.ParcelableManga

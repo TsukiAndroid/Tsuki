@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.SyncResult
 import android.os.Bundle
 import dagger.hilt.android.EntryPointAccessors
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.onError
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import io.github.space4414.tsuki.sync.domain.SyncController

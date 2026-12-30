@@ -19,9 +19,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.network.webview.adblock.AdBlock
-import io.github.landwarderer.futon.databinding.ActivityVisualRuleBuilderBinding
+import io.github.space4414.tsuki.databinding.ActivityVisualRuleBuilderBinding
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 

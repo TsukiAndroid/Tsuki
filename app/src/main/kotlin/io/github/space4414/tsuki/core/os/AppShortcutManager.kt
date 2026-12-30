@@ -15,7 +15,7 @@ import coil3.request.ImageRequest
 import coil3.request.transformations
 import coil3.size.Scale
 import coil3.size.Size
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.LocalizedAppContext
 import io.github.space4414.tsuki.core.db.TABLE_HISTORY
 import io.github.space4414.tsuki.core.model.getTitle

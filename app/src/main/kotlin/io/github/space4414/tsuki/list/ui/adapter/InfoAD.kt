@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.list.ui.adapter
 
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.landwarderer.futon.databinding.ItemInfoBinding
+import io.github.space4414.tsuki.databinding.ItemInfoBinding
 import io.github.space4414.tsuki.list.ui.model.InfoModel
 import io.github.space4414.tsuki.list.ui.model.ListModel
 

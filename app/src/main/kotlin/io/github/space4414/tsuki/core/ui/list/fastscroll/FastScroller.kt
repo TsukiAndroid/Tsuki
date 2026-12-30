@@ -31,10 +31,10 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.getThemeColor
 import io.github.space4414.tsuki.core.util.ext.isLayoutReversed
-import io.github.landwarderer.futon.databinding.FastScrollerBinding
+import io.github.space4414.tsuki.databinding.FastScrollerBinding
 import kotlin.math.roundToInt
 import androidx.appcompat.R as appcompatR
 import com.google.android.material.R as materialR

@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import io.github.landwarderer.futon.databinding.ItemAnilistResultBinding
+import io.github.space4414.tsuki.databinding.ItemAnilistResultBinding
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblerManga
 
 class AniListSearchAdapter(

@@ -2,9 +2,9 @@ package io.github.space4414.tsuki.download.ui.list.chapters
 
 import androidx.core.content.ContextCompat
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.drawableEnd
-import io.github.landwarderer.futon.databinding.ItemChapterDownloadBinding
+import io.github.space4414.tsuki.databinding.ItemChapterDownloadBinding
 
 fun downloadChapterAD() = adapterDelegateViewBinding<DownloadChapter, DownloadChapter, ItemChapterDownloadBinding>(
 	{ layoutInflater, parent -> ItemChapterDownloadBinding.inflate(layoutInflater, parent, false) },

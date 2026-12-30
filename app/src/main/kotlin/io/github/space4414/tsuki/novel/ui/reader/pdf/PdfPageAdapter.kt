@@ -12,7 +12,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.github.space4414.tsuki.core.util.ext.printStackTraceDebug
-import io.github.landwarderer.futon.databinding.ItemPdfPageBinding
+import io.github.space4414.tsuki.databinding.ItemPdfPageBinding
 import io.github.space4414.tsuki.novel.data.pdf.PdfRendererHelper
 
 class PdfPageAdapter(

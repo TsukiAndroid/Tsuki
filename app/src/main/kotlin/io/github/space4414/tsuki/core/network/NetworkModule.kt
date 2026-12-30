@@ -7,7 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import io.github.landwarderer.futon.BuildConfig
+import io.github.space4414.tsuki.BuildConfig
 import io.github.space4414.tsuki.core.network.CurlLoggingInterceptor
 import io.github.space4414.tsuki.core.network.cookies.AndroidCookieJar
 import io.github.space4414.tsuki.core.network.cookies.MutableCookieJar

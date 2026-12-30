@@ -16,7 +16,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.LabelFormatter
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.observe
@@ -25,7 +25,7 @@ import io.github.space4414.tsuki.core.util.ext.setChecked
 import io.github.space4414.tsuki.core.util.ext.setValueRounded
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
 import io.github.space4414.tsuki.core.util.progress.ImageRequestIndicatorListener
-import io.github.landwarderer.futon.databinding.ActivityColorFilterBinding
+import io.github.space4414.tsuki.databinding.ActivityColorFilterBinding
 import org.koitharu.kotatsu.parsers.model.MangaPage
 import org.koitharu.kotatsu.parsers.util.format
 import io.github.space4414.tsuki.reader.domain.ReaderColorFilter

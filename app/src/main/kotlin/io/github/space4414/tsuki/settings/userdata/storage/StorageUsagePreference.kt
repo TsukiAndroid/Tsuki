@@ -9,11 +9,11 @@ import androidx.core.widget.TextViewCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
 import kotlinx.coroutines.flow.FlowCollector
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.widgets.SegmentedBarView
 import io.github.space4414.tsuki.core.util.FileSize
 import io.github.space4414.tsuki.core.util.FutonColors
-import io.github.landwarderer.futon.databinding.PreferenceMemoryUsageBinding
+import io.github.space4414.tsuki.databinding.PreferenceMemoryUsageBinding
 
 class StorageUsagePreference @JvmOverloads constructor(
 	context: Context,

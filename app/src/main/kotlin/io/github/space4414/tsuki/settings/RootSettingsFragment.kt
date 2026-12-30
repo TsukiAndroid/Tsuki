@@ -8,10 +8,10 @@ import androidx.fragment.app.viewModels
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.BuildConfig
+import io.github.space4414.tsuki.BuildConfig
 import io.github.space4414.tsuki.announcements.data.AnnouncementRepository
 import javax.inject.Inject
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.ui.BasePreferenceFragment
 import io.github.space4414.tsuki.core.util.ext.addMenuProvider

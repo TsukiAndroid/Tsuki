@@ -11,7 +11,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.Response
 import okhttp3.internal.closeQuietly
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.network.BaseHttpClient
 import io.github.space4414.tsuki.core.prefs.AppSettings

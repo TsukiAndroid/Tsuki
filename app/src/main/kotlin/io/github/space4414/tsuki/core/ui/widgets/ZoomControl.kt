@@ -5,8 +5,8 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import com.google.android.material.button.MaterialButtonGroup
-import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.databinding.ViewZoomBinding
+import io.github.space4414.tsuki.R
+import io.github.space4414.tsuki.databinding.ViewZoomBinding
 
 class ZoomControl @JvmOverloads constructor(
 	context: Context,

@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.core.util.ext
 
 import android.content.Context
 import androidx.collection.arraySetOf
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import org.koitharu.kotatsu.parsers.util.ellipsize
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import java.util.UUID

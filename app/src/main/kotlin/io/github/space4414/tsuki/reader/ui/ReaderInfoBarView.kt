@@ -24,7 +24,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withScale
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.getThemeColorStateList
 import io.github.space4414.tsuki.core.util.ext.isNightMode
 import io.github.space4414.tsuki.core.util.ext.measureDimension

@@ -14,7 +14,7 @@ import androidx.core.content.ContextCompat
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.alternatives.domain.AutoFixUseCase
 import io.github.space4414.tsuki.alternatives.domain.AutoFixUseCase.NoAlternativesException
 import io.github.space4414.tsuki.core.ErrorReporterReceiver

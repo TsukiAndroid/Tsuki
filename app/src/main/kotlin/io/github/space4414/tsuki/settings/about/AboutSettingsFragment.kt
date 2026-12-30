@@ -11,8 +11,8 @@ import com.google.android.material.snackbar.Snackbar
 import io.github.space4414.tsuki.core.ui.ExternalCodeDisclosure
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
-import io.github.landwarderer.futon.BuildConfig
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.BuildConfig
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.github.AppVersion
 import io.github.space4414.tsuki.core.github.VersionId
 import io.github.space4414.tsuki.core.github.isStable

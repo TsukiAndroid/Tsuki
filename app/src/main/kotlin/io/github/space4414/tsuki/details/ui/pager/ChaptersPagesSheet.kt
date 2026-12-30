@@ -10,7 +10,7 @@ import androidx.core.view.isVisible
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.space4414.tsuki.core.model.isNovel
 import com.google.android.material.R as materialR
@@ -34,7 +34,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.recyclerView
 import io.github.space4414.tsuki.core.util.ext.smoothScrollToTop
-import io.github.landwarderer.futon.databinding.SheetChaptersPagesBinding
+import io.github.space4414.tsuki.databinding.SheetChaptersPagesBinding
 import io.github.space4414.tsuki.details.ui.DetailsViewModel
 import io.github.space4414.tsuki.details.ui.ReadButtonDelegate
 import io.github.space4414.tsuki.download.ui.worker.DownloadStartedObserver

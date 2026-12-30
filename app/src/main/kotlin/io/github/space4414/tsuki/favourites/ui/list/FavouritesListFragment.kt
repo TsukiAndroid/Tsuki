@@ -10,7 +10,7 @@ import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.viewModels
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.prefs.UiInterface
@@ -19,7 +19,7 @@ import io.github.space4414.tsuki.core.ui.dialog.applyMoonlightDialogStyle
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.sortedByOrdinal
 import io.github.space4414.tsuki.core.util.ext.withArgs
-import io.github.landwarderer.futon.databinding.FragmentListBinding
+import io.github.space4414.tsuki.databinding.FragmentListBinding
 import io.github.space4414.tsuki.main.ui.BackgroundOwner
 import io.github.space4414.tsuki.list.domain.ListSortOrder
 import io.github.space4414.tsuki.list.ui.MangaListFragment

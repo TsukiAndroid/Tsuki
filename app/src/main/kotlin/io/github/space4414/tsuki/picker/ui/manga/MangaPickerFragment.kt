@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.picker.ui.manga
 import android.view.View
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.list.ui.MangaListFragment
 import io.github.space4414.tsuki.list.ui.model.MangaListModel
 import io.github.space4414.tsuki.picker.ui.PageImagePickActivity

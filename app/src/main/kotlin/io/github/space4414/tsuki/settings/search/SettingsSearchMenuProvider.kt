@@ -5,7 +5,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class SettingsSearchMenuProvider(
 	private val viewModel: SettingsSearchViewModel,

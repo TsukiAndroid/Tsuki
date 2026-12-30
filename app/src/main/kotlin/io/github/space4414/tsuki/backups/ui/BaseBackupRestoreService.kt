@@ -7,7 +7,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.PendingIntentCompat
 import androidx.core.app.ShareCompat
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ErrorReporterReceiver
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.ui.CoroutineIntentService

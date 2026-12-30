@@ -19,7 +19,7 @@ import coil3.request.Options
 import coil3.size.pxOrElse
 import coil3.toAndroidUri
 import coil3.toBitmap
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.CloudFlareProtectedException
 import io.github.space4414.tsuki.core.model.MangaSource
 import io.github.space4414.tsuki.core.parser.EmptyMangaRepository

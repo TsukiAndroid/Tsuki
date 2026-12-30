@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.local.data
 
 import androidx.annotation.WorkerThread
-import io.github.landwarderer.futon.BuildConfig
+import io.github.space4414.tsuki.BuildConfig
 import io.github.space4414.tsuki.core.model.MangaSource
 import io.github.space4414.tsuki.core.model.isLocal
 import io.github.space4414.tsuki.core.util.ext.printStackTraceDebug

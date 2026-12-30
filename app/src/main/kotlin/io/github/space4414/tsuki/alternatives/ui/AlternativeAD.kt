@@ -17,7 +17,7 @@ import coil3.request.placeholder
 import coil3.request.transformations
 import coil3.transform.RoundedCornersTransformation
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.getTitle
 import io.github.space4414.tsuki.core.parser.favicon.faviconUri
 import io.github.space4414.tsuki.core.ui.image.ChipIconTarget
@@ -26,7 +26,7 @@ import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.enqueueWith
 import io.github.space4414.tsuki.core.util.ext.getQuantityStringSafe
 import io.github.space4414.tsuki.core.util.ext.mangaSourceExtra
-import io.github.landwarderer.futon.databinding.ItemMangaAlternativeBinding
+import io.github.space4414.tsuki.databinding.ItemMangaAlternativeBinding
 import io.github.space4414.tsuki.list.ui.ListModelDiffCallback
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import kotlin.math.sign

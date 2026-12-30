@@ -44,7 +44,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.DialogErrorObserver
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.space4414.tsuki.core.nav.AppRouter
@@ -67,7 +67,7 @@ import io.github.space4414.tsuki.core.util.ext.performTickHaptic
 import io.github.space4414.tsuki.core.util.ext.postDelayed
 import io.github.space4414.tsuki.core.util.ext.toUriOrNull
 import io.github.space4414.tsuki.core.util.ext.zipWithPrevious
-import io.github.landwarderer.futon.databinding.ActivityReaderBinding
+import io.github.space4414.tsuki.databinding.ActivityReaderBinding
 import io.github.space4414.tsuki.details.ui.pager.pages.PagesSavedObserver
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import io.github.space4414.tsuki.reader.data.TapGridSettings

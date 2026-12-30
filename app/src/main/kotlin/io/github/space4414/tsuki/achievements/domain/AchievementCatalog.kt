@@ -1,6 +1,6 @@
 package io.github.space4414.tsuki.achievements.domain
 
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 /** Every achievement in Tsuki. To add one: add a line here and its two strings. */
 object AchievementCatalog {

@@ -17,7 +17,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import coil3.ImageLoader
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.alternatives.ui.AutoFixService
 import io.github.space4414.tsuki.core.exceptions.resolve.ExceptionResolver
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
@@ -42,7 +42,7 @@ import io.github.space4414.tsuki.core.util.ext.findAppCompatDelegate
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.viewLifecycleScope
-import io.github.landwarderer.futon.databinding.FragmentListBinding
+import io.github.space4414.tsuki.databinding.FragmentListBinding
 import io.github.space4414.tsuki.list.domain.ListFilterOption
 import io.github.space4414.tsuki.list.domain.QuickFilterListener
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType

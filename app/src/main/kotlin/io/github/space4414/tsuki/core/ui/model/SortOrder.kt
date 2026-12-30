@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.core.ui.model
 
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.SortDirection
 import org.koitharu.kotatsu.parsers.model.SortOrder
 import org.koitharu.kotatsu.parsers.model.SortOrder.ADDED

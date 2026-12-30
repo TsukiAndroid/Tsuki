@@ -16,14 +16,14 @@ import androidx.core.text.buildSpannedString
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.findKeyByValue
 import io.github.space4414.tsuki.core.util.ext.getThemeDrawable
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.landwarderer.futon.databinding.ActivityReaderTapActionsBinding
+import io.github.space4414.tsuki.databinding.ActivityReaderTapActionsBinding
 import io.github.space4414.tsuki.reader.domain.TapGridArea
 import io.github.space4414.tsuki.reader.ui.tapgrid.TapAction
 import java.util.EnumMap

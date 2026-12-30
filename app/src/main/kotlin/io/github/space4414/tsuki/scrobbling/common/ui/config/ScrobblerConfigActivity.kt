@@ -9,7 +9,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.prefs.UiInterface
@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.showOrHide
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.landwarderer.futon.databinding.ActivityScrobblerConfigBinding
+import io.github.space4414.tsuki.databinding.ActivityScrobblerConfigBinding
 import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblerUser
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblingInfo

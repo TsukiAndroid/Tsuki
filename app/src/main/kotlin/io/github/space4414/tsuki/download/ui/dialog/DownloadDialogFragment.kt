@@ -16,7 +16,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.prefs.DownloadFormat
@@ -30,7 +30,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.parentView
 import io.github.space4414.tsuki.core.util.ext.showOrHide
-import io.github.landwarderer.futon.databinding.DialogDownloadBinding
+import io.github.space4414.tsuki.databinding.DialogDownloadBinding
 import io.github.space4414.tsuki.main.ui.owners.BottomNavOwner
 import org.koitharu.kotatsu.parsers.util.format
 import io.github.space4414.tsuki.settings.storage.DirectoryModel

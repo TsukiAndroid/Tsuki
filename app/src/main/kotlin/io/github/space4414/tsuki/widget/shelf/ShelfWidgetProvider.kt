@@ -8,7 +8,7 @@ import android.graphics.Color
 import android.widget.RemoteViews
 import androidx.core.app.PendingIntentCompat
 import androidx.core.net.toUri
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.ReaderIntent
 import io.github.space4414.tsuki.core.prefs.AppWidgetConfig
 import io.github.space4414.tsuki.core.ui.BaseAppWidgetProvider

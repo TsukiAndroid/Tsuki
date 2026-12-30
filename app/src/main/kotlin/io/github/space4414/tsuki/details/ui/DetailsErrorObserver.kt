@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.details.ui
 
 import com.google.android.material.snackbar.Snackbar
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.UnsupportedSourceException
 import io.github.space4414.tsuki.core.exceptions.resolve.ErrorObserver
 import io.github.space4414.tsuki.core.exceptions.resolve.ExceptionResolver

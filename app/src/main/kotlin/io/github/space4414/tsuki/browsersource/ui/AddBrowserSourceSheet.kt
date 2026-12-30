@@ -22,7 +22,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.customsource.data.CustomSourcesRepository
 import io.github.space4414.tsuki.customsource.domain.CustomSource
 import io.github.space4414.tsuki.customsource.domain.CustomSourceType

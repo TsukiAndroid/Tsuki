@@ -4,7 +4,7 @@ import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import androidx.annotation.StyleRes
 import com.google.android.material.color.DynamicColors
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import org.koitharu.kotatsu.parsers.util.find
 
 @Keep

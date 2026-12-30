@@ -16,7 +16,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.ReaderIntent
 import io.github.space4414.tsuki.core.nav.dismissParentDialog
 import io.github.space4414.tsuki.core.nav.router
@@ -31,7 +31,7 @@ import io.github.space4414.tsuki.core.util.ext.findAppCompatDelegate
 import io.github.space4414.tsuki.core.util.ext.findParentCallback
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.landwarderer.futon.databinding.FragmentChaptersBinding
+import io.github.space4414.tsuki.databinding.FragmentChaptersBinding
 import io.github.space4414.tsuki.details.ui.adapter.ChaptersAdapter
 import io.github.space4414.tsuki.details.ui.adapter.ChaptersSelectionDecoration
 import io.github.space4414.tsuki.details.ui.model.ChapterListItem

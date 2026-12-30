@@ -7,11 +7,11 @@ import android.view.MenuItem
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.viewModels
 import com.google.android.material.snackbar.Snackbar
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.ui.list.ListSelectionController
 import io.github.space4414.tsuki.core.util.ext.addMenuProvider
-import io.github.landwarderer.futon.databinding.FragmentListBinding
+import io.github.space4414.tsuki.databinding.FragmentListBinding
 import io.github.space4414.tsuki.list.ui.MangaListFragment
 
 class SuggestionsFragment : MangaListFragment() {

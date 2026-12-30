@@ -24,7 +24,7 @@ import androidx.lifecycle.withResumed
 import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.ui.util.DefaultTextWatcher
 import io.github.space4414.tsuki.core.util.ext.consumeAll
@@ -34,7 +34,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.performHapticFeedbackCompat
 import io.github.space4414.tsuki.core.util.ext.syncImeAnimationToPadding
-import io.github.landwarderer.futon.databinding.ActivityProtectBinding
+import io.github.space4414.tsuki.databinding.ActivityProtectBinding
 import com.google.android.material.R as materialR
 
 @AndroidEntryPoint

@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.list.domain
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.db.entity.toEntity
 import io.github.space4414.tsuki.core.model.FavouriteCategory
 import io.github.space4414.tsuki.core.model.LocalMangaSource

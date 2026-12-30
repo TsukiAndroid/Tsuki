@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.backups.data.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import io.github.landwarderer.futon.BuildConfig
+import io.github.space4414.tsuki.BuildConfig
 
 @Serializable
 class BackupIndex(

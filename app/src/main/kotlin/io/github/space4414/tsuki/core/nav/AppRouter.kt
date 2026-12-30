@@ -22,8 +22,8 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.findFragment
 import androidx.lifecycle.LifecycleOwner
 import dagger.hilt.android.EntryPointAccessors
-import io.github.landwarderer.futon.BuildConfig
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.BuildConfig
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.alternatives.ui.AlternativesActivity
 import io.github.space4414.tsuki.backups.ui.backup.BackupDialogFragment
 import io.github.space4414.tsuki.backups.ui.restore.RestoreDialogFragment

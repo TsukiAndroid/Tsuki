@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.settings
 import android.os.Bundle
 import androidx.preference.Preference
 import leakcanary.LeakCanary
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BasePreferenceFragment
 import io.github.space4414.tsuki.settings.utils.SplitSwitchPreference
 

@@ -10,7 +10,7 @@ import androidx.customview.view.AbsSavedState
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.textview.MaterialTextView
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class BadgeView @JvmOverloads constructor(
 	context: Context,

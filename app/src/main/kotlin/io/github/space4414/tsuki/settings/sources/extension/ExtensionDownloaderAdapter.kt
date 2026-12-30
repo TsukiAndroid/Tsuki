@@ -3,11 +3,11 @@ package io.github.space4414.tsuki.settings.sources.extension
 import android.view.inputmethod.EditorInfo
 import androidx.core.view.isVisible
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseListAdapter
-import io.github.landwarderer.futon.databinding.ItemExtensionBinding
-import io.github.landwarderer.futon.databinding.ItemExtensionRepoBinding
-import io.github.landwarderer.futon.databinding.ItemExtensionRepoHeaderBinding
+import io.github.space4414.tsuki.databinding.ItemExtensionBinding
+import io.github.space4414.tsuki.databinding.ItemExtensionRepoBinding
+import io.github.space4414.tsuki.databinding.ItemExtensionRepoHeaderBinding
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType
 import io.github.space4414.tsuki.list.ui.adapter.listHeaderAD
 import io.github.space4414.tsuki.list.ui.model.ListModel

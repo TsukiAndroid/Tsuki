@@ -15,12 +15,12 @@ import io.noties.markwon.Markwon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.prefs.UiInterface
 import io.github.space4414.tsuki.core.ui.BaseActivityEntryPoint
 import io.github.space4414.tsuki.core.ui.dialog.applyMoonlightDialogStyle
-import io.github.landwarderer.futon.databinding.FragmentWhatsNewBinding
+import io.github.space4414.tsuki.databinding.FragmentWhatsNewBinding
 
 /**
  * Dialog shown once on the first launch after the app is updated.

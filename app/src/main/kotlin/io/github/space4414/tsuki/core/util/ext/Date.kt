@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.core.util.ext
 
 import android.content.res.Resources
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.model.DateTimeAgo
 import java.time.Instant
 import java.time.LocalDate

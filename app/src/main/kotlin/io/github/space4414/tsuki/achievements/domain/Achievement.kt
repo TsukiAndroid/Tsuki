@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.achievements.domain
 
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 enum class AchievementCategory(@StringRes val titleRes: Int) {
     READING(R.string.ach_cat_reading),

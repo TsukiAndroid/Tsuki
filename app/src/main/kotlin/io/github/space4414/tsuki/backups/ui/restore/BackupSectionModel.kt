@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.backups.ui.restore
 
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.backups.domain.BackupSection
 import io.github.space4414.tsuki.list.ui.ListModelDiffCallback
 import io.github.space4414.tsuki.list.ui.model.ListModel

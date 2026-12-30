@@ -4,7 +4,7 @@ import android.view.View
 import androidx.lifecycle.LifecycleOwner
 import io.github.space4414.tsuki.core.exceptions.resolve.ExceptionResolver
 import io.github.space4414.tsuki.core.os.NetworkState
-import io.github.landwarderer.futon.databinding.ItemPageWebtoonBinding
+import io.github.space4414.tsuki.databinding.ItemPageWebtoonBinding
 import io.github.space4414.tsuki.reader.domain.PageLoader
 import io.github.space4414.tsuki.reader.ui.config.ReaderSettings
 import io.github.space4414.tsuki.reader.ui.pager.BasePageHolder

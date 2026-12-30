@@ -6,11 +6,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.hannesdorfmann.adapterdelegates4.AsyncListDifferDelegationAdapter
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegate
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.list.decor.SpacingItemDecoration
 import io.github.space4414.tsuki.core.util.RecyclerViewScrollCallback
 import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
-import io.github.landwarderer.futon.databinding.ItemSearchSuggestionMangaGridBinding
+import io.github.space4414.tsuki.databinding.ItemSearchSuggestionMangaGridBinding
 import org.koitharu.kotatsu.parsers.model.Manga
 import io.github.space4414.tsuki.search.ui.suggestion.SearchSuggestionListener
 import io.github.space4414.tsuki.search.ui.suggestion.model.SearchSuggestionItem

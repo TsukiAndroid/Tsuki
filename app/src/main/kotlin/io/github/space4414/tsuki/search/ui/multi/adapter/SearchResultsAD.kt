@@ -6,14 +6,14 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView.RecycledViewPool
 import com.hannesdorfmann.adapterdelegates4.ListDelegationAdapter
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.UnknownMangaSource
 import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.ui.list.decor.SpacingItemDecoration
 import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.ItemListGroupBinding
+import io.github.space4414.tsuki.databinding.ItemListGroupBinding
 import io.github.space4414.tsuki.list.ui.MangaSelectionDecoration
 import io.github.space4414.tsuki.list.ui.adapter.mangaGridItemAD
 import io.github.space4414.tsuki.list.ui.model.ListModel

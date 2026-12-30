@@ -5,7 +5,7 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.preference.PreferenceViewHolder
 import androidx.preference.SwitchPreferenceCompat
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class SplitSwitchPreference @JvmOverloads constructor(
 	context: Context,

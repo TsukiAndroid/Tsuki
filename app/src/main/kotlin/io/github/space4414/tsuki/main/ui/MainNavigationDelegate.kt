@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.bookmarks.ui.AllBookmarksFragment
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.prefs.AppMode
@@ -38,7 +38,7 @@ import io.github.space4414.tsuki.core.ui.widgets.SlidingBottomNavigationView
 import io.github.space4414.tsuki.core.util.ext.buildBundle
 import io.github.space4414.tsuki.core.util.ext.setContentDescriptionAndTooltip
 import io.github.space4414.tsuki.core.util.ext.smoothScrollToTop
-import io.github.landwarderer.futon.databinding.NavigationRailFabBinding
+import io.github.space4414.tsuki.databinding.NavigationRailFabBinding
 import io.github.space4414.tsuki.explore.ui.ExploreFragment
 import io.github.space4414.tsuki.favourites.ui.container.FavouritesContainerFragment
 import io.github.space4414.tsuki.history.ui.HistoryListFragment

@@ -23,7 +23,7 @@ import coil3.size.ViewSizeResolver
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okio.FileNotFoundException
 import org.jsoup.HttpStatusException
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.bookmarks.domain.Bookmark
 import io.github.space4414.tsuki.core.exceptions.CloudFlareProtectedException
 import io.github.space4414.tsuki.core.exceptions.UnsupportedSourceException

@@ -18,7 +18,7 @@ import coil3.asImage
 import coil3.getExtra
 import coil3.request.ImageRequest
 import com.google.android.material.color.MaterialColors
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.getTitle
 import io.github.space4414.tsuki.core.util.FutonColors
 import io.github.space4414.tsuki.core.util.ext.hasFocusStateSpecified

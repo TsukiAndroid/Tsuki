@@ -14,7 +14,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.prefs.UiInterface
@@ -29,8 +29,8 @@ import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.recyclerView
 import io.github.space4414.tsuki.core.util.ext.setTabsEnabled
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.landwarderer.futon.databinding.FragmentFavouritesContainerBinding
-import io.github.landwarderer.futon.databinding.ItemEmptyStateBinding
+import io.github.space4414.tsuki.databinding.FragmentFavouritesContainerBinding
+import io.github.space4414.tsuki.databinding.ItemEmptyStateBinding
 import javax.inject.Inject
 
 @AndroidEntryPoint

@@ -5,12 +5,12 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.achievements.domain.AchievementCategory
 import io.github.space4414.tsuki.achievements.domain.AchievementProgress
-import io.github.landwarderer.futon.databinding.ItemAchievementBinding
-import io.github.landwarderer.futon.databinding.ItemProfileHeaderBinding
-import io.github.landwarderer.futon.databinding.ItemProfileSectionBinding
+import io.github.space4414.tsuki.databinding.ItemAchievementBinding
+import io.github.space4414.tsuki.databinding.ItemProfileHeaderBinding
+import io.github.space4414.tsuki.databinding.ItemProfileSectionBinding
 import java.util.Locale
 import kotlin.math.roundToInt
 

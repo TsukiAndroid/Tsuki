@@ -2,11 +2,11 @@ package io.github.space4414.tsuki.tracker.ui.feed.adapter
 
 import androidx.core.content.ContextCompat
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.drawableStart
 import io.github.space4414.tsuki.core.util.ext.getQuantityStringSafe
-import io.github.landwarderer.futon.databinding.ItemFeedBinding
+import io.github.space4414.tsuki.databinding.ItemFeedBinding
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import io.github.space4414.tsuki.tracker.ui.feed.model.FeedItem
 

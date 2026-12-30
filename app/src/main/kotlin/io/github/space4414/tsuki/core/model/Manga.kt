@@ -9,7 +9,7 @@ import androidx.collection.MutableObjectIntMap
 import androidx.core.os.LocaleListCompat
 import androidx.core.text.buildSpannedString
 import androidx.core.text.strikeThrough
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.model.MangaOverride
 import io.github.space4414.tsuki.core.util.ext.iterator
 import io.github.space4414.tsuki.details.ui.model.ChapterListItem

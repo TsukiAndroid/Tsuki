@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.widget.FrameLayout
 import androidx.annotation.AttrRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 class WebtoonFrameLayout @JvmOverloads constructor(
 	context: Context,

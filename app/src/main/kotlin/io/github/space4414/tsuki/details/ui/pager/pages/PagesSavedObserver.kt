@@ -4,7 +4,7 @@ import android.net.Uri
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.FlowCollector
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ShareHelper
 
 class PagesSavedObserver(

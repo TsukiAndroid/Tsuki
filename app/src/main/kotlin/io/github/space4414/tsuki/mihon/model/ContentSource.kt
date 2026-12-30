@@ -10,7 +10,7 @@ import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.text.inSpans
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.util.ext.toLocaleOrNull
 import io.github.space4414.tsuki.mihon.parsers.model.ContentSource
 import io.github.space4414.tsuki.mihon.parsers.model.ContentType

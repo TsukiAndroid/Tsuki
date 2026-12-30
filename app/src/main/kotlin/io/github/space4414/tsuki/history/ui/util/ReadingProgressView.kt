@@ -10,7 +10,7 @@ import android.view.ViewOutlineProvider
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.prefs.ProgressIndicatorMode.CHAPTERS_LEFT
 import io.github.space4414.tsuki.core.prefs.ProgressIndicatorMode.CHAPTERS_READ
 import io.github.space4414.tsuki.core.prefs.ProgressIndicatorMode.NONE

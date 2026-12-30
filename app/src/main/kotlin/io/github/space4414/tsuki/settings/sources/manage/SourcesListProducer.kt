@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.room.InvalidationTracker
 import dagger.hilt.android.ViewModelLifecycle
 import dagger.hilt.android.scopes.ViewModelScoped
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.LocalizedAppContext
 import io.github.space4414.tsuki.core.db.TABLE_SOURCES
 import io.github.space4414.tsuki.core.model.getTitle

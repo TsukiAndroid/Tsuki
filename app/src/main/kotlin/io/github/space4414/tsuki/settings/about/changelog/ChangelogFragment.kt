@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.DialogErrorObserver
 import io.github.space4414.tsuki.core.ui.BaseFragment
 import io.github.space4414.tsuki.core.util.ext.consumeAll
@@ -22,7 +22,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.showOrHide
 import io.github.space4414.tsuki.core.util.ext.start
-import io.github.landwarderer.futon.databinding.FragmentChangelogBinding
+import io.github.space4414.tsuki.databinding.FragmentChangelogBinding
 
 @AndroidEntryPoint
 class ChangelogFragment : BaseFragment<FragmentChangelogBinding>() {

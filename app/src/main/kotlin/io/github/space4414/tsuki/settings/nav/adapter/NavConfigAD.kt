@@ -4,12 +4,12 @@ import android.annotation.SuppressLint
 import android.view.MotionEvent
 import android.view.View
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.prefs.NavItem
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.landwarderer.futon.databinding.ItemNavAvailableBinding
-import io.github.landwarderer.futon.databinding.ItemNavConfigBinding
+import io.github.space4414.tsuki.databinding.ItemNavAvailableBinding
+import io.github.space4414.tsuki.databinding.ItemNavConfigBinding
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import io.github.space4414.tsuki.settings.nav.model.NavItemAddModel
 import io.github.space4414.tsuki.settings.nav.model.NavItemConfigModel

@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.settings.utils
 
 import androidx.preference.EditTextPreference
 import androidx.preference.Preference
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import org.koitharu.kotatsu.parsers.util.ifNullOrEmpty
 
 class EditTextDefaultSummaryProvider(

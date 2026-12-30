@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.reader.ui.tapgrid
 
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 enum class TapAction(
 	@StringRes val nameStringResId: Int,

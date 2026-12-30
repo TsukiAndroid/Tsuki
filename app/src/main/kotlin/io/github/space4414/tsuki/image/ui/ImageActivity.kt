@@ -22,7 +22,7 @@ import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.space4414.tsuki.core.image.CoilMemoryCacheKey
 import io.github.space4414.tsuki.core.model.MangaSource
@@ -41,8 +41,8 @@ import io.github.space4414.tsuki.core.util.ext.mangaSourceExtra
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.start
-import io.github.landwarderer.futon.databinding.ActivityImageBinding
-import io.github.landwarderer.futon.databinding.ItemErrorStateBinding
+import io.github.space4414.tsuki.databinding.ActivityImageBinding
+import io.github.space4414.tsuki.databinding.ItemErrorStateBinding
 import javax.inject.Inject
 import androidx.appcompat.R as appcompatR
 

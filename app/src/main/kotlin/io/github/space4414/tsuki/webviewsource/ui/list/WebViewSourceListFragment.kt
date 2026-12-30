@@ -15,12 +15,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.db.entity.WebViewSourceEntity
 import io.github.space4414.tsuki.core.ui.BaseFragment
 import io.github.space4414.tsuki.core.ui.dialog.buildAlertDialog
 import io.github.space4414.tsuki.core.ui.dialog.setEditText
-import io.github.landwarderer.futon.databinding.FragmentWebviewSourceListBinding
+import io.github.space4414.tsuki.databinding.FragmentWebviewSourceListBinding
 import io.github.space4414.tsuki.webviewsource.ui.anilist.LinkAniListSheet
 import io.github.space4414.tsuki.webviewsource.ui.reader.WebViewReaderActivity
 import kotlinx.coroutines.launch

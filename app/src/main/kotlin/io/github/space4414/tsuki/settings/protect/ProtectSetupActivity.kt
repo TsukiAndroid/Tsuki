@@ -14,7 +14,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.ui.util.DefaultTextWatcher
 import io.github.space4414.tsuki.core.util.ext.consumeAll
@@ -23,7 +23,7 @@ import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.performHapticFeedbackCompat
 import io.github.space4414.tsuki.core.util.ext.performTickHaptic
 import io.github.space4414.tsuki.core.util.ext.syncImeAnimationToPadding
-import io.github.landwarderer.futon.databinding.ActivitySetupProtectBinding
+import io.github.space4414.tsuki.databinding.ActivitySetupProtectBinding
 
 private const val MIN_PASSWORD_LENGTH = 4
 

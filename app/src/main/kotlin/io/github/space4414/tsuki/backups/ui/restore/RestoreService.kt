@@ -10,7 +10,7 @@ import androidx.annotation.CheckResult
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.backups.data.BackupRepository
 import io.github.space4414.tsuki.backups.domain.BackupSection
 import io.github.space4414.tsuki.backups.ui.BaseBackupRestoreService

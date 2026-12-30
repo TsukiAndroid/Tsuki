@@ -16,7 +16,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.prefs.ReaderControl
@@ -25,7 +25,7 @@ import io.github.space4414.tsuki.core.util.ext.isRtl
 import io.github.space4414.tsuki.core.util.ext.setContentDescriptionAndTooltip
 import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
 import io.github.space4414.tsuki.core.util.ext.setValueRounded
-import io.github.landwarderer.futon.databinding.LayoutReaderActionsBinding
+import io.github.space4414.tsuki.databinding.LayoutReaderActionsBinding
 import io.github.space4414.tsuki.details.ui.pager.ChaptersPagesSheet
 import io.github.space4414.tsuki.details.ui.pager.ChaptersPagesSheet.Companion.TAB_PAGES
 import io.github.space4414.tsuki.reader.ui.ReaderControlDelegate.OnInteractionListener

@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.novel.data.model
 
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 enum class NovelTextAlign(
 	@StringRes val titleRes: Int,

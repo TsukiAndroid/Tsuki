@@ -11,11 +11,11 @@ import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.AlertDialogFragment
 import io.github.space4414.tsuki.core.util.ext.isHttpUrl
 import io.github.space4414.tsuki.core.util.ext.withArgs
-import io.github.landwarderer.futon.databinding.PreferenceDialogAutocompletetextviewBinding
+import io.github.space4414.tsuki.databinding.PreferenceDialogAutocompletetextviewBinding
 import org.koitharu.kotatsu.parsers.util.ifNullOrEmpty
 import io.github.space4414.tsuki.settings.utils.validation.UrlValidator
 import io.github.space4414.tsuki.sync.data.SyncSettings

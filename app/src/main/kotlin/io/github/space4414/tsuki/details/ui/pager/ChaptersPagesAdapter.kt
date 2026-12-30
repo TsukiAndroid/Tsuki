@@ -4,7 +4,7 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.details.ui.pager.bookmarks.BookmarksFragment
 import io.github.space4414.tsuki.details.ui.pager.chapters.ChaptersFragment
 import io.github.space4414.tsuki.details.ui.pager.pages.PagesFragment

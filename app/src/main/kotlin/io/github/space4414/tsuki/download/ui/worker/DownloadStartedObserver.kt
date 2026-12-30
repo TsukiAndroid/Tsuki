@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.download.ui.worker
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.FlowCollector
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.util.ext.findActivity
 import io.github.space4414.tsuki.main.ui.owners.BottomNavOwner

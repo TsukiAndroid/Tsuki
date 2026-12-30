@@ -5,7 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.achievements.data.ProfileStore
 import io.github.space4414.tsuki.achievements.domain.AchievementSnapshot
 import io.github.space4414.tsuki.achievements.domain.AchievementsRepository

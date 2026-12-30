@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.search.ui.suggestion.adapter
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.core.model.getSummary
 import io.github.space4414.tsuki.core.model.getTitle
-import io.github.landwarderer.futon.databinding.ItemSearchSuggestionSourceBinding
+import io.github.space4414.tsuki.databinding.ItemSearchSuggestionSourceBinding
 import io.github.space4414.tsuki.search.ui.suggestion.SearchSuggestionListener
 import io.github.space4414.tsuki.search.ui.suggestion.model.SearchSuggestionItem
 

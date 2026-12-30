@@ -18,7 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
 import io.github.space4414.tsuki.core.nav.ReaderIntent
 import io.github.space4414.tsuki.core.nav.dismissParentDialog
@@ -38,7 +38,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
 import io.github.space4414.tsuki.core.util.ext.showOrHide
-import io.github.landwarderer.futon.databinding.FragmentPagesBinding
+import io.github.space4414.tsuki.databinding.FragmentPagesBinding
 import io.github.space4414.tsuki.details.ui.pager.ChaptersPagesViewModel
 import io.github.space4414.tsuki.details.ui.pager.EmptyMangaReason
 import io.github.space4414.tsuki.list.ui.GridSpanResolver

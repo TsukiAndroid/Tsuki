@@ -18,7 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.noties.markwon.Markwon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.github.AppVersion
 import io.github.space4414.tsuki.core.prefs.UiInterface
 import io.github.space4414.tsuki.core.ui.BaseActivity
@@ -27,7 +27,7 @@ import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.landwarderer.futon.databinding.ActivityAppUpdateBinding
+import io.github.space4414.tsuki.databinding.ActivityAppUpdateBinding
 
 @AndroidEntryPoint
 class AppUpdateActivity : BaseActivity<ActivityAppUpdateBinding>(), View.OnClickListener {
@@ -149,7 +149,7 @@ class AppUpdateActivity : BaseActivity<ActivityAppUpdateBinding>(), View.OnClick
                         .setMimeType("application/vnd.android.package-archive")
                         .setAllowedOverMetered(true)
                         .setAllowedOverRoaming(true)
-                        .addRequestHeader("User-Agent", "Tsuki/${io.github.landwarderer.futon.BuildConfig.VERSION_NAME} (Android)")
+                        .addRequestHeader("User-Agent", "Tsuki/${io.github.space4414.tsuki.BuildConfig.VERSION_NAME} (Android)")
 
                 val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
                 dm.enqueue(request)

@@ -4,7 +4,7 @@ package io.github.space4414.tsuki.extensions.data
   import android.content.Context
   import android.content.SharedPreferences
   import dagger.hilt.android.qualifiers.ApplicationContext
-  import io.github.landwarderer.futon.BuildConfig
+  import io.github.space4414.tsuki.BuildConfig
   import io.github.space4414.tsuki.extensions.domain.Extension
   import io.github.space4414.tsuki.extensions.domain.ExtensionType
   import java.util.UUID

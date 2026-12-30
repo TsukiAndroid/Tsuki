@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.filter.ui
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.titleResId
 import io.github.space4414.tsuki.core.ui.widgets.ChipsView
 import io.github.space4414.tsuki.filter.data.PersistableFilter

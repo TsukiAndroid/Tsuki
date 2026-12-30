@@ -16,12 +16,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.space4414.tsuki.extensions.ui.CreateExtensionActivity
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.ui.ExternalCodeDisclosure
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.landwarderer.futon.databinding.ActivityExtensionDownloaderBinding
+import io.github.space4414.tsuki.databinding.ActivityExtensionDownloaderBinding
 import io.github.space4414.tsuki.mihon.extensions.repo.ExternalExtensionRepo
 
 @AndroidEntryPoint

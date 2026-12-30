@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.core.util
 
 import android.content.Context
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import java.text.DecimalFormat
 import kotlin.math.log10
 import kotlin.math.pow

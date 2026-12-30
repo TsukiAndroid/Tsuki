@@ -7,7 +7,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import io.github.space4414.tsuki.core.db.entity.WebViewSourceEntity
-import io.github.landwarderer.futon.databinding.ItemWebviewSourceBinding
+import io.github.space4414.tsuki.databinding.ItemWebviewSourceBinding
 
 class WebViewSourceAdapter(
     private val onItemClick: (WebViewSourceEntity) -> Unit,

@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.core.util.ext
 
 import android.content.Context
 import androidx.core.os.LocaleListCompat
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import org.koitharu.kotatsu.parsers.util.Set
 import org.koitharu.kotatsu.parsers.util.toTitleCase
 import java.util.Locale

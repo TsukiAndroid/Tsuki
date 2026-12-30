@@ -20,7 +20,7 @@ import androidx.recyclerview.widget.AsyncListDiffer
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.FavouriteCategory
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.ui.BaseActivity
@@ -35,8 +35,8 @@ import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
 import io.github.space4414.tsuki.core.util.ext.showOrHide
 import io.github.space4414.tsuki.core.util.ext.start
-import io.github.landwarderer.futon.databinding.ActivityStatsBinding
-import io.github.landwarderer.futon.databinding.ItemEmptyStateBinding
+import io.github.space4414.tsuki.databinding.ActivityStatsBinding
+import io.github.space4414.tsuki.databinding.ItemEmptyStateBinding
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType
 import org.koitharu.kotatsu.parsers.model.Manga
 import io.github.space4414.tsuki.stats.domain.StatsPeriod

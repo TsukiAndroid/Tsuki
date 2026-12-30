@@ -1,10 +1,10 @@
 package io.github.space4414.tsuki.tracker.ui.feed.adapter
 
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BaseListAdapter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
-import io.github.landwarderer.futon.databinding.ItemListGroupBinding
+import io.github.space4414.tsuki.databinding.ItemListGroupBinding
 import io.github.space4414.tsuki.list.ui.adapter.ListHeaderClickListener
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType
 import io.github.space4414.tsuki.list.ui.adapter.mangaGridItemAD

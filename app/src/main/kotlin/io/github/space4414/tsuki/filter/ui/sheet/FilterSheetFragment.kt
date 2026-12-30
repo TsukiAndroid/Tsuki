@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.titleResId
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.ui.dialog.buildAlertDialog
@@ -41,7 +41,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.parentView
 import io.github.space4414.tsuki.core.util.ext.setValueRounded
 import io.github.space4414.tsuki.core.util.ext.setValuesRounded
-import io.github.landwarderer.futon.databinding.SheetFilterBinding
+import io.github.space4414.tsuki.databinding.SheetFilterBinding
 import io.github.space4414.tsuki.filter.data.PersistableFilter
 import io.github.space4414.tsuki.filter.data.PersistableFilter.Companion.MAX_TITLE_LENGTH
 import io.github.space4414.tsuki.filter.ui.FilterCoordinator

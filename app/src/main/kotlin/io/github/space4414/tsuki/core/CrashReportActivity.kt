@@ -8,7 +8,7 @@ package io.github.space4414.tsuki.core
   import android.widget.TextView
   import android.widget.Toast
   import androidx.appcompat.app.AppCompatActivity
-  import io.github.landwarderer.futon.R
+  import io.github.space4414.tsuki.R
 
   /**
    * Full-screen activity shown immediately after an unhandled crash.

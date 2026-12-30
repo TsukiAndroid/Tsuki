@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.image.ui.CoverImageView
 import io.github.space4414.tsuki.core.ui.widgets.BadgeView
 import io.github.space4414.tsuki.core.ui.widgets.IconsView

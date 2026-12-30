@@ -14,8 +14,8 @@ import androidx.core.content.withStyledAttributes
 import androidx.core.view.ancestors
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.databinding.LayoutSheetHeaderAdaptiveBinding
+import io.github.space4414.tsuki.R
+import io.github.space4414.tsuki.databinding.LayoutSheetHeaderAdaptiveBinding
 
 class AdaptiveSheetHeaderBar @JvmOverloads constructor(
 	context: Context,

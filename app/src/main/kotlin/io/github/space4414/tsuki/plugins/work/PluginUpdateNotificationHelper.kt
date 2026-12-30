@@ -7,7 +7,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.plugins.domain.Plugin
 import io.github.space4414.tsuki.plugins.ui.ManagePluginsActivity
 import javax.inject.Inject

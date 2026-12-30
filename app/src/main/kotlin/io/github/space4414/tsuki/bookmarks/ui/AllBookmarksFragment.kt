@@ -13,7 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.bookmarks.domain.Bookmark
 import io.github.space4414.tsuki.bookmarks.ui.adapter.BookmarksAdapter
 import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
@@ -30,7 +30,7 @@ import io.github.space4414.tsuki.core.util.ext.findAppCompatDelegate
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.landwarderer.futon.databinding.FragmentListSimpleBinding
+import io.github.space4414.tsuki.databinding.FragmentListSimpleBinding
 import io.github.space4414.tsuki.list.ui.GridSpanResolver
 import io.github.space4414.tsuki.list.ui.adapter.ListHeaderClickListener
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType

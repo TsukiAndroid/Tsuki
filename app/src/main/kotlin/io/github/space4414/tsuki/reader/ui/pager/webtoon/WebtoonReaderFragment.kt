@@ -16,13 +16,13 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.os.NetworkState
 import io.github.space4414.tsuki.core.ui.list.lifecycle.RecyclerViewLifecycleDispatcher
 import io.github.space4414.tsuki.core.util.ext.firstVisibleItemPosition
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.removeItemDecoration
-import io.github.landwarderer.futon.databinding.FragmentReaderWebtoonBinding
+import io.github.space4414.tsuki.databinding.FragmentReaderWebtoonBinding
 import io.github.space4414.tsuki.reader.domain.PageLoader
 import io.github.space4414.tsuki.reader.ui.ReaderState
 import io.github.space4414.tsuki.reader.ui.pager.BaseReaderAdapter

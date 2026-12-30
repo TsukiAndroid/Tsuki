@@ -9,14 +9,14 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.core.ui.sheet.BaseAdaptiveSheet
 import io.github.space4414.tsuki.core.util.FutonColors
 import io.github.space4414.tsuki.core.util.ext.consume
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.landwarderer.futon.databinding.SheetStatsMangaBinding
+import io.github.space4414.tsuki.databinding.SheetStatsMangaBinding
 import org.koitharu.kotatsu.parsers.util.format
 import io.github.space4414.tsuki.stats.ui.views.BarChartView
 

@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.details.ui.pager.chapters
 import android.view.View
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType
 import kotlin.math.roundToInt
 

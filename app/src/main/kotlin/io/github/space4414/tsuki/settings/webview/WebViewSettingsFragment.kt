@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.browser.webview.WebViewSettingsManager
 import io.github.space4414.tsuki.core.ui.BasePreferenceFragment
 import javax.inject.Inject

@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.list.ui.adapter
 import androidx.core.view.isVisible
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.landwarderer.futon.databinding.ItemEmptyStateBinding
+import io.github.space4414.tsuki.databinding.ItemEmptyStateBinding
 import io.github.space4414.tsuki.list.ui.model.EmptyState
 import io.github.space4414.tsuki.list.ui.model.ListModel
 

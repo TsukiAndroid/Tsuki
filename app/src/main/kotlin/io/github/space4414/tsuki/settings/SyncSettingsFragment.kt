@@ -5,7 +5,7 @@ import android.view.View
 import androidx.fragment.app.FragmentResultListener
 import androidx.preference.Preference
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.BasePreferenceFragment
 import io.github.space4414.tsuki.sync.data.SyncSettings
 import io.github.space4414.tsuki.sync.ui.SyncHostDialogFragment

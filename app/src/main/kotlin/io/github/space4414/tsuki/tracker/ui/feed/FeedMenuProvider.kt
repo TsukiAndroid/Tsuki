@@ -6,7 +6,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import androidx.core.view.MenuProvider
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.dialog.RememberCheckListener
 import io.github.space4414.tsuki.core.ui.dialog.buildAlertDialog
 import io.github.space4414.tsuki.core.ui.dialog.setCheckbox

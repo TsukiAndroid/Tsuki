@@ -12,7 +12,7 @@ import com.my.kizzyrpc.entities.presence.Timestamps
 import dagger.hilt.android.ViewModelLifecycle
 import dagger.hilt.android.lifecycle.RetainedLifecycle
 import dagger.hilt.android.scopes.ViewModelScoped
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.LocalizedAppContext
 import io.github.space4414.tsuki.core.model.appUrl
 import io.github.space4414.tsuki.core.model.getTitle

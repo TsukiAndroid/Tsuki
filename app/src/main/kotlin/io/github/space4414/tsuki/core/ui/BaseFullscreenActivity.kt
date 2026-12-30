@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import androidx.viewbinding.ViewBinding
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 
 abstract class BaseFullscreenActivity<B : ViewBinding> :
         BaseActivity<B>() {

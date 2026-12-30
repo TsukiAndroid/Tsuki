@@ -11,7 +11,7 @@ import androidx.fragment.app.viewModels
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.ui.AlertDialogFragment
 import io.github.space4414.tsuki.core.ui.widgets.SegmentedBarView
 import io.github.space4414.tsuki.core.util.FileSize
@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.util.ext.getQuantityStringSafe
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.setProgressIcon
-import io.github.landwarderer.futon.databinding.DialogLocalInfoBinding
+import io.github.space4414.tsuki.databinding.DialogLocalInfoBinding
 import androidx.appcompat.R as appcompatR
 
 @AndroidEntryPoint

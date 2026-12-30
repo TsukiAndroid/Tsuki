@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.details.ui.related
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.model.parcelable.ParcelableManga
 import io.github.space4414.tsuki.core.nav.AppRouter
 import io.github.space4414.tsuki.core.parser.MangaDataRepository

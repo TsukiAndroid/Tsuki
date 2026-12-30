@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.list.domain
 
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import org.koitharu.kotatsu.parsers.util.find
 import java.util.EnumSet
 

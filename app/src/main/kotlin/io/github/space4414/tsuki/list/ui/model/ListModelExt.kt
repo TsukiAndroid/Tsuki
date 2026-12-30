@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.list.ui.model
 
 import androidx.annotation.StringRes
-import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.exceptions.resolve.ExceptionResolver
 import io.github.space4414.tsuki.core.util.ext.getDisplayIcon
 import org.koitharu.kotatsu.parsers.util.ifZero
