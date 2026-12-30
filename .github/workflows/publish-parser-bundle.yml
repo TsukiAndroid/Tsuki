@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           current_revision="$(git rev-parse --short=10 HEAD)"
-          api_version="$(sed -nE 's/.*const val VERSION: Int = ([0-9]+).*/\\1/p' src/contract/kotlin/org/koitharu/kotatsu/parsers/ParsersBundle.kt | head -n1)"
+          api_version="$(sed -nE 's/.*const val VERSION: Int = ([0-9]+).*/\1/p' src/contract/kotlin/org/koitharu/kotatsu/parsers/ParsersBundle.kt | head -n1)"
           test -n "$api_version"
           manifest_name="parsers-v${api_version}.json"
           published_revision=""
