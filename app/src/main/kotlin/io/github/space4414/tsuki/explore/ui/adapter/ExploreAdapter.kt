@@ -1,13 +1,13 @@
 package io.github.space4414.tsuki.explore.ui.adapter
 
-import io.github.landwarderer.futon.core.ui.BaseListAdapter
-import io.github.landwarderer.futon.core.ui.list.OnListItemClickListener
+import io.github.space4414.tsuki.core.ui.BaseListAdapter
+import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
-import io.github.landwarderer.futon.list.ui.adapter.ListItemType
-import io.github.landwarderer.futon.list.ui.adapter.emptyHintAD
-import io.github.landwarderer.futon.list.ui.adapter.listHeaderAD
-import io.github.landwarderer.futon.list.ui.adapter.loadingStateAD
-import io.github.landwarderer.futon.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.adapter.ListItemType
+import io.github.space4414.tsuki.list.ui.adapter.emptyHintAD
+import io.github.space4414.tsuki.list.ui.adapter.listHeaderAD
+import io.github.space4414.tsuki.list.ui.adapter.loadingStateAD
+import io.github.space4414.tsuki.list.ui.model.ListModel
 import org.koitharu.kotatsu.parsers.model.Manga
 
 class ExploreAdapter(

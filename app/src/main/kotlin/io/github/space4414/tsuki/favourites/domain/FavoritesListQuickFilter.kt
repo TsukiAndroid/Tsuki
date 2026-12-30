@@ -3,10 +3,10 @@ package io.github.space4414.tsuki.favourites.domain
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
-import io.github.landwarderer.futon.core.os.NetworkState
-import io.github.landwarderer.futon.core.prefs.AppSettings
-import io.github.landwarderer.futon.list.domain.ListFilterOption
-import io.github.landwarderer.futon.list.domain.MangaListQuickFilter
+import io.github.space4414.tsuki.core.os.NetworkState
+import io.github.space4414.tsuki.core.prefs.AppSettings
+import io.github.space4414.tsuki.list.domain.ListFilterOption
+import io.github.space4414.tsuki.list.domain.MangaListQuickFilter
 
 class FavoritesListQuickFilter @AssistedInject constructor(
 	@Assisted private val categoryId: Long,

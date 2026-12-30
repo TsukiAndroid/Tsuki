@@ -1,20 +1,20 @@
 package io.github.space4414.tsuki.alternatives.domain
 
 import androidx.room.withTransaction
-import io.github.landwarderer.futon.core.db.MangaDatabase
-import io.github.landwarderer.futon.core.model.getPreferredBranch
-import io.github.landwarderer.futon.core.parser.MangaDataRepository
-import io.github.landwarderer.futon.core.parser.MangaRepository
-import io.github.landwarderer.futon.details.domain.ProgressUpdateUseCase
-import io.github.landwarderer.futon.history.data.HistoryEntity
-import io.github.landwarderer.futon.history.data.toMangaHistory
-import io.github.landwarderer.futon.list.domain.ReadingProgress.Companion.PROGRESS_NONE
+import io.github.space4414.tsuki.core.db.MangaDatabase
+import io.github.space4414.tsuki.core.model.getPreferredBranch
+import io.github.space4414.tsuki.core.parser.MangaDataRepository
+import io.github.space4414.tsuki.core.parser.MangaRepository
+import io.github.space4414.tsuki.details.domain.ProgressUpdateUseCase
+import io.github.space4414.tsuki.history.data.HistoryEntity
+import io.github.space4414.tsuki.history.data.toMangaHistory
+import io.github.space4414.tsuki.list.domain.ReadingProgress.Companion.PROGRESS_NONE
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
-import io.github.landwarderer.futon.scrobbling.common.domain.Scrobbler
-import io.github.landwarderer.futon.scrobbling.common.domain.model.ScrobblingStatus
-import io.github.landwarderer.futon.tracker.data.TrackEntity
+import io.github.space4414.tsuki.scrobbling.common.domain.Scrobbler
+import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblingStatus
+import io.github.space4414.tsuki.tracker.data.TrackEntity
 import javax.inject.Inject
 import javax.inject.Provider
 

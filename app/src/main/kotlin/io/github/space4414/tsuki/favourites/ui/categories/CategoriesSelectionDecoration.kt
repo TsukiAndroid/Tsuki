@@ -9,9 +9,9 @@ import android.view.View
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.ui.list.decor.AbstractSelectionItemDecoration
-import io.github.landwarderer.futon.core.util.ext.getItem
-import io.github.landwarderer.futon.core.util.ext.getThemeColor
+import io.github.space4414.tsuki.core.ui.list.decor.AbstractSelectionItemDecoration
+import io.github.space4414.tsuki.core.util.ext.getItem
+import io.github.space4414.tsuki.core.util.ext.getThemeColor
 import io.github.space4414.tsuki.favourites.ui.categories.adapter.CategoryListModel
 import androidx.appcompat.R as appcompatR
 import com.google.android.material.R as materialR

@@ -1,9 +1,9 @@
 package io.github.space4414.tsuki.favourites.ui.categories.adapter
 
-import io.github.landwarderer.futon.core.model.FavouriteCategory
+import io.github.space4414.tsuki.core.model.FavouriteCategory
 import io.github.space4414.tsuki.favourites.domain.model.Cover
-import io.github.landwarderer.futon.list.ui.ListModelDiffCallback
-import io.github.landwarderer.futon.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.ListModelDiffCallback
+import io.github.space4414.tsuki.list.ui.model.ListModel
 
 class CategoryListModel(
 	val mangaCount: Int,

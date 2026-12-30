@@ -17,7 +17,7 @@
         android:padding="@dimen/margin_small">
 
         <!-- Cover image 56×80dp -->
-        <io.github.landwarderer.futon.core.image.CoilImageView
+        <io.github.space4414.tsuki.core.image.CoilImageView
             android:id="@+id/ivCover"
             android:layout_width="56dp"
             android:layout_height="80dp"

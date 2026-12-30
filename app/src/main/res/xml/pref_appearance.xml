@@ -13,7 +13,7 @@
         android:title="@string/ui_interface"
         app:useSimpleSummaryProvider="true" />
 
-    <io.github.landwarderer.futon.settings.utils.ThemeChooserPreference
+    <io.github.space4414.tsuki.settings.utils.ThemeChooserPreference
         android:key="color_theme"
         android:title="@string/color_theme" />
 
@@ -31,7 +31,7 @@
         android:summary="@string/black_dark_theme_summary"
         android:title="@string/black_dark_theme" />
 
-    <io.github.landwarderer.futon.settings.utils.ActivityListPreference
+    <io.github.space4414.tsuki.settings.utils.ActivityListPreference
         android:key="app_locale"
         android:title="@string/language" />
 
@@ -43,7 +43,7 @@
             android:title="@string/list_mode"
             app:useSimpleSummaryProvider="true" />
 
-        <io.github.landwarderer.futon.settings.utils.SliderPreference
+        <io.github.space4414.tsuki.settings.utils.SliderPreference
             android:key="cover_alpha"
             android:stepSize="5"
             android:title="@string/cover_transparency"
@@ -51,7 +51,7 @@
             android:valueTo="100"
             app:defaultValue="100" />
 
-        <io.github.landwarderer.futon.settings.utils.SliderPreference
+        <io.github.space4414.tsuki.settings.utils.SliderPreference
             android:key="grid_size"
             android:stepSize="5"
             android:title="@string/grid_size"
@@ -138,7 +138,7 @@
             android:summary="@string/perf_banner_animations_summary"
             android:title="@string/perf_banner_animations" />
 
-        <io.github.landwarderer.futon.settings.utils.SliderPreference
+        <io.github.space4414.tsuki.settings.utils.SliderPreference
             android:key="home_banner_blur_intensity"
             android:title="@string/home_banner_blur_intensity"
             android:summary="@string/home_banner_blur_intensity_summary"
@@ -147,7 +147,7 @@
             android:stepSize="1"
             app:defaultValue="2" />
 
-        <io.github.landwarderer.futon.settings.utils.SliderPreference
+        <io.github.space4414.tsuki.settings.utils.SliderPreference
             android:key="home_banner_animation_speed"
             android:title="@string/home_banner_animation_speed"
             android:summary="@string/home_banner_animation_speed_summary"
@@ -156,7 +156,7 @@
             android:stepSize="1"
             app:defaultValue="16" />
 
-        <io.github.landwarderer.futon.settings.utils.SliderPreference
+        <io.github.space4414.tsuki.settings.utils.SliderPreference
             android:key="home_banner_rotation_interval"
             android:title="@string/home_banner_rotation_interval"
             android:summary="@string/home_banner_rotation_interval_summary"
@@ -166,7 +166,7 @@
             app:defaultValue="4" />
 
         <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.DetailsBackgroundSettingsFragment"
+            android:fragment="io.github.space4414.tsuki.settings.DetailsBackgroundSettingsFragment"
             android:key="details_background_settings"
             android:title="@string/details_background_settings" />
 
@@ -191,7 +191,7 @@
             android:title="@string/home_dashboard_sections_title" />
 
         <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.nav.NavConfigFragment"
+            android:fragment="io.github.space4414.tsuki.settings.nav.NavConfigFragment"
             android:key="nav_main"
             android:title="@string/main_screen_sections" />
 
@@ -238,13 +238,13 @@
     <PreferenceCategory android:title="@string/appearance_customization">
 
         <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.AppearanceNavigationSettingsFragment"
+            android:fragment="io.github.space4414.tsuki.settings.AppearanceNavigationSettingsFragment"
             android:key="appearance_navigation_search"
             android:title="@string/appearance_navigation_search"
             android:summary="@string/appearance_navigation_search_summary" />
 
         <PreferenceScreen
-            android:fragment="io.github.landwarderer.futon.settings.AppearanceTabBackgroundSettingsFragment"
+            android:fragment="io.github.space4414.tsuki.settings.AppearanceTabBackgroundSettingsFragment"
             android:key="appearance_tab_backgrounds"
             android:title="@string/tab_backgrounds"
             android:summary="@string/appearance_tab_backgrounds_summary" />

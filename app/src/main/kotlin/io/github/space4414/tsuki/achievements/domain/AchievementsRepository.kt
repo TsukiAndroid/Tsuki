@@ -2,8 +2,8 @@ package io.github.space4414.tsuki.achievements.domain
 
 import io.github.space4414.tsuki.achievements.data.AchievementStore
 import io.github.space4414.tsuki.achievements.data.ProfileStore
-import io.github.landwarderer.futon.core.db.MangaDatabase
-import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
+import io.github.space4414.tsuki.core.db.MangaDatabase
+import io.github.space4414.tsuki.customsource.data.CustomSourcesRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex

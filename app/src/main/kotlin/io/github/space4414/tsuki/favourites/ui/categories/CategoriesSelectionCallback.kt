@@ -6,8 +6,8 @@ import android.view.MenuItem
 import androidx.appcompat.view.ActionMode
 import androidx.recyclerview.widget.RecyclerView
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.ui.dialog.buildAlertDialog
-import io.github.landwarderer.futon.core.ui.list.ListSelectionController
+import io.github.space4414.tsuki.core.ui.dialog.buildAlertDialog
+import io.github.space4414.tsuki.core.ui.list.ListSelectionController
 
 class CategoriesSelectionCallback(
 	private val recyclerView: RecyclerView,

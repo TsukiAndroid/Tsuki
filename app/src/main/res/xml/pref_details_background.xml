@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <io.github.landwarderer.futon.settings.utils.SliderPreference
+    <io.github.space4414.tsuki.settings.utils.SliderPreference
         android:key="details_background_brightness"
         android:title="@string/details_background_brightness"
         android:summary="@string/details_background_brightness_summary"
@@ -12,7 +12,7 @@
         android:stepSize="5"
         app:defaultValue="125" />
 
-    <io.github.landwarderer.futon.settings.utils.SliderPreference
+    <io.github.space4414.tsuki.settings.utils.SliderPreference
         android:key="details_background_blur_intensity"
         android:title="@string/details_background_blur"
         android:summary="@string/details_background_blur_summary"
@@ -21,7 +21,7 @@
         android:stepSize="1"
         app:defaultValue="2" />
 
-    <io.github.landwarderer.futon.settings.utils.SliderPreference
+    <io.github.space4414.tsuki.settings.utils.SliderPreference
         android:key="details_background_animation_speed"
         android:title="@string/details_background_animation_speed"
         android:summary="@string/details_background_animation_speed_summary"

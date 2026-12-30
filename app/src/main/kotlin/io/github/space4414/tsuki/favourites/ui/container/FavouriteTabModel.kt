@@ -1,6 +1,6 @@
 package io.github.space4414.tsuki.favourites.ui.container
 
-import io.github.landwarderer.futon.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.model.ListModel
 
 data class FavouriteTabModel(
 	val id: Long,

@@ -25,7 +25,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
-            <io.github.landwarderer.futon.core.ui.widgets.DotsIndicator
+            <io.github.space4414.tsuki.core.ui.widgets.DotsIndicator
                 android:id="@+id/banner_dots"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

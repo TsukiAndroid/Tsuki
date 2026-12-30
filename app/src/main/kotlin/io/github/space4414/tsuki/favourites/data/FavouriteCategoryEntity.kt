@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.favourites.data
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import io.github.landwarderer.futon.core.db.TABLE_FAVOURITE_CATEGORIES
+import io.github.space4414.tsuki.core.db.TABLE_FAVOURITE_CATEGORIES
 
 @Entity(tableName = TABLE_FAVOURITE_CATEGORIES)
 data class FavouriteCategoryEntity(

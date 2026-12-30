@@ -7,4 +7,4 @@
 	android:layout_height="match_parent"
 	android:defaultFocusHighlightEnabled="false"
 	android:orientation="horizontal"
-	app:layoutManager="io.github.landwarderer.futon.reader.ui.pager.doublepage.DoublePageLayoutManager" />
+	app:layoutManager="io.github.space4414.tsuki.reader.ui.pager.doublepage.DoublePageLayoutManager" />

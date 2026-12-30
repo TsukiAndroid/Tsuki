@@ -7,7 +7,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <io.github.landwarderer.futon.core.ui.sheet.AdaptiveSheetHeaderBar
+    <io.github.space4414.tsuki.core.ui.sheet.AdaptiveSheetHeaderBar
         android:id="@+id/headerBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -27,21 +27,21 @@
             android:orientation="vertical"
             android:paddingBottom="@dimen/margin_normal">
 
-            <io.github.landwarderer.futon.core.ui.widgets.ListItemTextView
+            <io.github.space4414.tsuki.core.ui.widgets.ListItemTextView
                 android:id="@+id/button_save_page"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/save_page"
                 app:drawableStartCompat="@drawable/ic_save" />
 
-            <io.github.landwarderer.futon.core.ui.widgets.ListItemTextView
+            <io.github.space4414.tsuki.core.ui.widgets.ListItemTextView
                 android:id="@+id/button_bookmark"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/bookmark_add"
                 app:drawableStartCompat="@drawable/ic_bookmark" />
 
-            <io.github.landwarderer.futon.core.ui.widgets.ListItemTextView
+            <io.github.space4414.tsuki.core.ui.widgets.ListItemTextView
                 android:id="@+id/button_image_server"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -184,7 +184,7 @@
                 app:labelBehavior="floating"
                 tools:value="50" />
 
-            <io.github.landwarderer.futon.core.ui.widgets.ListItemTextView
+            <io.github.space4414.tsuki.core.ui.widgets.ListItemTextView
                 android:id="@+id/button_screen_rotate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -210,21 +210,21 @@
                 app:drawableStartCompat="@drawable/ic_screen_rotation_lock"
                 tools:visibility="visible" />
 
-            <io.github.landwarderer.futon.core.ui.widgets.ListItemTextView
+            <io.github.space4414.tsuki.core.ui.widgets.ListItemTextView
                 android:id="@+id/button_scroll_timer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/automatic_scroll"
                 app:drawableStartCompat="@drawable/ic_timer" />
 
-            <io.github.landwarderer.futon.core.ui.widgets.ListItemTextView
+            <io.github.space4414.tsuki.core.ui.widgets.ListItemTextView
                 android:id="@+id/button_color_filter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/color_correction"
                 app:drawableStartCompat="@drawable/ic_appearance" />
 
-            <io.github.landwarderer.futon.core.ui.widgets.ListItemTextView
+            <io.github.space4414.tsuki.core.ui.widgets.ListItemTextView
                 android:id="@+id/button_settings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

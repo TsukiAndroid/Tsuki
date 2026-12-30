@@ -51,7 +51,7 @@
             app:cardElevation="8dp"
             app:strokeWidth="0dp">
 
-            <io.github.landwarderer.futon.image.ui.CoverImageView
+            <io.github.space4414.tsuki.image.ui.CoverImageView
                 android:id="@+id/banner_cover"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"

@@ -16,22 +16,22 @@ import androidx.recyclerview.widget.RecyclerView
 import coil3.ImageLoader
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserver
-import io.github.landwarderer.futon.core.model.FavouriteCategory
-import io.github.landwarderer.futon.core.nav.router
-import io.github.landwarderer.futon.core.ui.BaseActivity
-import io.github.landwarderer.futon.core.ui.list.ListSelectionController
-import io.github.landwarderer.futon.core.util.ext.consumeAllSystemBarsInsets
-import io.github.landwarderer.futon.core.util.ext.end
-import io.github.landwarderer.futon.core.util.ext.observe
-import io.github.landwarderer.futon.core.util.ext.observeEvent
-import io.github.landwarderer.futon.core.util.ext.systemBarsInsets
-import io.github.landwarderer.futon.databinding.ActivityCategoriesBinding
+import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
+import io.github.space4414.tsuki.core.model.FavouriteCategory
+import io.github.space4414.tsuki.core.nav.router
+import io.github.space4414.tsuki.core.ui.BaseActivity
+import io.github.space4414.tsuki.core.ui.list.ListSelectionController
+import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
+import io.github.space4414.tsuki.core.util.ext.end
+import io.github.space4414.tsuki.core.util.ext.observe
+import io.github.space4414.tsuki.core.util.ext.observeEvent
+import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
+import io.github.space4414.tsuki.databinding.ActivityCategoriesBinding
 import io.github.space4414.tsuki.favourites.ui.categories.adapter.CategoriesAdapter
-import io.github.landwarderer.futon.core.prefs.UiInterface
-import io.github.landwarderer.futon.list.ui.adapter.ListStateHolderListener
-import io.github.landwarderer.futon.list.ui.adapter.TypedListSpacingDecoration
-import io.github.landwarderer.futon.list.ui.model.ListModel
+import io.github.space4414.tsuki.core.prefs.UiInterface
+import io.github.space4414.tsuki.list.ui.adapter.ListStateHolderListener
+import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration
+import io.github.space4414.tsuki.list.ui.model.ListModel
 import javax.inject.Inject
 
 @AndroidEntryPoint

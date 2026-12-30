@@ -20,43 +20,43 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.exceptions.resolve.SnackbarErrorObserver
-import io.github.landwarderer.futon.core.prefs.AppSettings
-import io.github.landwarderer.futon.core.prefs.UiInterface
+import io.github.space4414.tsuki.core.exceptions.resolve.SnackbarErrorObserver
+import io.github.space4414.tsuki.core.prefs.AppSettings
+import io.github.space4414.tsuki.core.prefs.UiInterface
 import io.github.space4414.tsuki.explore.ui.model.RecommendationsItem
-import io.github.landwarderer.futon.main.ui.BackgroundOwner
+import io.github.space4414.tsuki.main.ui.BackgroundOwner
 import javax.inject.Inject
-import io.github.landwarderer.futon.core.model.LocalMangaSource
-import io.github.landwarderer.futon.core.model.LocalNovelSource
-import io.github.landwarderer.futon.core.nav.router
-import io.github.landwarderer.futon.core.parser.external.ExternalMangaSource
-import io.github.landwarderer.futon.core.ui.BaseFragment
-import io.github.landwarderer.futon.core.ui.dialog.BigButtonsAlertDialog
-import io.github.landwarderer.futon.core.ui.list.ListSelectionController
-import io.github.landwarderer.futon.core.ui.list.OnListItemClickListener
-import io.github.landwarderer.futon.core.ui.util.RecyclerViewOwner
-import io.github.landwarderer.futon.core.ui.util.ReversibleActionObserver
-import io.github.landwarderer.futon.core.ui.util.SpanSizeResolver
-import io.github.landwarderer.futon.core.util.ext.addMenuProvider
-import io.github.landwarderer.futon.core.util.ext.consumeAllSystemBarsInsets
-import io.github.landwarderer.futon.core.util.ext.findAppCompatDelegate
-import io.github.landwarderer.futon.core.util.ext.observe
-import io.github.landwarderer.futon.core.util.ext.observeEvent
-import io.github.landwarderer.futon.core.util.ext.systemBarsInsets
-import io.github.landwarderer.futon.databinding.FragmentExploreBinding
+import io.github.space4414.tsuki.core.model.LocalMangaSource
+import io.github.space4414.tsuki.core.model.LocalNovelSource
+import io.github.space4414.tsuki.core.nav.router
+import io.github.space4414.tsuki.core.parser.external.ExternalMangaSource
+import io.github.space4414.tsuki.core.ui.BaseFragment
+import io.github.space4414.tsuki.core.ui.dialog.BigButtonsAlertDialog
+import io.github.space4414.tsuki.core.ui.list.ListSelectionController
+import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
+import io.github.space4414.tsuki.core.ui.util.RecyclerViewOwner
+import io.github.space4414.tsuki.core.ui.util.ReversibleActionObserver
+import io.github.space4414.tsuki.core.ui.util.SpanSizeResolver
+import io.github.space4414.tsuki.core.util.ext.addMenuProvider
+import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
+import io.github.space4414.tsuki.core.util.ext.findAppCompatDelegate
+import io.github.space4414.tsuki.core.util.ext.observe
+import io.github.space4414.tsuki.core.util.ext.observeEvent
+import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
+import io.github.space4414.tsuki.databinding.FragmentExploreBinding
 import io.github.space4414.tsuki.explore.ui.adapter.ExploreAdapter
 import io.github.space4414.tsuki.explore.ui.adapter.ExploreListEventListener
 import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
-import io.github.landwarderer.futon.list.ui.adapter.TypedListSpacingDecoration
-import io.github.landwarderer.futon.list.ui.model.ListHeader
+import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration
+import io.github.space4414.tsuki.list.ui.model.ListHeader
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
-import io.github.landwarderer.futon.customsource.domain.CustomMangaSource
-import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
-import io.github.landwarderer.futon.browsersource.ui.BrowserSourceActivity
-import io.github.landwarderer.futon.customsource.domain.CustomSourceType
-import io.github.landwarderer.futon.customsource.ui.visualpicker.VisualRuleBuilderActivity
-import io.github.landwarderer.futon.core.network.ConnectionWarmer
+import io.github.space4414.tsuki.customsource.domain.CustomMangaSource
+import io.github.space4414.tsuki.customsource.data.CustomSourcesRepository
+import io.github.space4414.tsuki.browsersource.ui.BrowserSourceActivity
+import io.github.space4414.tsuki.customsource.domain.CustomSourceType
+import io.github.space4414.tsuki.customsource.ui.visualpicker.VisualRuleBuilderActivity
+import io.github.space4414.tsuki.core.network.ConnectionWarmer
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -385,7 +385,7 @@ class ExploreFragment :
         }
 
         private fun showLanguageFilterDialog() {
-                val allLocales = io.github.landwarderer.futon.core.parser.AppParsers.bundle.sources
+                val allLocales = io.github.space4414.tsuki.core.parser.AppParsers.bundle.sources
                         .map { it.locale }
                         .filter { it.isNotEmpty() }
                         .distinct()

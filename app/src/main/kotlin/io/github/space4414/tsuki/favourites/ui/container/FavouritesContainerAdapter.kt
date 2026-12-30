@@ -9,9 +9,9 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.FlowCollector
-import io.github.landwarderer.futon.core.util.ContinuationResumeRunnable
+import io.github.space4414.tsuki.core.util.ContinuationResumeRunnable
 import io.github.space4414.tsuki.favourites.ui.list.FavouritesListFragment
-import io.github.landwarderer.futon.list.ui.ListModelDiffCallback
+import io.github.space4414.tsuki.list.ui.ListModelDiffCallback
 import kotlin.coroutines.suspendCoroutine
 
 class FavouritesContainerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment),

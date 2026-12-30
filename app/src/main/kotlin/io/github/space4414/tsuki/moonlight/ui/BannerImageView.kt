@@ -7,8 +7,8 @@ import androidx.preference.PreferenceManager
 import coil3.request.transformations
 import coil3.size.Dimension
 import coil3.size.Size
-import io.github.landwarderer.futon.core.image.CoilImageView
-import io.github.landwarderer.futon.core.util.ext.mangaExtra
+import io.github.space4414.tsuki.core.image.CoilImageView
+import io.github.space4414.tsuki.core.util.ext.mangaExtra
 import org.koitharu.kotatsu.parsers.model.Manga
 
 /**

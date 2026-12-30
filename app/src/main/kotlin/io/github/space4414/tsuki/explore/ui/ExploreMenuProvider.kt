@@ -6,10 +6,10 @@ import android.view.MenuItem
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.FragmentManager
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.nav.AppRouter
-import io.github.landwarderer.futon.customsource.ui.AddCustomSourceSheet
-import io.github.landwarderer.futon.browsersource.ui.AddBrowserSourceSheet
-import io.github.landwarderer.futon.webviewsource.ui.AddWebViewSourceSheet
+import io.github.space4414.tsuki.core.nav.AppRouter
+import io.github.space4414.tsuki.customsource.ui.AddCustomSourceSheet
+import io.github.space4414.tsuki.browsersource.ui.AddBrowserSourceSheet
+import io.github.space4414.tsuki.webviewsource.ui.AddWebViewSourceSheet
 
 class ExploreMenuProvider(
         private val router: AppRouter,

@@ -13,7 +13,7 @@
 	android:paddingStart="?listPreferredItemPaddingStart"
 	android:paddingEnd="?listPreferredItemPaddingEnd">
 
-	<io.github.landwarderer.futon.core.ui.image.FaviconView
+	<io.github.space4414.tsuki.core.ui.image.FaviconView
 		android:id="@+id/imageView_icon"
 		android:layout_width="32dp"
 		android:layout_height="32dp"

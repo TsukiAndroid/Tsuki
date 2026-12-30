@@ -1,6 +1,6 @@
 package io.github.space4414.tsuki.explore.ui.model
 
-import io.github.landwarderer.futon.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.model.ListModel
 
 data class ExploreSourceGroupItem(
     val titleRes: Int,

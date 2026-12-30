@@ -1,8 +1,8 @@
 package io.github.space4414.tsuki.alternatives.ui
 
-import io.github.landwarderer.futon.core.model.chaptersCount
-import io.github.landwarderer.futon.list.ui.model.ListModel
-import io.github.landwarderer.futon.list.ui.model.MangaGridModel
+import io.github.space4414.tsuki.core.model.chaptersCount
+import io.github.space4414.tsuki.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.model.MangaGridModel
 import org.koitharu.kotatsu.parsers.model.Manga
 
 data class MangaAlternativeModel(

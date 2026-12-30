@@ -17,7 +17,7 @@
 		android:text="@string/location"
 		android:textAppearance="?textAppearanceLabelMedium" />
 
-	<io.github.landwarderer.futon.core.ui.widgets.SelectableTextView
+	<io.github.space4414.tsuki.core.ui.widgets.SelectableTextView
 		android:id="@+id/textView_path"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
@@ -26,7 +26,7 @@
 		android:textIsSelectable="true"
 		tools:text="/storage/emulated/0/Manga/lorem.cbz" />
 
-	<io.github.landwarderer.futon.core.ui.widgets.SegmentedBarView
+	<io.github.space4414.tsuki.core.ui.widgets.SegmentedBarView
 		android:id="@+id/barView"
 		android:layout_width="match_parent"
 		android:layout_height="18dp"

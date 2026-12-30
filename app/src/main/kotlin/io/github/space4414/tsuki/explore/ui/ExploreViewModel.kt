@@ -13,35 +13,35 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.model.MangaSourceInfo
-import io.github.landwarderer.futon.core.model.isNovel
-import io.github.landwarderer.futon.core.model.isNovelSource
-import io.github.landwarderer.futon.core.os.AppShortcutManager
-import io.github.landwarderer.futon.core.prefs.AppMode
-import io.github.landwarderer.futon.core.prefs.AppSettings
-import io.github.landwarderer.futon.core.prefs.UiInterface
-import io.github.landwarderer.futon.core.prefs.observeAsFlow
-import io.github.landwarderer.futon.core.prefs.observeAsStateFlow
-import io.github.landwarderer.futon.core.ui.BaseViewModel
-import io.github.landwarderer.futon.core.ui.util.ReversibleAction
-import io.github.landwarderer.futon.core.util.ext.MutableEventFlow
-import io.github.landwarderer.futon.core.util.ext.call
-import io.github.landwarderer.futon.core.util.ext.combine
+import io.github.space4414.tsuki.core.model.MangaSourceInfo
+import io.github.space4414.tsuki.core.model.isNovel
+import io.github.space4414.tsuki.core.model.isNovelSource
+import io.github.space4414.tsuki.core.os.AppShortcutManager
+import io.github.space4414.tsuki.core.prefs.AppMode
+import io.github.space4414.tsuki.core.prefs.AppSettings
+import io.github.space4414.tsuki.core.prefs.UiInterface
+import io.github.space4414.tsuki.core.prefs.observeAsFlow
+import io.github.space4414.tsuki.core.prefs.observeAsStateFlow
+import io.github.space4414.tsuki.core.ui.BaseViewModel
+import io.github.space4414.tsuki.core.ui.util.ReversibleAction
+import io.github.space4414.tsuki.core.util.ext.MutableEventFlow
+import io.github.space4414.tsuki.core.util.ext.call
+import io.github.space4414.tsuki.core.util.ext.combine
 import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
 import io.github.space4414.tsuki.explore.domain.ExploreRepository
 import io.github.space4414.tsuki.explore.ui.model.ExploreButtons
 import io.github.space4414.tsuki.explore.ui.model.ExploreSourceGroupItem
 import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
 import io.github.space4414.tsuki.explore.ui.model.RecommendationsItem
-import io.github.landwarderer.futon.list.ui.model.EmptyHint
-import io.github.landwarderer.futon.list.ui.model.ListHeader
-import io.github.landwarderer.futon.list.ui.model.ListModel
-import io.github.landwarderer.futon.list.ui.model.LoadingState
-import io.github.landwarderer.futon.list.ui.model.MangaCompactListModel
+import io.github.space4414.tsuki.list.ui.model.EmptyHint
+import io.github.space4414.tsuki.list.ui.model.ListHeader
+import io.github.space4414.tsuki.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.model.LoadingState
+import io.github.space4414.tsuki.list.ui.model.MangaCompactListModel
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
-import io.github.landwarderer.futon.suggestions.domain.SuggestionRepository
+import io.github.space4414.tsuki.suggestions.domain.SuggestionRepository
 import javax.inject.Inject
 
 @HiltViewModel
@@ -173,10 +173,10 @@ class ExploreViewModel @Inject constructor(
 		hasNewSources: Boolean,
 	): List<ListModel> {
 		val pluginSources = sources.filter {
-			it.mangaSource is io.github.landwarderer.futon.plugins.domain.PluginMangaSource
+			it.mangaSource is io.github.space4414.tsuki.plugins.domain.PluginMangaSource
 		}
 		val regularSources = sources.filter {
-			it.mangaSource !is io.github.landwarderer.futon.plugins.domain.PluginMangaSource
+			it.mangaSource !is io.github.space4414.tsuki.plugins.domain.PluginMangaSource
 		}
 		val result = ArrayList<ListModel>(sources.size + 6)
 		val isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT

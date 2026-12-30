@@ -67,7 +67,7 @@
                         app:layout_constraintTop_toBottomOf="@id/textView_title"
                         tools:text="Reading" />
 
-                <io.github.landwarderer.futon.image.ui.CoverImageView
+                <io.github.space4414.tsuki.image.ui.CoverImageView
                         android:id="@+id/imageView_cover"
                         android:layout_width="0dp"
                         android:layout_height="0dp"

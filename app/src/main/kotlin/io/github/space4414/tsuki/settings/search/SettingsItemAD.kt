@@ -1,0 +1,23 @@
+package io.github.space4414.tsuki.settings.search
+
+import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
+import io.github.landwarderer.futon.R
+import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
+import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
+import io.github.space4414.tsuki.core.util.ext.textAndVisible
+import io.github.space4414.tsuki.databinding.ItemPreferenceBinding
+
+fun settingsItemAD(
+	listener: OnListItemClickListener<SettingsItem>,
+) = adapterDelegateViewBinding<SettingsItem, SettingsItem, ItemPreferenceBinding>(
+	{ layoutInflater, parent -> ItemPreferenceBinding.inflate(layoutInflater, parent, false) },
+) {
+
+	AdapterDelegateClickListenerAdapter(this, listener).attach()
+	val breadcrumbsSeparator = getString(R.string.breadcrumbs_separator)
+
+	bind {
+		binding.textViewTitle.text = item.title
+		binding.textViewSummary.textAndVisible = item.breadcrumbs.joinToString(breadcrumbsSeparator)
+	}
+}

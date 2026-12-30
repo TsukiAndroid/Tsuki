@@ -1,12 +1,12 @@
 package io.github.space4414.tsuki.favourites.ui.categories.adapter
 
-import io.github.landwarderer.futon.core.ui.ReorderableListAdapter
+import io.github.space4414.tsuki.core.ui.ReorderableListAdapter
 import io.github.space4414.tsuki.favourites.ui.categories.FavouriteCategoriesListListener
-import io.github.landwarderer.futon.list.ui.adapter.ListItemType
-import io.github.landwarderer.futon.list.ui.adapter.ListStateHolderListener
-import io.github.landwarderer.futon.list.ui.adapter.emptyStateListAD
-import io.github.landwarderer.futon.list.ui.adapter.loadingStateAD
-import io.github.landwarderer.futon.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.adapter.ListItemType
+import io.github.space4414.tsuki.list.ui.adapter.ListStateHolderListener
+import io.github.space4414.tsuki.list.ui.adapter.emptyStateListAD
+import io.github.space4414.tsuki.list.ui.adapter.loadingStateAD
+import io.github.space4414.tsuki.list.ui.model.ListModel
 
 class CategoriesAdapter(
 	onItemClickListener: FavouriteCategoriesListListener,

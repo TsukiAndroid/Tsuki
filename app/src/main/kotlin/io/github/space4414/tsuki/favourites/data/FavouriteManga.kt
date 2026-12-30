@@ -3,9 +3,9 @@ package io.github.space4414.tsuki.favourites.data
 import androidx.room.Embedded
 import androidx.room.Junction
 import androidx.room.Relation
-import io.github.landwarderer.futon.core.db.entity.MangaEntity
-import io.github.landwarderer.futon.core.db.entity.MangaTagsEntity
-import io.github.landwarderer.futon.core.db.entity.TagEntity
+import io.github.space4414.tsuki.core.db.entity.MangaEntity
+import io.github.space4414.tsuki.core.db.entity.MangaTagsEntity
+import io.github.space4414.tsuki.core.db.entity.TagEntity
 
 class FavouriteManga(
 	@Embedded val favourite: FavouriteEntity,

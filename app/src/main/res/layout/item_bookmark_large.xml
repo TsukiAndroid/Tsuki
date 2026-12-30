@@ -9,7 +9,7 @@
 	app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
 	tools:layout_width="140dp">
 
-	<io.github.landwarderer.futon.image.ui.CoverImageView
+	<io.github.space4414.tsuki.image.ui.CoverImageView
 		android:id="@+id/imageView_thumb"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
@@ -18,7 +18,7 @@
 		tools:ignore="ContentDescription"
 		tools:src="@tools:sample/backgrounds/scenic[5]" />
 
-	<io.github.landwarderer.futon.history.ui.util.ReadingProgressView
+	<io.github.space4414.tsuki.history.ui.util.ReadingProgressView
 		android:id="@+id/progressView"
 		android:layout_width="@dimen/card_indicator_size"
 		android:layout_height="@dimen/card_indicator_size"

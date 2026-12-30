@@ -1,9 +1,9 @@
 package io.github.space4414.tsuki.favourites.data
 
-import io.github.landwarderer.futon.core.db.entity.toManga
-import io.github.landwarderer.futon.core.db.entity.toMangaTags
-import io.github.landwarderer.futon.core.model.FavouriteCategory
-import io.github.landwarderer.futon.list.domain.ListSortOrder
+import io.github.space4414.tsuki.core.db.entity.toManga
+import io.github.space4414.tsuki.core.db.entity.toMangaTags
+import io.github.space4414.tsuki.core.model.FavouriteCategory
+import io.github.space4414.tsuki.list.domain.ListSortOrder
 import java.time.Instant
 
 fun FavouriteCategoryEntity.toFavouriteCategory(id: Long = categoryId.toLong()) = FavouriteCategory(

@@ -13,13 +13,13 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.R as materialR
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.util.ext.getQuantityStringSafe
-import io.github.landwarderer.futon.core.util.ext.setTooltipCompat
-import io.github.landwarderer.futon.databinding.ItemCategoriesAllBinding
-import io.github.landwarderer.futon.databinding.ItemCategoryBinding
+import io.github.space4414.tsuki.core.util.ext.getQuantityStringSafe
+import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
+import io.github.space4414.tsuki.databinding.ItemCategoriesAllBinding
+import io.github.space4414.tsuki.databinding.ItemCategoryBinding
 import io.github.space4414.tsuki.favourites.ui.categories.FavouriteCategoriesListListener
 import io.github.space4414.tsuki.favourites.ui.applyMoonlightLibrarySurface
-import io.github.landwarderer.futon.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.model.ListModel
 
 @SuppressLint("ClickableViewAccessibility")
 fun categoryAD(

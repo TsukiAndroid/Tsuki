@@ -9,15 +9,15 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
-import io.github.landwarderer.futon.core.model.FavouriteCategory
-import io.github.landwarderer.futon.core.nav.AppRouter
-import io.github.landwarderer.futon.core.prefs.AppSettings
-import io.github.landwarderer.futon.core.ui.BaseViewModel
-import io.github.landwarderer.futon.core.util.ext.MutableEventFlow
-import io.github.landwarderer.futon.core.util.ext.call
+import io.github.space4414.tsuki.core.model.FavouriteCategory
+import io.github.space4414.tsuki.core.nav.AppRouter
+import io.github.space4414.tsuki.core.prefs.AppSettings
+import io.github.space4414.tsuki.core.ui.BaseViewModel
+import io.github.space4414.tsuki.core.util.ext.MutableEventFlow
+import io.github.space4414.tsuki.core.util.ext.call
 import io.github.space4414.tsuki.favourites.domain.FavouritesRepository
 import io.github.space4414.tsuki.favourites.ui.categories.edit.FavouritesCategoryEditActivity.Companion.NO_ID
-import io.github.landwarderer.futon.list.domain.ListSortOrder
+import io.github.space4414.tsuki.list.domain.ListSortOrder
 import javax.inject.Inject
 
 @HiltViewModel

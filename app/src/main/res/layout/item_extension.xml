@@ -11,7 +11,7 @@
     android:paddingStart="?listPreferredItemPaddingStart"
     tools:ignore="RtlSymmetry">
 
-	<io.github.landwarderer.futon.core.image.CoilImageView
+	<io.github.space4414.tsuki.core.image.CoilImageView
 		android:id="@+id/imageView_icon"
 		android:layout_width="40dp"
 		android:layout_height="40dp"

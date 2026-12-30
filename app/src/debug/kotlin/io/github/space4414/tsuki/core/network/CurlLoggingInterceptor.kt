@@ -5,7 +5,7 @@ import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
 import okio.Buffer
-import io.github.landwarderer.futon.core.network.CommonHeaders.ACCEPT_ENCODING
+import io.github.space4414.tsuki.core.network.CommonHeaders.ACCEPT_ENCODING
 
 class CurlLoggingInterceptor(
 	private val curlOptions: String? = null

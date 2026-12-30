@@ -1,18 +1,18 @@
 package io.github.space4414.tsuki.explore.domain
 
-import io.github.landwarderer.futon.core.model.isNsfw
-import io.github.landwarderer.futon.core.parser.MangaRepository
-import io.github.landwarderer.futon.core.prefs.AppSettings
-import io.github.landwarderer.futon.core.util.ext.asArrayList
-import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
+import io.github.space4414.tsuki.core.model.isNsfw
+import io.github.space4414.tsuki.core.parser.MangaRepository
+import io.github.space4414.tsuki.core.prefs.AppSettings
+import io.github.space4414.tsuki.core.util.ext.asArrayList
+import io.github.space4414.tsuki.core.util.ext.printStackTraceDebug
 import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
-import io.github.landwarderer.futon.history.data.HistoryRepository
+import io.github.space4414.tsuki.history.data.HistoryRepository
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaListFilter
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.util.almostEquals
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
-import io.github.landwarderer.futon.suggestions.domain.TagsBlacklist
+import io.github.space4414.tsuki.suggestions.domain.TagsBlacklist
 import javax.inject.Inject
 
 class ExploreRepository @Inject constructor(

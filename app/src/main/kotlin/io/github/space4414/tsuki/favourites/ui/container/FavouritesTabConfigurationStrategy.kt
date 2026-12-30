@@ -3,8 +3,8 @@ package io.github.space4414.tsuki.favourites.ui.container
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.nav.AppRouter
-import io.github.landwarderer.futon.core.ui.util.PopupMenuMediator
+import io.github.space4414.tsuki.core.nav.AppRouter
+import io.github.space4414.tsuki.core.ui.util.PopupMenuMediator
 
 class FavouritesTabConfigurationStrategy(
 	private val adapter: FavouritesContainerAdapter,

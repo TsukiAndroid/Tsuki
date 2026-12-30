@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <io.github.landwarderer.futon.settings.utils.SliderPreference
+    <io.github.space4414.tsuki.settings.utils.SliderPreference
         android:key="bg_blur_intensity"
         android:defaultValue="75"
         android:stepSize="5"

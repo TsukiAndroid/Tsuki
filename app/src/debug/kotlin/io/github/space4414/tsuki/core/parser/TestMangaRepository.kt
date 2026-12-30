@@ -1,9 +1,9 @@
 package io.github.space4414.tsuki.core.parser
 
-import io.github.landwarderer.futon.core.parser.CachingMangaRepository
+import io.github.space4414.tsuki.core.parser.CachingMangaRepository
 
-import io.github.landwarderer.futon.core.cache.MemoryContentCache
-import io.github.landwarderer.futon.core.model.TestMangaSource
+import io.github.space4414.tsuki.core.cache.MemoryContentCache
+import io.github.space4414.tsuki.core.model.TestMangaSource
 import org.koitharu.kotatsu.parsers.MangaLoaderContext
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter

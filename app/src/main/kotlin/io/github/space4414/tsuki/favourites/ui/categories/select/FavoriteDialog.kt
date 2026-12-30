@@ -11,14 +11,14 @@ import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.nav.router
-import io.github.landwarderer.futon.core.ui.AlertDialogFragment
-import io.github.landwarderer.futon.core.ui.list.OnListItemClickListener
-import io.github.landwarderer.futon.core.util.ext.getDisplayMessage
-import io.github.landwarderer.futon.core.util.ext.joinToStringWithLimit
-import io.github.landwarderer.futon.core.util.ext.observe
-import io.github.landwarderer.futon.core.util.ext.observeEvent
-import io.github.landwarderer.futon.databinding.DialogFavoriteBinding
+import io.github.space4414.tsuki.core.nav.router
+import io.github.space4414.tsuki.core.ui.AlertDialogFragment
+import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
+import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
+import io.github.space4414.tsuki.core.util.ext.joinToStringWithLimit
+import io.github.space4414.tsuki.core.util.ext.observe
+import io.github.space4414.tsuki.core.util.ext.observeEvent
+import io.github.space4414.tsuki.databinding.DialogFavoriteBinding
 import io.github.space4414.tsuki.favourites.ui.categories.select.adapter.MangaCategoriesAdapter
 import io.github.space4414.tsuki.favourites.ui.categories.select.model.MangaCategoryItem
 

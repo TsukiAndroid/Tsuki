@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.explore.ui.model
 
-import io.github.landwarderer.futon.core.model.MangaSourceInfo
-import io.github.landwarderer.futon.list.ui.model.ListModel
+import io.github.space4414.tsuki.core.model.MangaSourceInfo
+import io.github.space4414.tsuki.list.ui.model.ListModel
 import org.koitharu.kotatsu.parsers.util.longHashCode
 
 data class MangaSourceItem(

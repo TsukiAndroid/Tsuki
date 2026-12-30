@@ -3,12 +3,12 @@ package io.github.space4414.tsuki.favourites.ui.categories.select.adapter
 import androidx.core.text.buildSpannedString
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.model.appendIcon
-import io.github.landwarderer.futon.core.ui.list.OnListItemClickListener
-import io.github.landwarderer.futon.databinding.ItemCategoryCheckableBinding
+import io.github.space4414.tsuki.core.model.appendIcon
+import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
+import io.github.space4414.tsuki.databinding.ItemCategoryCheckableBinding
 import io.github.space4414.tsuki.favourites.ui.categories.select.model.MangaCategoryItem
-import io.github.landwarderer.futon.list.ui.ListModelDiffCallback
-import io.github.landwarderer.futon.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.ListModelDiffCallback
+import io.github.space4414.tsuki.list.ui.model.ListModel
 
 fun mangaCategoryAD(
 	clickListener: OnListItemClickListener<MangaCategoryItem>,

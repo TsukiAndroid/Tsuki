@@ -1,6 +1,6 @@
 package io.github.space4414.tsuki.favourites.domain.model
 
-import io.github.landwarderer.futon.core.model.MangaSource
+import io.github.space4414.tsuki.core.model.MangaSource
 
 data class Cover(
 	val url: String?,

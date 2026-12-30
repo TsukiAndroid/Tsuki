@@ -1,9 +1,9 @@
 package io.github.space4414.tsuki.explore.domain
 
-import io.github.landwarderer.futon.core.model.isLocal
-import io.github.landwarderer.futon.core.parser.MangaDataRepository
-import io.github.landwarderer.futon.core.parser.MangaRepository
-import io.github.landwarderer.futon.core.util.ext.printStackTraceDebug
+import io.github.space4414.tsuki.core.model.isLocal
+import io.github.space4414.tsuki.core.parser.MangaDataRepository
+import io.github.space4414.tsuki.core.parser.MangaRepository
+import io.github.space4414.tsuki.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaListFilter
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable

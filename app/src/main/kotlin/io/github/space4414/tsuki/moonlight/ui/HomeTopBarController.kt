@@ -10,7 +10,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.fragment.app.Fragment
 import com.google.android.material.appbar.AppBarLayout
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.main.ui.owners.AppBarOwner
+import io.github.space4414.tsuki.main.ui.owners.AppBarOwner
 
 /**
  * Lets the Home banner extend behind the top bar, like in Kujaku.

@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.explore.ui.model
 
-import io.github.landwarderer.futon.list.ui.model.ListModel
-import io.github.landwarderer.futon.list.ui.model.MangaCompactListModel
+import io.github.space4414.tsuki.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.model.MangaCompactListModel
 
 data class RecommendationsItem(
 	val manga: List<MangaCompactListModel>

@@ -11,11 +11,11 @@ import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import io.github.landwarderer.futon.core.model.chaptersCount
-import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
-import io.github.landwarderer.futon.core.parser.MangaDataRepository
-import io.github.landwarderer.futon.core.parser.MangaRepository
-import io.github.landwarderer.futon.core.util.ext.concat
+import io.github.space4414.tsuki.core.model.chaptersCount
+import io.github.space4414.tsuki.core.model.parcelable.ParcelableManga
+import io.github.space4414.tsuki.core.parser.MangaDataRepository
+import io.github.space4414.tsuki.core.parser.MangaRepository
+import io.github.space4414.tsuki.core.util.ext.concat
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import java.util.concurrent.TimeUnit

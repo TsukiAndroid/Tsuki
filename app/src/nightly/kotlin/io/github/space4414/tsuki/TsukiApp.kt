@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
 import leakcanary.LeakCanary
-import io.github.landwarderer.futon.core.BaseApp
+import io.github.space4414.tsuki.core.BaseApp
 
 class TsukiApp : BaseApp(), SharedPreferences.OnSharedPreferenceChangeListener {
 

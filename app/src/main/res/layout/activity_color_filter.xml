@@ -37,7 +37,7 @@
 			android:orientation="vertical"
 			android:padding="@dimen/margin_normal">
 
-			<io.github.landwarderer.futon.image.ui.CoverImageView
+			<io.github.space4414.tsuki.image.ui.CoverImageView
 				android:id="@+id/imageView_before"
 				android:layout_width="0dp"
 				android:layout_height="0dp"

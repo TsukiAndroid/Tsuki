@@ -41,7 +41,7 @@
 
         <Preference
                 android:dependency="tracker_enabled"
-                android:fragment="io.github.landwarderer.futon.settings.NotificationSettingsLegacyFragment"
+                android:fragment="io.github.space4414.tsuki.settings.NotificationSettingsLegacyFragment"
                 android:key="notifications_settings"
                 android:title="@string/notifications_settings" />
 
@@ -77,7 +77,7 @@
                         android:title="@string/disable_battery_optimization"
                         app:isPreferenceVisible="false" />
 
-                <io.github.landwarderer.futon.settings.utils.LinksPreference
+                <io.github.space4414.tsuki.settings.utils.LinksPreference
                         android:icon="@drawable/ic_info_outline"
                         android:key="track_warning"
                         android:persistent="false"

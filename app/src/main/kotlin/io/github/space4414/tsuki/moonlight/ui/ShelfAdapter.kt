@@ -7,10 +7,10 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.image.ui.CoverImageView
-import io.github.landwarderer.futon.core.ui.widgets.BadgeView
-import io.github.landwarderer.futon.core.ui.widgets.IconsView
-import io.github.landwarderer.futon.history.ui.util.ReadingProgressView
+import io.github.space4414.tsuki.image.ui.CoverImageView
+import io.github.space4414.tsuki.core.ui.widgets.BadgeView
+import io.github.space4414.tsuki.core.ui.widgets.IconsView
+import io.github.space4414.tsuki.history.ui.util.ReadingProgressView
 import org.koitharu.kotatsu.parsers.model.Manga
 
 /** One card in a Home carousel. [badge] is an optional update count. */

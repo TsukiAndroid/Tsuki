@@ -15,13 +15,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import org.intellij.lang.annotations.Language
-import io.github.landwarderer.futon.core.db.MangaQueryBuilder
-import io.github.landwarderer.futon.core.db.TABLE_FAVOURITES
-import io.github.landwarderer.futon.core.db.entity.MangaWithTags
+import io.github.space4414.tsuki.core.db.MangaQueryBuilder
+import io.github.space4414.tsuki.core.db.TABLE_FAVOURITES
+import io.github.space4414.tsuki.core.db.entity.MangaWithTags
 import io.github.space4414.tsuki.favourites.domain.model.Cover
-import io.github.landwarderer.futon.list.domain.ListFilterOption
-import io.github.landwarderer.futon.list.domain.ListSortOrder
-import io.github.landwarderer.futon.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
+import io.github.space4414.tsuki.list.domain.ListFilterOption
+import io.github.space4414.tsuki.list.domain.ListSortOrder
+import io.github.space4414.tsuki.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
 
 @Dao
 abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {

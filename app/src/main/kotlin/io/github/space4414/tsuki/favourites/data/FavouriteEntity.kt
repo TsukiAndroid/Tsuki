@@ -3,8 +3,8 @@ package io.github.space4414.tsuki.favourites.data
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
-import io.github.landwarderer.futon.core.db.TABLE_FAVOURITES
-import io.github.landwarderer.futon.core.db.entity.MangaEntity
+import io.github.space4414.tsuki.core.db.TABLE_FAVOURITES
+import io.github.space4414.tsuki.core.db.entity.MangaEntity
 
 @Entity(
 	tableName = TABLE_FAVOURITES,

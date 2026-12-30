@@ -2,14 +2,14 @@ package io.github.space4414.tsuki.favourites.domain
 
 import dagger.Reusable
 import kotlinx.coroutines.flow.Flow
-import io.github.landwarderer.futon.core.db.MangaDatabase
-import io.github.landwarderer.futon.core.db.entity.toManga
-import io.github.landwarderer.futon.core.db.entity.toMangaTags
+import io.github.space4414.tsuki.core.db.MangaDatabase
+import io.github.space4414.tsuki.core.db.entity.toManga
+import io.github.space4414.tsuki.core.db.entity.toMangaTags
 import io.github.space4414.tsuki.favourites.data.FavouriteManga
-import io.github.landwarderer.futon.list.domain.ListFilterOption
-import io.github.landwarderer.futon.list.domain.ListSortOrder
-import io.github.landwarderer.futon.local.data.index.LocalMangaIndex
-import io.github.landwarderer.futon.local.domain.LocalObserveMapper
+import io.github.space4414.tsuki.list.domain.ListFilterOption
+import io.github.space4414.tsuki.list.domain.ListSortOrder
+import io.github.space4414.tsuki.local.data.index.LocalMangaIndex
+import io.github.space4414.tsuki.local.domain.LocalObserveMapper
 import org.koitharu.kotatsu.parsers.model.Manga
 import javax.inject.Inject
 

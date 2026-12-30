@@ -3,7 +3,7 @@
 	xmlns:android="http://schemas.android.com/apk/res/android">
 
 	<PreferenceScreen
-		android:fragment="io.github.landwarderer.futon.settings.DebugSettingsFragment"
+		android:fragment="io.github.space4414.tsuki.settings.DebugSettingsFragment"
 		android:icon="@drawable/ic_debug"
 		android:key="debug"
 		android:title="@string/debug" />

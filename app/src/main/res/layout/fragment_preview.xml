@@ -13,7 +13,7 @@
 		android:layout_height="wrap_content"
 		android:paddingBottom="?actionBarSize">
 
-		<io.github.landwarderer.futon.image.ui.CoverImageView
+		<io.github.space4414.tsuki.image.ui.CoverImageView
 			android:id="@+id/imageView_cover"
 			android:layout_width="0dp"
 			android:layout_height="0dp"
@@ -149,7 +149,7 @@
 			app:layout_constraintEnd_toEndOf="parent"
 			app:layout_constraintTop_toTopOf="@id/button_read" />
 
-		<io.github.landwarderer.futon.core.ui.widgets.ChipsView
+		<io.github.space4414.tsuki.core.ui.widgets.ChipsView
 			android:id="@+id/chips_tags"
 			android:layout_width="0dp"
 			android:layout_height="wrap_content"
@@ -161,7 +161,7 @@
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintTop_toBottomOf="@+id/button_read" />
 
-		<io.github.landwarderer.futon.core.ui.widgets.SelectableTextView
+		<io.github.space4414.tsuki.core.ui.widgets.SelectableTextView
 			android:id="@+id/textView_description"
 			android:layout_width="0dp"
 			android:layout_height="wrap_content"

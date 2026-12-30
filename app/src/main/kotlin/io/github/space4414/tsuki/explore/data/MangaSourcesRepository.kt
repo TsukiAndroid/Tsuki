@@ -6,28 +6,28 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 import androidx.room.withTransaction
-import io.github.landwarderer.futon.BuildConfig
-import io.github.landwarderer.futon.core.LocalizedAppContext
-import io.github.landwarderer.futon.core.db.MangaDatabase
-import io.github.landwarderer.futon.core.db.dao.MangaSourcesDao
-import io.github.landwarderer.futon.core.db.entity.MangaSourceEntity
-import io.github.landwarderer.futon.core.model.MangaSourceInfo
-import io.github.landwarderer.futon.core.model.getTitle
-import io.github.landwarderer.futon.core.model.isBroken
-import io.github.landwarderer.futon.core.model.isNsfw
-import io.github.landwarderer.futon.core.model.isNovelSource
-import io.github.landwarderer.futon.core.parser.external.ExternalMangaSource
-import io.github.landwarderer.futon.customsource.data.CustomSourcesRepository
-import io.github.landwarderer.futon.customsource.domain.CustomMangaSource
-import io.github.landwarderer.futon.extensions.data.ExtensionMangaSource
-import io.github.landwarderer.futon.extensions.data.ExtensionRepository
-import io.github.landwarderer.futon.core.prefs.AppSettings
-import io.github.landwarderer.futon.core.prefs.observeAsFlow
-import io.github.landwarderer.futon.core.ui.util.ReversibleHandle
-import io.github.landwarderer.futon.core.util.ext.flattenLatest
-import io.github.landwarderer.futon.mihon.MihonExtensionManager
-import io.github.landwarderer.futon.mihon.model.MihonMangaSource
-import io.github.landwarderer.futon.novel.data.source.NovelParserSource
+import io.github.space4414.tsuki.BuildConfig
+import io.github.space4414.tsuki.core.LocalizedAppContext
+import io.github.space4414.tsuki.core.db.MangaDatabase
+import io.github.space4414.tsuki.core.db.dao.MangaSourcesDao
+import io.github.space4414.tsuki.core.db.entity.MangaSourceEntity
+import io.github.space4414.tsuki.core.model.MangaSourceInfo
+import io.github.space4414.tsuki.core.model.getTitle
+import io.github.space4414.tsuki.core.model.isBroken
+import io.github.space4414.tsuki.core.model.isNsfw
+import io.github.space4414.tsuki.core.model.isNovelSource
+import io.github.space4414.tsuki.core.parser.external.ExternalMangaSource
+import io.github.space4414.tsuki.customsource.data.CustomSourcesRepository
+import io.github.space4414.tsuki.customsource.domain.CustomMangaSource
+import io.github.space4414.tsuki.extensions.data.ExtensionMangaSource
+import io.github.space4414.tsuki.extensions.data.ExtensionRepository
+import io.github.space4414.tsuki.core.prefs.AppSettings
+import io.github.space4414.tsuki.core.prefs.observeAsFlow
+import io.github.space4414.tsuki.core.ui.util.ReversibleHandle
+import io.github.space4414.tsuki.core.util.ext.flattenLatest
+import io.github.space4414.tsuki.mihon.MihonExtensionManager
+import io.github.space4414.tsuki.mihon.model.MihonMangaSource
+import io.github.space4414.tsuki.novel.data.source.NovelParserSource
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import org.koitharu.kotatsu.parsers.model.ContentType
-import io.github.landwarderer.futon.core.parser.AppParsers
+import io.github.space4414.tsuki.core.parser.AppParsers
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.network.CloudFlareHelper
@@ -59,7 +59,7 @@ class MangaSourcesRepository @Inject constructor(
     private val mihonExtensionManager: MihonExtensionManager,
     private val customSourcesRepository: CustomSourcesRepository,
     private val extensionRepository: ExtensionRepository? = null,
-    private val pluginManager: io.github.landwarderer.futon.plugins.data.PluginManager? = null,
+    private val pluginManager: io.github.space4414.tsuki.plugins.data.PluginManager? = null,
 ) {
 
         private val isNewSourcesAssimilated = AtomicBoolean(false)
@@ -151,7 +151,7 @@ class MangaSourcesRepository @Inject constructor(
                                 when (it) {
                                         is ParserMangaSource -> it.locale == locale
                                         is NovelParserSource -> it.locale == locale
-                                        is io.github.landwarderer.futon.mihon.parsers.model.ContentSource -> it.locale == locale
+                                        is io.github.space4414.tsuki.mihon.parsers.model.ContentSource -> it.locale == locale
                                         else -> true
                                 }
                         }
@@ -164,21 +164,21 @@ class MangaSourcesRepository @Inject constructor(
                                 when (it) {
                                         is ParserMangaSource -> it.contentType in types
                                         is NovelParserSource -> it.contentType in types
-                                        is io.github.landwarderer.futon.mihon.model.MihonMangaSource -> {
+                                        is io.github.space4414.tsuki.mihon.model.MihonMangaSource -> {
                                                 val mihonType = it.contentType
                                                 types.any { kotatsuType ->
                                                         when (kotatsuType) {
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.MANGA -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.MANGA
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.HENTAI -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.HENTAI_MANGA
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.COMICS -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.COMICS
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.MANHWA -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.MANHWA
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.MANHUA -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.MANHUA
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.NOVEL -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.NOVEL
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.ONE_SHOT -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.ONE_SHOT
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.DOUJINSHI -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.DOUJINSHI
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.IMAGE_SET -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.IMAGE_SET
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.ARTIST_CG -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.ARTIST_CG
-                                                                org.koitharu.kotatsu.parsers.model.ContentType.GAME_CG -> mihonType == io.github.landwarderer.futon.mihon.parsers.model.ContentType.GAME_CG
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.MANGA -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.MANGA
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.HENTAI -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.HENTAI_MANGA
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.COMICS -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.COMICS
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.MANHWA -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.MANHWA
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.MANHUA -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.MANHUA
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.NOVEL -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.NOVEL
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.ONE_SHOT -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.ONE_SHOT
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.DOUJINSHI -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.DOUJINSHI
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.IMAGE_SET -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.IMAGE_SET
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.ARTIST_CG -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.ARTIST_CG
+                                                                org.koitharu.kotatsu.parsers.model.ContentType.GAME_CG -> mihonType == io.github.space4414.tsuki.mihon.parsers.model.ContentType.GAME_CG
                                                                 else -> false
                                                         }
                                                 }
@@ -514,7 +514,7 @@ class MangaSourcesRepository @Inject constructor(
 
         private fun String.toMangaSourceOrNull(): MangaSource? {
                 if (startsWith("mihon:") || startsWith("MIHON_")) {
-            return mihonExtensionManager.getMihonMangaSourceByName(this) ?: io.github.landwarderer.futon.core.model.MangaSource(this)
+            return mihonExtensionManager.getMihonMangaSourceByName(this) ?: io.github.space4414.tsuki.core.model.MangaSource(this)
         }
                 return AppParsers.bundle.findSource(this) ?: NovelParserSource.fromName(this)
         }

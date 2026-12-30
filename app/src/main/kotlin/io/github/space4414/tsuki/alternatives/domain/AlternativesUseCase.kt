@@ -6,16 +6,16 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import io.github.landwarderer.futon.core.model.isNovelSource
-import io.github.landwarderer.futon.core.parser.MangaRepository
-import io.github.landwarderer.futon.core.util.ext.toLocale
+import io.github.space4414.tsuki.core.model.isNovelSource
+import io.github.space4414.tsuki.core.parser.MangaRepository
+import io.github.space4414.tsuki.core.util.ext.toLocale
 import io.github.space4414.tsuki.explore.data.MangaSourcesRepository
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
-import io.github.landwarderer.futon.search.domain.SearchKind
-import io.github.landwarderer.futon.search.domain.SearchV2Helper
+import io.github.space4414.tsuki.search.domain.SearchKind
+import io.github.space4414.tsuki.search.domain.SearchV2Helper
 import java.util.Locale
 import javax.inject.Inject
 

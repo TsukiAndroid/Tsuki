@@ -13,19 +13,19 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.model.FavouriteCategory
-import io.github.landwarderer.futon.core.model.ids
-import io.github.landwarderer.futon.core.model.parcelable.ParcelableManga
-import io.github.landwarderer.futon.core.nav.AppRouter
-import io.github.landwarderer.futon.core.prefs.AppSettings
-import io.github.landwarderer.futon.core.prefs.observeAsFlow
-import io.github.landwarderer.futon.core.ui.BaseViewModel
-import io.github.landwarderer.futon.core.util.ext.require
+import io.github.space4414.tsuki.core.model.FavouriteCategory
+import io.github.space4414.tsuki.core.model.ids
+import io.github.space4414.tsuki.core.model.parcelable.ParcelableManga
+import io.github.space4414.tsuki.core.nav.AppRouter
+import io.github.space4414.tsuki.core.prefs.AppSettings
+import io.github.space4414.tsuki.core.prefs.observeAsFlow
+import io.github.space4414.tsuki.core.ui.BaseViewModel
+import io.github.space4414.tsuki.core.util.ext.require
 import io.github.space4414.tsuki.favourites.domain.FavouritesRepository
 import io.github.space4414.tsuki.favourites.ui.categories.select.model.MangaCategoryItem
-import io.github.landwarderer.futon.list.ui.model.EmptyState
-import io.github.landwarderer.futon.list.ui.model.ListModel
-import io.github.landwarderer.futon.list.ui.model.LoadingState
+import io.github.space4414.tsuki.list.ui.model.EmptyState
+import io.github.space4414.tsuki.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.model.LoadingState
 import javax.inject.Inject
 
 @HiltViewModel

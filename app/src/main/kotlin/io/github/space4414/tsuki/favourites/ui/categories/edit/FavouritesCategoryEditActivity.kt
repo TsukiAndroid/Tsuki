@@ -15,21 +15,21 @@ import com.google.android.material.R as materialR
 import com.google.android.material.color.MaterialColors
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
-import io.github.landwarderer.futon.core.model.FavouriteCategory
-import io.github.landwarderer.futon.core.prefs.UiInterface
-import io.github.landwarderer.futon.core.ui.BaseActivity
-import io.github.landwarderer.futon.core.ui.util.DefaultTextWatcher
-import io.github.landwarderer.futon.core.util.ext.consumeAllSystemBarsInsets
-import io.github.landwarderer.futon.core.util.ext.getDisplayMessage
-import io.github.landwarderer.futon.core.util.ext.getSerializableCompat
-import io.github.landwarderer.futon.core.util.ext.observe
-import io.github.landwarderer.futon.core.util.ext.observeEvent
-import io.github.landwarderer.futon.core.util.ext.setChecked
-import io.github.landwarderer.futon.core.util.ext.sortedByOrdinal
-import io.github.landwarderer.futon.core.util.ext.systemBarsInsets
-import io.github.landwarderer.futon.databinding.ActivityCategoryEditBinding
+import io.github.space4414.tsuki.core.model.FavouriteCategory
+import io.github.space4414.tsuki.core.prefs.UiInterface
+import io.github.space4414.tsuki.core.ui.BaseActivity
+import io.github.space4414.tsuki.core.ui.util.DefaultTextWatcher
+import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
+import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
+import io.github.space4414.tsuki.core.util.ext.getSerializableCompat
+import io.github.space4414.tsuki.core.util.ext.observe
+import io.github.space4414.tsuki.core.util.ext.observeEvent
+import io.github.space4414.tsuki.core.util.ext.setChecked
+import io.github.space4414.tsuki.core.util.ext.sortedByOrdinal
+import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
+import io.github.space4414.tsuki.databinding.ActivityCategoryEditBinding
 import io.github.space4414.tsuki.favourites.ui.applyMoonlightLibrarySurface
-import io.github.landwarderer.futon.list.domain.ListSortOrder
+import io.github.space4414.tsuki.list.domain.ListSortOrder
 
 @AndroidEntryPoint
 class FavouritesCategoryEditActivity :

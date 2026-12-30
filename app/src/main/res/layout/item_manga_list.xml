@@ -8,7 +8,7 @@
 	android:background="@drawable/list_selector"
 	android:clipChildren="false">
 
-	<io.github.landwarderer.futon.image.ui.CoverImageView
+	<io.github.space4414.tsuki.image.ui.CoverImageView
 		android:id="@+id/imageView_cover"
 		android:layout_width="40dp"
 		android:layout_height="40dp"
@@ -55,7 +55,7 @@
 		app:layout_constraintTop_toBottomOf="@+id/textView_title"
 		tools:text="@tools:sample/lorem/random" />
 
-	<io.github.landwarderer.futon.core.ui.widgets.BadgeView
+	<io.github.space4414.tsuki.core.ui.widgets.BadgeView
 		android:id="@+id/badge"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
