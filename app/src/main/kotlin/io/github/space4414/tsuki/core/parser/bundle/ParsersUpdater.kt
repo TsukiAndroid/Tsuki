@@ -224,6 +224,9 @@ class ParsersUpdater internal constructor(
 
 		runCatching {
 			Sentry.withScope { sentryScope ->
+				// Parser-health events carry only the tags set below, not ambient request breadcrumbs or user data.
+				sentryScope.clearBreadcrumbs()
+				sentryScope.setUser(null)
 				sentryScope.setTag("diagnostic.category", "parser_health")
 				sentryScope.setTag("parser.event", event)
 				sentryScope.setTag("parser.source", sourceName.take(80))
