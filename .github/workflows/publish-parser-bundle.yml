@@ -122,7 +122,21 @@ jobs:
           name: unsigned-parser-bundle
           path: parser-bundle
 
+      - name: Check signing key availability
+        id: signing
+        env:
+          PARSERS_SIGNING_KEY: ${{ secrets.PARSERS_SIGNING_KEY }}
+        shell: bash
+        run: |
+          if [[ -z "$PARSERS_SIGNING_KEY" ]]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "PARSERS_SIGNING_KEY is not configured yet. The bundle will wait for a later run."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Sign and verify parser bundle
+        if: steps.signing.outputs.available == 'true'
         env:
           PARSERS_SIGNING_KEY: ${{ secrets.PARSERS_SIGNING_KEY }}
         shell: bash
@@ -138,6 +152,7 @@ jobs:
             --output-dir parser-bundle/signed
 
       - name: Publish signed bundle to Tsuki releases
+        if: steps.signing.outputs.available == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PARSERS_API_VERSION: ${{ needs.build.outputs.api_version }}
