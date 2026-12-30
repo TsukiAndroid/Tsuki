@@ -34,7 +34,10 @@ abstract class BaseImageProxyInterceptor : ImageProxyInterceptor {
 			is String -> data.toHttpUrlOrNull()
 			else -> null
 		}
-		if (url == null || !url.isHttpOrHttps || url.host in blacklist) {
+		// Some parsers keep client-side data (for example decryption keys) in the URL fragment.
+		// Rewriting such a URL through a third-party image proxy hides that fragment from the
+		// parser's OkHttp interceptor and can also disclose the metadata in the proxy query.
+		if (url == null || !url.isHttpOrHttps || url.host in blacklist || url.encodedFragment != null) {
 			return chain.proceed()
 		}
 		val newRequest = onInterceptImageRequest(request, url)
@@ -52,6 +55,11 @@ abstract class BaseImageProxyInterceptor : ImageProxyInterceptor {
 	}
 
 	final override suspend fun interceptPageRequest(request: Request, okHttp: OkHttpClient): Response {
+		// Keep fragment-bearing parser URLs on the original request so source-specific interceptors
+		// can read their metadata before the fragment is omitted from the HTTP request.
+		if (request.url.encodedFragment != null) {
+			return okHttp.doCall(request)
+		}
 		val newRequest = onInterceptPageRequest(request)
 		return runCatchingCancellable {
 			okHttp.doCall(newRequest)
