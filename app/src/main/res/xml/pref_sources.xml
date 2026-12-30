@@ -14,6 +14,12 @@
         android:key="sources_grid"
         android:title="@string/show_in_grid_view" />
 
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="parsers_auto_update"
+        android:summary="@string/parsers_auto_update_summary"
+        android:title="@string/parsers_auto_update" />
+
     <PreferenceScreen
         android:fragment="io.github.space4414.tsuki.settings.sources.manage.SourcesManageFragment"
         android:key="remote_sources"
