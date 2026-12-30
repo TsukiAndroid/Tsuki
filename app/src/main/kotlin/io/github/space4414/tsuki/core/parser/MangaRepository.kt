@@ -202,7 +202,11 @@ interface MangaRepository {
                                                 // match — e.g. a mirror / totally new site), wrap the
                                                 // loader context so the parser talks to the user's
                                                 // domain instead.
-                                                val templateParser = LiveMangaParser(parserSource.name, loaderContext, parsersUpdater)
+                                                val templateParser = LiveMangaParser(
+                                                        sourceName = parserSource.name,
+                                                        context = loaderContext,
+                                                        updater = parsersUpdater,
+                                                )
                                                 val customHost = runCatching {
                                                         java.net.URI(source.source.baseUrl)
                                                                 .host?.lowercase()?.removePrefix("www.")
@@ -214,14 +218,14 @@ interface MangaRepository {
                                                         customHost != null && customHost != parserHost
                                                 ) {
                                                         LiveMangaParser(
-                                                        sourceName = parserSource.name,
-                                                        context = DomainOverrideLoaderContext(
-                                                                delegate = loaderContext,
-                                                                templateSource = parserSource,
-                                                                customDomain = customHost,
-                                                        ),
-                                                        updater = parsersUpdater,
-                                                )
+                                                                sourceName = parserSource.name,
+                                                                context = DomainOverrideLoaderContext(
+                                                                        delegate = loaderContext,
+                                                                        templateSource = parserSource,
+                                                                        customDomain = customHost,
+                                                                ),
+                                                                updater = parsersUpdater,
+                                                        )
                                                 } else {
                                                         templateParser
                                                 }
