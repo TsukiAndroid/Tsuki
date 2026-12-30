@@ -19,10 +19,10 @@ import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import androidx.webkit.WebViewClientCompat
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.webkit.WebViewClientCompat
 import io.github.space4414.tsuki.browser.cloudflare.CloudflareBypassManager
 import io.github.space4414.tsuki.browser.cloudflare.CloudflareDetector
 import io.github.space4414.tsuki.browser.cloudflare.CloudflareWebView
