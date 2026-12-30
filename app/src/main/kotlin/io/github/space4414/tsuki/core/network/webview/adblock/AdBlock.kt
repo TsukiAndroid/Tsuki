@@ -74,6 +74,22 @@ class AdBlock @Inject constructor(
         return rule == null
     }
 
+    /**
+     * Checks a URL against the currently published rule snapshot without refreshing
+     * files or parsing filter lists. Safe for WebView's UI-thread navigation callback.
+     * If the snapshot has not been warmed yet, allow the navigation and let the normal
+     * background shouldInterceptRequest() path initialize and apply the full rules.
+     */
+    fun shouldLoadUrlFromCache(url: String, baseUrl: String?, resourceType: String? = null): Boolean {
+        if (!settings.isAdBlockEnabled) return true
+        val parsedUrl = url.lowercase().toHttpUrlOrNull() ?: return true
+        val parsedBaseUrl = baseUrl?.lowercase()?.toHttpUrlOrNull()
+        val cachedRules = rules ?: return true
+        val rule = cachedRules[parsedUrl, parsedBaseUrl, resourceType]
+        if (rule != null) Log.d(TAG, "Blocked navigation " + parsedUrl.host + parsedUrl.encodedPath + " by " + rule)
+        return rule == null
+    }
+
     /** CSS cosmetic rules for a page, respecting the user's global ad-block toggle. */
     @WorkerThread
     fun cosmeticCss(pageUrl: String): String {

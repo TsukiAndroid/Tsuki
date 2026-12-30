@@ -19,7 +19,7 @@ import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import androidx.webkit.WebViewClientCompat
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -416,6 +416,10 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
     private fun setupWebView() {
         with(binding.webView.settings) {
             javaScriptEnabled = webViewSettings.isJavaScriptEnabled
+            // Keep window.open()/target=_blank navigations in this WebView so the
+            // same main-frame navigation policy can inspect advertising redirects.
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
             domStorageEnabled = true
             databaseEnabled = true
             setSupportZoom(true)
@@ -440,7 +444,32 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
             }
         }
 
-        binding.webView.webViewClient = object : WebViewClient() {
+        binding.webView.webViewClient = object : WebViewClientCompat() {
+
+            /**
+             * Network interception only sees the first URL in an HTTP redirect chain.
+             * WebViewClientCompat exposes main-frame navigations (including redirects
+             * when the installed WebView provider supports SHOULD_OVERRIDE_WITH_REDIRECTS).
+             * Reuse the already-parsed AdBlock snapshot here: this callback runs on the
+             * UI thread, so it must never trigger list downloads or disk parsing.
+             */
+            override fun shouldOverrideUrlLoading(
+                view: WebView,
+                request: WebResourceRequest,
+            ): Boolean {
+                if (!request.isForMainFrame || isCloudflareChallenge ||
+                    !webViewSettings.isAdBlockEnabled
+                ) return false
+
+                val scheme = request.url.scheme?.lowercase()
+                if (scheme != "http" && scheme != "https") return false
+
+                return !adBlock.shouldLoadUrlFromCache(
+                    request.url.toString(),
+                    currentUrl,
+                    "document",
+                )
+            }
 
             override fun shouldInterceptRequest(
                 view: WebView,
