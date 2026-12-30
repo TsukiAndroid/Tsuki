@@ -233,7 +233,7 @@ class ParsersUpdater internal constructor(
 				sentryScope.setTag("parser.bundle_revision", bundle.revision.take(80))
 				sentryScope.setTag("parser.bundle_origin", if (bundle === ActiveParsers.builtIn) "built-in" else "downloaded")
 				sentryScope.setTag("parser.error_type", errorType)
-				sentryScope.fingerprint = listOf("parser-health", event, sourceName, errorType)
+				sentryScope.setFingerprint(listOf("parser-health", event, sourceName, errorType))
 				Sentry.captureMessage(
 					if (event == "failure") "Manga source parser failed" else "Manga source parser recovered after update",
 				)
