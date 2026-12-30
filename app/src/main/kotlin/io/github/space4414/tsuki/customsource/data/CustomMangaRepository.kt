@@ -178,7 +178,7 @@ import org.json.JSONObject
           if (_src.type == io.github.space4414.tsuki.customsource.domain.CustomSourceType.CUSTOM_TEMPLATE) {
               val _tName = _src.parserSourceName
               val _tFound = io.github.space4414.tsuki.customsource.data.ParserTemplateRepository.peekByName(_tName ?: "")
-              android.util.Log.d("TsukiDebug", "CMR.getList: CUSTOM_TEMPLATE lookup name='$_tName' found=${_tFound != null} instanceReady=${io.github.landwarderer.futon.customsource.data.ParserTemplateRepository.instanceIsReady()} knownNames=${io.github.landwarderer.futon.customsource.data.ParserTemplateRepository.peekAll().map { it.name }}")
+              android.util.Log.d("TsukiDebug", "CMR.getList: CUSTOM_TEMPLATE lookup name='$_tName' found=${_tFound != null} instanceReady=${io.github.space4414.tsuki.customsource.data.ParserTemplateRepository.instanceIsReady()} knownNames=${io.github.space4414.tsuki.customsource.data.ParserTemplateRepository.peekAll().map { it.name }}")
           } else {
               android.util.Log.d("TsukiDebug", "CMR.getList: routing ${_src.type.name} to proven parser")
           }
