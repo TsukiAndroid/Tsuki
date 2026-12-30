@@ -1761,4 +1761,6 @@
     <string name="home_banner_rotation_interval_value">%1$s\nCurrent rotation interval: %2$d seconds</string>
     <string name="home_recommended_title">Picked for you</string>
     <string name="home_shelf_new_badge">+%1$d</string>
+    <string name="parsers_auto_update">Update sources automatically</string>
+    <string name="parsers_auto_update_summary">Install verified parser fixes and new sources without waiting for an app update.</string>
 </resources>
