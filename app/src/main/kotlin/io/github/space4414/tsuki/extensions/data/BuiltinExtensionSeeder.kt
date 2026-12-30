@@ -1,6 +1,5 @@
 package io.github.space4414.tsuki.extensions.data
 
-import io.github.landwarderer.futon.BuildConfig
 
   import android.content.Context
   import android.content.SharedPreferences
