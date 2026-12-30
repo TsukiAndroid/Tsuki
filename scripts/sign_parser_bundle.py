@@ -40,7 +40,9 @@ def sha256_file(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bundle", required=True, type=Path)
-    parser.add_argument("--metadata", required=True, type=Path)
+    parser.add_argument("--api", required=True, type=int)
+    parser.add_argument("--version", required=True, type=int)
+    parser.add_argument("--revision", required=True)
     parser.add_argument("--public-key", required=True)
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
@@ -49,12 +51,11 @@ def main():
     if "-----BEGIN PRIVATE KEY-----" not in private_pem:
         raise SystemExit("PARSERS_SIGNING_KEY must be a PKCS#8 PEM private key.")
 
-    metadata = json.loads(args.metadata.read_text(encoding="utf-8"))
-    api = int(metadata["api"])
-    version = int(metadata["version"])
-    revision = str(metadata["revision"])
-    min_sdk = int(metadata.get("minSdk", 26))
-    if api <= 0 or version <= 0 or min_sdk != 26 or not SAFE_REVISION.fullmatch(revision):
+    api = args.api
+    version = args.version
+    revision = args.revision
+    min_sdk = 26
+    if api <= 0 or version <= 0 or not SAFE_REVISION.fullmatch(revision):
         raise SystemExit("Unexpected parser bundle metadata.")
 
     bundle = args.bundle
@@ -70,6 +71,8 @@ def main():
         entries = sorted((info for info in archive.infolist() if not info.is_dir()), key=lambda info: info.filename)
         if not entries or len(entries) > 16:
             raise SystemExit("The parser archive must contain between 1 and 16 dex files.")
+        if sum(info.file_size for info in entries) > MAX_BUNDLE_SIZE:
+            raise SystemExit("The uncompressed parser dex files exceed the accepted size limit.")
         for info in entries:
             if not DEX_NAME.fullmatch(info.filename):
                 raise SystemExit(f"Unexpected entry in parser archive: {info.filename}")
