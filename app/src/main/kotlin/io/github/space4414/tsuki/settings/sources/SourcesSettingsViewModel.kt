@@ -24,7 +24,7 @@ class SourcesSettingsViewModel @Inject constructor(
 	@ApplicationContext private val context: Context,
 ) : BaseViewModel() {
 
-	private val linksHandlerActivity = ComponentName(context, "io.github.landwarderer.futon.details.ui.DetailsByLinkActivity")
+	private val linksHandlerActivity = ComponentName(context, "io.github.space4414.tsuki.details.ui.DetailsByLinkActivity")
 
 	val enabledSourcesCount = sourcesRepository.observeEnabledSourcesCount()
 		.withErrorHandling()
