@@ -13,10 +13,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     if: github.ref == 'refs/heads/devel'
     runs-on: ubuntu-latest
-    environment: PARSERS_SIGNING_KEY
+    outputs:
+      changed: ${{ steps.upstream.outputs.changed }}
+      api_version: ${{ steps.upstream.outputs.api_version }}
     steps:
       - name: Check out Tsuki configuration
         uses: actions/checkout@v4
@@ -65,7 +67,6 @@ jobs:
                 "$RUNNER_TEMP/previous-parser-bundle/$manifest_name")"
             fi
           fi
-          echo "current_revision=$current_revision" >> "$GITHUB_OUTPUT"
           echo "api_version=$api_version" >> "$GITHUB_OUTPUT"
           if [[ "$current_revision" == "$published_revision" ]]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -75,26 +76,71 @@ jobs:
             echo "Upstream parser revision changed: $published_revision -> $current_revision"
           fi
 
-      - name: Build and sign parser bundle
+      - name: Build and statically check parser bundle
         if: steps.upstream.outputs.changed == 'true'
         working-directory: parser-source
+        shell: bash
+        run: |
+          ./gradlew --no-daemon parsersBundleZip
+          api_version="${{ steps.upstream.outputs.api_version }}"
+          version="$(git log -1 --format=%ct)"
+          revision="$(git rev-parse --short=10 HEAD)"
+          jq -n \
+            --arg api "$api_version" \
+            --arg version "$version" \
+            --arg revision "$revision" \
+            '{api: ($api | tonumber), version: ($version | tonumber), revision: $revision, minSdk: 26}' \
+            > build/parsersBundle/out/metadata.json
+
+      - name: Upload unsigned parser bundle
+        if: steps.upstream.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-parser-bundle
+          path: |
+            parser-source/build/parsersBundle/out/*.zip
+            parser-source/build/parsersBundle/out/metadata.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment: PARSERS_SIGNING_KEY
+    steps:
+      - name: Check out trusted Tsuki signing code
+        uses: actions/checkout@v4
+        with:
+          repository: TsukiAndroid/Tsuki
+          ref: devel
+          path: tsuki
+
+      - name: Download unsigned parser bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: unsigned-parser-bundle
+          path: parser-bundle
+
+      - name: Sign and verify parser bundle
         env:
           PARSERS_SIGNING_KEY: ${{ secrets.PARSERS_SIGNING_KEY }}
         shell: bash
         run: |
-          public_key="$(sed -n 's/^parsersPublicKey=//p' ../tsuki/gradle.properties)"
+          bundle="$(find parser-bundle -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          test -n "$bundle"
+          public_key="$(sed -n 's/^parsersPublicKey=//p' tsuki/gradle.properties)"
           test -n "$public_key"
-          ./gradlew --no-daemon parsersBundle \
-            -PparsersPublicKey="$public_key" \
-            -PparsersVersion="$(git log -1 --format=%ct)" \
-            -PparsersRevision="$(git rev-parse --short=10 HEAD)"
+          python3 tsuki/scripts/sign_parser_bundle.py \
+            --bundle "$bundle" \
+            --metadata parser-bundle/metadata.json \
+            --public-key "$public_key" \
+            --output-dir parser-bundle/signed
 
       - name: Publish signed bundle to Tsuki releases
-        if: steps.upstream.outputs.changed == 'true'
-        working-directory: parser-source
         env:
           GH_TOKEN: ${{ github.token }}
-          PARSERS_API_VERSION: ${{ steps.upstream.outputs.api_version }}
+          PARSERS_API_VERSION: ${{ needs.build.outputs.api_version }}
         shell: bash
         run: |
           if ! gh release view parsers-bundle --repo TsukiAndroid/Tsuki >/dev/null 2>&1; then
@@ -105,8 +151,9 @@ jobs:
               --prerelease \
               --notes "Signed, independently updated Kotatsu Redo parser bundle for Tsuki."
           fi
+          bundle="$(find parser-bundle -maxdepth 1 -type f -name '*.zip' -print -quit)"
           gh release upload parsers-bundle \
             --repo TsukiAndroid/Tsuki \
-            "build/parsersBundle/out/parsers-v${PARSERS_API_VERSION}.json" \
-            "build/parsersBundle/out/parsers-v${PARSERS_API_VERSION}-"*.zip \
+            "parser-bundle/signed/parsers-v${PARSERS_API_VERSION}.json" \
+            "$bundle" \
             --clobber
