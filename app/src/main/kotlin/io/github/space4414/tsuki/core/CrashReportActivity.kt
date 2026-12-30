@@ -1,6 +1,5 @@
 package io.github.space4414.tsuki.core
 
-import io.github.landwarderer.futon.R
 
   import android.content.ClipData
   import android.content.ClipboardManager
