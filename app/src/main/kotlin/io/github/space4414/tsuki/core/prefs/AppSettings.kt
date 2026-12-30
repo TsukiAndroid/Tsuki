@@ -58,6 +58,10 @@ class AppSettings internal constructor(
         )
 
         private val connectivityManager by lazy { context.connectivityManager }
+        var isParsersAutoUpdateEnabled: Boolean
+                get() = prefs.getBoolean(KEY_PARSERS_AUTO_UPDATE, true)
+                set(value) = prefs.edit { putBoolean(KEY_PARSERS_AUTO_UPDATE, value) }
+
         private val mangaListBadgesDefault by lazy { ArraySet(context.resources.getStringArray(R.array.values_list_badges)) }
 
         var appMode: AppMode
@@ -1207,6 +1211,7 @@ class AppSettings internal constructor(
                 const val KEY_DISCORD_RPC = "discord_rpc"
                 const val KEY_DISCORD_RPC_SKIP_NSFW = "discord_rpc_skip_nsfw"
                 const val KEY_DISCORD_TOKEN = "discord_token"
+                const val KEY_PARSERS_AUTO_UPDATE = "parsers_auto_update"
                 const val KEY_CRASH_ANALYTICS_ENABLED = "crash_analytics_enabled"
                 const val KEY_CRASH_CONSENT_SHOWN = "crash_consent_shown"
                 const val KEY_GITHUB_MIRROR = "github_mirror"
