@@ -116,6 +116,7 @@ class LiveMangaParser(
 		} catch (e: Exception) {
 			e
 		}
+		updater.reportParserFailure(sourceName, used.bundle, failure)
 		if (!updater.updateAfterFailure(failure, used.generation)) {
 			throw failure
 		}
@@ -125,7 +126,9 @@ class LiveMangaParser(
 			throw failure
 		}
 		return try {
-			block(replacement.parser)
+			val result = block(replacement.parser)
+			updater.reportParserRecovered(sourceName, replacement.bundle, failure)
+			result
 		} catch (e: LinkageError) {
 			throw onBroken(replacement, e)
 		}
