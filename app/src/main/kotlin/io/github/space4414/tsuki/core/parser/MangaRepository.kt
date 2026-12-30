@@ -10,6 +10,8 @@ import io.github.space4414.tsuki.core.model.LocalNovelSource
 import io.github.space4414.tsuki.core.model.MangaSourceInfo
 import io.github.space4414.tsuki.core.model.TestMangaSource
 import io.github.space4414.tsuki.core.model.UnknownMangaSource
+import io.github.space4414.tsuki.core.parser.bundle.LiveMangaParser
+import io.github.space4414.tsuki.core.parser.bundle.ParsersUpdater
 import io.github.space4414.tsuki.core.parser.external.ExternalMangaRepository
 import io.github.space4414.tsuki.core.parser.TestMangaRepository
 import io.github.space4414.tsuki.core.parser.external.ExternalMangaSource
@@ -77,6 +79,7 @@ interface MangaRepository {
                 private val loaderContext: MangaLoaderContext,
                 private val contentCache: MemoryContentCache,
                 private val mirrorSwitcher: MirrorSwitcher,
+                private val parsersUpdater: ParsersUpdater,
                 private val mihonExtensionManager: MihonExtensionManager,
                 @Suppress("unused") customSourcesRepository: CustomSourcesRepository,
                 private val extensionRepository: ExtensionRepository,
@@ -129,7 +132,7 @@ interface MangaRepository {
                 private fun createRepository(source: MangaSource): MangaRepository? {
                 return when (source) {
                         is ParserMangaSource -> ParserMangaRepository(
-                                parser = loaderContext.newParserInstance(source),
+                                parser = LiveMangaParser(source.name, loaderContext, parsersUpdater),
                                 cache = contentCache,
                                 mirrorSwitcher = mirrorSwitcher,
                         )
