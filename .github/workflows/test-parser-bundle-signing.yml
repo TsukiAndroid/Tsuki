@@ -1,0 +1,51 @@
+name: Verify Parser Bundle Signing
+
+on:
+  pull_request:
+    paths:
+      - "scripts/sign_parser_bundle.py"
+      - ".github/workflows/publish-parser-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  signing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Generate an ephemeral signing key and test archive
+        shell: bash
+        run: |
+          openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$RUNNER_TEMP/private.pem"
+          openssl pkey -in "$RUNNER_TEMP/private.pem" -pubout -out "$RUNNER_TEMP/public.pem"
+          openssl pkey -pubin -in "$RUNNER_TEMP/public.pem" -outform DER | base64 -w0 > "$RUNNER_TEMP/public-key.txt"
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("test-parser-bundle.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+              archive.writestr("classes.dex", b"dex\n035\x00tsuki-signing-test")
+          PY
+
+      - name: Sign and verify a test parser bundle
+        env:
+          PARSERS_SIGNING_KEY: ${{ secrets.PARSERS_SIGNING_KEY }}
+        shell: bash
+        run: |
+          # Use the ephemeral key, never a repository or environment secret.
+          export PARSERS_SIGNING_KEY="$(cat "$RUNNER_TEMP/private.pem")"
+          python3 -m py_compile scripts/sign_parser_bundle.py
+          python3 scripts/sign_parser_bundle.py \
+            --bundle test-parser-bundle.zip \
+            --api 2 \
+            --version 1 \
+            --revision deadbeef00 \
+            --public-key "$(cat "$RUNNER_TEMP/public-key.txt")" \
+            --output-dir test-output
+          test -s test-output/parsers-v2.json
