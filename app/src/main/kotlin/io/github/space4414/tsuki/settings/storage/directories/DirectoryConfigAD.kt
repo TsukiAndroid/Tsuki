@@ -13,7 +13,7 @@ import io.github.space4414.tsuki.core.util.FileSize
 import io.github.space4414.tsuki.core.util.ext.getThemeColor
 import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.space4414.tsuki.databinding.ItemStorageConfig2Binding
+import io.github.landwarderer.futon.databinding.ItemStorageConfig2Binding
 
 fun directoryConfigAD(
     clickListener: OnListItemClickListener<DirectoryConfigModel>,

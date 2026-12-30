@@ -22,7 +22,7 @@ import io.github.space4414.tsuki.core.prefs.UiInterface
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.ui.applyMoonlightAppBarStyle
 import io.github.space4414.tsuki.core.ui.ExternalCodeDisclosure
-import io.github.space4414.tsuki.databinding.ActivityExtensionsBinding
+import io.github.landwarderer.futon.databinding.ActivityExtensionsBinding
 import io.github.space4414.tsuki.extensions.ui.adapter.ExtensionsAdapter
 import kotlinx.coroutines.launch
 

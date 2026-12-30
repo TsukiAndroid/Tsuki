@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.AssetManager
 import android.util.Log
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.space4414.tsuki.core.util.ext.printStackTraceDebug
 import okhttp3.OkHttpClient
 import okhttp3.tls.HandshakeCertificates

@@ -15,7 +15,7 @@ import io.github.space4414.tsuki.core.ui.BaseFragment
 import io.github.space4414.tsuki.core.ui.widgets.ChipsView
 import io.github.space4414.tsuki.core.util.ext.isAnimationsEnabled
 import io.github.space4414.tsuki.core.util.ext.observe
-import io.github.space4414.tsuki.databinding.FragmentFilterHeaderBinding
+import io.github.landwarderer.futon.databinding.FragmentFilterHeaderBinding
 import io.github.space4414.tsuki.filter.data.PersistableFilter
 import io.github.space4414.tsuki.filter.ui.model.FilterHeaderModel
 import org.koitharu.kotatsu.parsers.model.ContentRating

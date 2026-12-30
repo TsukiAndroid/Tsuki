@@ -7,7 +7,7 @@ import android.content.SearchRecentSuggestionsProvider
 import android.net.Uri
 import android.provider.SearchRecentSuggestions
 import androidx.core.net.toUri
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 
 class MangaSuggestionsProvider : SearchRecentSuggestionsProvider() {
 

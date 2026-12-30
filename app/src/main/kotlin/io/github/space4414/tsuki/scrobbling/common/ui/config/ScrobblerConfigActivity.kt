@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.showOrHide
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivityScrobblerConfigBinding
+import io.github.landwarderer.futon.databinding.ActivityScrobblerConfigBinding
 import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblerUser
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblingInfo

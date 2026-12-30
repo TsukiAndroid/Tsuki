@@ -7,7 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import io.github.landwarderer.futon.R
-import io.github.space4414.tsuki.databinding.SheetNovelReaderConfigBinding
+import io.github.landwarderer.futon.databinding.SheetNovelReaderConfigBinding
 import io.github.space4414.tsuki.novel.data.model.NovelReadingMode
 import io.github.space4414.tsuki.novel.data.model.NovelTextAlign
 import io.github.space4414.tsuki.novel.data.model.NovelTheme

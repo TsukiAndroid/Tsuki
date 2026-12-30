@@ -26,7 +26,7 @@ import io.github.space4414.tsuki.core.util.ext.consume
 import io.github.space4414.tsuki.core.util.ext.getDisplayName
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.tryLaunch
-import io.github.space4414.tsuki.databinding.SheetWelcomeBinding
+import io.github.landwarderer.futon.databinding.SheetWelcomeBinding
 import io.github.space4414.tsuki.filter.ui.model.FilterProperty
 import org.koitharu.kotatsu.parsers.model.ContentType
 import java.util.Locale

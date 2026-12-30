@@ -13,8 +13,8 @@ import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.drawableStart
 import io.github.space4414.tsuki.core.util.ext.getThemeDimensionPixelOffset
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.space4414.tsuki.databinding.ItemEmptyHintBinding
-import io.github.space4414.tsuki.databinding.ItemSourceCatalogBinding
+import io.github.landwarderer.futon.databinding.ItemEmptyHintBinding
+import io.github.landwarderer.futon.databinding.ItemSourceCatalogBinding
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import androidx.appcompat.R as appcompatR
 

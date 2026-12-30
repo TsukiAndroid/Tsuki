@@ -16,7 +16,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.ui.util.DefaultTextWatcher
 import io.github.space4414.tsuki.core.util.ext.consume
-import io.github.space4414.tsuki.databinding.ActivityKitsuAuthBinding
+import io.github.landwarderer.futon.databinding.ActivityKitsuAuthBinding
 import org.koitharu.kotatsu.parsers.util.urlEncoded
 
 class KitsuAuthActivity : BaseActivity<ActivityKitsuAuthBinding>(),

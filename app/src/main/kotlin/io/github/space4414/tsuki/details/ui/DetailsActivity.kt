@@ -107,8 +107,8 @@ import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
 import io.github.space4414.tsuki.core.util.ext.start
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
 import io.github.space4414.tsuki.core.util.ext.toUriOrNull
-import io.github.space4414.tsuki.databinding.ActivityDetailsBinding
-import io.github.space4414.tsuki.databinding.LayoutDetailsTableBinding
+import io.github.landwarderer.futon.databinding.ActivityDetailsBinding
+import io.github.landwarderer.futon.databinding.LayoutDetailsTableBinding
 import io.github.space4414.tsuki.details.data.MangaDetails
 import io.github.space4414.tsuki.details.data.ReadingTime
 import io.github.space4414.tsuki.details.service.MangaPrefetchService

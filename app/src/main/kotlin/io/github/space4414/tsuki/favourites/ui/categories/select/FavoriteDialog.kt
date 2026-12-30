@@ -18,7 +18,7 @@ import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
 import io.github.space4414.tsuki.core.util.ext.joinToStringWithLimit
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.space4414.tsuki.databinding.DialogFavoriteBinding
+import io.github.landwarderer.futon.databinding.DialogFavoriteBinding
 import io.github.space4414.tsuki.favourites.ui.categories.select.adapter.MangaCategoriesAdapter
 import io.github.space4414.tsuki.favourites.ui.categories.select.model.MangaCategoryItem
 

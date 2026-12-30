@@ -21,7 +21,7 @@ import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.ui.ExternalCodeDisclosure
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.space4414.tsuki.databinding.ActivityExtensionDownloaderBinding
+import io.github.landwarderer.futon.databinding.ActivityExtensionDownloaderBinding
 import io.github.space4414.tsuki.mihon.extensions.repo.ExternalExtensionRepo
 
 @AndroidEntryPoint

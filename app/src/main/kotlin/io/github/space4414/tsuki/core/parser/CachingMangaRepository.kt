@@ -9,7 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.space4414.tsuki.core.cache.MemoryContentCache
 import io.github.space4414.tsuki.core.cache.SafeDeferred
 import io.github.space4414.tsuki.core.util.MultiMutex

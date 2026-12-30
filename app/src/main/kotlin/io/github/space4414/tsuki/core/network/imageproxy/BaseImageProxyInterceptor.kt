@@ -14,7 +14,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import org.jsoup.HttpStatusException
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.space4414.tsuki.core.exceptions.CloudFlareBlockedException
 import io.github.space4414.tsuki.core.util.ext.ensureSuccess
 import org.koitharu.kotatsu.parsers.util.await

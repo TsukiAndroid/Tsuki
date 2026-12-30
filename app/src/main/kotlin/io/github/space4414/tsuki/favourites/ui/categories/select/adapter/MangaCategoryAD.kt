@@ -5,7 +5,7 @@ import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.model.appendIcon
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
-import io.github.space4414.tsuki.databinding.ItemCategoryCheckableBinding
+import io.github.landwarderer.futon.databinding.ItemCategoryCheckableBinding
 import io.github.space4414.tsuki.favourites.ui.categories.select.model.MangaCategoryItem
 import io.github.space4414.tsuki.list.ui.ListModelDiffCallback
 import io.github.space4414.tsuki.list.ui.model.ListModel

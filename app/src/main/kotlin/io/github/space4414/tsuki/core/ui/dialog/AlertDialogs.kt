@@ -21,8 +21,8 @@ import com.hannesdorfmann.adapterdelegates4.AdapterDelegate
 import com.hannesdorfmann.adapterdelegates4.AdapterDelegatesManager
 import com.hannesdorfmann.adapterdelegates4.ListDelegationAdapter
 import io.github.landwarderer.futon.R
-import io.github.space4414.tsuki.databinding.DialogCheckboxBinding
-import io.github.space4414.tsuki.databinding.ViewDialogAutocompleteBinding
+import io.github.landwarderer.futon.databinding.DialogCheckboxBinding
+import io.github.landwarderer.futon.databinding.ViewDialogAutocompleteBinding
 import com.google.android.material.R as materialR
 
 inline fun buildAlertDialog(

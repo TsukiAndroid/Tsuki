@@ -6,7 +6,7 @@ import io.github.space4414.tsuki.core.ui.BaseListAdapter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.ui.list.fastscroll.FastScroller
 import io.github.space4414.tsuki.core.util.ext.setChecked
-import io.github.space4414.tsuki.databinding.ItemCheckableNewBinding
+import io.github.landwarderer.futon.databinding.ItemCheckableNewBinding
 import io.github.space4414.tsuki.filter.ui.model.TagCatalogItem
 import io.github.space4414.tsuki.list.ui.ListModelDiffCallback
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType

@@ -43,7 +43,7 @@ import io.github.space4414.tsuki.core.util.ext.findAppCompatDelegate
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.FragmentExploreBinding
+import io.github.landwarderer.futon.databinding.FragmentExploreBinding
 import io.github.space4414.tsuki.explore.ui.adapter.ExploreAdapter
 import io.github.space4414.tsuki.explore.ui.adapter.ExploreListEventListener
 import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem

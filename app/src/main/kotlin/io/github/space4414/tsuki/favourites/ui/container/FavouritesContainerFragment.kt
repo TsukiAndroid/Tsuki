@@ -29,8 +29,8 @@ import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.recyclerView
 import io.github.space4414.tsuki.core.util.ext.setTabsEnabled
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.space4414.tsuki.databinding.FragmentFavouritesContainerBinding
-import io.github.space4414.tsuki.databinding.ItemEmptyStateBinding
+import io.github.landwarderer.futon.databinding.FragmentFavouritesContainerBinding
+import io.github.landwarderer.futon.databinding.ItemEmptyStateBinding
 import javax.inject.Inject
 
 @AndroidEntryPoint

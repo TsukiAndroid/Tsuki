@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.ui.sheet.BaseAdaptiveSheet
 import io.github.space4414.tsuki.core.ui.util.DefaultTextWatcher
 import io.github.space4414.tsuki.core.util.ext.consumeAll
 import io.github.space4414.tsuki.core.util.ext.observe
-import io.github.space4414.tsuki.databinding.SheetTagsBinding
+import io.github.landwarderer.futon.databinding.SheetTagsBinding
 import io.github.space4414.tsuki.filter.ui.FilterCoordinator
 import io.github.space4414.tsuki.filter.ui.model.TagCatalogItem
 

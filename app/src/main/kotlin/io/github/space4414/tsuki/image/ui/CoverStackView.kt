@@ -17,7 +17,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.model.UnknownMangaSource
 import io.github.space4414.tsuki.core.ui.widgets.StackLayout
 import io.github.space4414.tsuki.core.util.ext.getThemeColor
-import io.github.space4414.tsuki.databinding.ViewCoverStackBinding
+import io.github.landwarderer.futon.databinding.ViewCoverStackBinding
 import io.github.space4414.tsuki.favourites.domain.model.Cover
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaSource

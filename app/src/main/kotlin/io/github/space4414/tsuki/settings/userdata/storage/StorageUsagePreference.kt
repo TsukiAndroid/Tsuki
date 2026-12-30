@@ -13,7 +13,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.ui.widgets.SegmentedBarView
 import io.github.space4414.tsuki.core.util.FileSize
 import io.github.space4414.tsuki.core.util.FutonColors
-import io.github.space4414.tsuki.databinding.PreferenceMemoryUsageBinding
+import io.github.landwarderer.futon.databinding.PreferenceMemoryUsageBinding
 
 class StorageUsagePreference @JvmOverloads constructor(
 	context: Context,

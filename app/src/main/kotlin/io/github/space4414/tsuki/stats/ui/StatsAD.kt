@@ -5,7 +5,7 @@ import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.FutonColors
-import io.github.space4414.tsuki.databinding.ItemStatsBinding
+import io.github.landwarderer.futon.databinding.ItemStatsBinding
 import org.koitharu.kotatsu.parsers.model.Manga
 import io.github.space4414.tsuki.stats.domain.StatsRecord
 

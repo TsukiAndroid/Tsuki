@@ -38,7 +38,7 @@ import io.github.space4414.tsuki.core.ui.widgets.SlidingBottomNavigationView
 import io.github.space4414.tsuki.core.util.ext.buildBundle
 import io.github.space4414.tsuki.core.util.ext.setContentDescriptionAndTooltip
 import io.github.space4414.tsuki.core.util.ext.smoothScrollToTop
-import io.github.space4414.tsuki.databinding.NavigationRailFabBinding
+import io.github.landwarderer.futon.databinding.NavigationRailFabBinding
 import io.github.space4414.tsuki.explore.ui.ExploreFragment
 import io.github.space4414.tsuki.favourites.ui.container.FavouritesContainerFragment
 import io.github.space4414.tsuki.history.ui.HistoryListFragment

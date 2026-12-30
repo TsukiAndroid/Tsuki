@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.tryLaunch
-import io.github.space4414.tsuki.databinding.ActivityOverrideEditBinding
+import io.github.landwarderer.futon.databinding.ActivityOverrideEditBinding
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.ifNullOrEmpty
 import io.github.space4414.tsuki.picker.ui.PageImagePickContract

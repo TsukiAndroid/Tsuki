@@ -11,7 +11,7 @@ import io.github.space4414.tsuki.core.prefs.AppWidgetConfig
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivityAppwidgetRecentBinding
+import io.github.landwarderer.futon.databinding.ActivityAppwidgetRecentBinding
 
 @AndroidEntryPoint
 class RecentWidgetConfigActivity :

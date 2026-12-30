@@ -12,7 +12,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.prefs.UiInterface
 import io.github.space4414.tsuki.core.util.ext.consumeSystemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivityContainerBinding
+import io.github.landwarderer.futon.databinding.ActivityContainerBinding
 import io.github.space4414.tsuki.main.ui.owners.AppBarOwner
 import io.github.space4414.tsuki.main.ui.owners.SnackbarOwner
 

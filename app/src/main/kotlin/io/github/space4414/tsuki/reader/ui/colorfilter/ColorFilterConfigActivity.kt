@@ -25,7 +25,7 @@ import io.github.space4414.tsuki.core.util.ext.setChecked
 import io.github.space4414.tsuki.core.util.ext.setValueRounded
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
 import io.github.space4414.tsuki.core.util.progress.ImageRequestIndicatorListener
-import io.github.space4414.tsuki.databinding.ActivityColorFilterBinding
+import io.github.landwarderer.futon.databinding.ActivityColorFilterBinding
 import org.koitharu.kotatsu.parsers.model.MangaPage
 import org.koitharu.kotatsu.parsers.util.format
 import io.github.space4414.tsuki.reader.domain.ReaderColorFilter

@@ -34,7 +34,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.performHapticFeedbackCompat
 import io.github.space4414.tsuki.core.util.ext.syncImeAnimationToPadding
-import io.github.space4414.tsuki.databinding.ActivityProtectBinding
+import io.github.landwarderer.futon.databinding.ActivityProtectBinding
 import com.google.android.material.R as materialR
 
 @AndroidEntryPoint

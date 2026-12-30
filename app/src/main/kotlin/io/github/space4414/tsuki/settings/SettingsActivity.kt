@@ -30,7 +30,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.start
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.space4414.tsuki.databinding.ActivitySettingsBinding
+import io.github.landwarderer.futon.databinding.ActivitySettingsBinding
 import io.github.space4414.tsuki.main.ui.owners.AppBarOwner
 import io.github.space4414.tsuki.announcements.ui.AnnouncementsFragment
 import io.github.space4414.tsuki.settings.about.AboutSettingsFragment

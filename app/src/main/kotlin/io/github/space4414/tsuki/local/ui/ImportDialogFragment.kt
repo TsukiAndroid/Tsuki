@@ -13,7 +13,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.os.OpenDocumentTreeHelper
 import io.github.space4414.tsuki.core.ui.AlertDialogFragment
 import io.github.space4414.tsuki.core.util.ext.tryLaunch
-import io.github.space4414.tsuki.databinding.DialogImportBinding
+import io.github.landwarderer.futon.databinding.DialogImportBinding
 import io.github.space4414.tsuki.local.data.LocalStorageManager
 import javax.inject.Inject
 

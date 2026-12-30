@@ -26,7 +26,7 @@ import io.github.space4414.tsuki.core.util.ext.end
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivityCategoriesBinding
+import io.github.landwarderer.futon.databinding.ActivityCategoriesBinding
 import io.github.space4414.tsuki.favourites.ui.categories.adapter.CategoriesAdapter
 import io.github.space4414.tsuki.core.prefs.UiInterface
 import io.github.space4414.tsuki.list.ui.adapter.ListStateHolderListener

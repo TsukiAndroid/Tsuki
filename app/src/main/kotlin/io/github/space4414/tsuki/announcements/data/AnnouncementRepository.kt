@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.announcements.data
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.space4414.tsuki.core.network.BaseHttpClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

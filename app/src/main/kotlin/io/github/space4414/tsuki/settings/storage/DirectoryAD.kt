@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.settings.storage
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.space4414.tsuki.databinding.ItemStorageBinding
+import io.github.landwarderer.futon.databinding.ItemStorageBinding
 
 fun directoryAD(
 	clickListener: OnListItemClickListener<DirectoryModel>,

@@ -24,7 +24,7 @@ import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.sanitize
-import io.github.space4414.tsuki.databinding.SheetScrobblingBinding
+import io.github.landwarderer.futon.databinding.SheetScrobblingBinding
 import io.github.space4414.tsuki.details.ui.DetailsViewModel
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblingInfo
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblingStatus

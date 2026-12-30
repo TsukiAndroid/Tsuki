@@ -10,7 +10,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.ui.list.decor.SpacingItemDecoration
 import io.github.space4414.tsuki.core.util.RecyclerViewScrollCallback
 import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
-import io.github.space4414.tsuki.databinding.ItemSearchSuggestionMangaGridBinding
+import io.github.landwarderer.futon.databinding.ItemSearchSuggestionMangaGridBinding
 import org.koitharu.kotatsu.parsers.model.Manga
 import io.github.space4414.tsuki.search.ui.suggestion.SearchSuggestionListener
 import io.github.space4414.tsuki.search.ui.suggestion.model.SearchSuggestionItem

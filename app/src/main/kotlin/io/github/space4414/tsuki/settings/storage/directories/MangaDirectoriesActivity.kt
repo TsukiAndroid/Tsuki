@@ -25,7 +25,7 @@ import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.tryLaunch
-import io.github.space4414.tsuki.databinding.ActivityMangaDirectoriesBinding
+import io.github.landwarderer.futon.databinding.ActivityMangaDirectoriesBinding
 import io.github.space4414.tsuki.settings.storage.RequestStorageManagerPermissionContract
 
 @AndroidEntryPoint

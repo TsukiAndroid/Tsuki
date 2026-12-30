@@ -41,7 +41,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.parentView
 import io.github.space4414.tsuki.core.util.ext.setValueRounded
 import io.github.space4414.tsuki.core.util.ext.setValuesRounded
-import io.github.space4414.tsuki.databinding.SheetFilterBinding
+import io.github.landwarderer.futon.databinding.SheetFilterBinding
 import io.github.space4414.tsuki.filter.data.PersistableFilter
 import io.github.space4414.tsuki.filter.data.PersistableFilter.Companion.MAX_TITLE_LENGTH
 import io.github.space4414.tsuki.filter.ui.FilterCoordinator

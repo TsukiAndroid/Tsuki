@@ -30,7 +30,7 @@ import io.github.space4414.tsuki.core.util.ext.findAppCompatDelegate
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.FragmentListSimpleBinding
+import io.github.landwarderer.futon.databinding.FragmentListSimpleBinding
 import io.github.space4414.tsuki.list.ui.GridSpanResolver
 import io.github.space4414.tsuki.list.ui.adapter.ListHeaderClickListener
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType

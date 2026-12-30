@@ -28,7 +28,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.util.ext.getDrawableCompat
 import io.github.space4414.tsuki.core.util.ext.resolveDp
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.space4414.tsuki.databinding.ViewTwoLinesItemBinding
+import io.github.landwarderer.futon.databinding.ViewTwoLinesItemBinding
 
 @SuppressLint("RestrictedApi")
 class TwoLinesItemView @JvmOverloads constructor(

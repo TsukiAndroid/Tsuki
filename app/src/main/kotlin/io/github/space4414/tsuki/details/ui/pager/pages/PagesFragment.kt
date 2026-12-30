@@ -38,7 +38,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
 import io.github.space4414.tsuki.core.util.ext.showOrHide
-import io.github.space4414.tsuki.databinding.FragmentPagesBinding
+import io.github.landwarderer.futon.databinding.FragmentPagesBinding
 import io.github.space4414.tsuki.details.ui.pager.ChaptersPagesViewModel
 import io.github.space4414.tsuki.details.ui.pager.EmptyMangaReason
 import io.github.space4414.tsuki.list.ui.GridSpanResolver

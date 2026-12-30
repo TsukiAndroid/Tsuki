@@ -6,7 +6,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.setTextColorAttr
-import io.github.space4414.tsuki.databinding.ItemPageThumbBinding
+import io.github.landwarderer.futon.databinding.ItemPageThumbBinding
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import com.google.android.material.R as materialR
 

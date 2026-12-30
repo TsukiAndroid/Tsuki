@@ -26,7 +26,7 @@ import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.enqueueWith
 import io.github.space4414.tsuki.core.util.ext.getQuantityStringSafe
 import io.github.space4414.tsuki.core.util.ext.mangaSourceExtra
-import io.github.space4414.tsuki.databinding.ItemMangaAlternativeBinding
+import io.github.landwarderer.futon.databinding.ItemMangaAlternativeBinding
 import io.github.space4414.tsuki.list.ui.ListModelDiffCallback
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import kotlin.math.sign

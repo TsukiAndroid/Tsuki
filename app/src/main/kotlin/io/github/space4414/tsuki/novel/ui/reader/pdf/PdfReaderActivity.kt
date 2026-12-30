@@ -17,7 +17,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.ui.BaseFullscreenActivity
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.space4414.tsuki.databinding.ActivityPdfReaderBinding
+import io.github.landwarderer.futon.databinding.ActivityPdfReaderBinding
 
 @AndroidEntryPoint
 class PdfReaderActivity :

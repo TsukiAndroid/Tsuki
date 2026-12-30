@@ -27,7 +27,7 @@ import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.setChecked
 import io.github.space4414.tsuki.core.util.ext.sortedByOrdinal
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivityCategoryEditBinding
+import io.github.landwarderer.futon.databinding.ActivityCategoryEditBinding
 import io.github.space4414.tsuki.favourites.ui.applyMoonlightLibrarySurface
 import io.github.space4414.tsuki.list.domain.ListSortOrder
 

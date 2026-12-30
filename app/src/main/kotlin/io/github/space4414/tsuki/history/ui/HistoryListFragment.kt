@@ -15,7 +15,7 @@ import io.github.space4414.tsuki.core.ui.list.RecyclerScrollKeeper
 import io.github.space4414.tsuki.core.ui.util.MenuInvalidator
 import io.github.space4414.tsuki.core.util.ext.addMenuProvider
 import io.github.space4414.tsuki.core.util.ext.observe
-import io.github.space4414.tsuki.databinding.FragmentListBinding
+import io.github.landwarderer.futon.databinding.FragmentListBinding
 import io.github.space4414.tsuki.list.ui.MangaListFragment
 import io.github.space4414.tsuki.list.ui.size.DynamicItemSizeResolver
 import io.github.space4414.tsuki.main.ui.BackgroundOwner

@@ -22,7 +22,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.showOrHide
 import io.github.space4414.tsuki.core.util.ext.start
-import io.github.space4414.tsuki.databinding.FragmentChangelogBinding
+import io.github.landwarderer.futon.databinding.FragmentChangelogBinding
 
 @AndroidEntryPoint
 class ChangelogFragment : BaseFragment<FragmentChangelogBinding>() {

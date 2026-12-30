@@ -29,7 +29,7 @@ import dagger.Lazy
 import dagger.Reusable
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.db.MangaDatabase
 import io.github.space4414.tsuki.core.exceptions.CloudFlareException

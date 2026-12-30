@@ -4,7 +4,7 @@ import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.bookmarks.domain.Bookmark
 import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
-import io.github.space4414.tsuki.databinding.ItemBookmarkLargeBinding
+import io.github.landwarderer.futon.databinding.ItemBookmarkLargeBinding
 import io.github.space4414.tsuki.list.ui.model.ListModel
 
 fun bookmarkLargeAD(

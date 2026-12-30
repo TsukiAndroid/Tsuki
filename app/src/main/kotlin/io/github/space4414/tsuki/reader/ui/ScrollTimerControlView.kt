@@ -24,7 +24,7 @@ import io.github.space4414.tsuki.core.prefs.observeAsStateFlow
 import io.github.space4414.tsuki.core.util.ext.isAnimationsEnabled
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.parentView
-import io.github.space4414.tsuki.databinding.ViewScrollTimerBinding
+import io.github.landwarderer.futon.databinding.ViewScrollTimerBinding
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.math.abs

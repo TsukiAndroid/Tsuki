@@ -25,7 +25,7 @@ import io.github.space4414.tsuki.core.util.ext.findCurrentViewHolder
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.recyclerView
 import io.github.space4414.tsuki.core.util.ext.resetTransformations
-import io.github.space4414.tsuki.databinding.FragmentReaderPagerBinding
+import io.github.landwarderer.futon.databinding.FragmentReaderPagerBinding
 import io.github.space4414.tsuki.reader.domain.PageLoader
 import io.github.space4414.tsuki.reader.ui.ReaderState
 import io.github.space4414.tsuki.reader.ui.pager.standard.NoAnimPageTransformer

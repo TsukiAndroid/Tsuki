@@ -41,8 +41,8 @@ import io.github.space4414.tsuki.core.util.ext.mangaSourceExtra
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.start
-import io.github.space4414.tsuki.databinding.ActivityImageBinding
-import io.github.space4414.tsuki.databinding.ItemErrorStateBinding
+import io.github.landwarderer.futon.databinding.ActivityImageBinding
+import io.github.landwarderer.futon.databinding.ItemErrorStateBinding
 import javax.inject.Inject
 import androidx.appcompat.R as appcompatR
 

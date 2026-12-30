@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.ui.BaseFullscreenActivity
 import io.github.space4414.tsuki.core.util.MimeTypes
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.space4414.tsuki.databinding.ActivityNovelReaderBinding
+import io.github.landwarderer.futon.databinding.ActivityNovelReaderBinding
 import io.github.space4414.tsuki.novel.data.model.NovelReadingMode
 import io.github.space4414.tsuki.novel.data.source.BaseNovelRepository
 import okhttp3.OkHttpClient

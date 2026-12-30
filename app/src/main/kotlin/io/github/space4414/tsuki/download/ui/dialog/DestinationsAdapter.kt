@@ -9,7 +9,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.space4414.tsuki.databinding.ItemStorageConfigBinding
+import io.github.landwarderer.futon.databinding.ItemStorageConfigBinding
 import io.github.space4414.tsuki.settings.storage.DirectoryModel
 
 class DestinationsAdapter(context: Context, dataset: List<DirectoryModel>) :

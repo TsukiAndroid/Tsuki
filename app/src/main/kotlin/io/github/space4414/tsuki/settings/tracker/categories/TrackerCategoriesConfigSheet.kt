@@ -14,7 +14,7 @@ import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.ui.sheet.BaseAdaptiveSheet
 import io.github.space4414.tsuki.core.util.ext.consume
 import io.github.space4414.tsuki.core.util.ext.observe
-import io.github.space4414.tsuki.databinding.SheetBaseBinding
+import io.github.landwarderer.futon.databinding.SheetBaseBinding
 
 @AndroidEntryPoint
 class TrackerCategoriesConfigSheet :

@@ -7,7 +7,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
-import io.github.space4414.tsuki.databinding.ItemMangaGridBinding
+import io.github.landwarderer.futon.databinding.ItemMangaGridBinding
 import io.github.space4414.tsuki.list.ui.ListModelDiffCallback.Companion.PAYLOAD_PROGRESS_CHANGED
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import io.github.space4414.tsuki.list.ui.model.MangaGridModel

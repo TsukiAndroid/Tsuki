@@ -67,7 +67,7 @@ import io.github.space4414.tsuki.core.network.webview.WebViewPerformanceConfigur
 import io.github.space4414.tsuki.core.network.webview.adblock.AdBlock
 import io.github.space4414.tsuki.customsource.data.CustomSourcesRepository
 import io.github.space4414.tsuki.customsource.domain.CustomMangaSource
-import io.github.space4414.tsuki.databinding.ActivityBrowserSourceBinding
+import io.github.landwarderer.futon.databinding.ActivityBrowserSourceBinding
 import kotlinx.coroutines.Dispatchers
 import java.io.File
 import java.io.FileOutputStream
@@ -234,7 +234,7 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
     // ── Options menu (overflow ⋮) ─────────────────────────────────────────────
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(io.github.space4414.tsuki.R.menu.opt_browser_source, menu)
+        menuInflater.inflate(io.github.landwarderer.futon.R.menu.opt_browser_source, menu)
         return super.onCreateOptionsMenu(menu)
     }
 
@@ -242,37 +242,37 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
 
         // Step 6 of the README: let users open the current page in Chrome if they
         // specifically want to, while the default always uses Tsuki's WebView.
-        io.github.space4414.tsuki.R.id.action_browser_source_refresh -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_refresh -> {
             binding.webView.reload()
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_forward -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_forward -> {
             if (binding.webView.canGoForward()) binding.webView.goForward()
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_link_mal -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_link_mal -> {
             showMalLinkDialog()
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_tracker_manager -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_tracker_manager -> {
             showTrackerManager()
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_link_kitsu -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_link_kitsu -> {
             showScrobblerLinkDialog(ScrobblerService.KITSU)
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_link_shikimori -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_link_shikimori -> {
             showScrobblerLinkDialog(ScrobblerService.SHIKIMORI)
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_link_anilist -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_link_anilist -> {
             if (sourceId != -1L) {
                 LinkAniListSheet.newInstance(sourceId, sourceName)
                     .show(supportFragmentManager, LinkAniListSheet.TAG)
@@ -282,49 +282,49 @@ class BrowserSourceActivity : BaseActivity<ActivityBrowserSourceBinding>() {
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_open_external -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_open_external -> {
             val url = binding.webView.url
             if (url != null) router.openExternalBrowser(url)
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_adblock -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_adblock -> {
             val newState = !webViewSettings.isAdBlockEnabled
             webViewSettings.isAdBlockEnabled = newState
             updateAdblockIcon()
             injectCosmeticFilters(binding.webView, binding.webView.url.orEmpty())
-            val msgRes = if (newState) io.github.space4414.tsuki.R.string.webview_adblock_toggled_on
-                         else io.github.space4414.tsuki.R.string.webview_adblock_toggled_off
+            val msgRes = if (newState) io.github.landwarderer.futon.R.string.webview_adblock_toggled_on
+                         else io.github.landwarderer.futon.R.string.webview_adblock_toggled_off
             Snackbar.make(binding.webView, msgRes, Snackbar.LENGTH_SHORT).show()
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_js -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_js -> {
             val newJs = !webViewSettings.isJavaScriptEnabled
             webViewSettings.isJavaScriptEnabled = newJs
             binding.webView.settings.javaScriptEnabled = newJs
             binding.webView.reload()
-            val msgRes = if (newJs) io.github.space4414.tsuki.R.string.webview_js_toggled_on
-                         else io.github.space4414.tsuki.R.string.webview_js_toggled_off
+            val msgRes = if (newJs) io.github.landwarderer.futon.R.string.webview_js_toggled_on
+                         else io.github.landwarderer.futon.R.string.webview_js_toggled_off
             Snackbar.make(binding.webView, msgRes, Snackbar.LENGTH_SHORT).show()
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_desktop -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_desktop -> {
             val newDesktop = !webViewSettings.isDesktopMode
             webViewSettings.isDesktopMode = newDesktop
             webViewSettings.resolvedUserAgent()?.let { binding.webView.settings.userAgentString = it }
             binding.webView.reload()
-            val msgRes = if (newDesktop) io.github.space4414.tsuki.R.string.webview_desktop_on
-                         else io.github.space4414.tsuki.R.string.webview_desktop_off
+            val msgRes = if (newDesktop) io.github.landwarderer.futon.R.string.webview_desktop_on
+                         else io.github.landwarderer.futon.R.string.webview_desktop_off
             Snackbar.make(binding.webView, msgRes, Snackbar.LENGTH_SHORT).show()
             true
         }
 
-        io.github.space4414.tsuki.R.id.action_browser_source_clear_cookies -> {
+        io.github.landwarderer.futon.R.id.action_browser_source_clear_cookies -> {
             CookieManager.getInstance().removeAllCookies(null)
             CookieManager.getInstance().flush()
-            Snackbar.make(binding.webView, io.github.space4414.tsuki.R.string.cookies_cleared, Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(binding.webView, io.github.landwarderer.futon.R.string.cookies_cleared, Snackbar.LENGTH_SHORT).show()
             true
         }
 

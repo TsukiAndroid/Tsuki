@@ -34,7 +34,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.recyclerView
 import io.github.space4414.tsuki.core.util.ext.smoothScrollToTop
-import io.github.space4414.tsuki.databinding.SheetChaptersPagesBinding
+import io.github.landwarderer.futon.databinding.SheetChaptersPagesBinding
 import io.github.space4414.tsuki.details.ui.DetailsViewModel
 import io.github.space4414.tsuki.details.ui.ReadButtonDelegate
 import io.github.space4414.tsuki.download.ui.worker.DownloadStartedObserver

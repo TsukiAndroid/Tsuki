@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi
 
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 
 /**
  * Stub class for Mihon extensions that reference AppInfo.

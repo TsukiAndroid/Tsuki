@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.app.ShareCompat
 import androidx.core.content.FileProvider
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.model.appUrl
 import org.koitharu.kotatsu.parsers.model.Manga

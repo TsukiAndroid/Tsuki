@@ -22,7 +22,7 @@ import io.github.space4414.tsuki.core.util.ext.getDrawableCompat
 import io.github.space4414.tsuki.core.util.ext.getThemeColorStateList
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.space4414.tsuki.databinding.ViewTipBinding
+import io.github.landwarderer.futon.databinding.ViewTipBinding
 
 class TipView @JvmOverloads constructor(
 	context: Context,

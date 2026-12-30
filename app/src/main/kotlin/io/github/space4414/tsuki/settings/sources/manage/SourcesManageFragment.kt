@@ -34,7 +34,7 @@ import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.start
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.viewLifecycleScope
-import io.github.space4414.tsuki.databinding.FragmentSettingsSourcesBinding
+import io.github.landwarderer.futon.databinding.FragmentSettingsSourcesBinding
 import io.github.space4414.tsuki.main.ui.owners.AppBarOwner
 import io.github.space4414.tsuki.settings.SettingsActivity
 import io.github.space4414.tsuki.settings.sources.SourceSettingsFragment

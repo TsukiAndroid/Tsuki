@@ -34,7 +34,7 @@ import io.github.space4414.tsuki.core.util.ext.findParentCallback
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.FragmentMangaBookmarksBinding
+import io.github.landwarderer.futon.databinding.FragmentMangaBookmarksBinding
 import io.github.space4414.tsuki.details.ui.pager.ChaptersPagesViewModel
 import io.github.space4414.tsuki.list.ui.GridSpanResolver
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType

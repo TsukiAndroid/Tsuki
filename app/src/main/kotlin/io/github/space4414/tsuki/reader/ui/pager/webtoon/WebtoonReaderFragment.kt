@@ -22,7 +22,7 @@ import io.github.space4414.tsuki.core.ui.list.lifecycle.RecyclerViewLifecycleDis
 import io.github.space4414.tsuki.core.util.ext.firstVisibleItemPosition
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.removeItemDecoration
-import io.github.space4414.tsuki.databinding.FragmentReaderWebtoonBinding
+import io.github.landwarderer.futon.databinding.FragmentReaderWebtoonBinding
 import io.github.space4414.tsuki.reader.domain.PageLoader
 import io.github.space4414.tsuki.reader.ui.ReaderState
 import io.github.space4414.tsuki.reader.ui.pager.BaseReaderAdapter

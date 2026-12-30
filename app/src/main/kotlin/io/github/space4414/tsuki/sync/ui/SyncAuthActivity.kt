@@ -29,7 +29,7 @@ import io.github.space4414.tsuki.core.util.ext.getParcelableExtraCompat
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivitySyncAuthBinding
+import io.github.landwarderer.futon.databinding.ActivitySyncAuthBinding
 import io.github.space4414.tsuki.sync.data.SyncSettings
 import io.github.space4414.tsuki.sync.domain.SyncAuthResult
 

@@ -24,7 +24,7 @@ import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.withArgs
 import io.github.space4414.tsuki.customsource.domain.CustomMangaSource
 import io.github.space4414.tsuki.customsource.ui.ChangeParserSheet
-import io.github.space4414.tsuki.databinding.FragmentListBinding
+import io.github.landwarderer.futon.databinding.FragmentListBinding
 import io.github.space4414.tsuki.filter.ui.FilterCoordinator
 import io.github.space4414.tsuki.list.ui.MangaListFragment
 import org.koitharu.kotatsu.parsers.model.MangaSource

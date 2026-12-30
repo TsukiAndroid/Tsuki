@@ -30,7 +30,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.setValueRounded
 import io.github.space4414.tsuki.core.util.ext.viewLifecycleScope
 import io.github.space4414.tsuki.core.util.progress.IntPercentLabelFormatter
-import io.github.space4414.tsuki.databinding.SheetReaderConfigBinding
+import io.github.landwarderer.futon.databinding.SheetReaderConfigBinding
 import io.github.space4414.tsuki.reader.domain.PageLoader
 import io.github.space4414.tsuki.reader.ui.ReaderViewModel
 import io.github.space4414.tsuki.reader.ui.ScreenOrientationHelper

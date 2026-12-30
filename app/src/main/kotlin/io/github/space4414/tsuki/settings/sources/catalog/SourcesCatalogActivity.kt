@@ -28,7 +28,7 @@ import io.github.space4414.tsuki.core.util.ext.getDisplayName
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.toLocale
-import io.github.space4414.tsuki.databinding.ActivitySourcesCatalogBinding
+import io.github.landwarderer.futon.databinding.ActivitySourcesCatalogBinding
 import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration
 import io.github.space4414.tsuki.main.ui.owners.AppBarOwner
 import org.koitharu.kotatsu.parsers.model.ContentType

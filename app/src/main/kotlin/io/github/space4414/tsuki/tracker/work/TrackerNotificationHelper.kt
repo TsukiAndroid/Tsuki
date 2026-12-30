@@ -1,5 +1,7 @@
 package io.github.space4414.tsuki.tracker.work
 
+import io.github.landwarderer.futon.R
+
   import android.app.Notification
   import android.app.NotificationManager
   import android.app.PendingIntent

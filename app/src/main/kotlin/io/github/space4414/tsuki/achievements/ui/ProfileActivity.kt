@@ -21,7 +21,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.achievements.domain.AchievementCategory
 import io.github.space4414.tsuki.achievements.domain.AchievementProgress
 import io.github.space4414.tsuki.core.ui.BaseActivity
-import io.github.space4414.tsuki.databinding.ActivityProfileBinding
+import io.github.landwarderer.futon.databinding.ActivityProfileBinding
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 

@@ -2,7 +2,7 @@ package io.github.space4414.tsuki.tracker.domain
 
 import android.util.Log
 import coil3.request.CachePolicy
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.space4414.tsuki.core.model.getPreferredBranch
 import io.github.space4414.tsuki.core.model.isLocal
 import io.github.space4414.tsuki.core.parser.CachingMangaRepository

@@ -21,7 +21,7 @@ import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.network.webview.adblock.AdBlock
-import io.github.space4414.tsuki.databinding.ActivityVisualRuleBuilderBinding
+import io.github.landwarderer.futon.databinding.ActivityVisualRuleBuilderBinding
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 

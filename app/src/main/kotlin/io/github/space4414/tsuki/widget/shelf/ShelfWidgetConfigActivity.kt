@@ -17,7 +17,7 @@ import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivityAppwidgetShelfBinding
+import io.github.landwarderer.futon.databinding.ActivityAppwidgetShelfBinding
 import io.github.space4414.tsuki.widget.shelf.adapter.CategorySelectAdapter
 import io.github.space4414.tsuki.widget.shelf.model.CategoryItem
 

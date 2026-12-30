@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.prefs.UiInterface
 import io.github.space4414.tsuki.core.ui.BaseActivityEntryPoint
 import io.github.space4414.tsuki.core.ui.dialog.applyMoonlightDialogStyle
-import io.github.space4414.tsuki.databinding.FragmentWhatsNewBinding
+import io.github.landwarderer.futon.databinding.FragmentWhatsNewBinding
 
 /**
  * Dialog shown once on the first launch after the app is updated.

@@ -17,7 +17,7 @@ import io.github.space4414.tsuki.core.parser.ParserMangaRepository
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.core.util.ext.configureForParser
 import io.github.space4414.tsuki.core.util.ext.consumeAll
-import io.github.space4414.tsuki.databinding.ActivityBrowserBinding
+import io.github.landwarderer.futon.databinding.ActivityBrowserBinding
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import javax.inject.Inject

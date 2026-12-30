@@ -16,7 +16,7 @@ import io.github.space4414.tsuki.core.util.FutonColors
 import io.github.space4414.tsuki.core.util.ext.consume
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.space4414.tsuki.databinding.SheetStatsMangaBinding
+import io.github.landwarderer.futon.databinding.SheetStatsMangaBinding
 import org.koitharu.kotatsu.parsers.util.format
 import io.github.space4414.tsuki.stats.ui.views.BarChartView
 

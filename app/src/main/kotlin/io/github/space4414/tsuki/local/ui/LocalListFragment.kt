@@ -23,7 +23,7 @@ import io.github.space4414.tsuki.core.util.ShareHelper
 import io.github.space4414.tsuki.core.util.ext.addMenuProvider
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.tryLaunch
-import io.github.space4414.tsuki.databinding.FragmentListBinding
+import io.github.landwarderer.futon.databinding.FragmentListBinding
 import io.github.space4414.tsuki.filter.ui.FilterCoordinator
 import io.github.space4414.tsuki.list.ui.MangaListFragment
 import io.github.space4414.tsuki.remotelist.ui.MangaSearchMenuProvider

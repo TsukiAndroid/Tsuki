@@ -1,7 +1,7 @@
 package io.github.space4414.tsuki.list.ui.adapter
 
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
-import io.github.space4414.tsuki.databinding.ItemButtonFooterBinding
+import io.github.landwarderer.futon.databinding.ItemButtonFooterBinding
 import io.github.space4414.tsuki.list.ui.model.ButtonFooter
 import io.github.space4414.tsuki.list.ui.model.ListModel
 

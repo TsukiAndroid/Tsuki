@@ -19,7 +19,7 @@ import io.github.space4414.tsuki.core.util.ext.isReportable
 import io.github.space4414.tsuki.core.util.ext.report
 import io.github.space4414.tsuki.core.util.ext.requireSerializable
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
-import io.github.space4414.tsuki.databinding.DialogErrorDetailsBinding
+import io.github.landwarderer.futon.databinding.DialogErrorDetailsBinding
 import javax.inject.Inject
 
 @AndroidEntryPoint

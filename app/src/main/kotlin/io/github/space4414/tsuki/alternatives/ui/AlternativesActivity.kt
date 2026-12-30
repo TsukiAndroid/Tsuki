@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivityAlternativesBinding
+import io.github.landwarderer.futon.databinding.ActivityAlternativesBinding
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType
 import io.github.space4414.tsuki.list.ui.adapter.ListStateHolderListener
 import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration

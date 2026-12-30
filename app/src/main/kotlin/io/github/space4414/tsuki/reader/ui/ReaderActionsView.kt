@@ -25,7 +25,7 @@ import io.github.space4414.tsuki.core.util.ext.isRtl
 import io.github.space4414.tsuki.core.util.ext.setContentDescriptionAndTooltip
 import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
 import io.github.space4414.tsuki.core.util.ext.setValueRounded
-import io.github.space4414.tsuki.databinding.LayoutReaderActionsBinding
+import io.github.landwarderer.futon.databinding.LayoutReaderActionsBinding
 import io.github.space4414.tsuki.details.ui.pager.ChaptersPagesSheet
 import io.github.space4414.tsuki.details.ui.pager.ChaptersPagesSheet.Companion.TAB_PAGES
 import io.github.space4414.tsuki.reader.ui.ReaderControlDelegate.OnInteractionListener

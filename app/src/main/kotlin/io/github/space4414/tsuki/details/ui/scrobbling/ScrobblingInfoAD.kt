@@ -3,7 +3,7 @@ package io.github.space4414.tsuki.details.ui.scrobbling
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.nav.AppRouter
-import io.github.space4414.tsuki.databinding.ItemScrobblingInfoBinding
+import io.github.landwarderer.futon.databinding.ItemScrobblingInfoBinding
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblingInfo
 

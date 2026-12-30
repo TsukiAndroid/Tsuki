@@ -23,7 +23,7 @@ import io.github.space4414.tsuki.core.util.ext.findKeyByValue
 import io.github.space4414.tsuki.core.util.ext.getThemeDrawable
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivityReaderTapActionsBinding
+import io.github.landwarderer.futon.databinding.ActivityReaderTapActionsBinding
 import io.github.space4414.tsuki.reader.domain.TapGridArea
 import io.github.space4414.tsuki.reader.ui.tapgrid.TapAction
 import java.util.EnumMap

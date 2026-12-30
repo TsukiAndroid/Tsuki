@@ -13,7 +13,7 @@ import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.ui.list.decor.SpacingItemDecoration
 import io.github.space4414.tsuki.core.util.ext.getDisplayMessage
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
-import io.github.space4414.tsuki.databinding.ItemListGroupBinding
+import io.github.landwarderer.futon.databinding.ItemListGroupBinding
 import io.github.space4414.tsuki.list.ui.MangaSelectionDecoration
 import io.github.space4414.tsuki.list.ui.adapter.mangaGridItemAD
 import io.github.space4414.tsuki.list.ui.model.ListModel

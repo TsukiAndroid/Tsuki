@@ -9,7 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.preference.Preference
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.backups.domain.BackupUtils
 import io.github.space4414.tsuki.backups.ui.backup.BackupService

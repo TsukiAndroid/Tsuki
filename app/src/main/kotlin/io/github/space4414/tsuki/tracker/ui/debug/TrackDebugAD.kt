@@ -11,7 +11,7 @@ import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.drawableStart
 import io.github.space4414.tsuki.core.util.ext.getThemeColor
-import io.github.space4414.tsuki.databinding.ItemTrackDebugBinding
+import io.github.landwarderer.futon.databinding.ItemTrackDebugBinding
 import io.github.space4414.tsuki.tracker.data.TrackEntity
 import androidx.appcompat.R as appcompatR
 

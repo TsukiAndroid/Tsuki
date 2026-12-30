@@ -17,7 +17,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.core.ui.BaseActivity
-import io.github.space4414.tsuki.databinding.ActivityExtensionEditorBinding
+import io.github.landwarderer.futon.databinding.ActivityExtensionEditorBinding
 import io.github.space4414.tsuki.extensions.domain.ExtensionType
 import kotlinx.coroutines.launch
 

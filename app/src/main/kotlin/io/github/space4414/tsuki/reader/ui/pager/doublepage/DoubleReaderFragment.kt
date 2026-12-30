@@ -16,7 +16,7 @@ import io.github.space4414.tsuki.core.os.NetworkState
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.ui.list.lifecycle.RecyclerViewLifecycleDispatcher
 import io.github.space4414.tsuki.core.util.ext.firstVisibleItemPosition
-import io.github.space4414.tsuki.databinding.FragmentReaderDoubleBinding
+import io.github.landwarderer.futon.databinding.FragmentReaderDoubleBinding
 import io.github.space4414.tsuki.reader.domain.PageLoader
 import io.github.space4414.tsuki.reader.ui.ReaderState
 import io.github.space4414.tsuki.reader.ui.pager.BaseReaderAdapter

@@ -24,7 +24,7 @@ import io.github.space4414.tsuki.core.util.ext.invalidateNestedItemDecorations
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.ActivitySearchBinding
+import io.github.landwarderer.futon.databinding.ActivitySearchBinding
 import io.github.space4414.tsuki.list.domain.ListFilterOption
 import io.github.space4414.tsuki.list.ui.MangaSelectionDecoration
 import io.github.space4414.tsuki.list.ui.adapter.MangaListListener

@@ -20,7 +20,7 @@ import io.github.space4414.tsuki.core.util.ext.getQuantityStringSafe
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.setProgressIcon
-import io.github.space4414.tsuki.databinding.DialogLocalInfoBinding
+import io.github.landwarderer.futon.databinding.DialogLocalInfoBinding
 import androidx.appcompat.R as appcompatR
 
 @AndroidEntryPoint

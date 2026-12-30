@@ -23,7 +23,7 @@ import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.performHapticFeedbackCompat
 import io.github.space4414.tsuki.core.util.ext.performTickHaptic
 import io.github.space4414.tsuki.core.util.ext.syncImeAnimationToPadding
-import io.github.space4414.tsuki.databinding.ActivitySetupProtectBinding
+import io.github.landwarderer.futon.databinding.ActivitySetupProtectBinding
 
 private const val MIN_PASSWORD_LENGTH = 4
 

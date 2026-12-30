@@ -23,7 +23,7 @@ import io.github.space4414.tsuki.core.ui.util.MenuInvalidator
 import io.github.space4414.tsuki.core.ui.util.ReversibleActionObserver
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
-import io.github.space4414.tsuki.databinding.ActivityDownloadsBinding
+import io.github.landwarderer.futon.databinding.ActivityDownloadsBinding
 import io.github.space4414.tsuki.download.ui.worker.DownloadWorker
 import io.github.space4414.tsuki.list.ui.adapter.TypedListSpacingDecoration
 import javax.inject.Inject

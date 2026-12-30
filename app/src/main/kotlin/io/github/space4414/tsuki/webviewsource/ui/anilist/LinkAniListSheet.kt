@@ -15,7 +15,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.R
-import io.github.space4414.tsuki.databinding.SheetLinkAnilistBinding
+import io.github.landwarderer.futon.databinding.SheetLinkAnilistBinding
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblerManga
 import io.github.space4414.tsuki.scrobbling.common.domain.model.ScrobblerService
 import kotlinx.coroutines.launch

@@ -5,7 +5,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.space4414.tsuki.core.network.MangaHttpClient
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource

@@ -48,7 +48,7 @@ import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_
 import com.google.android.material.search.SearchView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.space4414.tsuki.BuildConfig
+import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.R
 import io.github.space4414.tsuki.backups.ui.periodical.PeriodicalBackupService
 import io.github.space4414.tsuki.browser.AdListUpdateService
@@ -75,7 +75,7 @@ import io.github.space4414.tsuki.core.util.ext.printStackTraceDebug
 import io.github.space4414.tsuki.core.util.ext.start
 import io.github.space4414.tsuki.core.util.ext.checkNotificationPermission
 import io.github.space4414.tsuki.moonlog.ui.MoonlogActivity
-import io.github.space4414.tsuki.databinding.ActivityMainBinding
+import io.github.landwarderer.futon.databinding.ActivityMainBinding
 import io.github.space4414.tsuki.details.service.MangaPrefetchService
 import io.github.space4414.tsuki.explore.ui.ExploreFragment
 import io.github.space4414.tsuki.favourites.ui.container.FavouritesContainerFragment

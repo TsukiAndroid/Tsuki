@@ -24,7 +24,7 @@ import io.github.space4414.tsuki.core.util.ext.end
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.start
 import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
-import io.github.space4414.tsuki.databinding.FragmentSettingsSourcesBinding
+import io.github.landwarderer.futon.databinding.FragmentSettingsSourcesBinding
 import io.github.space4414.tsuki.list.ui.adapter.ListItemType
 import io.github.space4414.tsuki.list.ui.model.ListModel
 import io.github.space4414.tsuki.settings.nav.adapter.navAddAD
