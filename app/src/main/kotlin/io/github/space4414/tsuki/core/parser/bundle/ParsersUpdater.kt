@@ -35,7 +35,7 @@ import io.github.space4414.tsuki.BuildConfig
 import io.github.space4414.tsuki.core.exceptions.CloudFlareException
 import io.github.space4414.tsuki.core.exceptions.InteractiveActionRequiredException
 import io.github.space4414.tsuki.core.exceptions.ProxyConfigException
-import io.github.space4414.tsuki.core.network.MangaHttpClient
+import io.github.space4414.tsuki.core.network.BaseHttpClient
 import io.github.space4414.tsuki.core.os.NetworkState
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.ui.DefaultActivityLifecycleCallbacks
@@ -89,7 +89,7 @@ class ParsersUpdater internal constructor(
 	constructor(
 		@ApplicationContext context: Context,
 		settings: AppSettings,
-		@MangaHttpClient httpClient: Lazy<OkHttpClient>,
+		@BaseHttpClient httpClient: Lazy<OkHttpClient>,
 		networkState: Lazy<NetworkState>,
 	) : this(
 		isSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
