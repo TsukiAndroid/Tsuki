@@ -161,12 +161,15 @@ class ParsersUpdater internal constructor(
 	 */
 	@MainThread
 	fun start(application: Application) {
-		if (!isSupported || !isEnabled()) {
+		if (!isSupported) {
 			return
 		}
-		val startup = ActiveParsers.beginStartup()
-		this.startup = startup
-		Thread({ loadKept(startup) }, "parsers-loader").start()
+		if (isEnabled()) {
+			val startup = ActiveParsers.beginStartup()
+			this.startup = startup
+			Thread({ loadKept(startup) }, "parsers-loader").start()
+		}
+		// Keep crash rollback and lifecycle checks registered even if automatic updates are enabled later.
 		watchForCrashes()
 		// The app is at the front when the first of its screens is. Counted here because ProcessLifecycleOwner never
 		// says so in this app, see CommunityReplyNotifier
