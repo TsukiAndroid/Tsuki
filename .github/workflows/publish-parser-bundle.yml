@@ -1,0 +1,106 @@
+name: Publish Signed Parser Bundle
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signed-parser-bundle
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/devel'
+    runs-on: ubuntu-latest
+    environment: PARSERS_SIGNING_KEY
+    steps:
+      - name: Check out Tsuki configuration
+        uses: actions/checkout@v4
+        with:
+          repository: TsukiAndroid/Tsuki
+          ref: devel
+          path: tsuki
+
+      - name: Check out upstream parser sources
+        uses: actions/checkout@v4
+        with:
+          repository: Kotatsu-Redo/kotatsu-parsers-redo
+          ref: master
+          path: parser-source
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform for parser compatibility checks
+        run: sdkmanager "platforms;android-36"
+
+      - name: Check whether upstream parsers changed
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: parser-source
+        shell: bash
+        run: |
+          current_revision="$(git rev-parse --short=10 HEAD)"
+          published_revision=""
+          if gh release view parsers-bundle --repo TsukiAndroid/Tsuki >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/previous-parser-bundle"
+            if gh release download parsers-bundle --repo TsukiAndroid/Tsuki \
+              --pattern "parsers-v2.json" \
+              --dir "$RUNNER_TEMP/previous-parser-bundle" >/dev/null 2>&1; then
+              published_revision="$(jq -r '.payload | @base64d | fromjson | .revision // empty' \
+                "$RUNNER_TEMP/previous-parser-bundle/parsers-v2.json")"
+            fi
+          fi
+          echo "current_revision=$current_revision" >> "$GITHUB_OUTPUT"
+          if [[ "$current_revision" == "$published_revision" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No parser-source changes since the last Tsuki bundle."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Upstream parser revision changed: $published_revision -> $current_revision"
+          fi
+
+      - name: Build and sign parser bundle
+        if: steps.upstream.outputs.changed == 'true'
+        working-directory: parser-source
+        env:
+          PARSERS_SIGNING_KEY: ${{ secrets.PARSERS_SIGNING_KEY }}
+        shell: bash
+        run: |
+          public_key="$(sed -n 's/^parsersPublicKey=//p' ../tsuki/gradle.properties)"
+          test -n "$public_key"
+          ./gradlew --no-daemon parsersBundle \
+            -PparsersPublicKey="$public_key" \
+            -PparsersVersion="$(git log -1 --format=%ct)" \
+            -PparsersRevision="$(git rev-parse --short=10 HEAD)"
+
+      - name: Publish signed bundle to Tsuki releases
+        if: steps.upstream.outputs.changed == 'true'
+        working-directory: parser-source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if ! gh release view parsers-bundle --repo TsukiAndroid/Tsuki >/dev/null 2>&1; then
+            gh release create parsers-bundle \
+              --repo TsukiAndroid/Tsuki \
+              --target devel \
+              --title "Tsuki Parser Bundle" \
+              --notes "Signed, independently updated Kotatsu Redo parser bundle for Tsuki."
+          fi
+          gh release upload parsers-bundle \
+            --repo TsukiAndroid/Tsuki \
+            build/parsersBundle/out/parsers-v2.json \
+            build/parsersBundle/out/parsers-v2-*.zip \
+            --clobber
