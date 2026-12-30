@@ -19,6 +19,8 @@ jobs:
     outputs:
       changed: ${{ steps.upstream.outputs.changed }}
       api_version: ${{ steps.upstream.outputs.api_version }}
+      version: ${{ steps.upstream.outputs.version }}
+      revision: ${{ steps.upstream.outputs.revision }}
     steps:
       - name: Check out Tsuki configuration
         uses: actions/checkout@v4
@@ -56,6 +58,8 @@ jobs:
           current_revision="$(git rev-parse --short=10 HEAD)"
           api_version="$(sed -nE 's/.*const val VERSION: Int = ([0-9]+).*/\1/p' src/contract/kotlin/org/koitharu/kotatsu/parsers/ParsersBundle.kt | head -n1)"
           test -n "$api_version"
+          version="$(git log -1 --format=%ct)"
+          revision="$(git rev-parse --short=10 HEAD)"
           manifest_name="parsers-v${api_version}.json"
           published_revision=""
           if gh release view parsers-bundle --repo TsukiAndroid/Tsuki >/dev/null 2>&1; then
@@ -68,6 +72,8 @@ jobs:
             fi
           fi
           echo "api_version=$api_version" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
           if [[ "$current_revision" == "$published_revision" ]]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No parser-source changes since the last Tsuki bundle."
@@ -82,15 +88,6 @@ jobs:
         shell: bash
         run: |
           ./gradlew --no-daemon parsersBundleZip
-          api_version="${{ steps.upstream.outputs.api_version }}"
-          version="$(git log -1 --format=%ct)"
-          revision="$(git rev-parse --short=10 HEAD)"
-          jq -n \
-            --arg api "$api_version" \
-            --arg version "$version" \
-            --arg revision "$revision" \
-            '{api: ($api | tonumber), version: ($version | tonumber), revision: $revision, minSdk: 26}' \
-            > build/parsersBundle/out/metadata.json
 
       - name: Upload unsigned parser bundle
         if: steps.upstream.outputs.changed == 'true'
@@ -99,7 +96,6 @@ jobs:
           name: unsigned-parser-bundle
           path: |
             parser-source/build/parsersBundle/out/*.zip
-            parser-source/build/parsersBundle/out/metadata.json
           if-no-files-found: error
           retention-days: 1
 
@@ -147,7 +143,9 @@ jobs:
           test -n "$public_key"
           python3 tsuki/scripts/sign_parser_bundle.py \
             --bundle "$bundle" \
-            --metadata parser-bundle/metadata.json \
+            --api "${{ needs.build.outputs.api_version }}" \
+            --version "${{ needs.build.outputs.version }}" \
+            --revision "${{ needs.build.outputs.revision }}" \
             --public-key "$public_key" \
             --output-dir parser-bundle/signed
 
