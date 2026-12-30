@@ -34,6 +34,16 @@ class RulesListTest {
     }
 
     @Test
+    fun appliesDocumentRulesToTopLevelNavigationsOnly() {
+        val rules = RulesList().apply { add("||redirect.example^\$document") }
+        val url = "https://redirect.example/landing".toHttpUrl()
+        val page = "https://reader.example.org/chapter".toHttpUrl()
+
+        assertNotNull(rules[url, page, "document"])
+        assertNull(rules[url, page, "subdocument"])
+    }
+
+    @Test
     fun respectsThirdPartyModifier() {
         val rules = RulesList().apply { add("||tracker.example.net^\$third-party") }
         val url = "https://tracker.example.net/pixel".toHttpUrl()
