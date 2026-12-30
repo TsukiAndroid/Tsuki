@@ -47,7 +47,7 @@ import org.koitharu.kotatsu.parsers.util.mapNotNullToSet
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import java.util.Collections
 import java.util.EnumSet
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -62,7 +62,7 @@ class MangaSourcesRepository @Inject constructor(
     private val pluginManager: io.github.space4414.tsuki.plugins.data.PluginManager? = null,
 ) {
 
-        private val isNewSourcesAssimilated = AtomicBoolean(false)
+        private val lastAssimilatedParsersVersion = AtomicLong(Long.MIN_VALUE)
         private val dao: MangaSourcesDao
                 get() = db.getSourcesDao()
 
@@ -318,11 +318,13 @@ class MangaSourcesRepository @Inject constructor(
         }
 
         private suspend fun assimilateNewSources(): Boolean {
-                if (isNewSourcesAssimilated.getAndSet(true)) {
+                val parserVersion = AppParsers.bundle.version
+                if (lastAssimilatedParsersVersion.get() == parserVersion) {
                         return false
                 }
                 val new = getNewSources()
                 if (new.isEmpty()) {
+                        lastAssimilatedParsersVersion.set(parserVersion)
                         return false
                 }
                 var maxSortKey = dao.getMaxSortKey()
@@ -339,6 +341,7 @@ class MangaSourcesRepository @Inject constructor(
                         )
                 }
                 dao.insertIfAbsent(entities)
+                lastAssimilatedParsersVersion.set(parserVersion)
                 return true
         }
 
