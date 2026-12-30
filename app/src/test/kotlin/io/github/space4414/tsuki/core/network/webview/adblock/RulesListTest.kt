@@ -35,7 +35,7 @@ class RulesListTest {
 
     @Test
     fun appliesDocumentRulesToTopLevelNavigationsOnly() {
-        val rules = RulesList().apply { add("||redirect.example^\\$document") }
+        val rules = RulesList().apply { add("||redirect.example^\$document") }
         val url = "https://redirect.example/landing".toHttpUrl()
         val page = "https://reader.example.org/chapter".toHttpUrl()
 
