@@ -34,8 +34,6 @@ jobs:
           PY
 
       - name: Sign and verify a test parser bundle
-        env:
-          PARSERS_SIGNING_KEY: ${{ secrets.PARSERS_SIGNING_KEY }}
         shell: bash
         run: |
           # Use the ephemeral key, never a repository or environment secret.
