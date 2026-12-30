@@ -6,7 +6,7 @@
 <string name="url_discord" translatable="false">https://discord.gg/gXsesG8G7H</string>
 <string name="url_weblate" translatable="false">https://hosted.weblate.org/engage/tsuki/</string>
 <string name="url_user_manual" translatable="false">https://github.com/TsukiAndroid/Tsuki/tree/devel</string>
-<string name="account_type_sync" translatable="false">io.github.landwarderer.futon.sync</string>
+<string name="account_type_sync" translatable="false">io.github.space4414.tsuki.sync</string>
 <string name="github_updates_repo" translatable="false">TsukiAndroid/Tsuki</string>
 <string name="shikimori_clientId" translatable="false">Mw6F0tPEOgyV7F9U9Twg50Q8SndMY7hzIOfXg0AX_XU</string>
 <string name="shikimori_clientSecret" translatable="false">euBMt1GGRSDpVIFQVPxZrO7Kh6X4gWyv0dABuj4B-M8</string>
@@ -15,8 +15,8 @@
 <string name="mal_clientId" translatable="false">318e4f5ebd7de3c0e68b0e7be09635d2</string>
 <string name="kitsu_clientId" translatable="false">dd031b32d2f56c990b1425efe6c42ad847e7fe3ab46bf1299f05ecd856bdb7dd</string>
 <string name="kitsu_clientSecret" translatable="false">54d7307928f63414defd96399fc31ba847961ceaecef3a5fd93144e960c0e151</string>
-<string name="sync_authority_history" translatable="false">io.github.landwarderer.futon.history</string>
-<string name="sync_authority_favourites" translatable="false">io.github.landwarderer.futon.favourites</string>
+<string name="sync_authority_history" translatable="false">io.github.space4414.tsuki.history</string>
+<string name="sync_authority_favourites" translatable="false">io.github.space4414.tsuki.favourites</string>
 <string name="tg_backup_bot_name" translatable="false">futon_backup_bot</string>
 <string name="discord_app_id" translatable="false">1395464028611940393</string>
 <string name="app_icon_url" translatable="false">https://raw.githubusercontent.com/TsukiAndroid/Tsuki/refs/heads/devel/metadata/en-US/images/icon.png</string>

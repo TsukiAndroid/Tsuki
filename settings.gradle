@@ -43,4 +43,4 @@ dependencyResolutionManagement {
 }
 
 include ':app'
-rootProject.name = "Futon"
+rootProject.name = "Tsuki"

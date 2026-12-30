@@ -30,7 +30,7 @@
                 app:useSimpleSummaryProvider="true" />
 
         <Preference
-                android:fragment="io.github.landwarderer.futon.settings.about.changelog.ChangelogFragment"
+                android:fragment="io.github.space4414.tsuki.settings.about.changelog.ChangelogFragment"
                 android:key="changelog"
                 android:persistent="false"
                 android:summary="@string/changelog_summary"

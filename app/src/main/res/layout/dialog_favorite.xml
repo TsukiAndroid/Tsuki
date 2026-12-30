@@ -7,7 +7,7 @@
 	android:layout_height="wrap_content"
 	android:paddingTop="@dimen/margin_normal">
 
-	<io.github.landwarderer.futon.image.ui.CoverStackView
+	<io.github.space4414.tsuki.image.ui.CoverStackView
 		android:id="@+id/coversStack"
 		android:layout_width="0dp"
 		android:layout_height="@dimen/category_covers_height"

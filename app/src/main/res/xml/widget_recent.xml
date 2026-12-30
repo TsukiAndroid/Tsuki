@@ -2,7 +2,7 @@
 <appwidget-provider
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:tools="http://schemas.android.com/tools"
-	android:configure="io.github.landwarderer.futon.widget.recent.RecentWidgetConfigActivity"
+	android:configure="io.github.space4414.tsuki.widget.recent.RecentWidgetConfigActivity"
 	android:description="@string/appwidget_recent_description"
 	android:initialLayout="@layout/widget_recent"
 	android:minWidth="120dp"

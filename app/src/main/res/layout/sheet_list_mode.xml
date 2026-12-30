@@ -8,7 +8,7 @@
 	android:animateLayoutChanges="true"
 	android:orientation="vertical">
 
-	<io.github.landwarderer.futon.core.ui.sheet.AdaptiveSheetHeaderBar
+	<io.github.space4414.tsuki.core.ui.sheet.AdaptiveSheetHeaderBar
 		android:id="@+id/headerBar"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"

@@ -12,7 +12,7 @@
 	android:paddingStart="?listPreferredItemPaddingStart"
 	android:paddingEnd="?listPreferredItemPaddingEnd">
 
-	<io.github.landwarderer.futon.core.ui.widgets.CheckableImageView
+	<io.github.space4414.tsuki.core.ui.widgets.CheckableImageView
 		android:id="@+id/imageView_indicator"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"

@@ -15,20 +15,20 @@
         android:title="@string/show_in_grid_view" />
 
     <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.settings.sources.manage.SourcesManageFragment"
+        android:fragment="io.github.space4414.tsuki.settings.sources.manage.SourcesManageFragment"
         android:key="remote_sources"
         android:persistent="false"
         android:title="@string/manage_sources" />
 
     <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.customsource.ui.CustomSourcesSettingsFragment"
+        android:fragment="io.github.space4414.tsuki.customsource.ui.CustomSourcesSettingsFragment"
         android:key="custom_sources"
         android:persistent="false"
         android:summary="@string/manage_custom_sources_summary"
         android:title="@string/manage_custom_sources" />
 
     <PreferenceScreen
-        android:fragment="io.github.landwarderer.futon.customsource.ui.ParserTemplatesFragment"
+        android:fragment="io.github.space4414.tsuki.customsource.ui.ParserTemplatesFragment"
         android:key="parser_templates"
         android:persistent="false"
         android:summary="@string/parser_templates_summary"

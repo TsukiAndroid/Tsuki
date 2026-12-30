@@ -9,7 +9,7 @@
 	android:paddingBottom="4dp"
 	tools:ignore="RtlSymmetry">
 
-	<io.github.landwarderer.futon.core.ui.widgets.SegmentedBarView
+	<io.github.space4414.tsuki.core.ui.widgets.SegmentedBarView
 		android:id="@+id/bar"
 		android:layout_width="match_parent"
 		android:layout_height="18dp"

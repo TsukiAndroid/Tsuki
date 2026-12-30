@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <io.github.landwarderer.futon.settings.utils.SliderPreference
+    <io.github.space4414.tsuki.settings.utils.SliderPreference
         android:key="nav_bar_alpha"
         android:stepSize="5"
         android:summary="@string/nav_bar_opacity_summary"
@@ -12,7 +12,7 @@
         android:valueTo="100"
         app:defaultValue="100" />
 
-    <io.github.landwarderer.futon.settings.utils.SliderPreference
+    <io.github.space4414.tsuki.settings.utils.SliderPreference
         android:key="search_bar_alpha"
         android:stepSize="5"
         android:summary="@string/search_bar_opacity_summary"
@@ -27,7 +27,7 @@
         android:title="@string/theme_adaptive_glass_bars"
         android:summary="@string/theme_adaptive_glass_bars_summary" />
 
-    <io.github.landwarderer.futon.settings.utils.SliderPreference
+    <io.github.space4414.tsuki.settings.utils.SliderPreference
         android:key="adaptive_nav_bar_fill_opacity"
         android:dependency="theme_adaptive_glass_bars"
         android:stepSize="1"
@@ -55,7 +55,7 @@
         android:title="@string/nav_bar_blur_enabled"
         android:summary="@string/nav_bar_blur_enabled_summary" />
 
-    <io.github.landwarderer.futon.settings.utils.SliderPreference
+    <io.github.space4414.tsuki.settings.utils.SliderPreference
         android:dependency="nav_bar_blur_enabled"
         android:defaultValue="50"
         android:key="nav_bar_blur"
@@ -64,7 +64,7 @@
         android:valueTo="100"
         android:stepSize="5" />
 
-    <io.github.landwarderer.futon.settings.utils.SliderPreference
+    <io.github.space4414.tsuki.settings.utils.SliderPreference
         android:defaultValue="30"
         android:key="nav_bar_blur_tint"
         android:title="@string/nav_bar_blur_tint"
@@ -90,7 +90,7 @@
 
     <PreferenceCategory android:title="@string/continue_button_appearance">
 
-        <io.github.landwarderer.futon.settings.utils.SliderPreference
+        <io.github.space4414.tsuki.settings.utils.SliderPreference
             android:key="continue_button_alpha"
             android:defaultValue="100"
             android:stepSize="5"

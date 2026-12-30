@@ -44,9 +44,9 @@
         </queries>
 
         <application
-                android:name="io.github.landwarderer.futon.FutonApp"
+                android:name="io.github.space4414.tsuki.TsukiApp"
                 android:allowBackup="true"
-                android:backupAgent="io.github.landwarderer.futon.backups.domain.AppBackupAgent"
+                android:backupAgent="io.github.space4414.tsuki.backups.domain.AppBackupAgent"
                 android:dataExtractionRules="@xml/backup_rules"
                 android:enableOnBackInvokedCallback="@bool/is_predictive_back_enabled"
                 android:extractNativeLibs="true"
@@ -66,7 +66,7 @@
                 tools:ignore="UnusedAttribute">
 
                 <activity
-                        android:name="io.github.landwarderer.futon.main.ui.MainActivity"
+                        android:name="io.github.space4414.tsuki.main.ui.MainActivity"
                         android:exported="true"
                         android:theme="@style/Theme.Tsuki.Starting">
                         <intent-filter>
@@ -75,16 +75,16 @@
                         </intent-filter>
                         <meta-data
                                 android:name="android.app.default_searchable"
-                                android:value="io.github.landwarderer.futon.search.ui.multi.MultiSearchActivity" />
+                                android:value="io.github.space4414.tsuki.search.ui.multi.MultiSearchActivity" />
                 </activity>
                   <activity
-                          android:name="io.github.landwarderer.futon.core.CrashReportActivity"
+                          android:name="io.github.space4414.tsuki.core.CrashReportActivity"
                           android:excludeFromRecents="true"
                           android:exported="false"
                           android:theme="@style/Theme.Tsuki"
                           android:label="@string/crash_report_title" />
                 <activity
-                        android:name="io.github.landwarderer.futon.details.ui.DetailsActivity"
+                        android:name="io.github.space4414.tsuki.details.ui.DetailsActivity"
                         android:exported="true">
                         <intent-filter>
                                 <action android:name="${applicationId}.action.VIEW_MANGA" />
@@ -155,7 +155,7 @@
                         </intent-filter>
                 </activity>
                 <activity
-                        android:name="io.github.landwarderer.futon.reader.ui.ReaderActivity"
+                        android:name="io.github.space4414.tsuki.reader.ui.ReaderActivity"
                         android:exported="true">
                         <intent-filter>
                                 <action android:name="${applicationId}.action.READ_MANGA" />
@@ -169,17 +169,17 @@
                                 android:resource="@xml/remote_action" />
                 </activity>
                 <activity
-                        android:name="io.github.landwarderer.futon.novel.ui.reader.NovelReaderActivity"
+                        android:name="io.github.space4414.tsuki.novel.ui.reader.NovelReaderActivity"
                         android:configChanges="keyboardHidden|orientation|screenSize"
                         android:exported="false"
                         android:theme="@style/Theme.Tsuki" />
                 <activity
-                        android:name="io.github.landwarderer.futon.novel.ui.reader.pdf.PdfReaderActivity"
+                        android:name="io.github.space4414.tsuki.novel.ui.reader.pdf.PdfReaderActivity"
                         android:configChanges="keyboardHidden|orientation|screenSize"
                         android:exported="false"
                         android:theme="@style/Theme.Tsuki" />
                 <activity
-                        android:name="io.github.landwarderer.futon.search.ui.MangaListActivity"
+                        android:name="io.github.space4414.tsuki.search.ui.MangaListActivity"
                         android:exported="true"
                         android:label="@string/manga_list">
                         <intent-filter>
@@ -187,25 +187,25 @@
                         </intent-filter>
                 </activity>
                 <activity
-                        android:name="io.github.landwarderer.futon.history.ui.HistoryActivity"
+                        android:name="io.github.space4414.tsuki.history.ui.HistoryActivity"
                         android:label="@string/history" />
                 <activity
-                        android:name="io.github.landwarderer.futon.tracker.ui.updates.UpdatesActivity"
+                        android:name="io.github.space4414.tsuki.tracker.ui.updates.UpdatesActivity"
                         android:label="@string/updates" />
                 <activity
-                        android:name="io.github.landwarderer.futon.favourites.ui.FavouritesActivity"
+                        android:name="io.github.space4414.tsuki.favourites.ui.FavouritesActivity"
                         android:label="@string/favourites" />
                 <activity
-                        android:name="io.github.landwarderer.futon.bookmarks.ui.AllBookmarksActivity"
+                        android:name="io.github.space4414.tsuki.bookmarks.ui.AllBookmarksActivity"
                         android:label="@string/bookmarks" />
                 <activity
-                        android:name="io.github.landwarderer.futon.suggestions.ui.SuggestionsActivity"
+                        android:name="io.github.space4414.tsuki.suggestions.ui.SuggestionsActivity"
                         android:label="@string/suggestions" />
                 <activity
-                        android:name="io.github.landwarderer.futon.details.ui.related.RelatedMangaActivity"
+                        android:name="io.github.space4414.tsuki.details.ui.related.RelatedMangaActivity"
                         android:label="@string/related_manga" />
                 <activity
-                        android:name="io.github.landwarderer.futon.settings.SettingsActivity"
+                        android:name="io.github.space4414.tsuki.settings.SettingsActivity"
                         android:exported="true"
                         android:label="@string/settings">
                         <intent-filter>
@@ -242,40 +242,40 @@
                         </intent-filter>
                 </activity>
                 <activity
-                        android:name="io.github.landwarderer.futon.settings.reader.ReaderTapGridConfigActivity"
+                        android:name="io.github.space4414.tsuki.settings.reader.ReaderTapGridConfigActivity"
                         android:label="@string/reader_actions" />
                 <activity
-                        android:name="io.github.landwarderer.futon.settings.storage.directories.MangaDirectoriesActivity"
+                        android:name="io.github.space4414.tsuki.settings.storage.directories.MangaDirectoriesActivity"
                         android:label="@string/local_manga_directories" />
                 <activity
-                        android:name="io.github.landwarderer.futon.browsersource.ui.BrowserSourceActivity"
+                        android:name="io.github.space4414.tsuki.browsersource.ui.BrowserSourceActivity"
                         android:configChanges="orientation|screenSize|keyboardHidden"
                         android:exported="false"
                         android:hardwareAccelerated="true"
                         android:windowSoftInputMode="adjustResize" />
 
                 <activity
-                        android:name="io.github.landwarderer.futon.customsource.ui.visualpicker.VisualRuleBuilderActivity"
+                        android:name="io.github.space4414.tsuki.customsource.ui.visualpicker.VisualRuleBuilderActivity"
                         android:configChanges="orientation|screenSize|keyboardHidden"
                         android:exported="false"
                         android:hardwareAccelerated="true"
                         android:windowSoftInputMode="adjustResize" />
 
                 <activity
-                        android:name="io.github.landwarderer.futon.browser.cloudflare.CloudFlareActivity"
+                        android:name="io.github.space4414.tsuki.browser.cloudflare.CloudFlareActivity"
                         android:autoRemoveFromRecents="true"
                         android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
                         android:hardwareAccelerated="true"
                         android:windowSoftInputMode="adjustResize" />
                 <activity
-                        android:name="io.github.landwarderer.futon.settings.sources.auth.SourceAuthActivity"
+                        android:name="io.github.space4414.tsuki.settings.sources.auth.SourceAuthActivity"
                         android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
                         android:windowSoftInputMode="adjustResize" />
                 <activity
-                        android:name="io.github.landwarderer.futon.favourites.ui.categories.FavouriteCategoriesActivity"
+                        android:name="io.github.space4414.tsuki.favourites.ui.categories.FavouriteCategoriesActivity"
                         android:label="@string/manage_categories" />
                 <activity
-                        android:name="io.github.landwarderer.futon.widget.shelf.ShelfWidgetConfigActivity"
+                        android:name="io.github.space4414.tsuki.widget.shelf.ShelfWidgetConfigActivity"
                         android:exported="true"
                         android:label="@string/manga_shelf">
                         <intent-filter>
@@ -283,7 +283,7 @@
                         </intent-filter>
                 </activity>
                 <activity
-                        android:name="io.github.landwarderer.futon.widget.recent.RecentWidgetConfigActivity"
+                        android:name="io.github.space4414.tsuki.widget.recent.RecentWidgetConfigActivity"
                         android:exported="true"
                         android:label="@string/recent_manga">
                         <intent-filter>
@@ -291,33 +291,33 @@
                         </intent-filter>
                 </activity>
                 <activity
-                        android:name="io.github.landwarderer.futon.search.ui.multi.SearchActivity"
+                        android:name="io.github.space4414.tsuki.search.ui.multi.SearchActivity"
                         android:label="@string/search" />
                 <activity
-                        android:name="io.github.landwarderer.futon.main.ui.protect.ProtectActivity"
+                        android:name="io.github.space4414.tsuki.main.ui.protect.ProtectActivity"
                         android:noHistory="true"
                         android:windowSoftInputMode="adjustResize" />
                 <activity
-                        android:name="io.github.landwarderer.futon.settings.protect.ProtectSetupActivity"
+                        android:name="io.github.space4414.tsuki.settings.protect.ProtectSetupActivity"
                         android:windowSoftInputMode="adjustResize" />
                 <activity
-                        android:name="io.github.landwarderer.futon.download.ui.list.DownloadsActivity"
+                        android:name="io.github.space4414.tsuki.download.ui.list.DownloadsActivity"
                         android:label="@string/downloads"
                         android:launchMode="singleTop" />
-                <activity android:name="io.github.landwarderer.futon.image.ui.ImageActivity" />
-                <activity android:name="io.github.landwarderer.futon.favourites.ui.categories.edit.FavouritesCategoryEditActivity" />
+                <activity android:name="io.github.space4414.tsuki.image.ui.ImageActivity" />
+                <activity android:name="io.github.space4414.tsuki.favourites.ui.categories.edit.FavouritesCategoryEditActivity" />
                 <activity
-                        android:name="io.github.landwarderer.futon.settings.override.OverrideConfigActivity"
+                        android:name="io.github.space4414.tsuki.settings.override.OverrideConfigActivity"
                         android:label="@string/edit" />
                 <activity
-                        android:name="io.github.landwarderer.futon.sync.ui.SyncAuthActivity"
+                        android:name="io.github.space4414.tsuki.sync.ui.SyncAuthActivity"
                         android:exported="true"
                         android:label="@string/sync" />
                 <activity
-                        android:name="io.github.landwarderer.futon.reader.ui.colorfilter.ColorFilterConfigActivity"
+                        android:name="io.github.space4414.tsuki.reader.ui.colorfilter.ColorFilterConfigActivity"
                         android:label="@string/color_correction" />
                 <activity
-                        android:name="io.github.landwarderer.futon.scrobbling.common.ui.config.ScrobblerConfigActivity"
+                        android:name="io.github.space4414.tsuki.scrobbling.common.ui.config.ScrobblerConfigActivity"
                         android:exported="true"
                         android:label="@string/settings"
                         android:launchMode="singleTop">
@@ -338,36 +338,36 @@
 
                 </activity>
                 <activity
-                        android:name="io.github.landwarderer.futon.settings.sources.catalog.SourcesCatalogActivity"
+                        android:name="io.github.space4414.tsuki.settings.sources.catalog.SourcesCatalogActivity"
                         android:label="@string/sources_catalog" />
                 <activity
-                        android:name="io.github.landwarderer.futon.settings.sources.extension.ExtensionDownloaderActivity"
+                        android:name="io.github.space4414.tsuki.settings.sources.extension.ExtensionDownloaderActivity"
                         android:label="@string/extensions_manager" />
                 <activity
-                        android:name="io.github.landwarderer.futon.extensions.ui.ExtensionsActivity"
+                        android:name="io.github.space4414.tsuki.extensions.ui.ExtensionsActivity"
                         android:label="@string/ext_extensions"
                         android:exported="false" />
                 <activity
-                        android:name="io.github.landwarderer.futon.extensions.ui.ExtensionRepoActivity"
+                        android:name="io.github.space4414.tsuki.extensions.ui.ExtensionRepoActivity"
                         android:label="@string/ext_repos"
                         android:exported="false" />
 
                 <!-- JAR Plugin System -->
                 <activity
-                        android:name="io.github.landwarderer.futon.plugins.ui.ManagePluginsActivity"
+                        android:name="io.github.space4414.tsuki.plugins.ui.ManagePluginsActivity"
                         android:label="@string/manage_plugins"
                         android:exported="false" />
                 <activity
-                        android:name="io.github.landwarderer.futon.extensions.ui.CreateExtensionActivity"
+                        android:name="io.github.space4414.tsuki.extensions.ui.CreateExtensionActivity"
                         android:label="@string/ext_create_extension"
                         android:exported="false" />
                 <activity
-                        android:name="io.github.landwarderer.futon.extensions.ui.ExtensionEditorActivity"
+                        android:name="io.github.space4414.tsuki.extensions.ui.ExtensionEditorActivity"
                         android:label="@string/ext_editor_title_plain"
                         android:exported="false"
                         android:windowSoftInputMode="adjustResize" />
                 <activity
-                        android:name="io.github.landwarderer.futon.scrobbling.kitsu.ui.KitsuAuthActivity"
+                        android:name="io.github.space4414.tsuki.scrobbling.kitsu.ui.KitsuAuthActivity"
                         android:exported="false"
                         android:label="@string/kitsu"
                         tools:ignore="AppLinkUrlError">
@@ -379,28 +379,28 @@
                         </intent-filter>
                 </activity>
                 <activity
-                        android:name="io.github.landwarderer.futon.stats.ui.StatsActivity"
+                        android:name="io.github.space4414.tsuki.stats.ui.StatsActivity"
                         android:label="@string/reading_stats" />
                 <activity
-                        android:name="io.github.landwarderer.futon.achievements.ui.ProfileActivity"
+                        android:name="io.github.space4414.tsuki.achievements.ui.ProfileActivity"
                         android:exported="false"
                         android:label="@string/profile_title" />
                 <activity
-                        android:name="io.github.landwarderer.futon.moonlog.ui.MoonlogActivity"
+                        android:name="io.github.space4414.tsuki.moonlog.ui.MoonlogActivity"
                         android:exported="false"
                         android:label="@string/moonlog_title"
                         android:theme="@style/Theme.Tsuki" />
                 <activity
-                        android:name="io.github.landwarderer.futon.alternatives.ui.AlternativesActivity"
+                        android:name="io.github.space4414.tsuki.alternatives.ui.AlternativesActivity"
                         android:label="@string/alternatives" />
                 <activity
-                        android:name="io.github.landwarderer.futon.settings.about.AppUpdateActivity"
+                        android:name="io.github.space4414.tsuki.settings.about.AppUpdateActivity"
                         android:label="@string/app_update_available" />
                 <activity
-                        android:name="io.github.landwarderer.futon.tracker.ui.debug.TrackerDebugActivity"
+                        android:name="io.github.space4414.tsuki.tracker.ui.debug.TrackerDebugActivity"
                         android:label="@string/tracker_debug_info" />
                 <activity
-                        android:name="io.github.landwarderer.futon.picker.ui.PageImagePickActivity"
+                        android:name="io.github.space4414.tsuki.picker.ui.PageImagePickActivity"
                         android:exported="true"
                         android:label="@string/pick_manga_page">
                         <intent-filter>
@@ -418,7 +418,7 @@
                         </intent-filter>
                 </activity>
                 <activity
-                        android:name="io.github.landwarderer.futon.scrobbling.discord.ui.DiscordAuthActivity"
+                        android:name="io.github.space4414.tsuki.scrobbling.discord.ui.DiscordAuthActivity"
                         android:label="@string/discord" />
 
                 <service
@@ -426,42 +426,42 @@
                         android:foregroundServiceType="dataSync"
                         tools:node="merge" />
                 <service
-                        android:name="io.github.landwarderer.futon.local.ui.LocalChaptersRemoveService"
+                        android:name="io.github.space4414.tsuki.local.ui.LocalChaptersRemoveService"
                         android:foregroundServiceType="dataSync"
                         android:label="@string/local_manga_processing" />
                 <service
-                        android:name="io.github.landwarderer.futon.backups.ui.periodical.PeriodicalBackupService"
+                        android:name="io.github.space4414.tsuki.backups.ui.periodical.PeriodicalBackupService"
                         android:foregroundServiceType="dataSync"
                         android:label="@string/periodic_backups" />
                 <service
-                        android:name="io.github.landwarderer.futon.alternatives.ui.AutoFixService"
+                        android:name="io.github.space4414.tsuki.alternatives.ui.AutoFixService"
                         android:foregroundServiceType="dataSync"
                         android:label="@string/fixing_manga" />
                 <service
-                        android:name="io.github.landwarderer.futon.local.ui.LocalIndexUpdateService"
+                        android:name="io.github.space4414.tsuki.local.ui.LocalIndexUpdateService"
                         android:label="@string/local_manga_processing" />
                 <service
-                        android:name="io.github.landwarderer.futon.backups.ui.backup.BackupService"
+                        android:name="io.github.space4414.tsuki.backups.ui.backup.BackupService"
                         android:foregroundServiceType="dataSync"
                         android:label="@string/creating_backup" />
                 <service
-                        android:name="io.github.landwarderer.futon.backups.ui.restore.RestoreService"
+                        android:name="io.github.space4414.tsuki.backups.ui.restore.RestoreService"
                         android:foregroundServiceType="dataSync"
                         android:label="@string/restoring_backup" />
                 <service
-                        android:name="io.github.landwarderer.futon.local.ui.ImportService"
+                        android:name="io.github.space4414.tsuki.local.ui.ImportService"
                         android:foregroundServiceType="dataSync"
                         android:label="@string/importing_manga" />
                 <service
-                        android:name="io.github.landwarderer.futon.widget.shelf.ShelfWidgetService"
+                        android:name="io.github.space4414.tsuki.widget.shelf.ShelfWidgetService"
                         android:label="@string/manga_shelf"
                         android:permission="android.permission.BIND_REMOTEVIEWS" />
                 <service
-                        android:name="io.github.landwarderer.futon.widget.recent.RecentWidgetService"
+                        android:name="io.github.space4414.tsuki.widget.recent.RecentWidgetService"
                         android:label="@string/recent_manga"
                         android:permission="android.permission.BIND_REMOTEVIEWS" />
                 <service
-                        android:name="io.github.landwarderer.futon.sync.ui.SyncAuthenticatorService"
+                        android:name="io.github.space4414.tsuki.sync.ui.SyncAuthenticatorService"
                         android:exported="true"
                         tools:ignore="ExportedService">
                         <intent-filter>
@@ -472,7 +472,7 @@
                                 android:resource="@xml/authenticator_sync" />
                 </service>
                 <service
-                        android:name="io.github.landwarderer.futon.sync.ui.favourites.FavouritesSyncService"
+                        android:name="io.github.space4414.tsuki.sync.ui.favourites.FavouritesSyncService"
                         android:exported="false"
                         android:label="@string/favourites">
                         <intent-filter>
@@ -483,7 +483,7 @@
                                 android:resource="@xml/sync_favourites" />
                 </service>
                 <service
-                        android:name="io.github.landwarderer.futon.sync.ui.history.HistorySyncService"
+                        android:name="io.github.space4414.tsuki.sync.ui.history.HistorySyncService"
                         android:exported="false"
                         android:label="@string/history">
                         <intent-filter>
@@ -494,15 +494,15 @@
                                 android:resource="@xml/sync_history" />
                 </service>
                 <service
-                        android:name="io.github.landwarderer.futon.details.service.MangaPrefetchService"
+                        android:name="io.github.space4414.tsuki.details.service.MangaPrefetchService"
                         android:exported="false"
                         android:label="@string/prefetch_content" />
                 <service
-                        android:name="io.github.landwarderer.futon.browser.AdListUpdateService"
+                        android:name="io.github.space4414.tsuki.browser.AdListUpdateService"
                         android:exported="false" />
 
                 <provider
-                        android:name="io.github.landwarderer.futon.search.ui.MangaSuggestionsProvider"
+                        android:name="io.github.space4414.tsuki.search.ui.MangaSuggestionsProvider"
                         android:authorities="${applicationId}.MangaSuggestionsProvider"
                         android:exported="false" />
                 <provider
@@ -515,13 +515,13 @@
                                 android:resource="@xml/filepaths" />
                 </provider>
                 <provider
-                        android:name="io.github.landwarderer.futon.sync.ui.favourites.FavouritesSyncProvider"
+                        android:name="io.github.space4414.tsuki.sync.ui.favourites.FavouritesSyncProvider"
                         android:authorities="@string/sync_authority_favourites"
                         android:exported="false"
                         android:label="@string/favourites"
                         android:syncable="true" />
                 <provider
-                        android:name="io.github.landwarderer.futon.sync.ui.history.HistorySyncProvider"
+                        android:name="io.github.space4414.tsuki.sync.ui.history.HistorySyncProvider"
                         android:authorities="@string/sync_authority_history"
                         android:exported="false"
                         android:label="@string/history"
@@ -538,14 +538,14 @@
                 </provider>
 
                 <receiver
-                        android:name="io.github.landwarderer.futon.core.exceptions.resolve.CaptchaHandler$DiscardReceiver"
+                        android:name="io.github.space4414.tsuki.core.exceptions.resolve.CaptchaHandler$DiscardReceiver"
                         android:exported="false">
                         <intent-filter>
                                 <action android:name="org.koitharu.futon.CAPTCHA_DISCARD" />
                         </intent-filter>
                 </receiver>
                 <receiver
-                        android:name="io.github.landwarderer.futon.widget.shelf.ShelfWidgetProvider"
+                        android:name="io.github.space4414.tsuki.widget.shelf.ShelfWidgetProvider"
                         android:exported="true"
                         android:label="@string/manga_shelf">
                         <intent-filter>
@@ -556,7 +556,7 @@
                                 android:resource="@xml/widget_shelf" />
                 </receiver>
                 <receiver
-                        android:name="io.github.landwarderer.futon.widget.recent.RecentWidgetProvider"
+                        android:name="io.github.space4414.tsuki.widget.recent.RecentWidgetProvider"
                         android:exported="true"
                         android:label="@string/recent_manga">
                         <intent-filter>
@@ -567,7 +567,7 @@
                                 android:resource="@xml/widget_recent" />
                 </receiver>
                 <receiver
-                        android:name="io.github.landwarderer.futon.core.ErrorReporterReceiver"
+                        android:name="io.github.space4414.tsuki.core.ErrorReporterReceiver"
                         android:exported="false">
                         <intent-filter>
                                 <action android:name="${applicationId}.action.REPORT_ERROR" />
@@ -585,9 +585,9 @@
                         android:value="@bool/com_samsung_android_icon_container_has_icon_container" />
 
                 <activity-alias
-                        android:name="io.github.landwarderer.futon.details.ui.DetailsByLinkActivity"
+                        android:name="io.github.space4414.tsuki.details.ui.DetailsByLinkActivity"
                         android:exported="true"
-                        android:targetActivity="io.github.landwarderer.futon.details.ui.DetailsActivity">
+                        android:targetActivity="io.github.space4414.tsuki.details.ui.DetailsActivity">
 
                         <intent-filter android:autoVerify="false">
                                 <action android:name="android.intent.action.VIEW" />

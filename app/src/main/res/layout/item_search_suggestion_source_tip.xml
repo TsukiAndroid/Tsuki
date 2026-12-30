@@ -11,7 +11,7 @@
 	android:orientation="horizontal"
 	android:paddingVertical="@dimen/margin_small">
 
-	<io.github.landwarderer.futon.core.ui.image.FaviconView
+	<io.github.space4414.tsuki.core.ui.image.FaviconView
 		android:id="@+id/imageView_cover"
 		android:layout_width="32dp"
 		android:layout_height="32dp"

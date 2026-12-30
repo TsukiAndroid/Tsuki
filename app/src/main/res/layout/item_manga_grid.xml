@@ -16,7 +16,7 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content">
 
-          <io.github.landwarderer.futon.image.ui.CoverImageView
+          <io.github.space4414.tsuki.image.ui.CoverImageView
               android:id="@+id/imageView_cover"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
@@ -34,14 +34,14 @@
               android:layout_gravity="bottom"
               android:background="@drawable/gradient_cover_overlay" />
 
-          <io.github.landwarderer.futon.history.ui.util.ReadingProgressView
+          <io.github.space4414.tsuki.history.ui.util.ReadingProgressView
               android:id="@+id/progressView"
               android:layout_width="@dimen/card_indicator_size"
               android:layout_height="@dimen/card_indicator_size"
               android:layout_gravity="top|end"
               android:layout_margin="@dimen/card_indicator_offset" />
 
-          <io.github.landwarderer.futon.core.ui.widgets.IconsView
+          <io.github.space4414.tsuki.core.ui.widgets.IconsView
               android:id="@+id/iconsView"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
@@ -53,7 +53,7 @@
               app:iconSize="14dp"
               app:iconSpacing="4dp" />
 
-          <io.github.landwarderer.futon.core.ui.widgets.BadgeView
+          <io.github.space4414.tsuki.core.ui.widgets.BadgeView
               android:id="@+id/badge"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"

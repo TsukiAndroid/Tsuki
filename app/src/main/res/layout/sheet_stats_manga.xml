@@ -8,7 +8,7 @@
 	android:orientation="vertical"
 	android:paddingBottom="@dimen/screen_padding">
 
-	<io.github.landwarderer.futon.core.ui.sheet.AdaptiveSheetHeaderBar
+	<io.github.space4414.tsuki.core.ui.sheet.AdaptiveSheetHeaderBar
 		android:id="@+id/headerBar"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
@@ -54,7 +54,7 @@
 
 			</LinearLayout>
 
-			<io.github.landwarderer.futon.stats.ui.views.BarChartView
+			<io.github.space4414.tsuki.stats.ui.views.BarChartView
 				android:id="@+id/chartView"
 				android:layout_width="match_parent"
 				android:layout_height="240dp"

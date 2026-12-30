@@ -1,0 +1,73 @@
+package io.github.space4414.tsuki.explore.ui
+
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import androidx.core.view.MenuProvider
+import androidx.fragment.app.FragmentManager
+import io.github.space4414.tsuki.R
+import io.github.space4414.tsuki.core.nav.AppRouter
+import io.github.space4414.tsuki.customsource.ui.AddCustomSourceSheet
+import io.github.space4414.tsuki.browsersource.ui.AddBrowserSourceSheet
+import io.github.space4414.tsuki.webviewsource.ui.AddWebViewSourceSheet
+
+class ExploreMenuProvider(
+        private val router: AppRouter,
+        private val fragmentManager: FragmentManager,
+        private val onFilterLanguages: () -> Unit,
+) : MenuProvider {
+
+        override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menuInflater.inflate(R.menu.opt_explore, menu)
+        }
+
+        override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                return when (menuItem.itemId) {
+                        R.id.action_filter_language -> {
+                                onFilterLanguages()
+                                true
+                        }
+
+                        R.id.action_manage -> {
+                                router.openSourcesSettings()
+                                true
+                        }
+
+                        R.id.action_add_custom_source -> {
+                                AddCustomSourceSheet.newInstance()
+                                        .show(fragmentManager, AddCustomSourceSheet.TAG)
+                                true
+                        }
+
+                        R.id.action_manage_extensions -> {
+                                router.openExtensions()
+                                true
+                        }
+
+                        R.id.action_add_browser_source -> {
+                                AddBrowserSourceSheet.newInstance()
+                                        .show(fragmentManager, AddBrowserSourceSheet.TAG)
+                                true
+                        }
+
+                        R.id.action_manage_plugins -> {
+                                router.openManagePlugins()
+                                true
+                        }
+
+                        R.id.action_add_webview_source -> {
+                                AddWebViewSourceSheet.newInstance()
+                                        .show(fragmentManager, AddWebViewSourceSheet.TAG)
+                                true
+                        }
+
+                        R.id.action_view_webview_sources -> {
+                                router.openWebViewSourceList()
+                                true
+                        }
+
+                        else -> false
+                }
+        }
+
+}

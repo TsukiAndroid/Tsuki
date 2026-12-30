@@ -2,7 +2,7 @@
 <appwidget-provider
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:tools="http://schemas.android.com/tools"
-	android:configure="io.github.landwarderer.futon.widget.shelf.ShelfWidgetConfigActivity"
+	android:configure="io.github.space4414.tsuki.widget.shelf.ShelfWidgetConfigActivity"
 	android:description="@string/appwidget_shelf_description"
 	android:initialLayout="@layout/widget_shelf"
 	android:minWidth="160dp"

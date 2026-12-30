@@ -11,7 +11,7 @@
 		android:layout_width="match_parent"
 		android:layout_height="match_parent">
 
-		<io.github.landwarderer.futon.core.ui.widgets.SelectableTextView
+		<io.github.space4414.tsuki.core.ui.widgets.SelectableTextView
 			android:id="@+id/textView_content"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"

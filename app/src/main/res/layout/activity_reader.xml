@@ -23,7 +23,7 @@
 		app:icon="@drawable/ic_timelapse"
 		app:layout_insetEdge="bottom" />
 
-	<io.github.landwarderer.futon.core.ui.widgets.ZoomControl
+	<io.github.space4414.tsuki.core.ui.widgets.ZoomControl
 		android:id="@+id/zoomControl"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
@@ -35,7 +35,7 @@
 		app:layout_dodgeInsetEdges="bottom"
 		tools:visibility="visible" />
 
-	<io.github.landwarderer.futon.reader.ui.ReaderInfoBarView
+	<io.github.space4414.tsuki.reader.ui.ReaderInfoBarView
 		android:id="@+id/infoBar"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
@@ -45,7 +45,7 @@
 		android:visibility="gone"
 		tools:visibility="visible" />
 
-	<io.github.landwarderer.futon.reader.ui.ScrollTimerControlView
+	<io.github.space4414.tsuki.reader.ui.ScrollTimerControlView
 		android:id="@+id/timerControl"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
@@ -84,7 +84,7 @@
 		app:cardBackgroundColor="#CC202124"
 		app:layout_insetEdge="bottom">
 
-		<io.github.landwarderer.futon.reader.ui.ReaderActionsView
+		<io.github.space4414.tsuki.reader.ui.ReaderActionsView
 			android:id="@+id/actionsView"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
@@ -92,7 +92,7 @@
 
 	</com.google.android.material.dockedtoolbar.DockedToolbarLayout>
 
-	<io.github.landwarderer.futon.reader.ui.ReaderToastView
+	<io.github.space4414.tsuki.reader.ui.ReaderToastView
 		android:id="@+id/toastView"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"

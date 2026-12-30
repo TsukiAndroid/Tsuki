@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<io.github.landwarderer.futon.reader.ui.pager.webtoon.WebtoonFrameLayout
+<io.github.space4414.tsuki.reader.ui.pager.webtoon.WebtoonFrameLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
 	android:defaultFocusHighlightEnabled="false">
 
-	<io.github.landwarderer.futon.reader.ui.pager.webtoon.WebtoonImageView
+	<io.github.space4414.tsuki.reader.ui.pager.webtoon.WebtoonImageView
 		android:id="@+id/ssiv"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
@@ -18,4 +18,4 @@
 
 	<include layout="@layout/layout_page_info" />
 
-</io.github.landwarderer.futon.reader.ui.pager.webtoon.WebtoonFrameLayout>
+</io.github.space4414.tsuki.reader.ui.pager.webtoon.WebtoonFrameLayout>

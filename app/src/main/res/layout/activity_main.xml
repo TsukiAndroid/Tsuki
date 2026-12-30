@@ -47,7 +47,7 @@
                 app:liftOnScroll="false"
                 app:liftOnScrollColor="@null">
 
-                <io.github.landwarderer.futon.core.ui.widgets.WindowInsetHolder
+                <io.github.space4414.tsuki.core.ui.widgets.WindowInsetHolder
                         android:id="@+id/insetsHolder"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -155,7 +155,7 @@
                 app:icon="@drawable/ic_read"
                 app:layout_anchor="@id/bottomNav"
                 app:layout_anchorGravity="top|end"
-                app:layout_behavior="io.github.landwarderer.futon.main.ui.MainActionButtonBehavior"
+                app:layout_behavior="io.github.space4414.tsuki.main.ui.MainActionButtonBehavior"
                 app:layout_dodgeInsetEdges="bottom"
                 app:layout_insetEdge="bottom"
                 tools:ignore="InconsistentLayout"
@@ -166,7 +166,7 @@
           Starts invisible; shown only when nav bar blur is enabled and intensity > 0.
           Its translationY is kept in sync with bottomNav in MainActivity.
         -->
-        <io.github.landwarderer.futon.core.ui.widgets.BlurBehindView
+        <io.github.space4414.tsuki.core.ui.widgets.BlurBehindView
                 android:id="@+id/navBlurView"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
@@ -177,7 +177,7 @@
                 android:background="@android:color/transparent"
                 android:visibility="invisible" />
 
-        <io.github.landwarderer.futon.core.ui.widgets.SlidingBottomNavigationView
+        <io.github.space4414.tsuki.core.ui.widgets.SlidingBottomNavigationView
                 android:id="@+id/bottomNav"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

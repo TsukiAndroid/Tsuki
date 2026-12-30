@@ -31,7 +31,7 @@
 		android:summary="@string/suggestions_notifications_summary"
 		android:title="@string/notifications_enable" />
 
-	<io.github.landwarderer.futon.settings.utils.MultiAutoCompleteTextViewPreference
+	<io.github.space4414.tsuki.settings.utils.MultiAutoCompleteTextViewPreference
 		android:dependency="suggestions"
 		android:key="suggestions_exclude_tags"
 		android:summary="@string/suggestions_excluded_genres_summary"

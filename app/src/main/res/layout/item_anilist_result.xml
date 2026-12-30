@@ -12,7 +12,7 @@
     android:focusable="true">
 
     <!-- Cover thumbnail 48×64dp -->
-    <io.github.landwarderer.futon.core.image.CoilImageView
+    <io.github.space4414.tsuki.core.image.CoilImageView
         android:id="@+id/ivCover"
         android:layout_width="48dp"
         android:layout_height="64dp"

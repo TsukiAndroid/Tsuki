@@ -1,0 +1,195 @@
+package io.github.space4414.tsuki.favourites.ui.list
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.plus
+import io.github.space4414.tsuki.R
+import io.github.space4414.tsuki.core.model.isNovel
+import io.github.space4414.tsuki.core.nav.AppRouter
+import io.github.space4414.tsuki.core.parser.MangaDataRepository
+import io.github.space4414.tsuki.core.prefs.AppSettings
+import io.github.space4414.tsuki.core.prefs.ListMode
+import io.github.space4414.tsuki.core.prefs.observeAsFlow
+import io.github.space4414.tsuki.core.ui.util.ReversibleAction
+import io.github.space4414.tsuki.core.util.ext.call
+import io.github.space4414.tsuki.core.util.ext.flattenLatest
+import io.github.space4414.tsuki.favourites.domain.FavoritesListQuickFilter
+import io.github.space4414.tsuki.favourites.domain.FavouritesRepository
+import io.github.space4414.tsuki.favourites.ui.list.FavouritesListFragment.Companion.NO_ID
+import io.github.space4414.tsuki.history.domain.MarkAsReadUseCase
+import io.github.space4414.tsuki.list.domain.ListFilterOption
+import io.github.space4414.tsuki.list.domain.ListSortOrder
+import io.github.space4414.tsuki.list.domain.MangaListMapper
+import io.github.space4414.tsuki.list.domain.QuickFilterListener
+import io.github.space4414.tsuki.list.ui.MangaListViewModel
+import io.github.space4414.tsuki.list.ui.model.EmptyState
+import io.github.space4414.tsuki.list.ui.model.ListModel
+import io.github.space4414.tsuki.list.ui.model.LoadingState
+import io.github.space4414.tsuki.list.ui.model.toErrorState
+import org.koitharu.kotatsu.parsers.model.Manga
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.inject.Inject
+import io.github.space4414.tsuki.local.data.LocalStorageChanges
+import io.github.space4414.tsuki.local.domain.model.LocalManga
+import kotlinx.coroutines.flow.SharedFlow
+
+private const val PAGE_SIZE = 16
+
+@HiltViewModel
+class FavouritesListViewModel @Inject constructor(
+	savedStateHandle: SavedStateHandle,
+	private val repository: FavouritesRepository,
+	private val mangaListMapper: MangaListMapper,
+	private val markAsReadUseCase: MarkAsReadUseCase,
+	quickFilterFactory: FavoritesListQuickFilter.Factory,
+	private val settings: AppSettings,
+	mangaDataRepository: MangaDataRepository,
+	@LocalStorageChanges localStorageChanges: SharedFlow<LocalManga?>,
+) : MangaListViewModel(settings, mangaDataRepository, localStorageChanges), QuickFilterListener {
+
+	val categoryId: Long = savedStateHandle[AppRouter.KEY_ID] ?: NO_ID
+	private val quickFilter = quickFilterFactory.create(categoryId)
+	private val refreshTrigger = MutableStateFlow(Any())
+	private val limit = MutableStateFlow(PAGE_SIZE)
+	private val isPaginationReady = AtomicBoolean(false)
+
+	override val listMode = settings.observeAsFlow(AppSettings.KEY_LIST_MODE_FAVORITES) { favoritesListMode }
+		.stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, settings.favoritesListMode)
+
+	val sortOrder: StateFlow<ListSortOrder?> = if (categoryId == NO_ID) {
+		settings.observeAsFlow(AppSettings.KEY_FAVORITES_ORDER) {
+			allFavoritesSortOrder
+		}
+	} else {
+		repository.observeCategory(categoryId)
+			.withErrorHandling()
+			.map { it?.order }
+	}.stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, null)
+
+	override val content = combine(
+		observeFavorites(),
+		quickFilter.appliedOptions,
+		observeListModeWithTriggers(),
+		refreshTrigger,
+		settings.observeAppMode(),
+	) { list, filters, mode, _, appMode ->
+		val isNovel = appMode.isNovel
+		val filteredList = list.filter { it.isNovel == isNovel }
+		filteredList.mapList(mode, filters)
+	}.distinctUntilChanged().onEach {
+		isPaginationReady.set(true)
+	}.catch {
+		emit(listOf(it.toErrorState(canRetry = false)))
+	}.stateIn(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, listOf(LoadingState))
+
+	override fun onRefresh() {
+		refreshTrigger.value = Any()
+	}
+
+	override fun onRetry() = Unit
+
+	override fun setFilterOption(option: ListFilterOption, isApplied: Boolean) =
+		quickFilter.setFilterOption(option, isApplied)
+
+	override fun toggleFilterOption(option: ListFilterOption) = quickFilter.toggleFilterOption(option)
+
+	override fun clearFilter() = quickFilter.clearFilter()
+
+	fun markAsRead(items: Set<Manga>) {
+		launchLoadingJob(Dispatchers.IO) {
+			markAsReadUseCase(items)
+			onRefresh()
+		}
+	}
+
+	fun removeFromFavourites(ids: Set<Long>) {
+		if (ids.isEmpty()) {
+			return
+		}
+		launchJob(Dispatchers.IO) {
+			val handle = if (categoryId == NO_ID) {
+				repository.removeFromFavourites(ids)
+			} else {
+				repository.removeFromCategory(categoryId, ids)
+			}
+			onActionDone.call(ReversibleAction(R.string.removed_from_favourites, handle))
+		}
+	}
+
+	fun setSortOrder(order: ListSortOrder) {
+		if (categoryId == NO_ID) {
+			settings.allFavoritesSortOrder = order
+		} else {
+			launchJob {
+				repository.setCategoryOrder(categoryId, order)
+			}
+		}
+	}
+
+	fun requestMoreItems() {
+		if (isPaginationReady.compareAndSet(true, false)) {
+			limit.value += PAGE_SIZE
+		}
+	}
+
+	private suspend fun List<Manga>.mapList(mode: ListMode, filters: Set<ListFilterOption>): List<ListModel> {
+		if (isEmpty()) {
+			return if (filters.isEmpty()) {
+				listOf(getEmptyState(hasFilters = false))
+			} else {
+				listOfNotNull(quickFilter.filterItem(filters), getEmptyState(hasFilters = true))
+			}
+		}
+		val result = ArrayList<ListModel>(size + 1)
+		quickFilter.filterItem(filters)?.let(result::add)
+		mangaListMapper.toListModelList(result, this, mode, MangaListMapper.NO_FAVORITE)
+		return result
+	}
+
+	private fun observeFavorites() = if (categoryId == NO_ID) {
+		combine(
+			sortOrder.filterNotNull(),
+			quickFilter.appliedOptions.combineWithSettings(),
+			limit,
+		) { order, filters, limit ->
+			isPaginationReady.set(false)
+			repository.observeAll(order, filters, limit)
+		}.flattenLatest()
+	} else {
+		combine(quickFilter.appliedOptions.combineWithSettings(), limit) { filters, limit ->
+			repository.observeAll(categoryId, filters, limit)
+		}.flattenLatest()
+	}
+
+	private fun getEmptyState(hasFilters: Boolean) = if (hasFilters) {
+		EmptyState(
+			icon = R.drawable.ic_empty_favourites,
+			textPrimary = R.string.nothing_found,
+			textSecondary = R.string.text_empty_holder_secondary_filtered,
+			actionStringRes = R.string.reset_filter,
+		)
+	} else {
+		EmptyState(
+			icon = R.drawable.ic_empty_favourites,
+			textPrimary = R.string.text_empty_holder_primary,
+			textSecondary = if (categoryId == NO_ID) {
+				R.string.you_have_not_favourites_yet
+			} else {
+				R.string.favourites_category_empty
+			},
+			actionStringRes = 0,
+		)
+	}
+}

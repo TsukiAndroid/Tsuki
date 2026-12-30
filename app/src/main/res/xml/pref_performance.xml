@@ -21,7 +21,7 @@
           Values: 5, 10, 15, 20, 25, 30 (stepSize=5)
           Only takes effect when Performance mode is ON.
         -->
-        <io.github.landwarderer.futon.settings.utils.SliderPreference
+        <io.github.space4414.tsuki.settings.utils.SliderPreference
             android:defaultValue="30"
             android:dependency="performance_mode"
             android:key="blur_fps"
@@ -37,7 +37,7 @@
           The upscale step hides the resolution difference at all values.
           Only takes effect when Performance mode is ON.
         -->
-        <io.github.landwarderer.futon.settings.utils.SliderPreference
+        <io.github.space4414.tsuki.settings.utils.SliderPreference
             android:defaultValue="25"
             android:dependency="performance_mode"
             android:key="blur_capture_quality"
