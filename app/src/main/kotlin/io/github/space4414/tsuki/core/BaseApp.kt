@@ -13,6 +13,7 @@ import io.github.space4414.tsuki.BuildConfig
 import io.github.space4414.tsuki.core.db.MangaDatabase
 import io.github.space4414.tsuki.core.network.webview.WebViewPrewarmer
 import io.github.space4414.tsuki.core.network.webview.adblock.AdBlock
+import io.github.space4414.tsuki.core.parser.bundle.ParsersUpdater
 import io.github.space4414.tsuki.core.os.AppValidator
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.util.ext.processLifecycleScope
@@ -73,6 +74,9 @@ open class BaseApp : Application(), Configuration.Provider {
 	@Inject
 	lateinit var adBlock: AdBlock
 
+	@Inject
+	lateinit var parsersUpdater: ParsersUpdater
+
 	/**
 	 * Eagerly injected so [ParserTemplateRepository.INSTANCE] and
 	 * [CustomSourcesRepository.INSTANCE] are set at app startup, before any
@@ -110,6 +114,7 @@ open class BaseApp : Application(), Configuration.Provider {
 			Security.insertProviderAt(Conscrypt.newProvider(), 1)
 		}
 		setupActivityLifecycleCallbacks()
+		parsersUpdater.start(this)
 		android.util.Log.d("TsukiDebug", "BaseApp.onCreate: parserTemplateRepository ready, templates=${parserTemplateRepository.getAll().size}, sources=${customSourcesRepository.getAll().size}")
 		mihonExtensionManager.initialize()
 		processLifecycleScope.launch(Dispatchers.IO) {
