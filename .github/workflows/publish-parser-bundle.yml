@@ -52,17 +52,21 @@ jobs:
         shell: bash
         run: |
           current_revision="$(git rev-parse --short=10 HEAD)"
+          api_version="$(sed -nE 's/.*const val VERSION: Int = ([0-9]+).*/\\1/p' src/contract/kotlin/org/koitharu/kotatsu/parsers/ParsersBundle.kt | head -n1)"
+          test -n "$api_version"
+          manifest_name="parsers-v${api_version}.json"
           published_revision=""
           if gh release view parsers-bundle --repo TsukiAndroid/Tsuki >/dev/null 2>&1; then
             mkdir -p "$RUNNER_TEMP/previous-parser-bundle"
             if gh release download parsers-bundle --repo TsukiAndroid/Tsuki \
-              --pattern "parsers-v2.json" \
+              --pattern "$manifest_name" \
               --dir "$RUNNER_TEMP/previous-parser-bundle" >/dev/null 2>&1; then
               published_revision="$(jq -r '.payload | @base64d | fromjson | .revision // empty' \
-                "$RUNNER_TEMP/previous-parser-bundle/parsers-v2.json")"
+                "$RUNNER_TEMP/previous-parser-bundle/$manifest_name")"
             fi
           fi
           echo "current_revision=$current_revision" >> "$GITHUB_OUTPUT"
+          echo "api_version=$api_version" >> "$GITHUB_OUTPUT"
           if [[ "$current_revision" == "$published_revision" ]]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No parser-source changes since the last Tsuki bundle."
@@ -90,6 +94,7 @@ jobs:
         working-directory: parser-source
         env:
           GH_TOKEN: ${{ github.token }}
+          PARSERS_API_VERSION: ${{ steps.upstream.outputs.api_version }}
         shell: bash
         run: |
           if ! gh release view parsers-bundle --repo TsukiAndroid/Tsuki >/dev/null 2>&1; then
@@ -97,10 +102,11 @@ jobs:
               --repo TsukiAndroid/Tsuki \
               --target devel \
               --title "Tsuki Parser Bundle" \
+              --prerelease \
               --notes "Signed, independently updated Kotatsu Redo parser bundle for Tsuki."
           fi
           gh release upload parsers-bundle \
             --repo TsukiAndroid/Tsuki \
-            build/parsersBundle/out/parsers-v2.json \
-            build/parsersBundle/out/parsers-v2-*.zip \
+            "build/parsersBundle/out/parsers-v${PARSERS_API_VERSION}.json" \
+            "build/parsersBundle/out/parsers-v${PARSERS_API_VERSION}-"*.zip \
             --clobber
