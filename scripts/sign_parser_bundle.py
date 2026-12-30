@@ -67,13 +67,13 @@ def main():
 
     dex_files = []
     with zipfile.ZipFile(bundle, "r") as archive:
-        entries = sorted(info for info in archive.infolist() if not info.is_dir())
+        entries = sorted((info for info in archive.infolist() if not info.is_dir()), key=lambda info: info.filename)
         if not entries or len(entries) > 16:
             raise SystemExit("The parser archive must contain between 1 and 16 dex files.")
         for info in entries:
             if not DEX_NAME.fullmatch(info.filename):
                 raise SystemExit(f"Unexpected entry in parser archive: {info.filename}")
-            data = archive.read(info)
+            if info.file_size <= 0 or info.file_size > MAX_BUNDLE_SIZE:\n                raise SystemExit(f"Unexpected dex size: {info.filename}")\n            data = archive.read(info)
             dex_files.append({
                 "name": info.filename,
                 "size": len(data),
