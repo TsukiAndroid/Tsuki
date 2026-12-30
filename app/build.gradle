@@ -48,6 +48,8 @@ android {
                 versionCode appVersionCode.toInteger()
                 versionName appVersionName
                 buildConfigField 'boolean', 'IS_FDROID', fdroidBuild.toString()
+                buildConfigField 'String', 'PARSERS_BUNDLE_URL', '\"https://github.com/TsukiAndroid/Tsuki/releases/download/parsers-bundle\"'
+                buildConfigField 'String', 'PARSERS_BUNDLE_KEY', '\"' + (providers.gradleProperty('parsersPublicKey').getOrElse('')) + '\"'
                 generatedDensities = []
                 testInstrumentationRunner 'io.github.space4414.tsuki.HiltTestRunner'
                 ksp {
