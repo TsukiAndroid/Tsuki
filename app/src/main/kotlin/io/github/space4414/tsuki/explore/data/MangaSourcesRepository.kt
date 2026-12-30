@@ -66,9 +66,10 @@ class MangaSourcesRepository @Inject constructor(
         private val dao: MangaSourcesDao
                 get() = db.getSourcesDao()
 
-        val allMangaSources: Set<ParserMangaSource> = Collections.unmodifiableSet(
-                AppParsers.bundle.sources.filterNotTo(LinkedHashSet<ParserMangaSource>()) { it.isBroken }
-        )
+        val allMangaSources: Set<ParserMangaSource>
+                get() = Collections.unmodifiableSet(
+                        AppParsers.bundle.sources.filterNotTo(LinkedHashSet<ParserMangaSource>()) { it.isBroken }
+                )
 
         suspend fun getEnabledSources(): List<MangaSource> {
                 assimilateNewSources()
