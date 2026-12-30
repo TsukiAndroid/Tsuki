@@ -15,7 +15,6 @@ package io.github.space4414.tsuki.customsource.ui
   import com.google.android.material.textfield.TextInputLayout
   import dagger.hilt.android.AndroidEntryPoint
   import kotlinx.coroutines.launch
-  import io.github.landwarderer.futon.R
   import io.github.space4414.tsuki.customsource.data.SiteAutoDetector
   import io.github.space4414.tsuki.customsource.data.SiteAutoDetector.Confidence
   import io.github.landwarderer.futon.databinding.ActivityUniversalSourceBinding
