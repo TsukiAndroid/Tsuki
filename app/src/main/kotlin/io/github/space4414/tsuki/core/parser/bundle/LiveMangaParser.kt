@@ -105,6 +105,7 @@ class LiveMangaParser(
 	 * once more of those, and what the caller gets is the answer to that.
 	 */
 	private suspend inline fun <T> request(block: (MangaParser) -> T): T {
+		updater.onMangaOpened()
 		val used = obtain()
 		val failure = try {
 			return block(used.parser)
