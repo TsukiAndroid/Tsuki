@@ -31,6 +31,7 @@ import okhttp3.Request
 import okio.buffer
 import okio.sink
 import org.jsoup.HttpStatusException
+import io.sentry.Sentry
 import io.github.space4414.tsuki.BuildConfig
 import io.github.space4414.tsuki.core.exceptions.CloudFlareException
 import io.github.space4414.tsuki.core.exceptions.InteractiveActionRequiredException
@@ -83,6 +84,7 @@ class ParsersUpdater internal constructor(
 	private val clock: () -> Long = System::currentTimeMillis,
 	private val appVersion: Int = BuildConfig.VERSION_CODE,
 	private val mayHaveCrashedNatively: (pid: Int) -> Boolean = { true },
+	private val isCrashAnalyticsEnabled: () -> Boolean = { false },
 ) {
 
 	@Inject
@@ -104,6 +106,7 @@ class ParsersUpdater internal constructor(
 		canDownload = { !networkState.get().isOfflineOrRestricted() },
 		scope = processLifecycleScope + Dispatchers.Default,
 		mayHaveCrashedNatively = { pid -> isExitPerhapsANativeCrash(context, pid) },
+		isCrashAnalyticsEnabled = { settings.isCrashAnalyticsEnabled },
 	)
 
 	private val store: ParserBundleStore? by lazy {
@@ -193,6 +196,50 @@ class ParsersUpdater internal constructor(
 
 	/** A manga was opened, to look at or to read. */
 	fun onMangaOpened() = requestCheck()
+
+	/**
+	 * Reports a parser failure without sending exception messages, stack traces, manga details, URLs, or credentials.
+	 * Reporting is covered by the existing crash-reporting opt-in. Repeated failures of the same source and error
+	 * category are rate-limited so a broken site cannot flood diagnostics.
+	 */
+	fun reportParserFailure(sourceName: String, bundle: ParsersBundle, error: Throwable) {
+		reportParserHealth("failure", sourceName, bundle, error)
+	}
+
+	/** Records that a newer parser bundle successfully recovered a source after its previous request failed. */
+	fun reportParserRecovered(sourceName: String, bundle: ParsersBundle, error: Throwable) {
+		reportParserHealth("recovered", sourceName, bundle, error)
+	}
+
+	private fun reportParserHealth(event: String, sourceName: String, bundle: ParsersBundle, error: Throwable) {
+		if (!isCrashAnalyticsEnabled()) return
+
+		val errorType = error.javaClass.simpleName.ifBlank { "Throwable" }.take(80)
+		if (event == "failure") {
+			val reportKey = KEY_HEALTH_REPORT_PREFIX + sourceName.hashCode() + "_" + errorType.hashCode()
+			val now = clock()
+			if (isWithin(state.getLong(reportKey, 0L), HEALTH_REPORT_INTERVAL_MS)) return
+			state.edit(commit = true) { putLong(reportKey, now) }
+		}
+
+		runCatching {
+			Sentry.withScope { sentryScope ->
+				// Parser-health events carry only the tags set below, not ambient request breadcrumbs or user data.
+				sentryScope.clearBreadcrumbs()
+				sentryScope.setUser(null)
+				sentryScope.setTag("diagnostic.category", "parser_health")
+				sentryScope.setTag("parser.event", event)
+				sentryScope.setTag("parser.source", sourceName.take(80))
+				sentryScope.setTag("parser.bundle_revision", bundle.revision.take(80))
+				sentryScope.setTag("parser.bundle_origin", if (bundle === ActiveParsers.builtIn) "built-in" else "downloaded")
+				sentryScope.setTag("parser.error_type", errorType)
+				sentryScope.setFingerprint(listOf("parser-health", event, sourceName, errorType))
+				Sentry.captureMessage(
+					if (event == "failure") "Manga source parser failed" else "Manga source parser recovered after update",
+				)
+			}
+		}.onFailure { Log.w(TAG, "Could not report parser health: $it") }
+	}
 
 	/**
 	 * A parser has failed with [error]. Finds out whether newer parsers than the ones that failed can be had, and has
@@ -717,6 +764,8 @@ class ParsersUpdater internal constructor(
 		private const val MAX_FAILURES = 2
 		private const val MAX_REJECTED = 20
 		private const val MAX_WHY_LENGTH = 300
+		private const val KEY_HEALTH_REPORT_PREFIX = "health_report_"
+		private val HEALTH_REPORT_INTERVAL_MS = TimeUnit.HOURS.toMillis(12)
 
 		/**
 		 * Where the code of the parsers is that the app never runs a copy of its own of, once it has downloaded some.

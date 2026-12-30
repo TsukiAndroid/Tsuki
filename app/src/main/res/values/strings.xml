@@ -1015,7 +1015,7 @@
     <string name="private_app_directory_warning">This directory with all data will be deleted if you uninstall the application</string>
     <string name="available_pattern">%1$s available</string>
     <string name="crash_reporting">Crash Reporting</string>
-    <string name="crash_reporting_summary">Send anonymous crash logs to help improve the app. Takes effect after restart.</string>
+    <string name="crash_reporting_summary">Send anonymous crash reports and limited parser diagnostics (source name, parser bundle, and error category). Parser diagnostics exclude manga titles, chapter URLs, and login details. Takes effect after restart.</string>
     <string name="github_mirror_title">GitHub mirror</string>
     <string name="github_mirror_native">Native</string>
     <string name="github_mirror_keiyoushi">Keiyoushi</string>
