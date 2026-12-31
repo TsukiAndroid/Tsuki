@@ -1,6 +1,7 @@
 package io.github.space4414.tsuki.core.db
 
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.space4414.tsuki.core.db.dao.CloudSyncDao
@@ -46,6 +47,20 @@ class CloudSyncDaoTest {
                 listOf(CloudSyncDao.OPERATION_UPSERT, CloudSyncDao.OPERATION_DELETE),
                 pendingChanges.map { it.operation },
             )
+
+            dao.recordChange("history", "local-42", CloudSyncDao.OPERATION_UPSERT, 250L)
+            val restoredIdentity = dao.getIdentity("history", "local-42")!!
+            assertEquals(firstIdentity.cloudId, restoredIdentity.cloudId)
+            assertEquals(3L, restoredIdentity.localRevision)
+            assertEquals(
+                listOf(1L, 2L, 3L),
+                dao.getPendingChanges(10).map { it.revision },
+            )
+
+            dao.acknowledgeChanges(dao.getPendingChanges(10).map { it.id }, 300L)
+            assertEquals(0, dao.getPendingChangeCount())
+            assertEquals(3, dao.pruneAcknowledgedChanges(301L))
+            assertEquals(0, dao.getPendingChanges(10).size)
         } finally {
             database.close()
         }
@@ -102,6 +117,39 @@ class CloudSyncDaoTest {
             assertEquals(400L, completed.lastSuccessfulSyncAt)
             assertEquals(true, completed.baselineComplete)
             assertEquals("device-a", completed.deviceId)
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun cursorCommitRollsBackWithTheOuterPageTransaction() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.inMemoryDatabaseBuilder(context, MangaDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val dao = database.getCloudSyncDao()
+            dao.upsertSyncState(
+                CloudSyncStateEntity(
+                    accountId = "account-a",
+                    deviceId = "device-a",
+                    createdAt = 10L,
+                    updatedAt = 10L,
+                ),
+            )
+            try {
+                database.withTransaction {
+                    dao.commitRemoteCursor("account-a", "cursor-that-must-roll-back", 20L, true)
+                    throw IllegalStateException("Simulated local page-apply failure")
+                }
+            } catch (_: IllegalStateException) {
+                // Expected: the cursor must not advance when page application fails.
+            }
+            val state = dao.getSyncState("account-a")!!
+            assertEquals(null, state.remoteCursor)
+            assertEquals(null, state.lastSuccessfulSyncAt)
+            assertEquals(false, state.baselineComplete)
         } finally {
             database.close()
         }

@@ -21,7 +21,7 @@ data class CloudSyncStateEntity(
     val remoteCursor: String? = null,
     @ColumnInfo(name = "last_successful_sync_at")
     val lastSuccessfulSyncAt: Long? = null,
-    @ColumnInfo(name = "baseline_complete")
+    @ColumnInfo(name = "baseline_complete", defaultValue = "0")
     val baselineComplete: Boolean = false,
     @ColumnInfo(name = "created_at")
     val createdAt: Long,
