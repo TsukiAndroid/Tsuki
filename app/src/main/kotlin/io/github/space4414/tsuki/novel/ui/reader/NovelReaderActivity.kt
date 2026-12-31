@@ -227,9 +227,8 @@ class NovelReaderActivity :
 		}
 
 		viewModel.onChapterAppended.observeEvent(this) { (chapterIndex, title, html) ->
-			val safeTitle = org.jsoup.nodes.TextNode(title).outerHtml()
 			val safeHtml = NovelHtmlTemplate.sanitizeChapterHtml(html)
-			val quotedTitle = org.json.JSONObject.quote(safeTitle)
+			val quotedTitle = org.json.JSONObject.quote(title)
 			val quotedHtml = org.json.JSONObject.quote(safeHtml)
 			viewBinding.webView.evaluateJavascript("appendChapter($chapterIndex, $quotedTitle, $quotedHtml);", null)
 		}
