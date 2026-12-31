@@ -39,7 +39,7 @@ This is **Tsuki (月)** , the app that refused to die.
 
 ⚙️ **Keiyoushi Extension** Support
 
-📎 In-app Browser
+🌐 **Browser Sources** — turn manga websites into saved, reusable sources with an integrated browser, automatic chapter detection, native-reader handoff, reading history, and tracker synchronization.
 
 🖼️ **Adjustable cover background transparency** in Appearance settings
 
@@ -62,6 +62,49 @@ This is **Tsuki (月)** , the app that refused to die.
 🌙 AMOLED dark theme support
 
 🔒 App lock support
+
+---
+
+## 🌐 Browser Sources
+
+Tsuki's Browser Source is more than a generic in-app web browser. It lets you save a manga website as its own source, browse that site inside Tsuki, recognize likely manga and chapter pages, and connect supported chapter pages to Tsuki's native reading and tracking features. It is designed to work with ordinary websites without requiring every site to have a dedicated built-in parser. Detection is heuristic, so compatibility can vary between websites.
+
+### Browse websites inside Tsuki
+- **Save a website as a Browser Source:** enter a site URL, give it a display name, and let Tsuki suggest the site's favicon. Saved sources can be opened again from Tsuki.
+- **Browser navigation:** use the address/search field, back, forward, and refresh controls. You can also open the current page in an external browser.
+- **Website compatibility controls:** toggle JavaScript, switch to a desktop-style user agent, clear website cookies, and keep site sessions in the WebView.
+- **Reading-friendly controls:** the browser toolbar can collapse while scrolling down and return when scrolling up. A page-loading indicator shows navigation progress.
+- **Built-in ad blocking:** toggle network-level request filtering and supported cosmetic EasyList/EasyPrivacy rules. Ad blocking is designed to avoid disrupting Cloudflare verification pages.
+- **Cloudflare challenge handling:** Tsuki detects supported Cloudflare challenge pages and provides an in-app verification flow. Results depend on the website's protection and the device's WebView.
+
+### Detect chapters and read in Tsuki
+- **Automatic chapter-page recognition:** Tsuki checks common chapter URL patterns and counts distinct image requests to identify likely chapter pages.
+- **Image extraction:** when a chapter is opened in Tsuki's reader, the browser inspects the rendered page for regular and lazy-loaded images, common lazy-load attributes, `srcset` and `picture` sources, and reader-area CSS background images. It filters common decorative assets and duplicate URLs.
+- **Native reader integration:** supported chapter images can be passed into Tsuki's standard reader instead of forcing the user to keep reading inside the website. The handoff carries relevant page URLs and browser-session request context such as the chapter referrer, user agent, and cookies needed by image hosts.
+- **Site-specific handling:** the image collector includes a MangaFire-specific path that reuses the chapter API request already made by the browser, including its session-bound token, to retrieve the ordered page list.
+- **Page metadata:** Tsuki reads available page title and Open Graph metadata, such as the cover image, to identify the chapter in its reading flow.
+
+### Reading history and progress
+- **Resume where you left off:** Tsuki remembers the last visited URL and the scroll position for each saved Browser Source.
+- **Per-source chapter history:** chapters opened through the native reader are recorded with their title, cover when available, URL, and read state. History is stored locally by Browser Source.
+- **Read indicators:** known read chapter links can be visually marked on supported website pages.
+- **Automatic and manual chapter progress:** Tsuki can detect chapter numbers from supported URL patterns, lets you correct progress manually, and keeps the Browser Source's saved progress independently of tracker services.
+
+### Anime-list and manga-progress tracking
+A saved Browser Source can be linked to:
+- **AniList**
+- **MyAnimeList (MAL)**
+- **Kitsu**
+- **Shikimori**
+
+When a service is linked and a chapter number can be identified, Tsuki can synchronize reading progress. You can also edit the chapter number and manually sync it. Tracker linking and synchronization require the relevant account authorization, and each service may have its own compatibility limits.
+
+### Additional browser tools
+- Capture a screenshot of the webpage viewport and save it in Tsuki's app-specific BrowserSourceScreenshots folder.
+- Manage tracker links and chapter progress from the browser's tracking controls.
+- Use Browser Source as a saved custom source, or open a URL directly in Tsuki's browser where a saved source is not required for simple browsing.
+
+**Compatibility note:** Browser Source is intended to make more manga websites usable from one place, but it cannot guarantee that every site or chapter will work. Sites may use unusual image delivery, DRM, unsupported scripts, login checks, anti-bot systems, or layouts that defeat automatic detection. The native-reader handoff works when Tsuki can extract fetchable image URLs and the site permits those requests.
 
 ---
 
