@@ -42,11 +42,11 @@ The Android full-backup agent also creates/restores the ZIP backup while excludi
 
 ## Preferences allowlist
 
-Do not sync `AppSettings.getAllValues()` wholesale. The existing ZIP backup removes the app password, proxy password/login, and incognito-mode key before serializing settings, but that is only a partial exclusion list, not a cloud-safe allowlist.
+Do not sync `AppSettings.getAllValues()` wholesale. The existing ZIP backup removes the app password, proxy password/login, and incognito-mode key before serializing settings, but that is only a partial exclusion list, not a cloud-safe allowlist. Also, `AppSettings.upsertAll()` clears the complete SharedPreferences store before inserting its input map, so cloud restore must not call it with a partial allowlist; it must apply approved keys without deleting unrelated device-local preferences.
 
 Review settings by purpose and approve individual keys only. Likely candidates include user-facing presentation choices (theme, language, list layout, Moonlight layout, dashboard arrangement, and reader controls), subject to schema/version compatibility. Keep device-local paths and URIs, download directories, cache/performance/network settings, notification and background-work controls, transient UI state, and hardware-specific options local unless explicitly justified.
 
-Explicitly exclude authentication and credential material, including app/proxy credentials, source/browser cookies and passwords, tracker tokens, Discord tokens, and any future Tsuki Cloud session or key material. Do not sync security overrides such as SSL-certificate bypass. Telegram backup destination identifiers and similar integration routing values require separate privacy review rather than being treated as ordinary preferences.
+Explicitly exclude authentication and credential material, including app/proxy credentials, source/browser cookies and passwords, tracker tokens, Discord tokens, and any future Tsuki Cloud session or key material. Do not sync security overrides such as SSL-certificate bypass. Local manga/novel directory paths and selected storage directories are device-bound. Telegram backup destination identifiers and similar integration routing values require separate privacy review rather than being treated as ordinary preferences.
 
 Reader grid settings may be considered user data, but should be separately versioned because their representation may change with UI updates. A complete key-by-key allowlist remains an implementation blocker.
 
