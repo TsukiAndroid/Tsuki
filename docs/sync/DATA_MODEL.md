@@ -55,9 +55,9 @@ Reader grid settings may be considered user data, but should be separately versi
 | Record | Proposed merge direction | Must resolve before implementation |
 |---|---|---|
 | Favourite membership | Per-membership revision; independent add/remove tombstones | Concurrent add/remove and category deletion |
-| Category | Per-category revision; stable category UUID | Concurrent rename/reorder and deletion with memberships |
-| Reading progress | Merge by chapter identity and monotonic progress where valid | Backward navigation, rereads, reset progress, different chapter ordering |
-| Bookmark | Per-bookmark UUID and revision | Page identity changes, duplicate bookmarks, chapter removal |
+| Category | Per-category UUID/revision plus independently versioned membership edges | Local category ID is an integer; category title/order/visibility and favourite membership can change independently. Define deterministic behavior when a category is deleted while another device adds a membership. |
+| Reading progress | Per-device revision with explicit user-action semantics; never blindly take the largest percent | Current `HistoryDao.update()` overwrites chapter/page/scroll/percent and clears `deleted_at`; users can move backward, reread, or reset. Percent alone is not a safe merge key, and `updated_at` is not a causal revision. |
+| Bookmark | Per-bookmark UUID, immutable source locator snapshot, and durable tombstone | Local primary key is `(manga_id, page_id)`; both IDs are device-local. Bookmark rows hard-delete and cascade when the parent manga is deleted, so a cloud change journal/tombstone must record deletion before local rows disappear. |
 | Preferences | Per-key or grouped revision | Device-specific versus account-wide preferences |
 
 A single account-wide last-write-wins timestamp is not an acceptable universal conflict policy.
@@ -74,4 +74,4 @@ A single account-wide last-write-wins timestamp is not an acceptable universal c
 
 ## Remaining audit gaps
 
-Moonlog entity and session identity behavior has been inspected, but the cloud mapping and deduplication rules are not finalized. The full settings key inventory still needs a key-by-key allowlist review. Source identity stability and parser/source rename aliases remain unresolved. Bookmark page/chapter identity needs a stable cross-device mapping, and tracker credential boundaries must remain separate from tracker progress state. Conflict rules and tombstone retention also remain open.
+Moonlog entity and session identity behavior has been inspected, but the cloud mapping and deduplication rules are not finalized. The full settings key inventory still needs a key-by-key allowlist review. Source identity stability and parser/source rename aliases remain unresolved. Bookmark page/chapter identity needs a stable cross-device mapping. The current history update path permits backward progress and resets deletion state, so timestamp-only or max-percent conflict resolution is unsafe. Bookmark hard deletion and manga-delete cascades require a change journal that survives row removal. Tracker credential boundaries must remain separate from tracker progress state. Conflict rules and tombstone retention also remain open.
