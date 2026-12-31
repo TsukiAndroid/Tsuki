@@ -15,6 +15,9 @@ class ProgressJsBridge(
      */
     @JavascriptInterface
     fun reportScroll(percent: Int) {
+        // The bridge is exposed to remote WebView content. Accept only the
+        // documented percentage range before forwarding it into app state.
+        if (percent !in 0..100) return
         onScrollPercent(percent / 100f)
     }
 }
