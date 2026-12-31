@@ -196,7 +196,11 @@ class FavouritesRepository @Inject constructor(
 			deletedAt = 0L,
 			isVisibleInLibrary = isVisibleOnShelf,
 		)
-		val id = db.getFavouriteCategoriesDao().insert(entity)
+		val id = db.withTransaction {
+			val insertedId = db.getFavouriteCategoriesDao().insert(entity)
+			recordCloudChange("favourite_category", insertedId.toString(), "UPSERT")
+			insertedId
+		}
 		val category = entity.toFavouriteCategory(id)
 		return category
 	}
@@ -208,22 +212,36 @@ class FavouritesRepository @Inject constructor(
 		isTrackerEnabled: Boolean,
 		isVisibleOnShelf: Boolean,
 	) {
-		db.getFavouriteCategoriesDao().update(id, title, sortOrder.name, isTrackerEnabled, isVisibleOnShelf)
+		db.withTransaction {
+			db.getFavouriteCategoriesDao().update(id, title, sortOrder.name, isTrackerEnabled, isVisibleOnShelf)
+			recordCloudChange("favourite_category", id.toString(), "UPSERT")
+		}
 	}
 
 	suspend fun updateCategory(id: Long, isVisibleInLibrary: Boolean) {
-		db.getFavouriteCategoriesDao().updateVisibility(id, isVisibleInLibrary)
+		db.withTransaction {
+			db.getFavouriteCategoriesDao().updateVisibility(id, isVisibleInLibrary)
+			recordCloudChange("favourite_category", id.toString(), "UPSERT")
+		}
 	}
 
 	suspend fun updateCategoryTracking(id: Long, isTrackingEnabled: Boolean) {
-		db.getFavouriteCategoriesDao().updateTracking(id, isTrackingEnabled)
+		db.withTransaction {
+			db.getFavouriteCategoriesDao().updateTracking(id, isTrackingEnabled)
+			recordCloudChange("favourite_category", id.toString(), "UPSERT")
+		}
 	}
 
 	suspend fun removeCategories(ids: Collection<Long>) {
 		db.withTransaction {
 			for (id in ids) {
+				val memberships = db.getFavouritesDao().findAllRawByCategory(id)
+				for (membership in memberships) {
+					recordCloudChange("favourite_membership", "${membership.mangaId}:${membership.categoryId}", "DELETE")
+				}
 				db.getFavouritesDao().deleteAll(id)
 				db.getFavouriteCategoriesDao().delete(id)
+				recordCloudChange("favourite_category", id.toString(), "DELETE")
 			}
 			db.getChaptersDao().gc()
 		}
@@ -257,6 +275,7 @@ class FavouritesRepository @Inject constructor(
 					isPinned = false,
 				)
 				db.getFavouritesDao().insert(entity)
+				recordCloudChange("favourite_membership", "${manga.id}:$categoryId", "UPSERT")
 			}
 		}
 	}
@@ -264,7 +283,11 @@ class FavouritesRepository @Inject constructor(
 	suspend fun removeFromFavourites(ids: Collection<Long>): ReversibleHandle {
 		db.withTransaction {
 			for (id in ids) {
+				val memberships = db.getFavouritesDao().findAllRaw(id)
 				db.getFavouritesDao().delete(mangaId = id)
+				for (membership in memberships) {
+					recordCloudChange("favourite_membership", "${membership.mangaId}:${membership.categoryId}", "DELETE")
+				}
 			}
 			db.getChaptersDao().gc()
 		}
@@ -275,10 +298,15 @@ class FavouritesRepository @Inject constructor(
 		db.withTransaction {
 			for (id in ids) {
 				db.getFavouritesDao().delete(categoryId = categoryId, mangaId = id)
+				recordCloudChange("favourite_membership", "$id:$categoryId", "DELETE")
 			}
 			db.getChaptersDao().gc()
 		}
 		return ReversibleHandle { recoverToCategory(categoryId, ids) }
+	}
+
+	private suspend fun recordCloudChange(entityType: String, localId: String, operation: String) {
+		db.getCloudSyncDao().recordChange(entityType, localId, operation, System.currentTimeMillis())
 	}
 
 	private fun observeOrder(categoryId: Long): Flow<ListSortOrder> {
@@ -298,6 +326,10 @@ class FavouritesRepository @Inject constructor(
 		db.withTransaction {
 			for (id in ids) {
 				db.getFavouritesDao().recover(mangaId = id)
+				val memberships = db.getFavouritesDao().findAllRaw(id)
+				for (membership in memberships) {
+					recordCloudChange("favourite_membership", "${membership.mangaId}:${membership.categoryId}", "UPSERT")
+				}
 			}
 		}
 	}
@@ -306,6 +338,7 @@ class FavouritesRepository @Inject constructor(
 		db.withTransaction {
 			for (id in ids) {
 				db.getFavouritesDao().recover(mangaId = id, categoryId = categoryId)
+				recordCloudChange("favourite_membership", "$id:$categoryId", "UPSERT")
 			}
 		}
 	}
