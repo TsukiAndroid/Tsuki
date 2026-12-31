@@ -492,13 +492,11 @@ class ReaderViewModel @Inject constructor(
     fun updateReadingProgress() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                manga.collectLatest {
-                    if (it != null) {
-                        progressUpdateUseCase(it)
-                    }
-                }
-
-                pageLoader.updateCache(getCurrentPage()!!)
+                // This is a one-shot shutdown update. Collecting the manga state flow
+                // indefinitely meant the cache refresh below was never reached.
+                val currentManga = manga.filterNotNull().first()
+                progressUpdateUseCase(currentManga)
+                getCurrentPage()?.let(pageLoader::updateCache)
             }
         }
     }
