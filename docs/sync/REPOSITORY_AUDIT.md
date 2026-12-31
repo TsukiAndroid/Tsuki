@@ -1,0 +1,92 @@
+# Tsuki Cloud Phase 1 repository audit notes
+
+Status: implementation audit notes for the design PR. Reviewed against the devel branch snapshot used for this Phase 1 work.
+
+## Database and migration baseline
+
+- Room database version: 37.
+- The migration chain is registered from versions 1 through 37 and has an Android instrumentation migration test that checks each migration step and full migration.
+- Core user data is spread across multiple tables and repositories; a cloud model must not treat the SQLite database as one opaque portable file.
+- Room local IDs and relationships are implementation details, not cloud identity.
+
+## Existing sync behavior
+
+- Sync is implemented using Android AccountManager, SyncAdapters, ContentProviders, SyncController, and SyncHelper.
+- SyncController observes only history, favourites, and favourite categories for automatic sync triggers.
+- SyncHelper sends JSON POST requests to resource endpoints for favourites/categories and history.
+- The sync DTOs include manga metadata and local identifiers.
+- History and favourites use local deleted_at fields and garbage collection. The sync controller's retention/GC behavior is tied to whether sync is enabled and a short time window.
+- SyncInterceptor attaches a bearer token and app/database version headers.
+- SyncAuthApi posts email/password to the selected host's /auth endpoint.
+- The existing network client has a general app-level SSL-bypass preference. Tsuki Cloud must use a dedicated strict transport policy and must never inherit a user-configurable certificate bypass.
+- Existing sync is not E2EE and does not expose device-management flows in the inspected client code.
+
+## Backup and restore behavior
+
+BackupRepository creates ZIP sections for:
+- history
+- categories
+- favourites
+- settings
+- reader_grid
+- bookmarks
+- sources
+- scrobbling
+- statistics
+- saved_filters
+
+The full-backup agent uses BackupRepository to create and restore the ZIP backup. It excludes SETTINGS and SETTINGS_READER_GRID from the automatic agent restore path, while the normal backup/restore workflow can handle them.
+
+The settings backup code explicitly removes these keys before writing the settings section:
+- AppSettings.KEY_APP_PASSWORD
+- AppSettings.KEY_PROXY_PASSWORD
+- AppSettings.KEY_PROXY_LOGIN
+- AppSettings.KEY_INCOGNITO_MODE
+
+This is a useful safety precedent, but it is not a complete cloud allowlist. Tsuki Cloud must define its own explicit allowlist and review every candidate setting.
+
+## Record identity and deletion observations
+
+### History
+
+HistoryEntity uses manga_id as its primary key and stores created_at, updated_at, chapter_id, page, scroll, percent, deleted_at, and chaptersCount. The DAO soft-deletes history by setting deleted_at and has a garbage-collection query that physically deletes old tombstones. A cloud sync must preserve explicit deletion intent across long-offline devices rather than copying the local GC policy blindly.
+
+### Favourites and categories
+
+FavouriteEntity uses the composite key (manga_id, category_id), with sort_key, pinned, created_at, and deleted_at. FavouriteCategoryEntity uses a local integer category_id and stores title, order, track, visibility, and deleted_at. Both need stable cloud IDs and independent tombstone semantics.
+
+### Bookmarks
+
+BookmarkEntity uses (manga_id, page_id) as its composite primary key and stores chapter_id, page, scroll, image URL, created_at, and percent. The bookmark DAO supports hard deletion. A sync layer therefore needs a durable cloud tombstone/change journal; it cannot infer deletions by looking only at current rows. page_id and chapter_id are local numeric identifiers and need a stable mapping strategy.
+
+### Manga/source identity
+
+MangaEntity uses a local manga ID and stores source, URL, public URL, titles, cover URLs, tags, and metadata. MangaSourceEntity uses the source string as its primary key. Source-qualified canonical URL is a candidate identity, but source renames and URL canonicalization need explicit alias handling.
+
+### Moonlog
+
+The Moonlog tables are registered in Room under wrapped_reading_events, wrapped_reading_sessions, wrapped_legacy_progress, and wrapped_meta. The Kotlin package is currently wrapped/data, while the types use the io.github.space4414.tsuki.moonlog.data package.
+
+ReadingEventEntity and ReadingSessionEntity use auto-generated local IDs. Reading events intentionally have no foreign key to history/manga, preserving recap snapshots after library removal. Reading sessions also store snapshot titles/source labels and an optional legacy_key with a unique index. These are strong candidates for separate stable cloud event IDs and deduplication keys.
+
+The current BackupSection enum does not contain dedicated Moonlog event/session/legacy-progress sections. BackupRepository exports the older statistics table and history, and its restore path calls Moonlog import routines to synthesize legacy progress/sessions. Therefore current ZIP backups do not represent the complete modern Moonlog event/session dataset. This must be addressed before promising Moonlog cloud sync or claiming backup parity.
+
+### Tracker/scrobbling
+
+The inspected ScrobblingBackup stores tracker type, IDs, manga ID, target ID, status, chapter, comment, and rating. It is state, not an authentication token. Tracker credentials/tokens must remain excluded unless separately designed and reviewed.
+
+## Testing
+
+- The inspected database instrumentation test validates the complete migration chain and prepopulation.
+- The inspected tree did not show dedicated sync protocol, sync conflict, or E2EE tests.
+- Existing backup instrumentation tests exist, but new cloud-specific unit/instrumentation coverage will be required.
+
+## Phase 1 implementation blockers
+
+1. Design a local cloud-ID mapping/change journal, especially for hard-deleted bookmarks and records that are currently garbage-collected.
+2. Define manga/source identity and alias migration.
+3. Define per-record conflict behavior, especially reading progress, bookmark identity, category deletion, and favourites.
+4. Build a reviewed preferences allowlist. Do not reuse the entire settings backup map.
+5. Decide whether Moonlog events/sessions should become part of local backup format before cloud sync, and how historical records deduplicate across devices.
+6. Select and test an Android 7-compatible E2EE library and recovery flow.
+7. Define strict Cloud-only HTTPS networking that cannot inherit SSL bypass or arbitrary host configuration.
