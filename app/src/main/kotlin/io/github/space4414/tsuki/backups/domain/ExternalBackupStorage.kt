@@ -23,17 +23,19 @@ class ExternalBackupStorage @Inject constructor(
 ) {
 
 	suspend fun list(): List<BackupFile> = runInterruptible(Dispatchers.IO) {
-		getRootOrThrow().listFiles().mapNotNull {
-			if (it.isFile && it.canRead()) {
-				BackupFile(
-					uri = it.uri,
-					dateTime = it.name?.let { fileName ->
-						BackupUtils.parseBackupDateTime(fileName)
-					} ?: return@mapNotNull null,
-				)
-			} else {
-				null
+		getRootOrThrow().listFiles().mapNotNull { document ->
+			if (!document.isFile || !document.canRead()) {
+				return@mapNotNull null
 			}
+			val fileName = document.name ?: return@mapNotNull null
+			// Ignore interrupted uploads and unrelated files. Only completed Tsuki
+			// backups are eligible for restore and retention cleanup.
+			if (!fileName.endsWith(BACKUP_EXTENSION, ignoreCase = true)) {
+				return@mapNotNull null
+			}
+			val dateTime = BackupUtils.parseBackupDateTime(fileName)
+				?: return@mapNotNull null
+			BackupFile(uri = document.uri, dateTime = dateTime)
 		}.sortedDescending()
 	}
 
@@ -44,20 +46,31 @@ class ExternalBackupStorage @Inject constructor(
 	}.getOrNull()
 
 	suspend fun put(file: File): Uri = runInterruptible(Dispatchers.IO) {
-		val out = checkNotNull(
-			getRootOrThrow().createFile(
-				"application/zip",
-				file.nameWithoutExtension,
-			),
+		val root = getRootOrThrow()
+		// Write to a temporary document first. Cloud document providers may fail
+		// midway through a transfer; a partial file must never look restorable.
+		val temporary = checkNotNull(
+			root.createFile("application/octet-stream", "${file.name}.partial"),
 		) {
-			"Cannot create target backup file"
+			"Cannot create temporary backup file"
 		}
-		checkNotNull(context.contentResolver.openOutputStream(out.uri, "wt")).sink().use { sink ->
-			file.source().buffer().use { src ->
-				src.readAll(sink)
+		try {
+			val output = checkNotNull(context.contentResolver.openOutputStream(temporary.uri, "wt")) {
+				"Cannot open temporary backup file"
 			}
+			output.sink().use { sink ->
+				file.source().buffer().use { source ->
+					source.readAll(sink)
+				}
+			}
+			check(temporary.renameTo(file.name)) {
+				"Backup was written but the document provider could not finalize its filename"
+			}
+			temporary.uri
+		} catch (error: Throwable) {
+			temporary.delete()
+			throw error
 		}
-		out.uri
 	}
 
 	@CheckResult
@@ -92,5 +105,9 @@ class ExternalBackupStorage @Inject constructor(
 		}
 		val root = DocumentFile.fromTreeUri(context, uri)
 		return checkNotNull(root) { "Cannot obtain DocumentFile from $uri" }
+	}
+
+	private companion object {
+		const val BACKUP_EXTENSION = ".bk.zip"
 	}
 }
