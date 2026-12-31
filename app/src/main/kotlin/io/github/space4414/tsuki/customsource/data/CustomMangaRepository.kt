@@ -4,11 +4,9 @@ package io.github.space4414.tsuki.customsource.data
   import io.github.space4414.tsuki.customsource.domain.CustomMangaSource
   import io.github.space4414.tsuki.customsource.domain.CustomSource
   import io.github.space4414.tsuki.customsource.domain.CustomSourceType
-  import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.OkHttpClient
-import okhttp3.Response
+  import okhttp3.OkHttpClient
   import okhttp3.Request
+  import org.koitharu.kotatsu.parsers.util.await
   import org.json.JSONArray
   import io.github.space4414.tsuki.browsersource.data.BrowserSourcePageStore
 import org.json.JSONObject
@@ -23,9 +21,6 @@ import org.json.JSONObject
   import org.koitharu.kotatsu.parsers.model.SortOrder
   import java.util.EnumSet
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import java.io.IOException
   import java.util.concurrent.TimeUnit
 
@@ -504,42 +499,23 @@ import java.io.IOException
               .get()
               .build()
 
-          return suspendCancellableCoroutine { continuation ->
-              val call = httpClient.newCall(request)
-              continuation.invokeOnCancellation { call.cancel() }
-              call.enqueue(object : Callback {
-                  override fun onFailure(call: Call, e: IOException) {
-                      if (continuation.isActive) {
-                          continuation.resumeWithException(e)
+          return httpClient.newCall(request).await().use { response ->
+              if (!response.isSuccessful) {
+                  emptyList()
+              } else {
+                  val body = response.body?.string()
+                  if (body == null) {
+                      emptyList()
+                  } else {
+                      val root = JSONObject(body)
+                      if (root.optString("result") != "ok") {
+                          emptyList()
+                      } else {
+                          val data = root.optJSONArray("data")
+                          if (data == null) emptyList() else parseMangaList(data, baseUrl)
                       }
                   }
-
-                  override fun onResponse(call: Call, response: Response) {
-                      try {
-                          val result = response.use { resp ->
-                              if (!resp.isSuccessful) {
-                                  emptyList()
-                              } else {
-                                  val body = resp.body?.string()
-                                  if (body == null) {
-                                      emptyList()
-                                  } else {
-                                      val root = JSONObject(body)
-                                      if (root.optString("result") != "ok") {
-                                          emptyList()
-                                      } else {
-                                          val data = root.optJSONArray("data")
-                                          if (data == null) emptyList() else parseMangaList(data, baseUrl)
-                                      }
-                                  }
-                              }
-                          }
-                          if (continuation.isActive) continuation.resume(result)
-                      } catch (e: Exception) {
-                          if (continuation.isActive) continuation.resumeWithException(e)
-                      }
-                  }
-              })
+              }
           }
       }
 
