@@ -29,7 +29,7 @@ interface CloudSyncDao {
     suspend fun insertIdentity(identity: CloudIdentityEntity)
 
     @Update
-    suspend fun updateIdentity(identity: CloudIdentityEntity)
+    suspend fun updateIdentity(identity: CloudIdentityEntity): Int
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun appendChange(change: CloudChangeEntity): Long
@@ -56,6 +56,27 @@ interface CloudSyncDao {
     suspend fun pruneAcknowledgedChanges(olderThan: Long): Int
 
     @Transaction
+    suspend fun createIdentityAndAppendChange(
+        identity: CloudIdentityEntity,
+        operation: String,
+        changedAt: Long,
+    ): Long {
+        require(operation == OPERATION_UPSERT || operation == OPERATION_DELETE)
+        require(identity.cloudId.isNotBlank())
+        require(identity.localRevision == 0L)
+        insertIdentity(identity)
+        return appendChange(
+            CloudChangeEntity(
+                entityType = identity.entityType,
+                cloudId = identity.cloudId,
+                operation = operation,
+                revision = 1,
+                changedAt = changedAt,
+            ),
+        )
+    }
+
+    @Transaction
     suspend fun appendChangeAndAdvanceIdentity(
         identity: CloudIdentityEntity,
         operation: String,
@@ -64,7 +85,9 @@ interface CloudSyncDao {
         require(operation == OPERATION_UPSERT || operation == OPERATION_DELETE)
         require(identity.cloudId.isNotBlank())
         val nextRevision = identity.localRevision + 1
-        updateIdentity(identity.copy(localRevision = nextRevision))
+        check(updateIdentity(identity.copy(localRevision = nextRevision)) == 1) {
+            "Cloud identity does not exist; create it before appending changes."
+        }
         return appendChange(
             CloudChangeEntity(
                 entityType = identity.entityType,
