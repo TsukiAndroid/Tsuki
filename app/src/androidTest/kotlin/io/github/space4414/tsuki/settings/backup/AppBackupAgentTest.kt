@@ -17,11 +17,14 @@ import org.junit.runner.RunWith
 import io.github.space4414.tsuki.SampleData
 import io.github.space4414.tsuki.backups.data.BackupRepository
 import io.github.space4414.tsuki.backups.domain.AppBackupAgent
+import io.github.space4414.tsuki.backups.domain.BackupSection
+import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.db.MangaDatabase
 import io.github.space4414.tsuki.core.db.entity.toMangaTags
 import io.github.space4414.tsuki.favourites.domain.FavouritesRepository
 import io.github.space4414.tsuki.history.data.HistoryRepository
 import java.io.File
+import java.util.zip.ZipInputStream
 import javax.inject.Inject
 
 @HiltAndroidTest
@@ -42,6 +45,9 @@ class AppBackupAgentTest {
 
 	@Inject
 	lateinit var database: MangaDatabase
+
+	@Inject
+	lateinit var settings: AppSettings
 
 	@Before
 	fun setUp() {
@@ -88,6 +94,45 @@ class AppBackupAgentTest {
 
 		val allTags = database.getTagsDao().findTags(SampleData.tag.source.name).toMangaTags()
 		assertTrue(SampleData.tag in allTags)
+	}
+
+	@Test
+	fun restorePreservesLocalCredentialsAndPrivacySettings() = runTest {
+		settings.upsertAll(
+			mapOf(
+				AppSettings.KEY_APP_PASSWORD to "backup-password",
+				AppSettings.KEY_PROXY_LOGIN to "backup-login",
+				AppSettings.KEY_PROXY_PASSWORD to "backup-proxy-password",
+				AppSettings.KEY_INCOGNITO_MODE to false,
+				"backup_marker" to "restored",
+			),
+		)
+		val backup = AppBackupAgent().createBackupFile(
+			context = InstrumentationRegistry.getInstrumentation().targetContext,
+			repository = backupRepository,
+		)
+
+		settings.upsertAll(
+			mapOf(
+				AppSettings.KEY_APP_PASSWORD to "device-password",
+				AppSettings.KEY_PROXY_LOGIN to "device-login",
+				AppSettings.KEY_PROXY_PASSWORD to "device-proxy-password",
+				AppSettings.KEY_INCOGNITO_MODE to true,
+			),
+		)
+
+		backup.inputStream().use { stream ->
+			ZipInputStream(stream).use { zip ->
+				backupRepository.restoreBackup(zip, setOf(BackupSection.SETTINGS), null)
+			}
+		}
+
+		val restored = settings.getAllValues()
+		assertEquals("device-password", restored[AppSettings.KEY_APP_PASSWORD])
+		assertEquals("device-login", restored[AppSettings.KEY_PROXY_LOGIN])
+		assertEquals("device-proxy-password", restored[AppSettings.KEY_PROXY_PASSWORD])
+		assertEquals(true, restored[AppSettings.KEY_INCOGNITO_MODE])
+		assertEquals("restored", restored["backup_marker"])
 	}
 
 	@Test
