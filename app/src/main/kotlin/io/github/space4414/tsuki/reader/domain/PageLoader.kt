@@ -121,7 +121,10 @@ class PageLoader @Inject constructor(
         fun prefetch(pages: List<ReaderPage>) = loaderScope.launch {
                 prefetchLock.withLock {
                         for (page in pages.asReversed()) {
-                                if (tasks.containsKey(page.id)) {
+                                val hasTask = synchronized(tasks) {
+                                        tasks.containsKey(page.id)
+                                }
+                                if (hasTask) {
                                         continue
                                 }
                                 prefetchQueue.offerFirst(page.toMangaPage())
@@ -170,18 +173,16 @@ class PageLoader @Inject constructor(
                 return null
         }
 
-        fun loadPageAsync(page: MangaPage, force: Boolean): ProgressDeferred<Uri, Float> {
-                var task = tasks[page.id]?.takeIf { it.isValid() }
+        fun loadPageAsync(page: MangaPage, force: Boolean): ProgressDeferred<Uri, Float> = synchronized(tasks) {
+                val task = tasks[page.id]?.takeIf { it.isValid() }
                 if (force) {
                         task?.cancel()
-                } else if (task?.isCancelled == false) {
-                        return task
+                } else if (task != null && !task.isCancelled) {
+                        return@synchronized task
                 }
-                task = loadPageAsyncImpl(page, skipCache = force, isPrefetch = false)
-                synchronized(tasks) {
-                        tasks[page.id] = task
+                loadPageAsyncImpl(page, skipCache = force, isPrefetch = false).also {
+                        tasks[page.id] = it
                 }
-                return task
         }
 
     suspend fun updateCache(page: MangaPage) {
@@ -230,7 +231,9 @@ class PageLoader @Inject constructor(
         }
 
         suspend fun invalidate(clearCache: Boolean) {
-                tasks.clear()
+                synchronized(tasks) {
+                        tasks.clear()
+                }
                 loaderScope.cancelChildrenAndJoin()
                 if (clearCache) {
                         cache.clear()
@@ -242,7 +245,14 @@ class PageLoader @Inject constructor(
                         while (prefetchQueue.isNotEmpty()) {
                                 val page = prefetchQueue.pollFirst() ?: return@launch
                                 synchronized(tasks) {
-                                        tasks[page.id] = loadPageAsyncImpl(page, skipCache = false, isPrefetch = true)
+                                        val existing = tasks[page.id]
+                                        if (existing == null || !existing.isValid()) {
+                                                tasks[page.id] = loadPageAsyncImpl(
+                                                        page,
+                                                        skipCache = false,
+                                                        isPrefetch = true,
+                                                )
+                                        }
                                 }
                         }
                 }
