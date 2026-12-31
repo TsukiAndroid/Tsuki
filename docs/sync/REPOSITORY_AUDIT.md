@@ -54,7 +54,7 @@ HistoryEntity uses manga_id as its primary key and stores created_at, updated_at
 
 ### Favourites and categories
 
-FavouriteEntity uses the composite key (manga_id, category_id), with sort_key, pinned, created_at, and deleted_at. FavouriteCategoryEntity uses a local integer category_id and stores title, order, track, visibility, and deleted_at. Both need stable cloud IDs and independent tombstone semantics.
+FavouriteEntity uses the composite key (manga_id, category_id), with sort_key, pinned, created_at, and deleted_at. FavouriteCategoryEntity uses a local integer category_id and stores title, order, track, visibility, and deleted_at. Both need stable cloud IDs and independent tombstone semantics. Favourite membership rows soft-delete individually and are later garbage-collected; favourite-category deletion also soft-deletes the category, while its foreign key cascades membership deletion when the category row is physically collected. The cloud layer must capture both category and membership deletion intent before GC/cascade, and must define whether a deleted category's memberships can be restored independently.
 
 ### Bookmarks
 
