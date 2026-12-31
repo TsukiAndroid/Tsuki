@@ -496,7 +496,7 @@ class ReaderViewModel @Inject constructor(
                 // indefinitely meant the cache refresh below was never reached.
                 val currentManga = manga.filterNotNull().first()
                 progressUpdateUseCase(currentManga)
-                getCurrentPage()?.let(pageLoader::updateCache)
+                getCurrentPage()?.let { page -> pageLoader.updateCache(page) }
             }
         }
     }
