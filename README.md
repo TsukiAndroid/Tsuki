@@ -50,6 +50,7 @@ This is **Tsuki (月)** , the app that refused to die.
 ⬇️ Download manga for offline reading
 
 📌 Favorites, history and bookmarks
+☁️ **Google Drive Backup & Restore** — save manual or scheduled backups through Android's system file picker, including to Google Drive when its document provider is available.
 
 🔍 Search by name, genre and filters
 
@@ -64,6 +65,28 @@ This is **Tsuki (月)** , the app that refused to die.
 🔒 App lock support
 
 ---
+
+## ☁️ Google Drive Backup & Restore
+
+Tsuki can back up your reading data to a file and restore it later. The backup flow uses Android's system document picker, so you can choose Google Drive or another installed document provider as the destination. **Google Drive availability depends on the Drive app and document-provider support on your device.**
+
+### Create a backup
+1. Open **Settings → Backup and restore → Create data backup**.
+2. Choose Google Drive in the Android file picker, then select where to save the backup.
+3. Wait for Tsuki's backup notification to confirm that the file was saved.
+
+### Restore a backup
+1. On the device where you want your data, open **Settings → Backup and restore → Restore from backup**.
+2. Browse to the backup file in Google Drive or another provider.
+3. Select the data sections you want to restore and confirm.
+
+### Schedule automatic backups
+1. Open **Settings → Backup and restore → Periodic backups**.
+2. Enable periodic backups and choose **Output directory**.
+3. Select a folder in Google Drive or another available document provider.
+4. Set the backup frequency and how many older backups Tsuki should retain.
+
+Backups include supported library data such as reading history, favorites, bookmarks, and settings. Downloaded chapter files are not included. Keep a copy of important backups somewhere you can access independently; cloud-provider behavior and background scheduling can vary by device and provider.
 
 ## 🌙 Moonlight UI
 
