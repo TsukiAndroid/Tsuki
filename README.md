@@ -80,6 +80,8 @@ Moonlight UI is Tsuki's refreshed interface, built around a darker, more immersi
 
 Moonlight UI is a visual redesign of Tsuki, not a separate reader or content service. The screenshots below show the current interface, including the home dashboard, library, manga details, and Browser Source tracking experience.
 
+
+More Moonlight UI refinements and additional screen showcases are in development. **More updates are coming.**
 ---
 
 ## 🌐 Browser Sources
@@ -123,6 +125,8 @@ When a service is linked and a chapter number can be identified, Tsuki can synch
 
 **Compatibility note:** Browser Source is intended to make more manga websites usable from one place, but it cannot guarantee that every site or chapter will work. Sites may use unusual image delivery, DRM, unsupported scripts, login checks, anti-bot systems, or layouts that defeat automatic detection. The native-reader handoff works when Tsuki can extract fetchable image URLs and the site permits those requests.
 
+
+Browser Source continues to evolve, with more compatibility improvements and refinements planned. **More updates are coming.**
 ---
 
 ## 📸 Screenshots
