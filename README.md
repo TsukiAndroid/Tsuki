@@ -65,6 +65,23 @@ This is **Tsuki (月)** , the app that refused to die.
 
 ---
 
+## 🌙 Moonlight UI
+
+Moonlight UI is Tsuki's refreshed interface, built around a darker, more immersive visual style and a consistent soft-lavender accent. It brings the app's main reading areas and everyday controls into a more cohesive design while keeping Tsuki's manga and novel reading features at the center.
+
+### A calmer, more cohesive interface
+- **Dark, AMOLED-friendly presentation:** deep near-black surfaces, dark purple panels, and light lavender text and accents.
+- **Consistent rounded components:** pill-shaped actions, softly rounded cards, outlined controls, and a floating rounded bottom navigation bar.
+- **Reading at a glance:** the home dashboard can surface the current reading item, cover art, chapter progress, and a quick Resume action.
+- **Refined navigation:** quick access to Home, Explore, Library, History, and Updates, with prominent search and app shortcuts.
+- **Updated library experience:** saved titles, collection shelves, and reading filters are presented in a dedicated library view.
+- **Integrated tracking controls:** manga details and Browser Source pages can expose chapter progress and supported tracker actions through Tsuki's interface.
+- **Browser Source styling:** the in-app browser and Tsuki Tracker popup use the same dark surfaces, lavender outlines, and rounded controls.
+
+Moonlight UI is a visual redesign of Tsuki, not a separate reader or content service. The screenshots below show the current interface, including the home dashboard, library, manga details, and Browser Source tracking experience.
+
+---
+
 ## 🌐 Browser Sources
 
 Tsuki's Browser Source is more than a generic in-app web browser. It lets you save a manga website as its own source, browse that site inside Tsuki, recognize likely manga and chapter pages, and connect supported chapter pages to Tsuki's native reading and tracking features. It is designed to work with ordinary websites without requiring every site to have a dedicated built-in parser. Detection is heuristic, so compatibility can vary between websites.
