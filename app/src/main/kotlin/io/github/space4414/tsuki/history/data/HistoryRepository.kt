@@ -152,8 +152,10 @@ class HistoryRepository @Inject constructor(
 		).takeIf { it.isValid() }
 	}
 
-	suspend fun clear() {
+	suspend fun clear() = db.withTransaction {
+		val ids = db.getHistoryDao().findAllIds()
 		db.getHistoryDao().clear()
+		ids.forEach { recordCloudChange(it, "DELETE") }
 	}
 
 	suspend fun delete(manga: Manga) = db.withTransaction {
@@ -163,12 +165,16 @@ class HistoryRepository @Inject constructor(
 	}
 
 	suspend fun deleteAfter(minDate: Long) = db.withTransaction {
+		val ids = db.getHistoryDao().findIdsCreatedAfter(minDate)
 		db.getHistoryDao().deleteAfter(minDate)
+		ids.forEach { recordCloudChange(it, "DELETE") }
 		mangaRepository.gcChaptersCache()
 	}
 
 	suspend fun deleteNotFavorite() = db.withTransaction {
+		val ids = db.getHistoryDao().findIdsNotFavorite()
 		db.getHistoryDao().deleteNotFavorite()
+		ids.forEach { recordCloudChange(it, "DELETE") }
 		mangaRepository.gcChaptersCache()
 	}
 
