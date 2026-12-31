@@ -49,6 +49,7 @@ class BookmarksRepository @Inject constructor(
 			db.getTagsDao().upsert(tags)
 			db.getMangaDao().upsert(bookmark.manga.toEntity(), tags)
 			db.getBookmarksDao().insert(bookmark.toEntity())
+			recordCloudChange(bookmark.manga.id, bookmark.pageId, "UPSERT")
 		}
 	}
 
@@ -56,12 +57,20 @@ class BookmarksRepository @Inject constructor(
 		val entity = bookmark.toEntity().copy(
 			imageUrl = imageUrl,
 		)
-		db.getBookmarksDao().upsert(listOf(entity))
+		db.withTransaction {
+			db.getBookmarksDao().upsert(listOf(entity))
+			recordCloudChange(bookmark.manga.id, bookmark.pageId, "UPSERT")
+		}
 	}
 
 	suspend fun removeBookmark(mangaId: Long, chapterId: Long, page: Int) {
-		check(db.getBookmarksDao().delete(mangaId, chapterId, page) != 0) {
-			"Bookmark not found"
+		db.withTransaction {
+			val bookmark = db.getBookmarksDao().findByLocator(mangaId, chapterId, page)
+				?: error("Bookmark not found")
+			check(db.getBookmarksDao().delete(mangaId, chapterId, page) != 0) {
+				"Bookmark not found"
+			}
+			recordCloudChange(bookmark.mangaId, bookmark.pageId, "DELETE")
 		}
 	}
 
@@ -77,11 +86,21 @@ class BookmarksRepository @Inject constructor(
 				val e = dao.find(pageId)
 				if (e != null) {
 					entities.add(e)
+					recordCloudChange(e.mangaId, e.pageId, "DELETE")
 				}
 				dao.delete(pageId)
 			}
 		}
 		return BookmarksRestorer(entities)
+	}
+
+	private suspend fun recordCloudChange(mangaId: Long, pageId: Long, operation: String) {
+		db.getCloudSyncDao().recordChange(
+			entityType = "bookmark",
+			localId = "$mangaId:$pageId",
+			operation = operation,
+			changedAt = System.currentTimeMillis(),
+		)
 	}
 
 	private inner class BookmarksRestorer(
@@ -93,6 +112,7 @@ class BookmarksRepository @Inject constructor(
 				for (e in entities) {
 					try {
 						db.getBookmarksDao().insert(e)
+						recordCloudChange(e.mangaId, e.pageId, "UPSERT")
 					} catch (e: SQLException) {
 						e.printStackTraceDebug("BookmarksRepository::reverse")
 					}
