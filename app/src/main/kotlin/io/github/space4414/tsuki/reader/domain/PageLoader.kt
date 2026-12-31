@@ -5,8 +5,6 @@ import android.graphics.Rect
 import android.net.Uri
 import androidx.annotation.AnyThread
 import androidx.annotation.CheckResult
-import androidx.collection.LongSparseArray
-import androidx.collection.set
 import androidx.core.net.toFile
 import androidx.core.net.toUri
 import coil3.BitmapImage
