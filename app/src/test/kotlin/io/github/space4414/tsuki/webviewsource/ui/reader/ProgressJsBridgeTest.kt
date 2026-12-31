@@ -8,7 +8,7 @@ class ProgressJsBridgeTest {
     @Test
     fun reportScrollAcceptsOnlyValidPercentages() {
         val reported = mutableListOf<Float>()
-        val bridge = ProgressJsBridge(reported::add)
+        val bridge = ProgressJsBridge { reported.add(it) }
 
         bridge.reportScroll(0)
         bridge.reportScroll(50)
