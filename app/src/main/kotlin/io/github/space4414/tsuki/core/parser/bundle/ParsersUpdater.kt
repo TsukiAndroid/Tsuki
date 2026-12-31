@@ -56,7 +56,7 @@ import javax.inject.Singleton
 
 /**
  * Keeps the parsers newer than the app itself: looks for a published set of them, takes it in, and puts it in use
- * while the app runs, without anything being asked of or shown to the user.
+ * while the app runs, without asking the user to install an app update. Successful updates are announced.
  *
  * It looks when the app comes to the front, when a manga is opened, and when a parser fails. The last is the one that
  * matters: a source whose site has changed is repaired for whoever runs into it, as soon as a fix is published.
@@ -85,6 +85,7 @@ class ParsersUpdater internal constructor(
 	private val appVersion: Int = BuildConfig.VERSION_CODE,
 	private val mayHaveCrashedNatively: (pid: Int) -> Boolean = { true },
 	private val isCrashAnalyticsEnabled: () -> Boolean = { false },
+	private val onParsersUpdated: (Long, String) -> Unit = { _, _ -> },
 ) {
 
 	@Inject
@@ -107,6 +108,9 @@ class ParsersUpdater internal constructor(
 		scope = processLifecycleScope + Dispatchers.Default,
 		mayHaveCrashedNatively = { pid -> isExitPerhapsANativeCrash(context, pid) },
 		isCrashAnalyticsEnabled = { settings.isCrashAnalyticsEnabled },
+		onParsersUpdated = { version, revision ->
+			ParserUpdateNotificationHelper(context).notify(version, revision)
+		},
 	)
 
 	private val store: ParserBundleStore? by lazy {
@@ -399,6 +403,7 @@ class ParsersUpdater internal constructor(
 			remove(KEY_INSTALL_FAILED)
 		}
 		ActiveParsers.activate(bundle)
+		notifyParsersUpdated(bundle.version, bundle.revision)
 		Log.i(TAG, "Parsers ${bundle.revision} are in use, with ${bundle.sources.size} sources")
 		describeToCrashReports()
 		store.deleteAllExcept(manifest.version)
@@ -534,6 +539,7 @@ class ParsersUpdater internal constructor(
 			val startedAt = SystemClock.elapsedRealtime()
 			val bundle = store.load(version)
 			ActiveParsers.activate(bundle)
+			notifyParsersUpdated(bundle.version, bundle.revision)
 			// That they were being loaded is taken back by the caller, once nobody waits for them any more
 			val took = SystemClock.elapsedRealtime() - startedAt
 			Log.i(TAG, "Parsers ${bundle.revision}, downloaded earlier, are in use: loaded in $took ms")
@@ -689,6 +695,11 @@ class ParsersUpdater internal constructor(
 	}
 
 	/** A crash in a parser is read very differently for knowing which parsers it was in. */
+	private fun notifyParsersUpdated(version: Long, revision: String) {
+		runCatching { onParsersUpdated(version, revision) }
+			.onFailure { Log.w(TAG, "Could not notify about parser update $revision", it) }
+	}
+
 	private fun describeToCrashReports() {
 		val bundle = ActiveParsers.bundle
 		val origin = if (bundle === ActiveParsers.builtIn) "built-in" else "downloaded"
