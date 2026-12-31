@@ -66,7 +66,8 @@ This is **Tsuki (月)** , the app that refused to die.
 
 ---
 
-## ☁️ Google Drive Backup & Restore
+<details>
+<summary>☁️ Google Drive Backup & Restore</summary>
 
 Tsuki can back up your reading data to a file and restore it later. The backup flow uses Android's system document picker, so you can choose Google Drive or another installed document provider as the destination. **Google Drive availability depends on the Drive app and document-provider support on your device.**
 
@@ -88,7 +89,10 @@ Tsuki can back up your reading data to a file and restore it later. The backup f
 
 Backups include supported library data such as reading history, favorites, bookmarks, and settings. Downloaded chapter files are not included. Keep a copy of important backups somewhere you can access independently; cloud-provider behavior and background scheduling can vary by device and provider.
 
-## 🌙 Moonlight UI
+</details>
+
+<details>
+<summary>🌙 Moonlight UI</summary>
 
 Moonlight UI is Tsuki's refreshed interface, built around a darker, more immersive visual style and a consistent soft-lavender accent. It brings the app's main reading areas and everyday controls into a more cohesive design while keeping Tsuki's manga and novel reading features at the center.
 
@@ -107,7 +111,10 @@ Moonlight UI is a visual redesign of Tsuki, not a separate reader or content ser
 More Moonlight UI refinements and additional screen showcases are in development. **More updates are coming.**
 ---
 
-## 🌐 Browser Sources
+</details>
+
+<details>
+<summary>🌐 Browser Sources</summary>
 
 Tsuki's Browser Source is more than a generic in-app web browser. It lets you save a manga website as its own source, browse that site inside Tsuki, recognize likely manga and chapter pages, and connect supported chapter pages to Tsuki's native reading and tracking features. It is designed to work with ordinary websites without requiring every site to have a dedicated built-in parser. Detection is heuristic, so compatibility can vary between websites.
 
@@ -151,6 +158,8 @@ When a service is linked and a chapter number can be identified, Tsuki can synch
 
 Browser Source continues to evolve, with more compatibility improvements and refinements planned. **More updates are coming.**
 ---
+
+</details>
 
 ## 📸 Screenshots
 
