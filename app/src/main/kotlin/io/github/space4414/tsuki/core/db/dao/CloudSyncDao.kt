@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import io.github.space4414.tsuki.core.db.entity.CloudChangeEntity
 import io.github.space4414.tsuki.core.db.entity.CloudIdentityEntity
+import java.util.UUID
 
 /**
  * Storage primitives for Tsuki Cloud's local identity map and durable outbox.
@@ -54,6 +55,53 @@ interface CloudSyncDao {
             "WHERE acknowledged_at IS NOT NULL AND acknowledged_at < :olderThan",
     )
     suspend fun pruneAcknowledgedChanges(olderThan: Long): Int
+
+    /**
+     * Records a local mutation in the durable outbox. Must be called inside
+     * the same Room transaction as the corresponding user-data mutation.
+     */
+    @Transaction
+    suspend fun recordChange(
+        entityType: String,
+        localId: String,
+        operation: String,
+        changedAt: Long,
+    ): Long {
+        require(entityType.isNotBlank())
+        require(localId.isNotBlank())
+        require(operation == OPERATION_UPSERT || operation == OPERATION_DELETE)
+        val current = getIdentity(entityType, localId)
+        if (current == null) {
+            val identity = CloudIdentityEntity(
+                entityType = entityType,
+                localId = localId,
+                cloudId = UUID.randomUUID().toString(),
+                createdAt = changedAt,
+                localRevision = 1,
+            )
+            insertIdentity(identity)
+            return appendChange(
+                CloudChangeEntity(
+                    entityType = entityType,
+                    cloudId = identity.cloudId,
+                    operation = operation,
+                    revision = 1,
+                    changedAt = changedAt,
+                ),
+            )
+        }
+        val nextRevision = current.localRevision + 1
+        check(updateIdentity(current.copy(localRevision = nextRevision)) == 1)
+        return appendChange(
+            CloudChangeEntity(
+                entityType = entityType,
+                cloudId = current.cloudId,
+                operation = operation,
+                revision = nextRevision,
+                changedAt = changedAt,
+            ),
+        )
+    }
 
     @Transaction
     suspend fun createIdentityAndAppendChange(
