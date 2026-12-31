@@ -20,6 +20,7 @@ Status: implementation audit notes for the design PR. Reviewed against the devel
 - SyncAuthApi posts email/password to the selected host's /auth endpoint.
 - The existing network client has a general app-level SSL-bypass preference. Tsuki Cloud must use a dedicated strict transport policy and must never inherit a user-configurable certificate bypass.
 - Existing sync is not E2EE and does not expose device-management flows in the inspected client code.
+- The legacy auth flow stores the account password in Android AccountManager when creating the sync account, alongside a cached bearer token. The selected sync host is user-configurable; `SyncSettings` can add an `http://` scheme when one is omitted. This legacy credential/host model must not be reused for Tsuki Cloud. Cloud migration must never copy the old password or bearer token, and the Cloud client must enforce its own fixed/allowlisted HTTPS origin with strict TLS validation.
 
 ## Backup and restore behavior
 
@@ -43,7 +44,7 @@ The settings backup code explicitly removes these keys before writing the settin
 - AppSettings.KEY_PROXY_LOGIN
 - AppSettings.KEY_INCOGNITO_MODE
 
-This is a useful safety precedent, but it is not a complete cloud allowlist. Tsuki Cloud must define its own explicit allowlist and review every candidate setting.
+This is a useful safety precedent, but it is not a complete cloud allowlist. `AppSettings.getAllValues()` exposes the entire preference map, while `AppSettings.upsertAll()` clears the whole preference store before inserting a map. Tsuki Cloud must define its own explicit allowlist and apply it without clearing unrelated local preferences. The settings inventory also contains Discord token material, local manga/novel directory paths, proxy configuration, SSL-bypass, and Telegram backup destination identifiers, all of which require exclusion or separate review.
 
 ## Record identity and deletion observations
 
@@ -86,7 +87,8 @@ The inspected ScrobblingBackup stores tracker type, IDs, manga ID, target ID, st
 1. Design a local cloud-ID mapping/change journal, especially for hard-deleted bookmarks and records that are currently garbage-collected.
 2. Define manga/source identity and alias migration.
 3. Define per-record conflict behavior, especially reading progress, bookmark identity, category deletion, and favourites.
-4. Build a reviewed preferences allowlist. Do not reuse the entire settings backup map.
-5. Decide whether Moonlog events/sessions should become part of local backup format before cloud sync, and how historical records deduplicate across devices.
-6. Select and test an Android 7-compatible E2EE library and recovery flow.
-7. Define strict Cloud-only HTTPS networking that cannot inherit SSL bypass or arbitrary host configuration.
+4. Build a reviewed preferences allowlist and a non-destructive allowlisted restore path. Do not reuse the entire settings backup map or call `AppSettings.upsertAll()` with a partial cloud map.
+5. Ensure legacy AccountManager passwords, bearer tokens, and user-configurable sync hosts are never migrated into Tsuki Cloud.
+6. Decide whether Moonlog events/sessions should become part of local backup format before cloud sync, and how historical records deduplicate across devices.
+7. Select and test an Android 7-compatible E2EE library and recovery flow.
+8. Define strict Cloud-only HTTPS networking that cannot inherit SSL bypass or arbitrary host configuration.
