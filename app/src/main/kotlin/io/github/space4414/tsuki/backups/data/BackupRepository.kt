@@ -364,7 +364,7 @@ internal fun validateBackupEntryName(
     require(
         name.isNotBlank() &&
             !name.startsWith('/') &&
-            !name.contains('\\\\') &&
+            !name.contains('\\') &&
             name.split('/').none { it == ".." || it.isBlank() },
     ) { "Backup contains an unsafe entry name" }
     require(seenEntries.add(name.lowercase(java.util.Locale.ROOT))) {
