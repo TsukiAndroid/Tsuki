@@ -110,23 +110,30 @@ When a service is linked and a chapter number can be identified, Tsuki can synch
 
 ## 📸 Screenshots
 
+### Moonlight UI
+
+New Moonlight UI screenshots will be added here as they are provided. The dedicated [Moonlight screenshots folder](screenshots/moonlight/) is ready for the images.
+
+### Classic UI
+
   <p align="center">
-    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_1.png" width="30%" alt="Screenshot 1"/>
-    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_2.png" width="30%" alt="Screenshot 2"/>
-    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_3.png" width="30%" alt="Screenshot 3"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_1.png" width="30%" alt="Classic UI screenshot 1"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_2.png" width="30%" alt="Classic UI screenshot 2"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_3.png" width="30%" alt="Classic UI screenshot 3"/>
   </p>
 
   <p align="center">
-    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_4.png" width="30%" alt="Screenshot 4"/>
-    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_5.png" width="30%" alt="Screenshot 5"/>
-    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_6.png" width="30%" alt="Screenshot 6"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_4.png" width="30%" alt="Classic UI screenshot 4"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_5.png" width="30%" alt="Classic UI screenshot 5"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_6.png" width="30%" alt="Classic UI screenshot 6"/>
   </p>
 
   <p align="center">
-    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_8.png" width="30%" alt="Screenshot 8"/>
-    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_9.png" width="30%" alt="Screenshot 9"/>
-    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_10.png" width="30%" alt="Screenshot 10"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_8.png" width="30%" alt="Classic UI screenshot 8"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_9.png" width="30%" alt="Classic UI screenshot 9"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/screenshot_10.png" width="30%" alt="Classic UI screenshot 10"/>
   </p>
+
 ---
 
 ## 📦 Download
