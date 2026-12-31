@@ -56,7 +56,7 @@ import javax.inject.Singleton
 
 /**
  * Keeps the parsers newer than the app itself: looks for a published set of them, takes it in, and puts it in use
- * while the app runs, without anything being asked of or shown to the user.
+ * while the app runs, without asking the user to install an app update. Successful updates are announced.
  *
  * It looks when the app comes to the front, when a manga is opened, and when a parser fails. The last is the one that
  * matters: a source whose site has changed is repaired for whoever runs into it, as soon as a fix is published.
