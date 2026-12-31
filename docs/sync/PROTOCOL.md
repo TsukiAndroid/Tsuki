@@ -73,11 +73,13 @@ The final envelope must specify maximum sizes, canonical encoding, nonce rules, 
 
 An upload includes object ID, expected server revision (or explicit create-only condition), encrypted envelope, and an idempotency key. The server returns accepted server revision and change cursor.
 
-A stale expected revision returns a conflict response with the current opaque envelope/revision or conflict reference. The client resolves the conflict using the data-type-specific policy and submits a new version. The server never resolves plaintext conflicts.
+A stale expected revision returns a conflict response with the current opaque envelope/revision or conflict reference. The client resolves the conflict using the data-type-specific policy and submits a new version. The server never resolves plaintext conflicts. Compound logical records such as category membership should use independently addressable object IDs or an atomic batch so concurrent changes to unrelated memberships do not overwrite one another.
 
 ## Deletion semantics
 
-Deletion is an encrypted tombstone record, not immediate physical removal. Tombstones carry stable object ID, logical revision, and deletion metadata inside ciphertext. Retention must allow offline devices to reconnect. Physical garbage collection requires a documented policy and must not resurrect deleted records from stale devices.
+Deletion is an encrypted tombstone record, not immediate physical removal. Tombstones carry stable object ID, logical revision, and deletion metadata inside ciphertext. The client must persist a local change-journal entry in the same database transaction as a delete, before the source row can be hard-deleted or removed by a foreign-key cascade. This is especially important for bookmarks, whose local rows can disappear when a manga row is deleted. Tombstone retention must allow offline devices to reconnect. Physical garbage collection requires a documented policy and must not resurrect deleted records from stale devices.
+
+For a baseline import, the client must not infer that an absent object is deleted unless the server explicitly marks the baseline as complete and the client has committed the full baseline. Partial pages, interrupted downloads, or filtered datasets must never cause mass local deletion.
 
 ## Error categories
 
