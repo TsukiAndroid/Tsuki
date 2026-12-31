@@ -64,7 +64,7 @@ jobs:
           VERSION_CODE=$((1000000000 + GITHUB_RUN_NUMBER))
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
 
-      - name: Build Alpha APK
+      - name: Build Alpha APKs
         run: ./gradlew assembleAlphaRelease -PappIdGeneration=new --stacktrace --no-configuration-cache
         env:
           APP_ID_GENERATION: new
@@ -74,11 +74,30 @@ jobs:
           KEY_ALIAS: ${{ env.KEY_ALIAS }}
           KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
 
-      - name: Upload internal Alpha artifact
+      # The Gradle task already creates ABI splits and the universal APK in one
+      # build. Publish only the three device-specific APKs as separate artifacts;
+      # do not upload the larger universal APK or run extra Gradle builds.
+      - name: Upload Alpha ARM64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Tsuki-alpha-internal-build-${{ github.run_number }}
-          path: app/build/outputs/apk/alpha/release/*.apk
+          name: Tsuki-alpha-arm64-${{ github.run_number }}
+          path: app/build/outputs/apk/alpha/release/Tsuki-alpha-arm64-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Alpha ARM32 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tsuki-alpha-arm32-${{ github.run_number }}
+          path: app/build/outputs/apk/alpha/release/Tsuki-alpha-arm32-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Alpha x86_64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tsuki-alpha-x86_64-${{ github.run_number }}
+          path: app/build/outputs/apk/alpha/release/Tsuki-alpha-x86_64-release.apk
           if-no-files-found: error
           retention-days: 30
 
