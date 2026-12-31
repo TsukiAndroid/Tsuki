@@ -28,7 +28,7 @@ Status: mapping draft based on current devel Room and backup code. Not a final s
 |---|---|---|
 | enabled_source | MangaSourceEntity/source repository | Source IDs may differ across parser versions/devices. Map by stable source key and validate availability. |
 | saved_filter | SavedFiltersRepository/PersistableFilter | Requires stable source key and filter schema version. |
-| reading_event/session | Moonlog entities | Inspect entity/DAO behavior; define deduplication, retention, and privacy controls. |
+| reading_event/session | `ReadingEventEntity` / `ReadingSessionEntity` | Both use local auto-generated IDs. Events intentionally survive library removal and preserve title/source snapshots; sessions include snapshots and an optional unique `legacy_key`. Introduce stable cloud event/session UUIDs and deterministic import deduplication. |
 | reading_statistic | StatsEntity | Current stats use (manga_id, started_at) as primary key and reference history. Need stable event/session identity and migration behavior. |
 | scrobbling_state | ScrobblingEntity | Exclude credentials/tokens and define per-tracker semantics. |
 
@@ -42,9 +42,13 @@ The Android full-backup agent also creates/restores the ZIP backup while excludi
 
 ## Preferences allowlist
 
-Do not sync all SharedPreferences wholesale. Build an explicit allowlist of user-facing, non-secret preferences and review each key. Exclude authentication tokens, source credentials, cookies, proxy credentials, device-local paths, download directories, cache settings, notification/device settings, and transient UI state unless a specific preference is deliberately approved.
+Do not sync `AppSettings.getAllValues()` wholesale. The existing ZIP backup removes the app password, proxy password/login, and incognito-mode key before serializing settings, but that is only a partial exclusion list, not a cloud-safe allowlist.
 
-Reader grid settings may be considered user data, but should be separately versioned because their representation may change with UI updates.
+Review settings by purpose and approve individual keys only. Likely candidates include user-facing presentation choices (theme, language, list layout, Moonlight layout, dashboard arrangement, and reader controls), subject to schema/version compatibility. Keep device-local paths and URIs, download directories, cache/performance/network settings, notification and background-work controls, transient UI state, and hardware-specific options local unless explicitly justified.
+
+Explicitly exclude authentication and credential material, including app/proxy credentials, source/browser cookies and passwords, tracker tokens, Discord tokens, and any future Tsuki Cloud session or key material. Do not sync security overrides such as SSL-certificate bypass. Telegram backup destination identifiers and similar integration routing values require separate privacy review rather than being treated as ordinary preferences.
+
+Reader grid settings may be considered user data, but should be separately versioned because their representation may change with UI updates. A complete key-by-key allowlist remains an implementation blocker.
 
 ## Conflict policy candidates
 
@@ -68,6 +72,6 @@ A single account-wide last-write-wins timestamp is not an acceptable universal c
 6. Disable old sync only after the new system is proven and the user confirms migration; do not silently delete old account or remote data.
 7. Preserve manual ZIP backup/restore as a recovery path.
 
-## Audit gaps
+## Remaining audit gaps
 
-Moonlog entity/DAO details, full settings dump allowlist, source identity stability, bookmark page identity, and tracker credential boundaries need deeper code inspection before this model is finalized.
+Moonlog entity and session identity behavior has been inspected, but the cloud mapping and deduplication rules are not finalized. The full settings key inventory still needs a key-by-key allowlist review. Source identity stability and parser/source rename aliases remain unresolved. Bookmark page/chapter identity needs a stable cross-device mapping, and tracker credential boundaries must remain separate from tracker progress state. Conflict rules and tombstone retention also remain open.
