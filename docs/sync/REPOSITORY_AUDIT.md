@@ -50,7 +50,7 @@ This is a useful safety precedent, but it is not a complete cloud allowlist. `Ap
 
 ### History
 
-HistoryEntity uses manga_id as its primary key and stores created_at, updated_at, chapter_id, page, scroll, percent, deleted_at, and chaptersCount. The DAO soft-deletes history by setting deleted_at and has a garbage-collection query that physically deletes old tombstones. A cloud sync must preserve explicit deletion intent across long-offline devices rather than copying the local GC policy blindly.
+HistoryEntity uses manga_id as its primary key and stores created_at, updated_at, chapter_id, page, scroll, percent, deleted_at, and chaptersCount. The DAO soft-deletes history by setting deleted_at and has a garbage-collection query that physically deletes old tombstones. Its update path overwrites chapter, page, scroll, percent, and updated_at, and resets deleted_at to zero. This permits legitimate backward progress and rereads, so max-percent merging is unsafe; updated_at alone is not a causal revision. A cloud sync must preserve explicit deletion intent across long-offline devices rather than copying the local GC policy blindly.
 
 ### Favourites and categories
 
@@ -58,13 +58,21 @@ FavouriteEntity uses the composite key (manga_id, category_id), with sort_key, p
 
 ### Bookmarks
 
-BookmarkEntity uses (manga_id, page_id) as its composite primary key and stores chapter_id, page, scroll, image URL, created_at, and percent. The bookmark DAO supports hard deletion. A sync layer therefore needs a durable cloud tombstone/change journal; it cannot infer deletions by looking only at current rows. page_id and chapter_id are local numeric identifiers and need a stable mapping strategy.
+BookmarkEntity uses (manga_id, page_id) as its composite primary key and stores chapter_id, page, scroll, image URL, created_at, and percent. The bookmark DAO supports hard deletion, and the entity has a foreign key to MangaEntity with ON DELETE CASCADE. A sync layer therefore needs a durable cloud tombstone/change journal recorded before either direct bookmark deletion or parent manga deletion; it cannot infer deletions by looking only at current rows. page_id and chapter_id are local numeric identifiers and need a stable mapping strategy.
 
 ### Manga/source identity
 
 MangaEntity uses a local manga ID and stores source, URL, public URL, titles, cover URLs, tags, and metadata. MangaSourceEntity uses the source string as its primary key. Source-qualified canonical URL is a candidate identity, but source renames and URL canonicalization need explicit alias handling.
 
-### Moonlog
+### Preferences and restore safety
+
+- AppSettings exposes the complete SharedPreferences map through `getAllValues()`.
+- `upsertAll()` clears the entire preference store before inserting the supplied map. It is unsafe for partial cloud restore because unlisted device-local values would be erased.
+- The inventory includes user-facing UI/reader choices, but also device-specific paths/URIs, cache and network controls, notification/background scheduling, app lock settings, source/tracker integrations, and transient preference keys.
+- Explicit sensitive examples include app password, proxy login/password, Discord token, and SSL-bypass. Local manga/novel directories are device-bound. Telegram backup destination identifiers need separate privacy review.
+- A final allowlist must be based on the actual key inventory and must use typed validation/versioning. Restore should update only approved keys, preserving every other local preference.
+
+## Moonlog
 
 The Moonlog tables are registered in Room under wrapped_reading_events, wrapped_reading_sessions, wrapped_legacy_progress, and wrapped_meta. The Kotlin package is currently wrapped/data, while the types use the io.github.space4414.tsuki.moonlog.data package.
 
@@ -89,6 +97,8 @@ The inspected ScrobblingBackup stores tracker type, IDs, manga ID, target ID, st
 3. Define per-record conflict behavior, especially reading progress, bookmark identity, category deletion, and favourites.
 4. Build a reviewed preferences allowlist and a non-destructive allowlisted restore path. Do not reuse the entire settings backup map or call `AppSettings.upsertAll()` with a partial cloud map.
 5. Ensure legacy AccountManager passwords, bearer tokens, and user-configurable sync hosts are never migrated into Tsuki Cloud.
+6. Implement a durable cloud change journal for bookmarks and manga-delete cascades before any bookmark sync is enabled.
+7. Treat reading progress as a non-monotonic user-controlled value; define an explicit conflict UX/policy instead of max-percent or timestamp-only merging.
 6. Decide whether Moonlog events/sessions should become part of local backup format before cloud sync, and how historical records deduplicate across devices.
 7. Select and test an Android 7-compatible E2EE library and recovery flow.
 8. Define strict Cloud-only HTTPS networking that cannot inherit SSL bypass or arbitrary host configuration.
