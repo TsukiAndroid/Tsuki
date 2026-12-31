@@ -6,6 +6,7 @@ package io.github.space4414.tsuki.customsource.data
   import io.github.space4414.tsuki.customsource.domain.CustomSourceType
   import okhttp3.OkHttpClient
   import okhttp3.Request
+  import org.koitharu.kotatsu.parsers.util.await
   import org.json.JSONArray
   import io.github.space4414.tsuki.browsersource.data.BrowserSourcePageStore
 import org.json.JSONObject
@@ -19,6 +20,8 @@ import org.json.JSONObject
   import org.koitharu.kotatsu.parsers.model.MangaState
   import org.koitharu.kotatsu.parsers.model.SortOrder
   import java.util.EnumSet
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
   import java.util.concurrent.TimeUnit
 
   /**
@@ -184,56 +187,56 @@ import org.json.JSONObject
           }
           return when (customSource.source.type) {
               CustomSourceType.WEBVIEW               -> emptyList()
-              CustomSourceType.MANGADEX_COMPATIBLE   -> runCatching { fetchMangaDexList(customSource.source, offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MADARA                -> runCatching { madaraParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGATHEMESIA         -> runCatching { mangaThemesiaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGASTREAM           -> runCatching { mangaStreamParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.GENKAN                -> runCatching { genkanParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.FOOLSLIDE2            -> runCatching { foolSlide2Parser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGANELO             -> runCatching { manganeloParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.ZEROSCANS_API         -> runCatching { zeroscansParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.LHTRANSLATION         -> runCatching { lhTranslationParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGASEE              -> runCatching { mangaSeeParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.GUYA                  -> runCatching { guyaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAFIRE             -> runCatching { mangaFireParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAPARK             -> runCatching { mangaParkParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.COMIXTO               -> runCatching { comixToParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.COMICK_API            -> runCatching { comicKParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.BATO                  -> runCatching { batoParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.NINEMANGA             -> runCatching { nineMangaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAHOST             -> runCatching { mangaHostParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAREADER           -> runCatching { mangaReaderParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAFOX              -> runCatching { mangaFoxParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.TCBSCANS              -> runCatching { tcbScansParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGANATO             -> runCatching { mangaNatoParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.READERFRONT           -> runCatching { readerFrontParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.KISSMANGA             -> runCatching { kissMangaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.CUBARI                -> runCatching { cubariParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAPILL             -> runCatching { mangaPillParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAHUB              -> runCatching { mangaHubParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAHERE             -> runCatching { mangaHereParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGALIB              -> runCatching { mangaLibParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAGO               -> runCatching { mangagoParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAFREAK            -> runCatching { mangaFreakParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAOWL              -> runCatching { mangaOwlParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.NETTRUYEN             -> runCatching { nettruyenParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.TRUYENQQ              -> runCatching { truyenQQParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAKATANA           -> runCatching { mangaKatanaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.ZEISTMANGA            -> runCatching { zeistMangaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.KEYOAPP               -> runCatching { keyoappParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.HEANCMS               -> runCatching { heanCmsParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.WPCOMICS              -> runCatching { wpComicsParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MMRCMS                -> runCatching { mmrcmsParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MADTHEME              -> runCatching { madthemeParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGABOX              -> runCatching { mangaboxParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.LILIANA               -> runCatching { lilianaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.IKEN                  -> runCatching { ikenParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.SCAN                  -> runCatching { scanParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.PIZZAREADER           -> runCatching { pizzaReaderParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.FMREADER              -> runCatching { fmReaderParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.GATTSU                -> runCatching { gattsuParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.ANIMEBOOTSTRAP        -> runCatching { animeBootstrapParser.getList(offset, order, filter) }.getOrElse { emptyList() }
-              CustomSourceType.CUSTOM_TEMPLATE       -> runCatching { templateParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGADEX_COMPATIBLE   -> runCatchingCancellable { fetchMangaDexList(customSource.source, offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MADARA                -> runCatchingCancellable { madaraParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGATHEMESIA         -> runCatchingCancellable { mangaThemesiaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGASTREAM           -> runCatchingCancellable { mangaStreamParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.GENKAN                -> runCatchingCancellable { genkanParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.FOOLSLIDE2            -> runCatchingCancellable { foolSlide2Parser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGANELO             -> runCatchingCancellable { manganeloParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.ZEROSCANS_API         -> runCatchingCancellable { zeroscansParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.LHTRANSLATION         -> runCatchingCancellable { lhTranslationParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGASEE              -> runCatchingCancellable { mangaSeeParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.GUYA                  -> runCatchingCancellable { guyaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAFIRE             -> runCatchingCancellable { mangaFireParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAPARK             -> runCatchingCancellable { mangaParkParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.COMIXTO               -> runCatchingCancellable { comixToParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.COMICK_API            -> runCatchingCancellable { comicKParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.BATO                  -> runCatchingCancellable { batoParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.NINEMANGA             -> runCatchingCancellable { nineMangaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAHOST             -> runCatchingCancellable { mangaHostParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAREADER           -> runCatchingCancellable { mangaReaderParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAFOX              -> runCatchingCancellable { mangaFoxParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.TCBSCANS              -> runCatchingCancellable { tcbScansParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGANATO             -> runCatchingCancellable { mangaNatoParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.READERFRONT           -> runCatchingCancellable { readerFrontParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.KISSMANGA             -> runCatchingCancellable { kissMangaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.CUBARI                -> runCatchingCancellable { cubariParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAPILL             -> runCatchingCancellable { mangaPillParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAHUB              -> runCatchingCancellable { mangaHubParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAHERE             -> runCatchingCancellable { mangaHereParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGALIB              -> runCatchingCancellable { mangaLibParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAGO               -> runCatchingCancellable { mangagoParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAFREAK            -> runCatchingCancellable { mangaFreakParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAOWL              -> runCatchingCancellable { mangaOwlParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.NETTRUYEN             -> runCatchingCancellable { nettruyenParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.TRUYENQQ              -> runCatchingCancellable { truyenQQParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAKATANA           -> runCatchingCancellable { mangaKatanaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.ZEISTMANGA            -> runCatchingCancellable { zeistMangaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.KEYOAPP               -> runCatchingCancellable { keyoappParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.HEANCMS               -> runCatchingCancellable { heanCmsParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.WPCOMICS              -> runCatchingCancellable { wpComicsParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MMRCMS                -> runCatchingCancellable { mmrcmsParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MADTHEME              -> runCatchingCancellable { madthemeParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGABOX              -> runCatchingCancellable { mangaboxParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.LILIANA               -> runCatchingCancellable { lilianaParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.IKEN                  -> runCatchingCancellable { ikenParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.SCAN                  -> runCatchingCancellable { scanParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.PIZZAREADER           -> runCatchingCancellable { pizzaReaderParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.FMREADER              -> runCatchingCancellable { fmReaderParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.GATTSU                -> runCatchingCancellable { gattsuParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.ANIMEBOOTSTRAP        -> runCatchingCancellable { animeBootstrapParser.getList(offset, order, filter) }.getOrElse { emptyList() }
+              CustomSourceType.CUSTOM_TEMPLATE       -> runCatchingCancellable { templateParser.getList(offset, order, filter) }.getOrElse { emptyList() }
               CustomSourceType.BROWSER_SOURCE        -> emptyList()
               CustomSourceType.KOTATSU_PARSER        -> emptyList()
           }
@@ -245,110 +248,110 @@ import org.json.JSONObject
                   manga.copy(chapters = listOf(chapter))
               } ?: manga
               CustomSourceType.MANGADEX_COMPATIBLE   -> manga
-              CustomSourceType.MADARA                -> runCatching { madaraParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGATHEMESIA         -> runCatching { mangaThemesiaParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGASTREAM           -> runCatching { mangaStreamParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.GENKAN                -> runCatching { genkanParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.FOOLSLIDE2            -> runCatching { foolSlide2Parser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGANELO             -> runCatching { manganeloParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.ZEROSCANS_API         -> runCatching { zeroscansParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.LHTRANSLATION         -> runCatching { lhTranslationParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGASEE              -> runCatching { mangaSeeParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.GUYA                  -> runCatching { guyaParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAFIRE             -> runCatching { mangaFireParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAPARK             -> runCatching { mangaParkParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.COMIXTO               -> runCatching { comixToParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.COMICK_API            -> runCatching { comicKParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.BATO                  -> runCatching { batoParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.NINEMANGA             -> runCatching { nineMangaParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAHOST             -> runCatching { mangaHostParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAREADER           -> runCatching { mangaReaderParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAFOX              -> runCatching { mangaFoxParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.TCBSCANS              -> runCatching { tcbScansParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGANATO             -> runCatching { mangaNatoParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.READERFRONT           -> runCatching { readerFrontParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.KISSMANGA             -> runCatching { kissMangaParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.CUBARI                -> runCatching { cubariParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAPILL             -> runCatching { mangaPillParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAHUB              -> runCatching { mangaHubParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAHERE             -> runCatching { mangaHereParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGALIB              -> runCatching { mangaLibParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAGO               -> runCatching { mangagoParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAFREAK            -> runCatching { mangaFreakParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAOWL              -> runCatching { mangaOwlParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.NETTRUYEN             -> runCatching { nettruyenParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.TRUYENQQ              -> runCatching { truyenQQParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGAKATANA           -> runCatching { mangaKatanaParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.ZEISTMANGA            -> runCatching { zeistMangaParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.KEYOAPP               -> runCatching { keyoappParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.HEANCMS               -> runCatching { heanCmsParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.WPCOMICS              -> runCatching { wpComicsParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MMRCMS                -> runCatching { mmrcmsParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MADTHEME              -> runCatching { madthemeParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.MANGABOX              -> runCatching { mangaboxParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.LILIANA               -> runCatching { lilianaParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.IKEN                  -> runCatching { ikenParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.SCAN                  -> runCatching { scanParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.PIZZAREADER           -> runCatching { pizzaReaderParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.FMREADER              -> runCatching { fmReaderParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.GATTSU                -> runCatching { gattsuParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.ANIMEBOOTSTRAP        -> runCatching { animeBootstrapParser.getDetails(manga) }.getOrElse { manga }
-              CustomSourceType.CUSTOM_TEMPLATE       -> runCatching { templateParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MADARA                -> runCatchingCancellable { madaraParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGATHEMESIA         -> runCatchingCancellable { mangaThemesiaParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGASTREAM           -> runCatchingCancellable { mangaStreamParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.GENKAN                -> runCatchingCancellable { genkanParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.FOOLSLIDE2            -> runCatchingCancellable { foolSlide2Parser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGANELO             -> runCatchingCancellable { manganeloParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.ZEROSCANS_API         -> runCatchingCancellable { zeroscansParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.LHTRANSLATION         -> runCatchingCancellable { lhTranslationParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGASEE              -> runCatchingCancellable { mangaSeeParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.GUYA                  -> runCatchingCancellable { guyaParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAFIRE             -> runCatchingCancellable { mangaFireParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAPARK             -> runCatchingCancellable { mangaParkParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.COMIXTO               -> runCatchingCancellable { comixToParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.COMICK_API            -> runCatchingCancellable { comicKParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.BATO                  -> runCatchingCancellable { batoParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.NINEMANGA             -> runCatchingCancellable { nineMangaParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAHOST             -> runCatchingCancellable { mangaHostParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAREADER           -> runCatchingCancellable { mangaReaderParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAFOX              -> runCatchingCancellable { mangaFoxParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.TCBSCANS              -> runCatchingCancellable { tcbScansParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGANATO             -> runCatchingCancellable { mangaNatoParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.READERFRONT           -> runCatchingCancellable { readerFrontParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.KISSMANGA             -> runCatchingCancellable { kissMangaParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.CUBARI                -> runCatchingCancellable { cubariParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAPILL             -> runCatchingCancellable { mangaPillParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAHUB              -> runCatchingCancellable { mangaHubParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAHERE             -> runCatchingCancellable { mangaHereParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGALIB              -> runCatchingCancellable { mangaLibParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAGO               -> runCatchingCancellable { mangagoParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAFREAK            -> runCatchingCancellable { mangaFreakParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAOWL              -> runCatchingCancellable { mangaOwlParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.NETTRUYEN             -> runCatchingCancellable { nettruyenParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.TRUYENQQ              -> runCatchingCancellable { truyenQQParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGAKATANA           -> runCatchingCancellable { mangaKatanaParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.ZEISTMANGA            -> runCatchingCancellable { zeistMangaParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.KEYOAPP               -> runCatchingCancellable { keyoappParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.HEANCMS               -> runCatchingCancellable { heanCmsParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.WPCOMICS              -> runCatchingCancellable { wpComicsParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MMRCMS                -> runCatchingCancellable { mmrcmsParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MADTHEME              -> runCatchingCancellable { madthemeParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.MANGABOX              -> runCatchingCancellable { mangaboxParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.LILIANA               -> runCatchingCancellable { lilianaParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.IKEN                  -> runCatchingCancellable { ikenParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.SCAN                  -> runCatchingCancellable { scanParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.PIZZAREADER           -> runCatchingCancellable { pizzaReaderParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.FMREADER              -> runCatchingCancellable { fmReaderParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.GATTSU                -> runCatchingCancellable { gattsuParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.ANIMEBOOTSTRAP        -> runCatchingCancellable { animeBootstrapParser.getDetails(manga) }.getOrElse { manga }
+              CustomSourceType.CUSTOM_TEMPLATE       -> runCatchingCancellable { templateParser.getDetails(manga) }.getOrElse { manga }
               else                                   -> manga
           }
       }
 
       override suspend fun getPages(chapter: MangaChapter): List<MangaPage> {
           return when (customSource.source.type) {
-              CustomSourceType.MADARA                -> runCatching { madaraParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGATHEMESIA         -> runCatching { mangaThemesiaParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGASTREAM           -> runCatching { mangaStreamParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.GENKAN                -> runCatching { genkanParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.FOOLSLIDE2            -> runCatching { foolSlide2Parser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGANELO             -> runCatching { manganeloParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.ZEROSCANS_API         -> runCatching { zeroscansParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.LHTRANSLATION         -> runCatching { lhTranslationParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGASEE              -> runCatching { mangaSeeParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.GUYA                  -> runCatching { guyaParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAFIRE             -> runCatching { mangaFireParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAPARK             -> runCatching { mangaParkParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.COMIXTO               -> runCatching { comixToParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.COMICK_API            -> runCatching { comicKParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.BATO                  -> runCatching { batoParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.NINEMANGA             -> runCatching { nineMangaParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAHOST             -> runCatching { mangaHostParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAREADER           -> runCatching { mangaReaderParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAFOX              -> runCatching { mangaFoxParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.TCBSCANS              -> runCatching { tcbScansParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGANATO             -> runCatching { mangaNatoParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.READERFRONT           -> runCatching { readerFrontParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.KISSMANGA             -> runCatching { kissMangaParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.CUBARI                -> runCatching { cubariParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAPILL             -> runCatching { mangaPillParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAHUB              -> runCatching { mangaHubParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAHERE             -> runCatching { mangaHereParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGALIB              -> runCatching { mangaLibParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAGO               -> runCatching { mangagoParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAFREAK            -> runCatching { mangaFreakParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAOWL              -> runCatching { mangaOwlParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.NETTRUYEN             -> runCatching { nettruyenParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.TRUYENQQ              -> runCatching { truyenQQParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGAKATANA           -> runCatching { mangaKatanaParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.ZEISTMANGA            -> runCatching { zeistMangaParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.KEYOAPP               -> runCatching { keyoappParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.HEANCMS               -> runCatching { heanCmsParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.WPCOMICS              -> runCatching { wpComicsParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MMRCMS                -> runCatching { mmrcmsParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MADTHEME              -> runCatching { madthemeParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.MANGABOX              -> runCatching { mangaboxParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.LILIANA               -> runCatching { lilianaParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.IKEN                  -> runCatching { ikenParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.SCAN                  -> runCatching { scanParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.PIZZAREADER           -> runCatching { pizzaReaderParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.FMREADER              -> runCatching { fmReaderParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.GATTSU                -> runCatching { gattsuParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.ANIMEBOOTSTRAP        -> runCatching { animeBootstrapParser.getPages(chapter) }.getOrElse { emptyList() }
-              CustomSourceType.CUSTOM_TEMPLATE       -> runCatching { templateParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MADARA                -> runCatchingCancellable { madaraParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGATHEMESIA         -> runCatchingCancellable { mangaThemesiaParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGASTREAM           -> runCatchingCancellable { mangaStreamParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.GENKAN                -> runCatchingCancellable { genkanParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.FOOLSLIDE2            -> runCatchingCancellable { foolSlide2Parser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGANELO             -> runCatchingCancellable { manganeloParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.ZEROSCANS_API         -> runCatchingCancellable { zeroscansParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.LHTRANSLATION         -> runCatchingCancellable { lhTranslationParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGASEE              -> runCatchingCancellable { mangaSeeParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.GUYA                  -> runCatchingCancellable { guyaParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAFIRE             -> runCatchingCancellable { mangaFireParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAPARK             -> runCatchingCancellable { mangaParkParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.COMIXTO               -> runCatchingCancellable { comixToParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.COMICK_API            -> runCatchingCancellable { comicKParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.BATO                  -> runCatchingCancellable { batoParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.NINEMANGA             -> runCatchingCancellable { nineMangaParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAHOST             -> runCatchingCancellable { mangaHostParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAREADER           -> runCatchingCancellable { mangaReaderParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAFOX              -> runCatchingCancellable { mangaFoxParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.TCBSCANS              -> runCatchingCancellable { tcbScansParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGANATO             -> runCatchingCancellable { mangaNatoParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.READERFRONT           -> runCatchingCancellable { readerFrontParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.KISSMANGA             -> runCatchingCancellable { kissMangaParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.CUBARI                -> runCatchingCancellable { cubariParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAPILL             -> runCatchingCancellable { mangaPillParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAHUB              -> runCatchingCancellable { mangaHubParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAHERE             -> runCatchingCancellable { mangaHereParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGALIB              -> runCatchingCancellable { mangaLibParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAGO               -> runCatchingCancellable { mangagoParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAFREAK            -> runCatchingCancellable { mangaFreakParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAOWL              -> runCatchingCancellable { mangaOwlParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.NETTRUYEN             -> runCatchingCancellable { nettruyenParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.TRUYENQQ              -> runCatchingCancellable { truyenQQParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGAKATANA           -> runCatchingCancellable { mangaKatanaParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.ZEISTMANGA            -> runCatchingCancellable { zeistMangaParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.KEYOAPP               -> runCatchingCancellable { keyoappParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.HEANCMS               -> runCatchingCancellable { heanCmsParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.WPCOMICS              -> runCatchingCancellable { wpComicsParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MMRCMS                -> runCatchingCancellable { mmrcmsParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MADTHEME              -> runCatchingCancellable { madthemeParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.MANGABOX              -> runCatchingCancellable { mangaboxParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.LILIANA               -> runCatchingCancellable { lilianaParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.IKEN                  -> runCatchingCancellable { ikenParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.SCAN                  -> runCatchingCancellable { scanParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.PIZZAREADER           -> runCatchingCancellable { pizzaReaderParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.FMREADER              -> runCatchingCancellable { fmReaderParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.GATTSU                -> runCatchingCancellable { gattsuParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.ANIMEBOOTSTRAP        -> runCatchingCancellable { animeBootstrapParser.getPages(chapter) }.getOrElse { emptyList() }
+              CustomSourceType.CUSTOM_TEMPLATE       -> runCatchingCancellable { templateParser.getPages(chapter) }.getOrElse { emptyList() }
               CustomSourceType.BROWSER_SOURCE         -> BrowserSourcePageStore.getAndClear(chapter.id)
               else                                   -> emptyList()
           }
@@ -358,109 +361,109 @@ import org.json.JSONObject
 
       override suspend fun getFilterOptions(): MangaListFilterOptions = when (customSource.source.type) {
           CustomSourceType.MADARA -> MangaListFilterOptions(
-              availableTags = runCatching { madaraParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { madaraParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGATHEMESIA -> MangaListFilterOptions(
-              availableTags = runCatching { mangaThemesiaParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaThemesiaParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGASTREAM -> MangaListFilterOptions(
-              availableTags = runCatching { mangaStreamParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaStreamParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.COMIXTO -> MangaListFilterOptions(
-              availableTags = runCatching { comixToParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { comixToParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.BATO -> MangaListFilterOptions(
-              availableTags = runCatching { batoParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { batoParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.NINEMANGA -> MangaListFilterOptions(
-              availableTags = runCatching { nineMangaParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { nineMangaParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAHOST -> MangaListFilterOptions(
-              availableTags = runCatching { mangaHostParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaHostParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAREADER -> MangaListFilterOptions(
-              availableTags = runCatching { mangaReaderParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaReaderParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAFOX -> MangaListFilterOptions(
-              availableTags = runCatching { mangaFoxParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaFoxParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGANATO -> MangaListFilterOptions(
-              availableTags = runCatching { mangaNatoParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaNatoParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.KISSMANGA -> MangaListFilterOptions(
-              availableTags = runCatching { kissMangaParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { kissMangaParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAPILL -> MangaListFilterOptions(
-              availableTags = runCatching { mangaPillParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaPillParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAHUB -> MangaListFilterOptions(
-              availableTags = runCatching { mangaHubParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaHubParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAHERE -> MangaListFilterOptions(
-              availableTags = runCatching { mangaHereParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaHereParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAGO -> MangaListFilterOptions(
-              availableTags = runCatching { mangagoParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangagoParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAFREAK -> MangaListFilterOptions(
-              availableTags = runCatching { mangaFreakParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaFreakParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAOWL -> MangaListFilterOptions(
-              availableTags = runCatching { mangaOwlParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaOwlParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.NETTRUYEN -> MangaListFilterOptions(
-              availableTags = runCatching { nettruyenParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { nettruyenParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.TRUYENQQ -> MangaListFilterOptions(
-              availableTags = runCatching { truyenQQParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { truyenQQParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGAKATANA -> MangaListFilterOptions(
-              availableTags = runCatching { mangaKatanaParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaKatanaParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.ZEISTMANGA -> MangaListFilterOptions(
-              availableTags = runCatching { zeistMangaParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { zeistMangaParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.KEYOAPP -> MangaListFilterOptions(
-              availableTags = runCatching { keyoappParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { keyoappParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.HEANCMS -> MangaListFilterOptions(
-              availableTags = runCatching { heanCmsParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { heanCmsParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.WPCOMICS -> MangaListFilterOptions(
-              availableTags = runCatching { wpComicsParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { wpComicsParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MMRCMS -> MangaListFilterOptions(
-              availableTags = runCatching { mmrcmsParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mmrcmsParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MADTHEME -> MangaListFilterOptions(
-              availableTags = runCatching { madthemeParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { madthemeParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.MANGABOX -> MangaListFilterOptions(
-              availableTags = runCatching { mangaboxParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { mangaboxParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.LILIANA -> MangaListFilterOptions(
-              availableTags = runCatching { lilianaParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { lilianaParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.IKEN -> MangaListFilterOptions(
-              availableTags = runCatching { ikenParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { ikenParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.SCAN -> MangaListFilterOptions(
-              availableTags = runCatching { scanParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { scanParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.PIZZAREADER -> MangaListFilterOptions(
-              availableTags = runCatching { pizzaReaderParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { pizzaReaderParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.FMREADER -> MangaListFilterOptions(
-              availableTags = runCatching { fmReaderParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { fmReaderParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.GATTSU -> MangaListFilterOptions(
-              availableTags = runCatching { gattsuParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { gattsuParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.ANIMEBOOTSTRAP -> MangaListFilterOptions(
-              availableTags = runCatching { animeBootstrapParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { animeBootstrapParser.getGenres() }.getOrElse { emptySet() },
           )
           CustomSourceType.CUSTOM_TEMPLATE -> MangaListFilterOptions(
-              availableTags = runCatching { templateParser.getGenres() }.getOrElse { emptySet() },
+              availableTags = runCatchingCancellable { templateParser.getGenres() }.getOrElse { emptySet() },
           )
           else -> MangaListFilterOptions()
       }
@@ -469,7 +472,7 @@ import org.json.JSONObject
 
       // ── MangaDex-compatible REST backend ──────────────────────────────────────
 
-      private fun fetchMangaDexList(
+      private suspend fun fetchMangaDexList(
           cs: CustomSource,
           offset: Int,
           order: SortOrder?,
@@ -490,17 +493,29 @@ import org.json.JSONObject
           val url = "$baseUrl/manga?limit=$limit&offset=$offset&includes[]=cover_art" +
               "&contentRating[]=safe&contentRating[]=suggestive&$orderParam$query"
 
-          val response = httpClient.newCall(
-              Request.Builder().url(url).header("User-Agent", USER_AGENT).get().build()
-          ).execute()
+          val request = Request.Builder()
+              .url(url)
+              .header("User-Agent", USER_AGENT)
+              .get()
+              .build()
 
-          response.use { resp ->
-              if (!resp.isSuccessful) return emptyList()
-              val body = resp.body?.string() ?: return emptyList()
-              val root = JSONObject(body)
-              if (root.optString("result") != "ok") return emptyList()
-              val data = root.optJSONArray("data") ?: return emptyList()
-              return parseMangaList(data, baseUrl)
+          return httpClient.newCall(request).await().use { response ->
+              if (!response.isSuccessful) {
+                  emptyList()
+              } else {
+                  val body = response.body?.string()
+                  if (body == null) {
+                      emptyList()
+                  } else {
+                      val root = JSONObject(body)
+                      if (root.optString("result") != "ok") {
+                          emptyList()
+                      } else {
+                          val data = root.optJSONArray("data")
+                          if (data == null) emptyList() else parseMangaList(data, baseUrl)
+                      }
+                  }
+              }
           }
       }
 

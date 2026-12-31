@@ -102,7 +102,8 @@ class NovelReaderActivity :
 		with(viewBinding.webView.settings) {
 			javaScriptEnabled = true
 			domStorageEnabled = true
-			allowFileAccess = true
+			allowFileAccess = false
+			allowContentAccess = false
 			loadWithOverviewMode = true
 			useWideViewPort = true
 			displayZoomControls = false
@@ -137,6 +138,13 @@ class NovelReaderActivity :
 		viewBinding.webView.addJavascriptInterface(bridge, "AndroidNovelBridge")
 
 		viewBinding.webView.webViewClient = object : WebViewClient() {
+			override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+				if (request == null || !request.isForMainFrame) return false
+				// Reader content never needs top-level navigation. Keep links inert rather than
+				// allowing a page with the JavaScript bridge to load another origin.
+				return true
+			}
+
 			override fun onPageFinished(view: WebView?, url: String?) {
 				super.onPageFinished(view, url)
 				val savedScroll = viewModel.scrollProgress.value.coerceIn(0f, 1f)
@@ -219,8 +227,9 @@ class NovelReaderActivity :
 		}
 
 		viewModel.onChapterAppended.observeEvent(this) { (chapterIndex, title, html) ->
+			val safeHtml = NovelHtmlTemplate.sanitizeChapterHtml(html)
 			val quotedTitle = org.json.JSONObject.quote(title)
-			val quotedHtml = org.json.JSONObject.quote(html)
+			val quotedHtml = org.json.JSONObject.quote(safeHtml)
 			viewBinding.webView.evaluateJavascript("appendChapter($chapterIndex, $quotedTitle, $quotedHtml);", null)
 		}
 

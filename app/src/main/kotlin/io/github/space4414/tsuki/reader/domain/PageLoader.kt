@@ -5,8 +5,6 @@ import android.graphics.Rect
 import android.net.Uri
 import androidx.annotation.AnyThread
 import androidx.annotation.CheckResult
-import androidx.collection.LongSparseArray
-import androidx.collection.set
 import androidx.core.net.toFile
 import androidx.core.net.toUri
 import coil3.BitmapImage
@@ -98,7 +96,7 @@ class PageLoader @Inject constructor(
 
         val loaderScope = lifecycle.lifecycleScope + InternalErrorHandler() + Dispatchers.IO
 
-        private val tasks = LongSparseArray<ProgressDeferred<Uri, Float>>()
+        private val tasks = PageTaskRegistry<ProgressDeferred<Uri, Float>>()
         private val semaphore = Semaphore(3)
         private val convertLock = Mutex()
         private val prefetchLock = Mutex()
@@ -121,7 +119,8 @@ class PageLoader @Inject constructor(
         fun prefetch(pages: List<ReaderPage>) = loaderScope.launch {
                 prefetchLock.withLock {
                         for (page in pages.asReversed()) {
-                                if (tasks.containsKey(page.id)) {
+                                val hasTask = tasks.contains(page.id)
+                                if (hasTask) {
                                         continue
                                 }
                                 prefetchQueue.offerFirst(page.toMangaPage())
@@ -170,19 +169,11 @@ class PageLoader @Inject constructor(
                 return null
         }
 
-        fun loadPageAsync(page: MangaPage, force: Boolean): ProgressDeferred<Uri, Float> {
-                var task = tasks[page.id]?.takeIf { it.isValid() }
-                if (force) {
-                        task?.cancel()
-                } else if (task?.isCancelled == false) {
-                        return task
+        fun loadPageAsync(page: MangaPage, force: Boolean): ProgressDeferred<Uri, Float> =
+                tasks.getOrCreate(page.id, reuse = { it.isValid() && !it.isCancelled }, force = force) { existing ->
+                        if (force) existing?.cancel()
+                        loadPageAsyncImpl(page, skipCache = force, isPrefetch = false)
                 }
-                task = loadPageAsyncImpl(page, skipCache = force, isPrefetch = false)
-                synchronized(tasks) {
-                        tasks[page.id] = task
-                }
-                return task
-        }
 
     suspend fun updateCache(page: MangaPage) {
         val progress = MutableStateFlow(PROGRESS_UNDEFINED)
@@ -241,8 +232,8 @@ class PageLoader @Inject constructor(
                 prefetchLock.withLock {
                         while (prefetchQueue.isNotEmpty()) {
                                 val page = prefetchQueue.pollFirst() ?: return@launch
-                                synchronized(tasks) {
-                                        tasks[page.id] = loadPageAsyncImpl(page, skipCache = false, isPrefetch = true)
+                                tasks.putIfAbsent(page.id, isExistingValid = { it.isValid() }) {
+                                        loadPageAsyncImpl(page, skipCache = false, isPrefetch = true)
                                 }
                         }
                 }
