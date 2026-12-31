@@ -179,8 +179,19 @@ class BackupRepository @Inject constructor(
                         getFavouritesDao().upsert(it.toEntity())
                     }
 
-                    BackupSection.SETTINGS -> input.readMap().let {
-                        settings.upsertAll(it)
+                    BackupSection.SETTINGS -> input.readMap().let { restored ->
+                        // Credentials and local privacy state are deliberately omitted from
+                        // backups. Preserve the values on this device instead of letting
+                        // AppSettings.upsertAll() clear them while importing the other settings.
+                        val protectedKeys = setOf(
+                            AppSettings.KEY_APP_PASSWORD,
+                            AppSettings.KEY_PROXY_PASSWORD,
+                            AppSettings.KEY_PROXY_LOGIN,
+                            AppSettings.KEY_INCOGNITO_MODE,
+                        )
+                        val localValues = settings.getAllValues().filterKeys { it in protectedKeys }
+                        val safeValues = restored.filterKeys { it !in protectedKeys } + localValues
+                        settings.upsertAll(safeValues)
                         CompositeResult.success()
                     }
 
