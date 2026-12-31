@@ -248,7 +248,10 @@ class FavouritesRepository @Inject constructor(
 	}
 
 	suspend fun setCategoryOrder(id: Long, order: ListSortOrder) {
-		db.getFavouriteCategoriesDao().updateOrder(id, order.name)
+		db.withTransaction {
+			db.getFavouriteCategoriesDao().updateOrder(id, order.name)
+			recordCloudChange("favourite_category", id.toString(), "UPSERT")
+		}
 	}
 
 	suspend fun reorderCategories(orderedIds: List<Long>) {
@@ -256,6 +259,7 @@ class FavouritesRepository @Inject constructor(
 		db.withTransaction {
 			for ((i, id) in orderedIds.withIndex()) {
 				dao.updateSortKey(id, i)
+				recordCloudChange("favourite_category", id.toString(), "UPSERT")
 			}
 		}
 	}
