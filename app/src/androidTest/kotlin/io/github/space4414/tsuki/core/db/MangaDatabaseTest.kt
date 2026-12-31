@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import io.github.space4414.tsuki.core.db.migrations.Migration37To38
 
 @RunWith(AndroidJUnit4::class)
 class MangaDatabaseTest {
@@ -39,6 +40,19 @@ class MangaDatabaseTest {
 				true,
 				migration,
 			).close()
+		}
+	}
+
+	@Test
+	fun cloudFoundationTablesAreCreatedWithoutBackfillingData() {
+		helper.createDatabase(TEST_DB, 37).close()
+		helper.runMigrationsAndValidate(TEST_DB, 38, true, Migration37To38()).use { db ->
+			listOf("cloud_identity_map", "cloud_change_journal").forEach { table ->
+				db.query("SELECT COUNT(*) FROM $table").use { cursor ->
+					check(cursor.moveToFirst())
+					assertEquals(0, cursor.getInt(0))
+				}
+			}
 		}
 	}
 
