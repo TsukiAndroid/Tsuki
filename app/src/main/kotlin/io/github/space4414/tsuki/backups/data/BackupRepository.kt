@@ -181,17 +181,9 @@ class BackupRepository @Inject constructor(
 
                     BackupSection.SETTINGS -> input.readMap().let { restored ->
                         // Credentials and local privacy state are deliberately omitted from
-                        // backups. Preserve the values on this device instead of letting
-                        // AppSettings.upsertAll() clear them while importing the other settings.
-                        val protectedKeys = setOf(
-                            AppSettings.KEY_APP_PASSWORD,
-                            AppSettings.KEY_PROXY_PASSWORD,
-                            AppSettings.KEY_PROXY_LOGIN,
-                            AppSettings.KEY_INCOGNITO_MODE,
-                        )
-                        val localValues = settings.getAllValues().filterKeys { it in protectedKeys }
-                        val safeValues = restored.filterKeys { it !in protectedKeys } + localValues
-                        settings.upsertAll(safeValues)
+                        // backups. Preserve the values on this device while replacing the
+                        // remaining settings with the imported values.
+                        settings.upsertAll(mergeRestoredSettings(restored, settings.getAllValues()))
                         CompositeResult.success()
                     }
 
@@ -338,4 +330,23 @@ class BackupRepository @Inject constructor(
             }
         }
     }
+}
+
+
+/**
+ * Merge imported preferences with device-local values that must never be restored
+ * from another device's backup.
+ */
+internal fun mergeRestoredSettings(
+    restored: Map<String, *>,
+    local: Map<String, *>,
+): Map<String, *> {
+    val protectedKeys = setOf(
+        AppSettings.KEY_APP_PASSWORD,
+        AppSettings.KEY_PROXY_PASSWORD,
+        AppSettings.KEY_PROXY_LOGIN,
+        AppSettings.KEY_INCOGNITO_MODE,
+    )
+    return restored.filterKeys { it !in protectedKeys } +
+        local.filterKeys { it in protectedKeys }
 }
