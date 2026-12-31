@@ -158,15 +158,7 @@ class BackupRepository @Inject constructor(
         var result = CompositeResult.EMPTY
         val restoredEntries = mutableSetOf<String>()
         while (entry != null) {
-            require(!entry.isDirectory) { "Backup contains an unexpected directory entry" }
-            val entryName = entry.name
-            require(entryName.isNotBlank() && !entryName.startsWith('/') &&
-                !entryName.contains('\\\\') && entryName.split('/').none { it == ".." || it.isBlank() }) {
-                "Backup contains an unsafe entry name"
-            }
-            require(restoredEntries.add(entryName.lowercase(java.util.Locale.ROOT))) {
-                "Backup contains duplicate entries"
-            }
+            validateBackupEntryName(entry.name, entry.isDirectory, restoredEntries)
             val section = BackupSection.of(entry)
             if (section in sections) {
                 result += when (section) {
@@ -359,4 +351,23 @@ internal fun mergeRestoredSettings(
     )
     return restored.filterKeys { it !in protectedKeys } +
         local.filterKeys { it in protectedKeys }
+}
+
+
+/** Reject ambiguous ZIP paths and repeated entries before restoring their contents. */
+internal fun validateBackupEntryName(
+    name: String,
+    isDirectory: Boolean,
+    seenEntries: MutableSet<String>,
+) {
+    require(!isDirectory) { "Backup contains an unexpected directory entry" }
+    require(
+        name.isNotBlank() &&
+            !name.startsWith('/') &&
+            !name.contains('\\\\') &&
+            name.split('/').none { it == ".." || it.isBlank() },
+    ) { "Backup contains an unsafe entry name" }
+    require(seenEntries.add(name.lowercase(java.util.Locale.ROOT))) {
+        "Backup contains duplicate entries"
+    }
 }
