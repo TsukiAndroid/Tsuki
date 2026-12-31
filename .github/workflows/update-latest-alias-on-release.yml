@@ -1,0 +1,143 @@
+name: Update Latest Download Alias on Published Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: published-release-alias-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  update-alias:
+    name: Update Stable or Beta latest alias
+    if: ${{ startsWith(github.event.release.tag_name, 'stable-new-v') || startsWith(github.event.release.tag_name, 'beta-new-v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate published release and download APKs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+
+          case "$RELEASE_TAG" in
+            stable-new-v*)
+              CHANNEL="stable"
+              ALIAS_TAG="stable-latest"
+              APP_ID="app.tsuki"
+              APK_PREFIX="Tsuki-stable"
+              if [[ ! "$RELEASE_TAG" =~ ^stable-new-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "::error::Invalid new-ID Stable release tag: $RELEASE_TAG"
+                exit 1
+              fi
+              ;;
+            beta-new-v*)
+              CHANNEL="beta"
+              ALIAS_TAG="beta-latest"
+              APP_ID="app.tsuki.beta"
+              APK_PREFIX="Tsuki-beta"
+              if [[ ! "$RELEASE_TAG" =~ ^beta-new-v[0-9]+\.[0-9]+\.[0-9]+-beta\.[1-9][0-9]*$ ]]; then
+                echo "::error::Invalid new-ID Beta release tag: $RELEASE_TAG"
+                exit 1
+              fi
+              ;;
+            *)
+              echo "Ignoring non-new-ID Stable/Beta release: $RELEASE_TAG"
+              exit 0
+              ;;
+          esac
+
+          RELEASE_JSON="$(gh release view "$RELEASE_TAG" --json isDraft,isPrerelease,tagName,assets)"
+          echo "$RELEASE_JSON" | jq -e --arg tag "$RELEASE_TAG" --arg channel "$CHANNEL" '
+            .isDraft == false and
+            .tagName == $tag and
+            (if $channel == "beta" then .isPrerelease == true else .isPrerelease == false end)
+          ' >/dev/null || {
+            echo "::error::Published release metadata does not match the expected channel."
+            exit 1
+          }
+
+          APK_DIR="$RUNNER_TEMP/tsuki-apks"
+          mkdir -p "$APK_DIR"
+          gh release download "$RELEASE_TAG" --dir "$APK_DIR"
+
+          for apk in \
+            "$APK_PREFIX-arm32-release.apk" \
+            "$APK_PREFIX-arm64-release.apk" \
+            "$APK_PREFIX-universal-release.apk" \
+            "$APK_PREFIX-x86_64-release.apk"; do
+            if [[ ! -s "$APK_DIR/$apk" ]]; then
+              echo "::error::Required APK is missing: $apk"
+              exit 1
+            fi
+          done
+
+          git fetch --force origin "+refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+          TARGET_SHA="$(git rev-parse "$RELEASE_TAG^{commit}")"
+          VERSION="${RELEASE_TAG#*-new-v}"
+
+          {
+            echo "CHANNEL=$CHANNEL"
+            echo "ALIAS_TAG=$ALIAS_TAG"
+            echo "APP_ID=$APP_ID"
+            echo "APK_PREFIX=$APK_PREFIX"
+            echo "APK_DIR=$APK_DIR"
+            echo "TARGET_SHA=$TARGET_SHA"
+            echo "VERSION=$VERSION"
+          } >> "$GITHUB_ENV"
+
+      - name: Update moving release alias
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+
+          APK_FILES=(
+            "$APK_DIR/$APK_PREFIX-arm32-release.apk"
+            "$APK_DIR/$APK_PREFIX-arm64-release.apk"
+            "$APK_DIR/$APK_PREFIX-universal-release.apk"
+            "$APK_DIR/$APK_PREFIX-x86_64-release.apk"
+          )
+
+          CHANNEL_TITLE="${CHANNEL^}"
+          NOTES_FILE="$RUNNER_TEMP/$ALIAS_TAG-notes.md"
+          cat > "$NOTES_FILE" <<EOF
+          ## Tsuki $CHANNEL_TITLE $VERSION
+
+          This moving download alias points to the latest published $CHANNEL_TITLE release using `$APP_ID`.
+
+          Version-specific release: [Tsuki $CHANNEL_TITLE $VERSION](https://github.com/TsukiAndroid/Tsuki/releases/tag/$RELEASE_TAG).
+          Updated automatically when the release was published.
+          EOF
+
+          git tag -f "$ALIAS_TAG" "$TARGET_SHA"
+          git push --force origin "refs/tags/$ALIAS_TAG"
+
+          if gh release view "$ALIAS_TAG" >/dev/null 2>&1; then
+            gh release upload "$ALIAS_TAG" "${APK_FILES[@]}" --clobber
+            gh release edit "$ALIAS_TAG" --title "Tsuki $CHANNEL_TITLE Latest (v$VERSION)" --notes-file "$NOTES_FILE"
+            RELEASE_ID="$(gh release view "$ALIAS_TAG" --json databaseId --jq '.databaseId')"
+            if [[ "$CHANNEL" == "beta" ]]; then
+              gh api "repos/TsukiAndroid/Tsuki/releases/$RELEASE_ID" --method PATCH --field prerelease=true --field make_latest=false
+            else
+              gh api "repos/TsukiAndroid/Tsuki/releases/$RELEASE_ID" --method PATCH --field prerelease=false --field make_latest=false
+            fi
+          else
+            if [[ "$CHANNEL" == "beta" ]]; then
+              gh release create "$ALIAS_TAG" "${APK_FILES[@]}" --title "Tsuki Beta Latest (v$VERSION)" --notes-file "$NOTES_FILE" --prerelease --latest=false
+            else
+              gh release create "$ALIAS_TAG" "${APK_FILES[@]}" --title "Tsuki Stable Latest (v$VERSION)" --notes-file "$NOTES_FILE" --latest=false
+            fi
+          fi
+
+          echo "Updated $ALIAS_TAG to $RELEASE_TAG ($TARGET_SHA)."

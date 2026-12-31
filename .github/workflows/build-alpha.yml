@@ -1,0 +1,147 @@
+name: Build Internal Alpha APK
+
+on:
+  push:
+    branches: [ devel, main ]
+    paths-ignore:
+      - 'CHANGELOG.md'
+      - '.github/download-history.json'
+      - '.github/badge-downloads.json'
+  workflow_dispatch: {}
+
+concurrency:
+  group: build-alpha
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Internal Alpha APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Configure production signing key
+        env:
+          KEYSTORE_FILE_B64: ${{ secrets.KEYSTORE_FILE }}
+          KEYSTORE_PASSWORD_SECRET: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS_SECRET: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD_SECRET: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_FILE_B64 KEYSTORE_PASSWORD_SECRET KEY_ALIAS_SECRET KEY_PASSWORD_SECRET; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required production signing secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_FILE_B64" | base64 --decode > "$GITHUB_WORKSPACE/keystore.jks"
+          {
+            echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/keystore.jks"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD_SECRET"
+            echo "KEY_ALIAS=$KEY_ALIAS_SECRET"
+            echo "KEY_PASSWORD=$KEY_PASSWORD_SECRET"
+          } >> "$GITHUB_ENV"
+
+      - name: Determine internal Alpha version code
+        run: |
+          VERSION_CODE=$((1000000000 + GITHUB_RUN_NUMBER))
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+
+      - name: Build Alpha APKs
+        run: ./gradlew assembleAlphaRelease -PappIdGeneration=new --stacktrace --no-configuration-cache
+        env:
+          APP_ID_GENERATION: new
+          VERSION_NAME: 2.0.0
+          KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
+          KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ env.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ env.KEY_PASSWORD }}
+
+      # The Gradle task already creates ABI splits and the universal APK in one
+      # build. Publish only the three device-specific APKs as separate artifacts;
+      # do not upload the larger universal APK or run extra Gradle builds.
+      - name: Upload Alpha ARM64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tsuki-alpha-arm64-${{ github.run_number }}
+          path: app/build/outputs/apk/alpha/release/Tsuki-alpha-arm64-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Alpha ARM32 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tsuki-alpha-arm32-${{ github.run_number }}
+          path: app/build/outputs/apk/alpha/release/Tsuki-alpha-arm32-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Alpha x86_64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tsuki-alpha-x86_64-${{ github.run_number }}
+          path: app/build/outputs/apk/alpha/release/Tsuki-alpha-x86_64-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      # Preserve the existing download total before retiring the old public Alpha release.
+      - name: Archive legacy public Alpha downloads
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          HISTORY_FILE=".github/download-history.json"
+          mkdir -p .github
+          if [[ ! -f "$HISTORY_FILE" ]]; then
+            echo '{"stable": 0, "alpha": 0, "beta": 0}' > "$HISTORY_FILE"
+          fi
+
+          CURRENT=$(gh release view "alpha-latest" --json assets --jq '[.assets[].downloadCount] | add // 0' 2>/dev/null || echo 0)
+          if [[ "$CURRENT" =~ ^[0-9]+$ ]] && (( CURRENT > 0 )); then
+            python3 - "$HISTORY_FILE" "$CURRENT" <<'PY'
+          import json
+          import sys
+          path, current = sys.argv[1], int(sys.argv[2])
+          with open(path, encoding="utf-8") as source:
+              data = json.load(source)
+          data["alpha"] = int(data.get("alpha", 0)) + current
+          with open(path, "w", encoding="utf-8") as target:
+              json.dump(data, target, indent=2)
+              target.write("\n")
+          PY
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$HISTORY_FILE"
+            if ! git diff --quiet --cached; then
+              git commit -m "chore: archive legacy Alpha downloads (+$CURRENT) [skip ci]"
+              git push origin "HEAD:$GITHUB_REF_NAME"
+            fi
+          fi
+
+      - name: Retire legacy public Alpha release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete "alpha-latest" --yes || true
+          git push origin :refs/tags/alpha-latest || true
+
+      - name: Clean up signing key
+        if: always()
+        run: rm -f "$GITHUB_WORKSPACE/keystore.jks"

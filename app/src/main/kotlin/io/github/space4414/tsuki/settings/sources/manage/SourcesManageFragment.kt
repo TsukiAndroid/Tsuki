@@ -1,0 +1,355 @@
+package io.github.space4414.tsuki.settings.sources.manage
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import androidx.appcompat.widget.SearchView
+import androidx.core.view.MenuProvider
+import androidx.core.view.isVisible
+import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import io.github.space4414.tsuki.R
+import io.github.space4414.tsuki.core.nav.AppRouter
+import io.github.space4414.tsuki.core.nav.router
+import io.github.space4414.tsuki.core.os.AppShortcutManager
+import io.github.space4414.tsuki.core.prefs.AppSettings
+import io.github.space4414.tsuki.core.ui.BaseFragment
+import io.github.space4414.tsuki.core.ui.util.RecyclerViewOwner
+import io.github.space4414.tsuki.core.ui.util.ReversibleActionObserver
+import io.github.space4414.tsuki.core.util.ext.addMenuProvider
+import io.github.space4414.tsuki.core.util.ext.consumeAllSystemBarsInsets
+import io.github.space4414.tsuki.core.util.ext.container
+import io.github.space4414.tsuki.core.util.ext.end
+import io.github.space4414.tsuki.core.util.ext.getItem
+import io.github.space4414.tsuki.core.util.ext.observe
+import io.github.space4414.tsuki.core.util.ext.observeEvent
+import io.github.space4414.tsuki.core.util.ext.start
+import io.github.space4414.tsuki.core.util.ext.systemBarsInsets
+import io.github.space4414.tsuki.core.util.ext.viewLifecycleScope
+import io.github.space4414.tsuki.databinding.FragmentSettingsSourcesBinding
+import io.github.space4414.tsuki.main.ui.owners.AppBarOwner
+import io.github.space4414.tsuki.settings.SettingsActivity
+import io.github.space4414.tsuki.settings.sources.SourceSettingsFragment
+import io.github.space4414.tsuki.settings.sources.adapter.SourceConfigAdapter
+import io.github.space4414.tsuki.settings.sources.adapter.SourceConfigListener
+import io.github.space4414.tsuki.settings.sources.model.SourceConfigItem
+import io.github.space4414.tsuki.customsource.data.CustomSourcesRepository
+import io.github.space4414.tsuki.customsource.domain.CustomMangaSource
+import io.github.space4414.tsuki.customsource.domain.CustomSourceType
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class SourcesManageFragment :
+	BaseFragment<FragmentSettingsSourcesBinding>(),
+	SourceConfigListener,
+	RecyclerViewOwner {
+
+	@Inject
+	lateinit var settings: AppSettings
+
+	@Inject
+	lateinit var shortcutManager: AppShortcutManager
+
+	@Inject
+	lateinit var customSourcesRepository: CustomSourcesRepository
+
+	private var reorderHelper: ItemTouchHelper? = null
+	private var sourcesAdapter: SourceConfigAdapter? = null
+	private val viewModel by viewModels<SourcesManageViewModel>()
+
+	override val recyclerView: RecyclerView?
+		get() = viewBinding?.recyclerView
+
+	override fun onCreateViewBinding(
+		inflater: LayoutInflater,
+		container: ViewGroup?,
+	) = FragmentSettingsSourcesBinding.inflate(inflater, container, false)
+
+	override fun onViewBindingCreated(
+		binding: FragmentSettingsSourcesBinding,
+		savedInstanceState: Bundle?,
+	) {
+		super.onViewBindingCreated(binding, savedInstanceState)
+		val filterContainer = binding.root.findViewById<View>(R.id.source_filter_container)
+		val showMoonlightFilters = settings.uiInterface == io.github.space4414.tsuki.core.prefs.UiInterface.MOONLIGHT
+		filterContainer.isVisible = showMoonlightFilters
+		val filterGroup = binding.root.findViewById<com.google.android.material.chip.ChipGroup>(R.id.source_filter_group)
+		val manageKeiyoushi = binding.root.findViewById<com.google.android.material.button.MaterialButton>(R.id.button_manage_keiyoushi)
+		filterGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+			val filter = when (checkedIds.firstOrNull()) {
+				R.id.filter_extensions -> SourcesListProducer.SourceFilter.KEIYOUSHI
+				R.id.filter_novels -> SourcesListProducer.SourceFilter.NOVEL
+				R.id.filter_browser -> SourcesListProducer.SourceFilter.BROWSER
+				else -> SourcesListProducer.SourceFilter.ALL
+			}
+			manageKeiyoushi.isVisible = filter == SourcesListProducer.SourceFilter.KEIYOUSHI
+			viewModel.setSourceFilter(filter)
+		}
+		manageKeiyoushi.setOnClickListener { router.openExtensionDownloader() }
+		sourcesAdapter = SourceConfigAdapter(this)
+		with(binding.recyclerView) {
+			setHasFixedSize(true)
+			adapter = sourcesAdapter
+			reorderHelper = ItemTouchHelper(SourcesReorderCallback()).also {
+				it.attachToRecyclerView(this)
+			}
+		}
+		viewModel.content.observe(viewLifecycleOwner, checkNotNull(sourcesAdapter))
+		viewModel.onActionDone.observeEvent(
+			viewLifecycleOwner,
+			ReversibleActionObserver(binding.recyclerView),
+		)
+		addMenuProvider(SourcesMenuProvider())
+	}
+
+	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
+		val barsInsets = insets.systemBarsInsets
+		val isTablet = !resources.getBoolean(R.bool.is_tablet)
+		val isMaster = container?.id == R.id.container_master
+		v.setPaddingRelative(
+			if (isTablet && !isMaster) 0 else barsInsets.start(v),
+			0,
+			if (isTablet && isMaster) 0 else barsInsets.end(v),
+			barsInsets.bottom,
+		)
+		return insets.consumeAllSystemBarsInsets()
+	}
+
+	override fun onResume() {
+		super.onResume()
+		activity?.setTitle(R.string.manage_sources)
+	}
+
+	override fun onDestroyView() {
+		sourcesAdapter = null
+		reorderHelper = null
+		super.onDestroyView()
+	}
+
+	override fun onItemClick(item: SourceConfigItem.SourceItem) {
+		val source = item.source
+		// Resolve by the stable custom-source ID as well as the concrete wrapper.
+		// This keeps Browser Source taps working if source deserialization happened
+		// before CustomSourcesRepository's in-memory lookup was available.
+		val customSource = (source as? CustomMangaSource)?.source
+			?: CustomMangaSource.extractId(source.name)?.let(customSourcesRepository::findById)
+		if (customSource?.type == CustomSourceType.BROWSER_SOURCE) {
+			startActivity(
+				io.github.space4414.tsuki.browsersource.ui.BrowserSourceActivity.createIntent(
+					requireContext(),
+					customSource.id,
+					customSource.displayName,
+					customSource.cleanBaseUrl,
+				),
+			)
+		} else {
+			router.openList(source, null, null)
+		}
+	}
+
+	override fun onItemSettingsClick(item: SourceConfigItem.SourceItem) {
+		(activity as? SettingsActivity)?.openFragment(
+			fragmentClass = SourceSettingsFragment::class.java,
+			args = Bundle(1).apply { putString(AppRouter.KEY_SOURCE, item.source.name) },
+			isFromRoot = false,
+		)
+	}
+
+	override fun onItemLiftClick(item: SourceConfigItem.SourceItem) {
+		viewModel.bringToTop(item.source)
+	}
+
+	override fun onItemShortcutClick(item: SourceConfigItem.SourceItem) {
+		viewLifecycleScope.launch {
+			shortcutManager.requestPinShortcut(item.source)
+		}
+	}
+
+	override fun onItemPinClick(item: SourceConfigItem.SourceItem) {
+		viewModel.setPinned(item.source, !item.isPinned)
+	}
+
+	override fun onItemEnabledChanged(item: SourceConfigItem.SourceItem, isEnabled: Boolean) {
+		viewModel.setEnabled(item.source, isEnabled)
+	}
+
+	override fun onCloseTip(tip: SourceConfigItem.Tip) {
+		viewModel.onTipClosed(tip)
+	}
+
+	private inner class SourcesMenuProvider :
+		MenuProvider,
+		MenuItem.OnActionExpandListener,
+		SearchView.OnQueryTextListener {
+
+		override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+			menuInflater.inflate(R.menu.opt_sources, menu)
+			val searchMenuItem = menu.findItem(R.id.action_search)
+			searchMenuItem.setOnActionExpandListener(this)
+			val searchView = searchMenuItem.actionView as SearchView
+			searchView.setOnQueryTextListener(this)
+			searchView.setIconifiedByDefault(false)
+			searchView.queryHint = searchMenuItem.title
+		}
+
+		override fun onMenuItemSelected(menuItem: MenuItem): Boolean = when (menuItem.itemId) {
+			R.id.action_catalog -> {
+				router.openSourcesCatalog()
+				true
+			}
+
+			R.id.action_disable_all -> {
+				viewModel.disableAll()
+				true
+			}
+
+			R.id.action_filter_language -> {
+				showLanguageFilterDialog()
+				true
+			}
+
+			R.id.action_no_nsfw -> {
+				settings.isNsfwContentDisabled = !menuItem.isChecked
+				true
+			}
+
+			else -> false
+		}
+
+		override fun onPrepareMenu(menu: Menu) {
+			super.onPrepareMenu(menu)
+			menu.findItem(R.id.action_no_nsfw).isChecked = settings.isNsfwContentDisabled
+			menu.findItem(R.id.action_disable_all).isVisible = !settings.isAllSourcesEnabled
+			menu.findItem(R.id.action_catalog).isVisible = !settings.isAllSourcesEnabled
+		}
+
+		override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+			(activity as? AppBarOwner)?.appBar?.setExpanded(false, true)
+			return true
+		}
+
+		override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+			(item.actionView as SearchView).setQuery("", false)
+			return true
+		}
+
+		override fun onQueryTextSubmit(query: String?): Boolean = false
+
+		override fun onQueryTextChange(newText: String?): Boolean {
+			viewModel.performSearch(newText)
+			return true
+		}
+	}
+
+	private inner class SourcesReorderCallback : ItemTouchHelper.SimpleCallback(
+		ItemTouchHelper.DOWN or ItemTouchHelper.UP,
+		ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT,
+	) {
+
+		override fun onMove(
+			recyclerView: RecyclerView,
+			viewHolder: RecyclerView.ViewHolder,
+			target: RecyclerView.ViewHolder,
+		): Boolean = viewHolder.itemViewType == target.itemViewType
+
+		override fun onMoved(
+			recyclerView: RecyclerView,
+			viewHolder: RecyclerView.ViewHolder,
+			fromPos: Int,
+			target: RecyclerView.ViewHolder,
+			toPos: Int,
+			x: Int,
+			y: Int,
+		) {
+			super.onMoved(recyclerView, viewHolder, fromPos, target, toPos, x, y)
+			sourcesAdapter?.reorderItems(fromPos, toPos)
+		}
+
+		override fun canDropOver(
+			recyclerView: RecyclerView,
+			current: RecyclerView.ViewHolder,
+			target: RecyclerView.ViewHolder,
+		): Boolean = current.itemViewType == target.itemViewType && viewModel.canReorder(
+			current.bindingAdapterPosition,
+			target.bindingAdapterPosition,
+		)
+
+		override fun getDragDirs(
+			recyclerView: RecyclerView,
+			viewHolder: RecyclerView.ViewHolder,
+		): Int {
+			val item = viewHolder.getItem(SourceConfigItem.SourceItem::class.java)
+			return if (item != null && item.isDraggable) {
+				super.getDragDirs(recyclerView, viewHolder)
+			} else {
+				0
+			}
+		}
+
+		override fun getSwipeDirs(
+			recyclerView: RecyclerView,
+			viewHolder: RecyclerView.ViewHolder,
+		): Int {
+			val item = viewHolder.getItem(SourceConfigItem.Tip::class.java)
+			return if (item != null) {
+				super.getSwipeDirs(recyclerView, viewHolder)
+			} else {
+				0
+			}
+		}
+
+		override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+			val item = viewHolder.getItem(SourceConfigItem.Tip::class.java)
+			if (item != null) {
+				viewModel.onTipClosed(item)
+			}
+		}
+
+		override fun isLongPressDragEnabled() = true
+
+		override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+			super.clearView(recyclerView, viewHolder)
+			viewModel.saveSourcesOrder(sourcesAdapter?.items ?: return)
+		}
+	}
+
+	private fun showLanguageFilterDialog() {
+		val allLocales = io.github.space4414.tsuki.core.parser.AppParsers.bundle.sources
+			.map { it.locale }
+			.filter { it.isNotEmpty() }
+			.distinct()
+			.sortedWith(compareBy {
+				java.util.Locale.forLanguageTag(it).getDisplayName(java.util.Locale.getDefault()).lowercase()
+			})
+		val displayNames = allLocales.map { tag ->
+			java.util.Locale.forLanguageTag(tag)
+				.getDisplayName(java.util.Locale.getDefault())
+				.replaceFirstChar { c -> c.uppercaseChar() }
+		}.toTypedArray()
+		val currentFilter = settings.sourcesLanguageFilter
+		val checked = BooleanArray(allLocales.size) { i -> allLocales[i] in currentFilter }
+		val selection = mutableSetOf<String>().also { it.addAll(currentFilter) }
+		androidx.appcompat.app.AlertDialog.Builder(requireContext())
+			.setTitle(R.string.filter_languages_title)
+			.setMultiChoiceItems(displayNames, checked) { _, which, isChecked ->
+				if (isChecked) selection.add(allLocales[which]) else selection.remove(allLocales[which])
+			}
+			.setNeutralButton(R.string.show_all_languages) { _, _ ->
+				settings.sourcesLanguageFilter = emptySet()
+			}
+			.setPositiveButton(R.string.save) { _, _ ->
+				settings.sourcesLanguageFilter = selection
+			}
+			.setNegativeButton(R.string.cancel, null)
+			.show()
+	}
+
+}

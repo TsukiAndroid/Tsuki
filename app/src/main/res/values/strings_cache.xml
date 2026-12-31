@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cache_category">Cache</string>
+    <string name="cache_limit_title">Cache size limit</string>
+    <string name="cache_limit_automatic">Automatic</string>
+    <string name="cache_cleanup_title">Auto clean-up</string>
+    <string name="cache_cleanup_off">Off</string>
+    <string name="cache_cleanup_daily">Every day</string>
+    <string name="cache_cleanup_3_days">Every 3 days</string>
+    <string name="cache_cleanup_weekly">Every week</string>
+    <string name="cache_cleanup_2_weeks">Every 2 weeks</string>
+    <string name="cache_cleanup_monthly">Every month</string>
+    <string name="cache_keep_covers_title">Keep covers when cleaning</string>
+    <string name="cache_keep_covers_summary">Covers and thumbnails stay, so your library does not have to reload them.</string>
+    <string name="cache_clean_now_title">Clean up now</string>
+    <string name="cache_clean_now_summary">Clears downloaded reader pages and the network cache.</string>
+    <string name="cache_cleaned_format">Freed %1$s</string>
+</resources>

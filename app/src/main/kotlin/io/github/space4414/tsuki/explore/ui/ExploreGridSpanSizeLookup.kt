@@ -1,0 +1,17 @@
+package io.github.space4414.tsuki.explore.ui
+
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
+import io.github.space4414.tsuki.explore.ui.adapter.ExploreAdapter
+import io.github.space4414.tsuki.list.ui.adapter.ListItemType
+
+class ExploreGridSpanSizeLookup(
+	private val adapter: ExploreAdapter,
+	private val layoutManager: GridLayoutManager,
+) : SpanSizeLookup() {
+
+	override fun getSpanSize(position: Int): Int {
+		val itemType = adapter.getItemViewType(position)
+		return if (itemType == ListItemType.EXPLORE_SOURCE_GRID.ordinal || itemType == ListItemType.INFO.ordinal) 1 else layoutManager.spanCount
+	}
+}

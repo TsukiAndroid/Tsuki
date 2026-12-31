@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+        <color name="error">#BA1B1B</color>
+        <color name="errorContainer">#FFDAD4</color>
+        <color name="onError">#FFFFFF</color>
+        <color name="onErrorContainer">#410001</color>
+
+        <!-- AMOLED Theme -->
+        <color name="surface_amoled">#080808</color>
+        <color name="background_amoled">#000000</color>
+
+        <!-- Other Colors -->
+
+        <color name="blue_primary">#1976D2</color>
+        <color name="grey">#424242</color>
+        <color name="dim">#99000000</color>
+        <color name="dim2">#C8FFFFFF</color>
+        <color name="dim_lite">#66000000</color>
+        <color name="warning">#E65100</color>
+        <color name="launcher_background">#1A1040</color>
+        <color name="common_green">#388E3C</color>
+        <color name="common_red">#D32F2F</color>
+        <color name="common_yellow">#FBC02D</color>
+        <color name="nsfw_18">#FF8A65</color>
+        <color name="nsfw_16">#FFD54F</color>
+
+        <!-- Color schemes colors -->
+        <color name="background_miku">#F7FAF8</color>
+        <color name="background_asuka">#FFF8F7</color>
+        <color name="background_mion">#F8FAF6</color>
+        <color name="background_rikka">#FCF8FD</color>
+        <color name="background_sakura">#FFF8F8</color>
+        <color name="background_mamimi">#FFF8F7</color>
+        <color name="background_kanade">#F3F3F3</color>
+        <!-- Alias used by parsers library layout resources -->
+        <color name="kotatsu_outline">#73777F</color>
+
+        <!-- Parser health check status colors -->
+        <color name="health_ok">#2E7D32</color>
+        <color name="health_slow">#E65100</color>
+        <color name="health_error">#C62828</color>
+
+        <!-- Structured Glass Aesthetic -->
+        <!-- 50% dark — lets background artwork bleed through (adapts to any bg color) -->
+        <color name="glass_search_fill">#80000000</color>
+        <!-- AMOLED fallback (day/light mode won't use AMOLED overlay, but lint requires base decl) -->
+        <color name="glass_search_fill_amoled">#33FFFFFF</color>
+        <color name="glass_teal">#2DD4BF</color>
+        <color name="glass_coral_red">#FF6B6B</color>
+        <color name="on_glass_teal">#002117</color>
+        <!-- White-based glass — visible on any background (dark or light artwork) -->
+        <color name="glass_stroke">#66FFFFFF</color>
+        <color name="glass_panel_gradient_start">#4DFFFFFF</color>
+        <color name="glass_panel_gradient_end">#1AFFFFFF</color>
+        <color name="glass_panel_fill">#33FFFFFF</color>
+        <color name="glass_nav_fill">#D9000000</color>
+        <color name="chip_teal_fill">#332DD4BF</color>
+        <color name="glass_scrim">#66000000</color>
+        <color name="glass_teal_glow">#4D2DD4BF</color>
+
+        <!-- Intelligent WebView -->
+        <color name="tsuki_learning_banner_bg">#CC1A237E</color>
+
+    <!-- Visual Rule Builder picker chip states -->
+    <color name="picker_chip_active">#7C5CFF</color>
+    <color name="picker_chip_captured">#3DAD77</color>
+    <color name="picker_chip_inactive">#E0DCF0</color>
+</resources>
