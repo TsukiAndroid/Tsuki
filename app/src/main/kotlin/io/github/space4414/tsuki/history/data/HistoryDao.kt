@@ -82,7 +82,7 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
 	@Query("SELECT manga_id FROM history WHERE deleted_at = 0 AND created_at >= :minDate")
 	abstract suspend fun findIdsCreatedAfter(minDate: Long): LongArray
 
-	@Query("SELECT manga_id FROM history WHERE deleted_at = 0 AND NOT EXISTS(SELECT 1 FROM favourites WHERE history.manga_id = favourites.manga_id AND favourites.deleted_at = 0)")
+	@Query("SELECT manga_id FROM history WHERE deleted_at = 0 AND NOT EXISTS(SELECT 1 FROM favourites WHERE history.manga_id = favourites.manga_id)")
 	abstract suspend fun findIdsNotFavorite(): LongArray
 
 	@Query(
