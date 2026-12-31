@@ -4,7 +4,10 @@ package io.github.space4414.tsuki.customsource.data
   import io.github.space4414.tsuki.customsource.domain.CustomMangaSource
   import io.github.space4414.tsuki.customsource.domain.CustomSource
   import io.github.space4414.tsuki.customsource.domain.CustomSourceType
-  import okhttp3.OkHttpClient
+  import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.OkHttpClient
+import okhttp3.Response
   import okhttp3.Request
   import org.json.JSONArray
   import io.github.space4414.tsuki.browsersource.data.BrowserSourcePageStore
