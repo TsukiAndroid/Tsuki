@@ -1763,7 +1763,7 @@
     <string name="home_recommended_title">Picked for you</string>
     <string name="home_shelf_new_badge">+%1$d</string>
     <string name="parsers_auto_update">Automatic parser updates</string>
-    <string name="parsers_auto_update_summary">Get verified parser fixes and new sources without waiting for an app update.</string>
+    <string name="parsers_auto_update_summary">Get verified parser fixes and new sources automatically. Tsuki notifies you when a newer parser bundle is active.</string>
     <string name="parser_updates_channel">Parser Updates</string>
     <string name="parser_update_notification_title">Parser update installed</string>
     <string name="parser_update_notification_text">Parser revision %1$s is now active. No app update is needed.</string>
