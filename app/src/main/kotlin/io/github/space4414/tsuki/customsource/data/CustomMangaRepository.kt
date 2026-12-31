@@ -20,6 +20,10 @@ import org.json.JSONObject
   import org.koitharu.kotatsu.parsers.model.SortOrder
   import java.util.EnumSet
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import java.io.IOException
   import java.util.concurrent.TimeUnit
 
   /**
@@ -470,7 +474,7 @@ import kotlinx.coroutines.CancellationException
 
       // ── MangaDex-compatible REST backend ──────────────────────────────────────
 
-      private fun fetchMangaDexList(
+      private suspend fun fetchMangaDexList(
           cs: CustomSource,
           offset: Int,
           order: SortOrder?,
@@ -491,17 +495,48 @@ import kotlinx.coroutines.CancellationException
           val url = "$baseUrl/manga?limit=$limit&offset=$offset&includes[]=cover_art" +
               "&contentRating[]=safe&contentRating[]=suggestive&$orderParam$query"
 
-          val response = httpClient.newCall(
-              Request.Builder().url(url).header("User-Agent", USER_AGENT).get().build()
-          ).execute()
+          val request = Request.Builder()
+              .url(url)
+              .header("User-Agent", USER_AGENT)
+              .get()
+              .build()
 
-          response.use { resp ->
-              if (!resp.isSuccessful) return emptyList()
-              val body = resp.body?.string() ?: return emptyList()
-              val root = JSONObject(body)
-              if (root.optString("result") != "ok") return emptyList()
-              val data = root.optJSONArray("data") ?: return emptyList()
-              return parseMangaList(data, baseUrl)
+          return suspendCancellableCoroutine { continuation ->
+              val call = httpClient.newCall(request)
+              continuation.invokeOnCancellation { call.cancel() }
+              call.enqueue(object : Callback {
+                  override fun onFailure(call: Call, e: IOException) {
+                      if (continuation.isActive) {
+                          continuation.resumeWithException(e)
+                      }
+                  }
+
+                  override fun onResponse(call: Call, response: Response) {
+                      try {
+                          val result = response.use { resp ->
+                              if (!resp.isSuccessful) {
+                                  emptyList()
+                              } else {
+                                  val body = resp.body?.string()
+                                  if (body == null) {
+                                      emptyList()
+                                  } else {
+                                      val root = JSONObject(body)
+                                      if (root.optString("result") != "ok") {
+                                          emptyList()
+                                      } else {
+                                          val data = root.optJSONArray("data")
+                                          if (data == null) emptyList() else parseMangaList(data, baseUrl)
+                                      }
+                                  }
+                              }
+                          }
+                          if (continuation.isActive) continuation.resume(result)
+                      } catch (e: Exception) {
+                          if (continuation.isActive) continuation.resumeWithException(e)
+                      }
+                  }
+              })
           }
       }
 
