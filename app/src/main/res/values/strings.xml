@@ -174,7 +174,8 @@
     <string name="file_not_found">File not found</string>
     <string name="data_restored_success">All data was restored</string>
     <string name="data_restored_with_errors">The data was restored, but there are errors</string>
-    <string name="backup_information">You can create backup of your history and favorites and restore it</string>
+    <string name="backup_information">Create a backup file containing your library data, reading history, favorites, bookmarks, and supported settings. Choose Google Drive or another available document provider in the system picker.</string>
+    <string name="backup_output_directory_summary">Choose a folder on this device or a cloud document provider such as Google Drive. Available options depend on the provider installed on your device.</string>
     <string name="just_now">Just now</string>
     <string name="yesterday">Yesterday</string>
     <string name="long_ago">Long ago</string>

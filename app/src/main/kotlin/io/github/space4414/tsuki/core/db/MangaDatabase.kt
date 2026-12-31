@@ -8,6 +8,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import io.github.space4414.tsuki.bookmarks.data.BookmarkEntity
 import io.github.space4414.tsuki.bookmarks.data.BookmarksDao
+import io.github.space4414.tsuki.core.db.dao.CloudSyncDao
 import io.github.space4414.tsuki.core.db.dao.ChaptersDao
 import io.github.space4414.tsuki.core.db.dao.ExternalExtensionRepoDao
 import io.github.space4414.tsuki.core.db.dao.MangaDao
@@ -15,6 +16,9 @@ import io.github.space4414.tsuki.core.db.dao.MangaSourcesDao
 import io.github.space4414.tsuki.core.db.dao.PreferencesDao
 import io.github.space4414.tsuki.core.db.dao.TagsDao
 import io.github.space4414.tsuki.core.db.dao.TrackLogsDao
+import io.github.space4414.tsuki.core.db.entity.CloudChangeEntity
+import io.github.space4414.tsuki.core.db.entity.CloudIdentityEntity
+import io.github.space4414.tsuki.core.db.entity.CloudSyncStateEntity
 import io.github.space4414.tsuki.core.db.entity.ChapterEntity
 import io.github.space4414.tsuki.core.db.entity.ExternalExtensionRepoEntity
 import io.github.space4414.tsuki.core.db.entity.MangaEntity
@@ -79,6 +83,8 @@ import io.github.space4414.tsuki.moonlog.data.LegacyProgressEntity
 import io.github.space4414.tsuki.moonlog.data.MoonlogMetaEntity
 import io.github.space4414.tsuki.moonlog.data.MoonlogDao
 import io.github.space4414.tsuki.core.db.migrations.Migration36To37
+import io.github.space4414.tsuki.core.db.migrations.Migration37To38
+import io.github.space4414.tsuki.core.db.migrations.Migration38To39
 import io.github.space4414.tsuki.suggestions.data.SuggestionDao
 import io.github.space4414.tsuki.suggestions.data.SuggestionEntity
 import io.github.space4414.tsuki.tracker.data.TrackEntity
@@ -89,7 +95,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-const val DATABASE_VERSION = 37
+const val DATABASE_VERSION = 39
 
 @Database(
 	entities = [
@@ -98,11 +104,14 @@ const val DATABASE_VERSION = 37
 		TrackLogEntity::class, SuggestionEntity::class, BookmarkEntity::class, ScrobblingEntity::class,
 		MangaSourceEntity::class, StatsEntity::class, LocalMangaIndexEntity::class, ExternalExtensionRepoEntity::class,
 		WebViewSourceEntity::class, ReadingEventEntity::class, ReadingSessionEntity::class,
-        LegacyProgressEntity::class, MoonlogMetaEntity::class,
+        LegacyProgressEntity::class, MoonlogMetaEntity::class, CloudIdentityEntity::class, CloudChangeEntity::class,
+        CloudSyncStateEntity::class,
 	],
 	version = DATABASE_VERSION,
 )
 abstract class MangaDatabase : RoomDatabase() {
+
+	abstract fun getCloudSyncDao(): CloudSyncDao
 
 	abstract fun getHistoryDao(): HistoryDao
 
@@ -179,6 +188,8 @@ Migration32To33(),
 	Migration34To35(),
 	Migration35To36(),
     Migration36To37(),
+    Migration37To38(),
+    Migration38To39(),
 )
 
 fun MangaDatabase(context: Context): MangaDatabase = Room

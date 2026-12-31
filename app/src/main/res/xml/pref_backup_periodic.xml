@@ -14,6 +14,7 @@
 	<Preference
 		android:dependency="backup_periodic"
 		android:key="backup_periodic_output"
+		android:summary="@string/backup_output_directory_summary"
 		android:title="@string/backups_output_directory" />
 
 	<ListPreference

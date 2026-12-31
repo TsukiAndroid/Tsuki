@@ -132,6 +132,7 @@ class HistoryRepository @Inject constructor(
 					deletedAt = 0L,
 				),
 			)
+			recordCloudChange(manga.id, "UPSERT")
 			newChaptersUseCaseProvider.get()(manga, chapterId)
 			scrobblers.forEach { it.tryScrobble(manga, chapterId) }
 		}
@@ -151,22 +152,29 @@ class HistoryRepository @Inject constructor(
 		).takeIf { it.isValid() }
 	}
 
-	suspend fun clear() {
+	suspend fun clear() = db.withTransaction {
+		val ids = db.getHistoryDao().findAllIds()
 		db.getHistoryDao().clear()
+		ids.forEach { recordCloudChange(it, "DELETE") }
 	}
 
 	suspend fun delete(manga: Manga) = db.withTransaction {
 		db.getHistoryDao().delete(manga.id)
+		recordCloudChange(manga.id, "DELETE")
 		mangaRepository.gcChaptersCache()
 	}
 
 	suspend fun deleteAfter(minDate: Long) = db.withTransaction {
+		val ids = db.getHistoryDao().findIdsCreatedAfter(minDate)
 		db.getHistoryDao().deleteAfter(minDate)
+		ids.forEach { recordCloudChange(it, "DELETE") }
 		mangaRepository.gcChaptersCache()
 	}
 
 	suspend fun deleteNotFavorite() = db.withTransaction {
+		val ids = db.getHistoryDao().findIdsNotFavorite()
 		db.getHistoryDao().deleteNotFavorite()
+		ids.forEach { recordCloudChange(it, "DELETE") }
 		mangaRepository.gcChaptersCache()
 	}
 
@@ -174,6 +182,7 @@ class HistoryRepository @Inject constructor(
 		db.withTransaction {
 			for (id in ids) {
 				db.getHistoryDao().delete(id)
+				recordCloudChange(id, "DELETE")
 			}
 			mangaRepository.gcChaptersCache()
 		}
@@ -222,10 +231,20 @@ class HistoryRepository @Inject constructor(
 			.distinctUntilChanged()
 	}
 
+	private suspend fun recordCloudChange(mangaId: Long, operation: String) {
+		db.getCloudSyncDao().recordChange(
+			entityType = "history",
+			localId = mangaId.toString(),
+			operation = operation,
+			changedAt = System.currentTimeMillis(),
+		)
+	}
+
 	private suspend fun recover(ids: Collection<Long>) {
 		db.withTransaction {
 			for (id in ids) {
 				db.getHistoryDao().recover(id)
+				recordCloudChange(id, "UPSERT")
 			}
 		}
 	}
