@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import io.github.space4414.tsuki.core.db.entity.CloudChangeEntity
 import io.github.space4414.tsuki.core.db.entity.CloudIdentityEntity
+import io.github.space4414.tsuki.core.db.entity.CloudSyncStateEntity
 import java.util.UUID
 
 /**
@@ -46,6 +47,40 @@ interface CloudSyncDao {
             "WHERE id IN (:changeIds) AND acknowledged_at IS NULL",
     )
     suspend fun acknowledgeChanges(changeIds: List<Long>, acknowledgedAt: Long)
+
+    @Query("SELECT * FROM cloud_sync_state WHERE account_id = :accountId LIMIT 1")
+    suspend fun getSyncState(accountId: String): CloudSyncStateEntity?
+
+    @androidx.room.Upsert
+    suspend fun upsertSyncState(state: CloudSyncStateEntity)
+
+    /**
+     * Commits the opaque server cursor only after the caller has applied the
+     * corresponding page in the same outer Room transaction.
+     */
+    @Transaction
+    suspend fun commitRemoteCursor(
+        accountId: String,
+        nextCursor: String?,
+        syncedAt: Long,
+        baselineComplete: Boolean,
+    ) {
+        require(accountId.isNotBlank())
+        val current = requireNotNull(getSyncState(accountId)) {
+            "Initialize the account sync state before committing a cursor."
+        }
+        upsertSyncState(
+            current.copy(
+                remoteCursor = nextCursor,
+                lastSuccessfulSyncAt = syncedAt,
+                baselineComplete = current.baselineComplete || baselineComplete,
+                updatedAt = syncedAt,
+            ),
+        )
+    }
+
+    @Query("DELETE FROM cloud_sync_state WHERE account_id = :accountId")
+    suspend fun deleteSyncState(accountId: String): Int
 
     @Query("SELECT COUNT(*) FROM cloud_change_journal WHERE acknowledged_at IS NULL")
     suspend fun getPendingChangeCount(): Int

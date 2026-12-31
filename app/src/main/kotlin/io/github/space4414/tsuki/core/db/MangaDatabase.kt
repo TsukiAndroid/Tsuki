@@ -18,6 +18,7 @@ import io.github.space4414.tsuki.core.db.dao.TagsDao
 import io.github.space4414.tsuki.core.db.dao.TrackLogsDao
 import io.github.space4414.tsuki.core.db.entity.CloudChangeEntity
 import io.github.space4414.tsuki.core.db.entity.CloudIdentityEntity
+import io.github.space4414.tsuki.core.db.entity.CloudSyncStateEntity
 import io.github.space4414.tsuki.core.db.entity.ChapterEntity
 import io.github.space4414.tsuki.core.db.entity.ExternalExtensionRepoEntity
 import io.github.space4414.tsuki.core.db.entity.MangaEntity
@@ -83,6 +84,7 @@ import io.github.space4414.tsuki.moonlog.data.MoonlogMetaEntity
 import io.github.space4414.tsuki.moonlog.data.MoonlogDao
 import io.github.space4414.tsuki.core.db.migrations.Migration36To37
 import io.github.space4414.tsuki.core.db.migrations.Migration37To38
+import io.github.space4414.tsuki.core.db.migrations.Migration38To39
 import io.github.space4414.tsuki.suggestions.data.SuggestionDao
 import io.github.space4414.tsuki.suggestions.data.SuggestionEntity
 import io.github.space4414.tsuki.tracker.data.TrackEntity
@@ -93,7 +95,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-const val DATABASE_VERSION = 38
+const val DATABASE_VERSION = 39
 
 @Database(
 	entities = [
@@ -103,6 +105,7 @@ const val DATABASE_VERSION = 38
 		MangaSourceEntity::class, StatsEntity::class, LocalMangaIndexEntity::class, ExternalExtensionRepoEntity::class,
 		WebViewSourceEntity::class, ReadingEventEntity::class, ReadingSessionEntity::class,
         LegacyProgressEntity::class, MoonlogMetaEntity::class, CloudIdentityEntity::class, CloudChangeEntity::class,
+        CloudSyncStateEntity::class,
 	],
 	version = DATABASE_VERSION,
 )
@@ -186,6 +189,7 @@ Migration32To33(),
 	Migration35To36(),
     Migration36To37(),
     Migration37To38(),
+    Migration38To39(),
 )
 
 fun MangaDatabase(context: Context): MangaDatabase = Room

@@ -8,6 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import io.github.space4414.tsuki.core.db.migrations.Migration37To38
+import io.github.space4414.tsuki.core.db.migrations.Migration38To39
 
 @RunWith(AndroidJUnit4::class)
 class MangaDatabaseTest {
@@ -56,8 +57,19 @@ class MangaDatabaseTest {
 		}
 	}
 
-	@Test
-	fun prePopulate() {
+    @Test
+    fun cloudSyncCheckpointMigrationCreatesEmptyStateTable() {
+        helper.createDatabase(TEST_DB, 38).close()
+        helper.runMigrationsAndValidate(TEST_DB, 39, true, Migration38To39()).use { db ->
+            db.query("SELECT COUNT(*) FROM cloud_sync_state").use { cursor ->
+                check(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
+    fun prePopulate() {
 		val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
 		helper.createDatabase(TEST_DB, DATABASE_VERSION).use {
 			DatabasePrePopulateCallback(resources).onCreate(it)
