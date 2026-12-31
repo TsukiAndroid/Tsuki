@@ -102,7 +102,8 @@ class NovelReaderActivity :
 		with(viewBinding.webView.settings) {
 			javaScriptEnabled = true
 			domStorageEnabled = true
-			allowFileAccess = true
+			allowFileAccess = false
+			allowContentAccess = false
 			loadWithOverviewMode = true
 			useWideViewPort = true
 			displayZoomControls = false
@@ -137,6 +138,12 @@ class NovelReaderActivity :
 		viewBinding.webView.addJavascriptInterface(bridge, "AndroidNovelBridge")
 
 		viewBinding.webView.webViewClient = object : WebViewClient() {
+			override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+				if (request == null || !request.isForMainFrame) return false
+				val uri = request.url
+				return !(uri.scheme == "https" && uri.host.equals("futon.reader", ignoreCase = true))
+			}
+
 			override fun onPageFinished(view: WebView?, url: String?) {
 				super.onPageFinished(view, url)
 				val savedScroll = viewModel.scrollProgress.value.coerceIn(0f, 1f)
@@ -219,8 +226,10 @@ class NovelReaderActivity :
 		}
 
 		viewModel.onChapterAppended.observeEvent(this) { (chapterIndex, title, html) ->
-			val quotedTitle = org.json.JSONObject.quote(title)
-			val quotedHtml = org.json.JSONObject.quote(html)
+			val safeTitle = org.jsoup.nodes.TextNode(title).outerHtml()
+			val safeHtml = NovelHtmlTemplate.sanitizeChapterHtml(html)
+			val quotedTitle = org.json.JSONObject.quote(safeTitle)
+			val quotedHtml = org.json.JSONObject.quote(safeHtml)
 			viewBinding.webView.evaluateJavascript("appendChapter($chapterIndex, $quotedTitle, $quotedHtml);", null)
 		}
 

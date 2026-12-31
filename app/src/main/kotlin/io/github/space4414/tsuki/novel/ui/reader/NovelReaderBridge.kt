@@ -16,6 +16,7 @@ class NovelReaderBridge(
 
 	@JavascriptInterface
 	fun onScrollProgress(percent: Float) {
+		if (!percent.isFinite() || percent !in 0f..1f) return
 		scope.launch(Dispatchers.Main) {
 			onScroll(percent)
 		}
@@ -23,6 +24,7 @@ class NovelReaderBridge(
 
 	@JavascriptInterface
 	fun onChapterProgress(chapterIndex: Int, percent: Float) {
+		if (chapterIndex !in 0..100_000 || !percent.isFinite() || percent !in 0f..1f) return
 		scope.launch(Dispatchers.Main) {
 			onChapterProgressChanged(chapterIndex, percent)
 		}
@@ -44,13 +46,10 @@ class NovelReaderBridge(
 
 	@JavascriptInterface
 	fun onPageChanged(currentPage: Int, totalPages: Int) {
+		if (totalPages !in 1..100_000 || currentPage !in 1..totalPages) return
 		scope.launch(Dispatchers.Main) {
 			onPageChange(currentPage, totalPages)
 		}
 	}
 
-	@JavascriptInterface
-	fun log(msg: String) {
-		android.util.Log.d("NovelReaderBridge", msg)
-	}
 }

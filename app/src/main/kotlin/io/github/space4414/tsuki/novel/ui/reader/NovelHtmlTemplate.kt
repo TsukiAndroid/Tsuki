@@ -1,8 +1,19 @@
 package io.github.space4414.tsuki.novel.ui.reader
 
 import io.github.space4414.tsuki.novel.data.model.NovelReadingMode
+import org.jsoup.Jsoup
+import org.jsoup.safety.Safelist
 
 object NovelHtmlTemplate {
+
+	internal fun sanitizeChapterHtml(html: String): String {
+		val safelist = Safelist.relaxed()
+			.addTags("section", "article", "figure", "figcaption", "main", "header", "footer", "hr", "small", "sup", "sub", "ruby", "rt", "rp")
+			.addAttributes(":all", "class", "id", "lang", "dir", "title")
+			.addAttributes("img", "width", "height", "loading")
+			.addProtocols("img", "src", "http", "https")
+		return Jsoup.clean(html, "", safelist, org.jsoup.nodes.Document.OutputSettings().prettyPrint(false))
+	}
 
 	fun buildDocument(
 		title: String,
@@ -61,7 +72,7 @@ object NovelHtmlTemplate {
 		<head>
 			<meta charset="utf-8">
 			<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-			<title>$title</title>
+			<title>${org.jsoup.nodes.TextNode(title).outerHtml()}</title>
 			<style id="reader-dynamic-styles">
 				$cssVars
 			</style>
@@ -111,7 +122,7 @@ object NovelHtmlTemplate {
 			<div id="reader-container">
 				<div id="content">
 					<section class="novel-chapter" data-chapter-index="$initialChapterIndex">
-						$initialChapterHtml
+						${sanitizeChapterHtml(initialChapterHtml)}
 					</section>
 				</div>
 			</div>
@@ -224,7 +235,9 @@ object NovelHtmlTemplate {
 					section.dataset.chapterIndex = chapterIndex;
 					const divider = document.createElement('div');
 					divider.className = 'chapter-divider';
-					divider.innerHTML = '<h2>' + title + '</h2>';
+					const heading = document.createElement('h2');
+					heading.textContent = title;
+					divider.appendChild(heading);
 					section.appendChild(divider);
 
 					const tempDiv = document.createElement('div');
