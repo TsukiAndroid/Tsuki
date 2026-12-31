@@ -64,7 +64,7 @@ interface CloudSyncDao {
         require(operation == OPERATION_UPSERT || operation == OPERATION_DELETE)
         require(identity.cloudId.isNotBlank())
         require(identity.localRevision == 0L)
-        insertIdentity(identity)
+        insertIdentity(identity.copy(localRevision = 1))
         return appendChange(
             CloudChangeEntity(
                 entityType = identity.entityType,
