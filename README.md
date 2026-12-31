@@ -112,7 +112,16 @@ When a service is linked and a chapter number can be identified, Tsuki can synch
 
 ### Moonlight UI
 
-New Moonlight UI screenshots will be added here as they are provided. The dedicated [Moonlight screenshots folder](screenshots/moonlight/) is ready for the images.
+  <p align="center">
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/moonlight/home.png" width="30%" alt="Moonlight UI home dashboard with reading progress and navigation"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/moonlight/library.png" width="30%" alt="Moonlight UI library with saved manga and collection filters"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/moonlight/manga-details.png" width="30%" alt="Moonlight UI manga details page with metadata and reading controls"/>
+  </p>
+
+  <p align="center">
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/moonlight/browser-source.png" width="30%" alt="Tsuki Browser Source displaying a manga chapter in the in-app browser"/>
+    <img src="https://raw.githubusercontent.com/TsukiAndroid/Tsuki/devel/screenshots/moonlight/browser-tracker.png" width="30%" alt="Tsuki Tracker popup for updating chapter progress and linking external trackers"/>
+  </p>
 
 ### Classic UI
 
