@@ -156,7 +156,17 @@ class BackupRepository @Inject constructor(
         var commonProgress = Progress(0, sections.size)
         var entry = input.nextEntry
         var result = CompositeResult.EMPTY
+        val restoredEntries = mutableSetOf<String>()
         while (entry != null) {
+            require(!entry.isDirectory) { "Backup contains an unexpected directory entry" }
+            val entryName = entry.name
+            require(entryName.isNotBlank() && !entryName.startsWith('/') &&
+                !entryName.contains('\\\\') && entryName.split('/').none { it == ".." || it.isBlank() }) {
+                "Backup contains an unsafe entry name"
+            }
+            require(restoredEntries.add(entryName.lowercase(java.util.Locale.ROOT))) {
+                "Backup contains duplicate entries"
+            }
             val section = BackupSection.of(entry)
             if (section in sections) {
                 result += when (section) {
