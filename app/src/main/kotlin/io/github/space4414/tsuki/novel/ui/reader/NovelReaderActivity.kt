@@ -140,8 +140,9 @@ class NovelReaderActivity :
 		viewBinding.webView.webViewClient = object : WebViewClient() {
 			override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
 				if (request == null || !request.isForMainFrame) return false
-				val uri = request.url
-				return !(uri.scheme == "https" && uri.host.equals("futon.reader", ignoreCase = true))
+				// Reader content never needs top-level navigation. Keep links inert rather than
+				// allowing a page with the JavaScript bridge to load another origin.
+				return true
 			}
 
 			override fun onPageFinished(view: WebView?, url: String?) {
