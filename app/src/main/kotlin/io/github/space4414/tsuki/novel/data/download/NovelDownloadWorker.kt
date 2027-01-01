@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.parsers.model.MangaListFilter
 import org.koitharu.kotatsu.parsers.model.SortOrder
+import org.koitharu.kotatsu.parsers.exception.TooManyRequestExceptions
 import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -87,9 +88,12 @@ class NovelDownloadWorker @AssistedInject constructor(
                     notificationManager.notify(id.hashCode(), notificationFactory.create(state.copy(isStopped = true)))
                 }
             }
-            Result.failure()
+            throw error
         } catch (error: Exception) {
             error.printStackTraceDebug("NovelDownloadWorker")
+            if (shouldRetryNovelDownload(error, runAttemptCount)) {
+                return Result.retry()
+            }
             val manga = mangaDataRepository.findMangaById(task.mangaId, withChapters = true)
             if (manga != null) {
                 val failed = DownloadState(
@@ -356,3 +360,11 @@ class NovelDownloadWorker @AssistedInject constructor(
         }
     }
 }
+
+
+internal fun shouldRetryNovelDownload(error: Exception, runAttemptCount: Int): Boolean {
+    return runAttemptCount < MAX_NOVEL_DOWNLOAD_RETRIES &&
+        (error is java.io.IOException || error is TooManyRequestExceptions)
+}
+
+private const val MAX_NOVEL_DOWNLOAD_RETRIES = 3
