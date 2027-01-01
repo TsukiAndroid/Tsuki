@@ -20,6 +20,8 @@ import io.github.space4414.tsuki.settings.work.PeriodicWorkScheduler
 import io.github.space4414.tsuki.webviewsource.data.WebViewSourceRepository
 import io.github.space4414.tsuki.webviewsource.data.anilist.WebViewAniListRepository
 import okhttp3.OkHttpClient
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -48,7 +50,7 @@ class WebViewSourceUpdateWorker @AssistedInject constructor(
     private val notificationHelper: WebViewSourceNotificationHelper,
 ) : CoroutineWorker(context, workerParams) {
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = try {
         val sources = repository.getAll().filter { it.notificationsEnabled }
 
         for (source in sources) {
@@ -68,7 +70,11 @@ class WebViewSourceUpdateWorker @AssistedInject constructor(
             }
         }
 
-        return Result.success()
+        Result.success()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: IOException) {
+        if (runAttemptCount < MAX_UPDATE_RETRIES) Result.retry() else Result.failure()
     }
 
     // ── Strategy B — HTML polling ─────────────────────────────────────────────
@@ -140,3 +146,6 @@ class WebViewSourceUpdateWorker @AssistedInject constructor(
         const val TAG = "webview_source_update"
     }
 }
+
+
+private const val MAX_UPDATE_RETRIES = 3
