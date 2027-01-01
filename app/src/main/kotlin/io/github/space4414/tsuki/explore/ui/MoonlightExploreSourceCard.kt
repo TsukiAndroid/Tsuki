@@ -1,6 +1,5 @@
 package io.github.space4414.tsuki.explore.ui
 
-import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,7 +80,7 @@ internal fun MoonlightExploreSourceCard(item: MangaSourceItem, isGrid: Boolean) 
                         if (source.isPinned) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_pin_small),
-                                contentDescription = context.getString(R.string.pinned),
+                                contentDescription = context.getString(R.string.pin),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(13.dp),
                             )
