@@ -84,6 +84,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 super.onViewCreated(view, savedInstanceState)
 
                 setupWelcomeHeader(view)
+                setupMoonCompanion(view)
                 setupContinueBanner(view)
                 viewLifecycleOwner.lifecycleScope.launch {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -268,6 +269,22 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
          * A tiny, optional companion whose mood is derived only from the local
          * reading history already observed by the Home dashboard.
          */
+
+        private fun setupMoonCompanion(root: View) {
+                root.findViewById<ComposeView>(R.id.home_moon_companion).apply {
+                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                        setContent {
+                                TsukiComposeTheme {
+                                        MoonlightCompanionCard(
+                                                icon = "🌙",
+                                                title = getString(R.string.home_moon_companion_waiting_title),
+                                                message = getString(R.string.home_moon_companion_waiting_message),
+                                        )
+                                }
+                        }
+                }
+        }
+
         private fun renderMoonCompanion(items: List<MangaWithHistory>) {
                 if (!settings.homeMoonCompanionEnabled) return
                 val root = view ?: return
@@ -297,10 +314,11 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 }
                 val title = getString(mood.second)
                 val message = getString(mood.third)
-                root.findViewById<TextView>(R.id.home_moon_companion_icon).text = mood.first
-                root.findViewById<TextView>(R.id.home_moon_companion_title).text = title
-                root.findViewById<TextView>(R.id.home_moon_companion_message).text = message
-                root.findViewById<View>(R.id.home_moon_companion).contentDescription = "$title. $message"
+                root.findViewById<ComposeView>(R.id.home_moon_companion).setContent {
+                        TsukiComposeTheme {
+                                MoonlightCompanionCard(icon = mood.first, title = title, message = message)
+                        }
+                }
         }
 
         private fun updateBannerAnimations(active: Boolean = isResumed) {
