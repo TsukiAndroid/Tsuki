@@ -10,8 +10,6 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import kotlinx.coroutines.CancellationException
-import java.io.IOException
 import androidx.work.await
 import dagger.Reusable
 import dagger.assisted.Assisted
@@ -19,6 +17,8 @@ import dagger.assisted.AssistedInject
 import io.github.space4414.tsuki.plugins.data.PluginDownloader
 import io.github.space4414.tsuki.plugins.data.PluginRepository
 import io.github.space4414.tsuki.plugins.domain.Plugin
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
