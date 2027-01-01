@@ -14,6 +14,7 @@ import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapte
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
 import io.github.space4414.tsuki.core.util.ext.drawableStart
 import io.github.space4414.tsuki.core.util.ext.recyclerView
+import io.github.space4414.tsuki.core.util.ext.setProgressIcon
 import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
 import io.github.space4414.tsuki.databinding.ItemExploreButtonsBinding
