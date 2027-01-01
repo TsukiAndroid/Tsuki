@@ -24,7 +24,6 @@ import io.github.space4414.tsuki.databinding.ItemExploreSourceGridBinding
 import io.github.space4414.tsuki.databinding.ItemExploreSourceListBinding
 import io.github.space4414.tsuki.databinding.ItemRecommendationBinding
 import io.github.space4414.tsuki.databinding.ItemRecommendationMangaBinding
-import io.github.space4414.tsuki.databinding.ItemMoonlightRecommendationMangaBinding
 import io.github.space4414.tsuki.explore.ui.model.ExploreButtons
 import io.github.space4414.tsuki.explore.ui.model.ExploreSourceGroupItem
 import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
@@ -138,16 +137,35 @@ fun exploreRecommendationItemAD(
 
 fun moonlightRecommendationMangaItemAD(
         itemClickListener: OnListItemClickListener<Manga>,
-) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, ItemMoonlightRecommendationMangaBinding>(
-        { layoutInflater, parent -> ItemMoonlightRecommendationMangaBinding.inflate(layoutInflater, parent, false) },
+) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, androidx.viewbinding.ViewBinding>(
+        { _, parent -> createMoonlightRecommendationComposeView(parent) },
 ) {
-        binding.root.setOnClickListener { v ->
+        val composeView = itemView as ComposeView
+        itemView.setOnClickListener { v ->
                 itemClickListener.onItemClick(item.manga, v)
         }
         bind {
-                binding.textViewTitle.text = item.manga.title
-                binding.textViewSubtitle.textAndVisible = item.subtitle
-                binding.imageViewCover.setImageAsync(item.manga.coverUrl, item.manga.source)
+                val manga = item.manga
+                val subtitle = item.subtitle
+                composeView.setContent {
+                        io.github.space4414.tsuki.explore.ui.MoonlightRecommendationMangaCard(
+                                manga = manga,
+                                subtitle = subtitle,
+                        )
+                }
+        }
+}
+
+private fun createMoonlightRecommendationComposeView(parent: ViewGroup): androidx.viewbinding.ViewBinding {
+        val composeView = ComposeView(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        parent.context.resources.getDimensionPixelSize(R.dimen.moonlight_recommendation_item_height),
+                )
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+        }
+        return object : androidx.viewbinding.ViewBinding {
+                override fun getRoot(): View = composeView
         }
 }
 
