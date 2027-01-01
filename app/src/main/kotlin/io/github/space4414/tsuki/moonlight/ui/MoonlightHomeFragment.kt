@@ -16,6 +16,9 @@ import androidx.core.graphics.ColorUtils
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import androidx.fragment.app.Fragment
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import io.github.space4414.tsuki.compose.theme.TsukiComposeTheme
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import android.text.format.DateUtils
@@ -80,6 +83,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
                 super.onViewCreated(view, savedInstanceState)
 
+                setupWelcomeHeader(view)
                 setupContinueBanner(view)
                 viewLifecycleOwner.lifecycleScope.launch {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -125,6 +129,17 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
 
         }
  
+        private fun setupWelcomeHeader(root: View) {
+                root.findViewById<ComposeView>(R.id.home_welcome_header).apply {
+                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                        setContent {
+                                TsukiComposeTheme {
+                                        MoonlightWelcomeHeader()
+                                }
+                        }
+                }
+        }
+
         private fun renderRecentManga(manga: List<Manga>) {
                 val root = view ?: return
                 val title = root.findViewById<TextView>(R.id.textView_recent_manga_title)
