@@ -57,5 +57,5 @@ existing implementations until a dedicated migration is justified.
 
 Compose foundation and the Profile/Achievements pilot are implemented on the
 migration branch. Shared building blocks are now available. The Profile/Achievements screen and Moonlight Home welcome panel now use Compose.
-The Home dashboard's banner and manga shelves remain on their existing implementations, while Explore remains on its existing implementation as
+The Home dashboard's banner and manga shelves remain on their existing implementations, while Explore's Moonlight quick actions and grouped-source destination now use Compose, while the source-selection controller and source-list cards remain on their existing implementations as
 complex source, selection, and navigation behavior is mapped for safe migration.
