@@ -131,3 +131,84 @@ internal fun MoonlightExploreSourceGroupCard(
         }
     }
 }
+
+
+@Composable
+internal fun MoonlightRecommendationMangaCard(
+    manga: org.koitharu.kotatsu.parsers.model.Manga,
+    subtitle: String?,
+) {
+    TsukiComposeTheme {
+        Surface(
+            modifier = Modifier.fillMaxWidth().height(260.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 0.dp,
+        ) {
+            Box {
+                androidx.compose.ui.viewinterop.AndroidView(
+                    modifier = Modifier.matchParentSize(),
+                    factory = { context -> io.github.space4414.tsuki.image.ui.CoverImageView(context) },
+                    update = { image -> image.setImageAsync(manga.coverUrl, manga.source) },
+                )
+                Box(
+                    modifier = Modifier.matchMaxSize().background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0f to androidx.compose.ui.graphics.Color.Transparent,
+                            0.38f to androidx.compose.ui.graphics.Color(0x33000000),
+                            1f to androidx.compose.ui.graphics.Color(0xE6000000),
+                        ),
+                    ),
+                )
+                Column(
+                    modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.moonlight_recommended),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                    }
+                    Text(
+                        text = manga.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = androidx.compose.ui.graphics.Color.White,
+                        maxLines = 2,
+                    )
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = androidx.compose.ui.graphics.Color(0xE6FFFFFF),
+                            maxLines = 3,
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.moonlight_view_details),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_forward),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
