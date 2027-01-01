@@ -58,6 +58,28 @@ class MangaDatabaseTest {
 	}
 
     @Test
+    fun upgradeFromVersion37To39CreatesCompleteCloudSchema() {
+        helper.createDatabase(TEST_DB, 37).close()
+        helper.runMigrationsAndValidate(
+            TEST_DB,
+            39,
+            true,
+            Migration37To38(),
+            Migration38To39(),
+        ).use { db ->
+            listOf("cloud_identity_map", "cloud_change_journal", "cloud_sync_state").forEach { table ->
+                db.query("SELECT COUNT(*) FROM $table").use { cursor ->
+                    check(cursor.moveToFirst())
+                    assertEquals(0, cursor.getInt(0))
+                }
+            }
+            db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'manga'").use { cursor ->
+                check(cursor.moveToFirst())
+            }
+        }
+    }
+
+    @Test
     fun cloudSyncCheckpointMigrationCreatesEmptyStateTable() {
         helper.createDatabase(TEST_DB, 38).close()
         helper.runMigrationsAndValidate(TEST_DB, 39, true, Migration38To39()).use { db ->

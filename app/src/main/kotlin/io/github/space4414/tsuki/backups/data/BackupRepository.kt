@@ -39,6 +39,9 @@ import io.github.space4414.tsuki.filter.data.PersistableFilter
 import io.github.space4414.tsuki.filter.data.SavedFiltersRepository
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import io.github.space4414.tsuki.reader.data.TapGridSettings
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.zip.ZipEntry
@@ -153,86 +156,116 @@ class BackupRepository @Inject constructor(
         progress: FlowCollector<Progress>?,
     ): CompositeResult {
         progress?.emit(Progress.INDETERMINATE)
-        var commonProgress = Progress(0, sections.size)
-        var entry = input.nextEntry
-        var result = CompositeResult.EMPTY
-        while (entry != null) {
-            val section = BackupSection.of(entry)
-            if (section in sections) {
-                result += when (section) {
-                    BackupSection.INDEX -> CompositeResult.EMPTY // useless in our case
-                    BackupSection.HISTORY -> {
-                        val restored = input.readJsonArray<HistoryBackup>(serializer()).restoreToDb {
-                            upsertManga(it.manga)
-                            getHistoryDao().upsert(it.toEntity())
+
+        // Stage and decode every known entry before touching the database or preferences.
+        // This prevents a truncated/corrupt later ZIP entry from leaving a half-restored app.
+        val stagedEntries = stageAndValidateBackup(input)
+        try {
+            var commonProgress = Progress(0, sections.size)
+            var result = CompositeResult.EMPTY
+            for (staged in stagedEntries) {
+                val section = BackupSection.of(ZipEntry(staged.name))
+                if (section in sections) {
+                    FileInputStream(staged.file).use { entryInput ->
+                        result += when (section) {
+                            BackupSection.INDEX -> CompositeResult.EMPTY
+                            BackupSection.HISTORY -> {
+                                val restored = entryInput.readJsonArray<HistoryBackup>(serializer()).restoreToDb {
+                                    upsertManga(it.manga)
+                                    getHistoryDao().upsert(it.toEntity())
+                                }
+                                database.getMoonlogDao().importLegacyHistoryProgress()
+                                restored
+                            }
+                            BackupSection.CATEGORIES -> entryInput.readJsonArray<CategoryBackup>(serializer()).restoreToDb {
+                                getFavouriteCategoriesDao().upsert(it.toEntity())
+                            }
+                            BackupSection.FAVOURITES -> entryInput.readJsonArray<FavouriteBackup>(serializer()).restoreToDb {
+                                upsertManga(it.manga)
+                                getFavouritesDao().upsert(it.toEntity())
+                            }
+                            BackupSection.SETTINGS -> entryInput.readMap().let { restored ->
+                                settings.upsertAll(mergeRestoredSettings(restored, settings.getAllValues()))
+                                CompositeResult.success()
+                            }
+                            BackupSection.SETTINGS_READER_GRID -> entryInput.readMap().let {
+                                tapGridSettings.upsertAll(it)
+                                CompositeResult.success()
+                            }
+                            BackupSection.BOOKMARKS -> entryInput.readJsonArray<BookmarkBackup>(serializer()).restoreToDb {
+                                upsertManga(it.manga)
+                                getBookmarksDao().upsert(it.bookmarks.map { b -> b.toEntity() })
+                            }
+                            BackupSection.SOURCES -> entryInput.readJsonArray<SourceBackup>(serializer()).restoreToDb {
+                                getSourcesDao().upsert(it.toEntity())
+                            }
+                            BackupSection.SCROBBLING -> entryInput.readJsonArray<ScrobblingBackup>(serializer()).restoreToDb {
+                                getScrobblingDao().upsert(it.toEntity())
+                            }
+                            BackupSection.STATS -> {
+                                val restored = entryInput.readJsonArray<StatisticBackup>(serializer()).restoreToDb {
+                                    getStatsDao().upsert(it.toEntity())
+                                }
+                                database.getMoonlogDao().importLegacyStats()
+                                restored
+                            }
+                            BackupSection.SAVED_FILTERS -> entryInput.readJsonArray<PersistableFilter>(serializer())
+                                .restoreWithoutTransaction { savedFiltersRepository.save(it) }
+                            null -> CompositeResult.EMPTY
                         }
-                        database.getMoonlogDao().importLegacyHistoryProgress()
-                        restored
                     }
-
-                    BackupSection.CATEGORIES -> input.readJsonArray<CategoryBackup>(serializer()).restoreToDb {
-                        getFavouriteCategoriesDao().upsert(it.toEntity())
-                    }
-
-                    BackupSection.FAVOURITES -> input.readJsonArray<FavouriteBackup>(serializer()).restoreToDb {
-                        upsertManga(it.manga)
-                        getFavouritesDao().upsert(it.toEntity())
-                    }
-
-                    BackupSection.SETTINGS -> input.readMap().let {
-                        settings.upsertAll(it)
-                        CompositeResult.success()
-                    }
-
-                    BackupSection.SETTINGS_READER_GRID -> input.readMap().let {
-                        tapGridSettings.upsertAll(it)
-                        CompositeResult.success()
-                    }
-
-                    BackupSection.BOOKMARKS -> input.readJsonArray<BookmarkBackup>(serializer()).restoreToDb {
-                        upsertManga(it.manga)
-                        getBookmarksDao().upsert(it.bookmarks.map { b -> b.toEntity() })
-                    }
-
-                    BackupSection.SOURCES -> input.readJsonArray<SourceBackup>(serializer()).restoreToDb {
-                        getSourcesDao().upsert(it.toEntity())
-                    }
-
-                    BackupSection.SCROBBLING -> input.readJsonArray<ScrobblingBackup>(serializer()).restoreToDb {
-                        getScrobblingDao().upsert(it.toEntity())
-                    }
-
-                    BackupSection.STATS -> {
-                        val restored = input.readJsonArray<StatisticBackup>(serializer()).restoreToDb {
-                            getStatsDao().upsert(it.toEntity())
-                        }
-                        // Backups restore Stats as JSON rows rather than replacing the SQLite
-                        // database file, so run the idempotent import after those rows exist.
-                        database.getMoonlogDao().importLegacyStats()
-                        restored
-                    }
-
-                    BackupSection.SAVED_FILTERS -> input.readJsonArray<PersistableFilter>(serializer())
-                        .restoreWithoutTransaction {
-                            savedFiltersRepository.save(it)
-                        }
-
-                    null -> CompositeResult.EMPTY // skip unknown entries
+                    progress?.emit(commonProgress)
+                    commonProgress++
                 }
-                progress?.emit(commonProgress)
-                commonProgress++
             }
-            input.closeEntry()
-            entry = input.nextEntry
+            if (BackupSection.HISTORY in sections || BackupSection.STATS in sections) {
+                database.getMoonlogDao().setMoonlogWelcomePending()
+            }
+            progress?.emit(commonProgress)
+            return result
+        } finally {
+            stagedEntries.forEach { it.file.delete() }
         }
-        // A fresh install created at the current DB version does not run the
-        // upgrade migration that schedules the welcome. Restoring History/Stats
-        // should therefore schedule the recap explicitly for the next app launch.
-        if (BackupSection.HISTORY in sections || BackupSection.STATS in sections) {
-            database.getMoonlogDao().setMoonlogWelcomePending()
+    }
+
+    private data class StagedBackupEntry(val name: String, val file: File)
+
+    private fun stageAndValidateBackup(input: ZipInputStream): List<StagedBackupEntry> {
+        val staged = mutableListOf<StagedBackupEntry>()
+        val seenEntries = mutableSetOf<String>()
+        try {
+            var entry = input.nextEntry
+            while (entry != null) {
+                validateBackupEntryName(entry.name, entry.isDirectory, seenEntries)
+                val section = BackupSection.of(entry)
+                if (section == null) {
+                    input.closeEntry()
+                } else {
+                    val file = File.createTempFile("tsuki-restore-", ".entry")
+                    staged += StagedBackupEntry(entry.name, file)
+                    FileOutputStream(file).use { output -> input.copyTo(output) }
+                    FileInputStream(file).use { content ->
+                        when (section) {
+                            BackupSection.INDEX -> content.readJsonArray<BackupIndex>(serializer()).forEach { }
+                            BackupSection.HISTORY -> content.readJsonArray<HistoryBackup>(serializer()).forEach { }
+                            BackupSection.CATEGORIES -> content.readJsonArray<CategoryBackup>(serializer()).forEach { }
+                            BackupSection.FAVOURITES -> content.readJsonArray<FavouriteBackup>(serializer()).forEach { }
+                            BackupSection.SETTINGS, BackupSection.SETTINGS_READER_GRID -> content.readMap()
+                            BackupSection.BOOKMARKS -> content.readJsonArray<BookmarkBackup>(serializer()).forEach { }
+                            BackupSection.SOURCES -> content.readJsonArray<SourceBackup>(serializer()).forEach { }
+                            BackupSection.SCROBBLING -> content.readJsonArray<ScrobblingBackup>(serializer()).forEach { }
+                            BackupSection.STATS -> content.readJsonArray<StatisticBackup>(serializer()).forEach { }
+                            BackupSection.SAVED_FILTERS -> content.readJsonArray<PersistableFilter>(serializer()).forEach { }
+                        }
+                    }
+                }
+                entry = input.nextEntry
+            }
+            return staged
+        } catch (error: Throwable) {
+            staged.forEach { it.file.delete() }
+            throw error
         }
-        progress?.emit(commonProgress)
-        return result
     }
 
     private suspend fun <T> ZipOutputStream.writeJsonArray(
@@ -326,5 +359,43 @@ class BackupRepository @Inject constructor(
                 block(item)
             }
         }
+    }
+}
+
+
+/**
+ * Merge imported preferences with device-local values that must never be restored
+ * from another device's backup.
+ */
+internal fun mergeRestoredSettings(
+    restored: Map<String, *>,
+    local: Map<String, *>,
+): Map<String, *> {
+    val protectedKeys = setOf(
+        AppSettings.KEY_APP_PASSWORD,
+        AppSettings.KEY_PROXY_PASSWORD,
+        AppSettings.KEY_PROXY_LOGIN,
+        AppSettings.KEY_INCOGNITO_MODE,
+    )
+    return restored.filterKeys { it !in protectedKeys } +
+        local.filterKeys { it in protectedKeys }
+}
+
+
+/** Reject ambiguous ZIP paths and repeated entries before restoring their contents. */
+internal fun validateBackupEntryName(
+    name: String,
+    isDirectory: Boolean,
+    seenEntries: MutableSet<String>,
+) {
+    require(!isDirectory) { "Backup contains an unexpected directory entry" }
+    require(
+        name.isNotBlank() &&
+            !name.startsWith('/') &&
+            !name.contains('\\') &&
+            name.split('/').none { it == ".." || it.isBlank() },
+    ) { "Backup contains an unsafe entry name" }
+    require(seenEntries.add(name.lowercase(java.util.Locale.ROOT))) {
+        "Backup contains duplicate entries"
     }
 }

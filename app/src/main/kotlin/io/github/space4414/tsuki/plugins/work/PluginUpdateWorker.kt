@@ -17,6 +17,8 @@ import dagger.assisted.AssistedInject
 import io.github.space4414.tsuki.plugins.data.PluginDownloader
 import io.github.space4414.tsuki.plugins.data.PluginRepository
 import io.github.space4414.tsuki.plugins.domain.Plugin
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -46,19 +48,26 @@ class PluginUpdateWorker @AssistedInject constructor(
             val plugins = pluginRepository.plugins.value
                 .filter { it.isEnabled && it.githubRepo != null }
 
+            var transientFailure = false
             for (plugin in plugins) {
-                checkPluginUpdate(plugin)
+                if (checkPluginUpdate(plugin)) transientFailure = true
             }
-            Result.success()
-        } catch (e: Throwable) {
+            if (transientFailure) {
+                if (runAttemptCount < 3) Result.retry() else Result.failure()
+            } else {
+                Result.success()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Log.e(TAG, "Plugin update check failed: ${e.message}", e)
-            Result.failure()
+            if (shouldRetryPluginUpdate(e, runAttemptCount)) Result.retry() else Result.failure()
         }
     }
 
-    private suspend fun checkPluginUpdate(plugin: Plugin) {
-        val repo = plugin.githubRepo ?: return
-        runCatching {
+    private suspend fun checkPluginUpdate(plugin: Plugin): Boolean {
+        val repo = plugin.githubRepo ?: return false
+        return try {
             val newVersion = pluginDownloader.checkForUpdate(repo, plugin.version)
             if (newVersion != null) {
                 Log.i(TAG, "Update available for ${plugin.name}: ${plugin.version} → $newVersion")
@@ -69,8 +78,12 @@ class PluginUpdateWorker @AssistedInject constructor(
                     plugin.copy(lastUpdated = System.currentTimeMillis())
                 )
             }
-        }.getOrElse { e ->
+            false
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Log.w(TAG, "Update check failed for ${plugin.name}: ${e.message}")
+            shouldRetryPluginUpdate(e, runAttemptCount)
         }
     }
 
@@ -104,3 +117,7 @@ class PluginUpdateWorker @AssistedInject constructor(
         }
     }
 }
+
+
+internal fun shouldRetryPluginUpdate(error: Exception, runAttemptCount: Int): Boolean =
+    error is IOException && runAttemptCount < 3

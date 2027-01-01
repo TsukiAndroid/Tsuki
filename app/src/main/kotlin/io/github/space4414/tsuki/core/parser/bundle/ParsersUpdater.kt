@@ -141,6 +141,15 @@ class ParsersUpdater internal constructor(
 			}
 		}
 
+	/** Whether the server answered with a temporary failure, which should be retried sooner than a stable result. */
+	private var isTransientFailure: Boolean
+		get() = state.getBoolean(KEY_TRANSIENT_FAILURE, false)
+		set(value) {
+			if (value != isTransientFailure) {
+				state.edit { putBoolean(KEY_TRANSIENT_FAILURE, value) }
+			}
+		}
+
 	/** When parsers that had been downloaded whole last could not be unpacked or read back. Kept across restarts. */
 	private var lastInstallFailureAt: Long
 		get() = state.getLong(KEY_INSTALL_FAILED, 0L)
@@ -346,11 +355,12 @@ class ParsersUpdater internal constructor(
 		val envelope = try {
 			fetchManifest()
 		} catch (e: IOException) {
-			// A server that answers with an error has answered: it is not asked again any sooner for that
 			isUnanswered = e !is HttpStatusException
+			isTransientFailure = e.isTransientParserUpdateFailure()
 			throw e
 		}
 		isUnanswered = false
+		isTransientFailure = false
 		if (envelope == null) {
 			return false
 		}
@@ -739,7 +749,8 @@ class ParsersUpdater internal constructor(
 	 * that did not answer is tried again sooner, the phone having perhaps been without a connection for a moment,
 	 * but never at every failing parser: each would be kept waiting for an answer that does not come.
 	 */
-	private fun gateFor(minAge: Long): Long = if (isUnanswered) minOf(minAge, MIN_AGE_AFTER_FAILURE_MS) else minAge
+	private fun gateFor(minAge: Long): Long =
+		if (isUnanswered || isTransientFailure) minOf(minAge, MIN_AGE_AFTER_FAILURE_MS) else minAge
 
 	/** @return `false` too if the clock was set back to before [since]: nothing is put off for that */
 	private fun isWithin(since: Long, span: Long): Boolean = clock() - since in 0 until span
@@ -761,6 +772,7 @@ class ParsersUpdater internal constructor(
 		private const val KEY_APP = "app"
 		private const val KEY_INSTALL_FAILED = "install_failed"
 		private const val KEY_UNANSWERED = "unanswered"
+		private const val KEY_TRANSIENT_FAILURE = "transient_failure"
 
 		/** Parsers are published by hand, a few times a week at most: looking more often finds nothing. */
 		private val MIN_AGE_MS = TimeUnit.HOURS.toMillis(1)
@@ -862,4 +874,10 @@ internal fun Throwable.isHostBlockedDynamicCodeLoading(): Boolean {
 		depth++
 	}
 	return false
+}
+
+/** Temporary server responses and transport failures are retried sooner than a stable "no update" result. */
+internal fun IOException.isTransientParserUpdateFailure(): Boolean = when (this) {
+	is HttpStatusException -> statusCode == 408 || statusCode == 425 || statusCode == 429 || statusCode in 500..599
+	else -> true
 }
