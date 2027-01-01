@@ -23,8 +23,11 @@ import io.github.space4414.tsuki.core.db.MangaDatabase
 import io.github.space4414.tsuki.core.db.entity.toMangaTags
 import io.github.space4414.tsuki.favourites.domain.FavouritesRepository
 import io.github.space4414.tsuki.history.data.HistoryRepository
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import javax.inject.Inject
 
 @HiltAndroidTest
@@ -133,6 +136,38 @@ class AppBackupAgentTest {
 		assertEquals("device-proxy-password", restored[AppSettings.KEY_PROXY_PASSWORD])
 		assertEquals(true, restored[AppSettings.KEY_INCOGNITO_MODE])
 		assertEquals("restored", restored["backup_marker"])
+	}
+
+	@Test
+	fun invalidLaterEntryDoesNotPartiallyRestoreEarlierSettings() = runTest {
+		settings.upsertAll(mapOf("theme" to "local"))
+		val archiveBytes = ByteArrayOutputStream().use { bytes ->
+			ZipOutputStream(bytes).use { zip ->
+				zip.putNextEntry(ZipEntry(BackupSection.SETTINGS.entryName))
+				zip.write("""[{"theme":"backup"}]""".toByteArray())
+				zip.closeEntry()
+				zip.putNextEntry(ZipEntry(BackupSection.HISTORY.entryName))
+				zip.write("not-valid-json".toByteArray())
+				zip.closeEntry()
+			}
+			bytes.toByteArray()
+		}
+
+		var rejected = false
+		try {
+			ZipInputStream(archiveBytes.inputStream()).use { zip ->
+				backupRepository.restoreBackup(
+					zip,
+					setOf(BackupSection.SETTINGS, BackupSection.HISTORY),
+					null,
+				)
+			}
+		} catch (_: Exception) {
+			rejected = true
+		}
+
+		assertTrue("Corrupt archive should be rejected during preflight", rejected)
+		assertEquals("local", settings.getAllValues()["theme"])
 	}
 
 	@Test
