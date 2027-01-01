@@ -20,6 +20,7 @@ import io.github.space4414.tsuki.backups.domain.AppBackupAgent
 import io.github.space4414.tsuki.backups.domain.BackupSection
 import io.github.space4414.tsuki.core.prefs.AppSettings
 import io.github.space4414.tsuki.core.db.MangaDatabase
+import io.github.space4414.tsuki.core.db.entity.toEntity
 import io.github.space4414.tsuki.core.db.entity.toMangaTags
 import io.github.space4414.tsuki.favourites.domain.FavouritesRepository
 import io.github.space4414.tsuki.history.data.HistoryRepository
@@ -28,6 +29,7 @@ import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import org.koitharu.kotatsu.parsers.model.MangaSource
 import javax.inject.Inject
 
 @HiltAndroidTest
@@ -136,6 +138,22 @@ class AppBackupAgentTest {
 		assertEquals("device-proxy-password", restored[AppSettings.KEY_PROXY_PASSWORD])
 		assertEquals(true, restored[AppSettings.KEY_INCOGNITO_MODE])
 		assertEquals("restored", restored["backup_marker"])
+	}
+
+	@Test
+	fun conflictingMangaIdentityCannotOverwriteExistingSeries() = runTest {
+		val original = SampleData.manga
+		database.getMangaDao().upsert(original.toEntity(), original.tags.map { it.toEntity() })
+
+		val conflicting = original.copy(
+			source = MangaSource("conflicting-source"),
+			url = "different-series-url",
+		)
+		database.getMangaDao().upsert(conflicting.toEntity(), conflicting.tags.map { it.toEntity() })
+
+		val stored = database.getMangaDao().find(original.id)
+		assertEquals(original.source.name, stored?.manga?.source)
+		assertEquals(original.url, stored?.manga?.url)
 	}
 
 	@Test
