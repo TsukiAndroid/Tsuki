@@ -144,16 +144,17 @@ class DownloadWorker @AssistedInject constructor(
 				downloadMangaImpl(manga, task, downloadedIds)
 			}
 			Result.success(currentState.toWorkData())
-		} catch (_: CancellationException) {
+		} catch (e: CancellationException) {
 			withContext(NonCancellable) {
 				val notification = notificationFactory.create(currentState.copy(isStopped = true))
 				notificationManager.notify(id.hashCode(), notification)
 			}
-			Result.failure(
-				currentState.copy(eta = -1L, isStuck = false).toWorkData(),
-			)
+			throw e
 		} catch (e: Exception) {
 			e.printStackTraceDebug("DownloadWorker::doWork")
+			if (runAttemptCount < MAX_WORK_RETRIES && (e is IOException || e is TooManyRequestExceptions)) {
+				return Result.retry()
+			}
 			Result.failure(
 				currentState.copy(
 					error = e,
@@ -611,6 +612,7 @@ class DownloadWorker @AssistedInject constructor(
 	private companion object {
 
 		const val MAX_FAILSAFE_ATTEMPTS = 2
+		const val MAX_WORK_RETRIES = 3
 		const val MAX_PAGES_PARALLELISM = 4
 		const val DOWNLOAD_ERROR_DELAY = 2_000L
 		const val MAX_RETRY_DELAY = 7_200_000L // 2 hours
