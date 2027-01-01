@@ -370,14 +370,32 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 libraryAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
                         root.findViewById<RecyclerView>(R.id.rv_library).adapter = it
                 }
-                root.findViewById<View>(R.id.btn_updates_all).setOnClickListener {
+                installSectionHeader(root, R.id.header_updates, R.string.new_chapters) {
                         startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
                 }
-                root.findViewById<View>(R.id.btn_suggestions_all).setOnClickListener {
+                installSectionHeader(root, R.id.header_suggestions, R.string.home_recommended_title) {
                         router.openSuggestions()
                 }
-                root.findViewById<View>(R.id.btn_library_all).setOnClickListener {
+                installSectionHeader(root, R.id.header_library, R.string.moonlight_library_heading) {
                         (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_favorites)
+                }
+                installSectionHeader(root, R.id.textView_recent_manga_title, R.string.home_recent_manga)
+        }
+
+
+        private fun installSectionHeader(
+                root: View,
+                viewId: Int,
+                titleRes: Int,
+                onAction: (() -> Unit)? = null,
+        ) {
+                root.findViewById<ComposeView>(viewId).apply {
+                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                        setContent {
+                                TsukiComposeTheme {
+                                        MoonlightSectionHeader(titleRes = titleRes, onAction = onAction)
+                                }
+                        }
                 }
         }
 
