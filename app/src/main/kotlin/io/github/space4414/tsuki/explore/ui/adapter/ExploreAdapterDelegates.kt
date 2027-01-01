@@ -2,12 +2,20 @@ package io.github.space4414.tsuki.explore.ui.adapter
 
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.core.text.bold
+import androidx.core.text.buildSpannedString
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.R
+import io.github.space4414.tsuki.core.model.getSummary
+import io.github.space4414.tsuki.core.model.getTitle
 import io.github.space4414.tsuki.core.ui.BaseListAdapter
+import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
 import io.github.space4414.tsuki.core.ui.list.OnListItemClickListener
+import io.github.space4414.tsuki.core.util.ext.drawableStart
 import io.github.space4414.tsuki.core.util.ext.recyclerView
 import io.github.space4414.tsuki.core.util.ext.setProgressIcon
+import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
 import io.github.space4414.tsuki.databinding.ItemExploreButtonsBinding
 import androidx.compose.ui.platform.ComposeView
