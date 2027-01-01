@@ -84,8 +84,8 @@ abstract class MangaDao {
 	open suspend fun upsert(manga: MangaEntity, tags: Iterable<TagEntity>? = null) {
 		// A parser/source identity collision must never overwrite another series
 		// while leaving its history, favourites, bookmarks, or chapters attached.
-		if (hasId(manga.id) && !hasSameIdentity(manga.id, manga.source, manga.url)) {
-			return
+		check(!hasId(manga.id) || hasSameIdentity(manga.id, manga.source, manga.url)) {
+			"Manga ID ${manga.id} is already assigned to a different source entry"
 		}
 		upsert(manga)
 		if (tags != null) {
