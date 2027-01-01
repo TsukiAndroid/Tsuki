@@ -612,7 +612,6 @@ class DownloadWorker @AssistedInject constructor(
 	private companion object {
 
 		const val MAX_FAILSAFE_ATTEMPTS = 2
-		const val MAX_WORK_RETRIES = 3
 		const val MAX_PAGES_PARALLELISM = 4
 		const val DOWNLOAD_ERROR_DELAY = 2_000L
 		const val MAX_RETRY_DELAY = 7_200_000L // 2 hours
@@ -622,5 +621,8 @@ class DownloadWorker @AssistedInject constructor(
 
 
 internal fun shouldRetryDownloadWorker(error: Exception, runAttemptCount: Int): Boolean {
-	return runAttemptCount < 3 && (error is IOException || error is TooManyRequestExceptions)
+	return runAttemptCount < MAX_DOWNLOAD_WORK_RETRIES &&
+		error is IOException || runAttemptCount < MAX_DOWNLOAD_WORK_RETRIES && error is TooManyRequestExceptions
 }
+
+private const val MAX_DOWNLOAD_WORK_RETRIES = 3
