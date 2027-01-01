@@ -40,7 +40,6 @@ class PluginUpdateWorker @AssistedInject constructor(
 
     companion object {
         private const val TAG    = "PluginUpdateWorker"
-        private const val MAX_UPDATE_RETRIES = 3
         const val WORK_TAG = "plugin_update_check"
     }
 
@@ -62,7 +61,7 @@ class PluginUpdateWorker @AssistedInject constructor(
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Plugin update check failed: ${e.message}", e)
-            if (e is IOException && runAttemptCount < MAX_UPDATE_RETRIES) Result.retry() else Result.failure()
+            if (shouldRetryPluginUpdate(e, runAttemptCount)) Result.retry() else Result.failure()
         }
     }
 
@@ -84,7 +83,7 @@ class PluginUpdateWorker @AssistedInject constructor(
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Update check failed for ${plugin.name}: ${e.message}")
-            e is IOException
+            shouldRetryPluginUpdate(e, runAttemptCount)
         }
     }
 
@@ -118,3 +117,7 @@ class PluginUpdateWorker @AssistedInject constructor(
         }
     }
 }
+
+
+internal fun shouldRetryPluginUpdate(error: Exception, runAttemptCount: Int): Boolean =
+    error is IOException && runAttemptCount < 3
