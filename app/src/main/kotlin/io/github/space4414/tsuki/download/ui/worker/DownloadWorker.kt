@@ -152,7 +152,7 @@ class DownloadWorker @AssistedInject constructor(
 			throw e
 		} catch (e: Exception) {
 			e.printStackTraceDebug("DownloadWorker::doWork")
-			if (runAttemptCount < MAX_WORK_RETRIES && (e is IOException || e is TooManyRequestExceptions)) {
+			if (shouldRetryDownloadWorker(e, runAttemptCount)) {
 				return Result.retry()
 			}
 			Result.failure(
@@ -618,4 +618,9 @@ class DownloadWorker @AssistedInject constructor(
 		const val MAX_RETRY_DELAY = 7_200_000L // 2 hours
 		const val TAG = "download"
 	}
+}
+
+
+internal fun shouldRetryDownloadWorker(error: Exception, runAttemptCount: Int): Boolean {
+	return runAttemptCount < 3 && (error is IOException || error is TooManyRequestExceptions)
 }
