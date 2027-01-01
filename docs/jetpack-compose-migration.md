@@ -22,16 +22,18 @@ system can coexist, so each screen can be migrated and verified independently.
 
 ## Phase 2: first production pilot
 
-Choose a self-contained, low-risk screen or component and migrate it to Compose.
-The pilot must preserve existing navigation, ViewModel state, accessibility,
-localization, and theme behavior. Compare behavior on Android 6, Android 7,
-and a current Android version before expanding the migration.
+- Migrated the Profile and Achievements screen to Compose.
+- Kept ProfileViewModel, achievement domain state, image picking, name editing,
+  refresh behavior, and unlock/error feedback in place.
+- Retained the existing AppCompat toolbar and Activity window-inset handling.
 
 ## Phase 3: shared UI building blocks
 
-Create reusable Compose components for cards, buttons, dialogs, navigation
-items, loading and empty states. Keep design tokens aligned with the existing
-Tsuki and Moonlight UI options.
+- Added reusable TsukiCard, TsukiSectionHeader, TsukiEmptyState, and
+  TsukiLoadingState composables.
+- Components use Material 3 theme tokens and can be shared by future screens.
+- Next: migrate a screen with a simpler interaction model before tackling
+  Explore's multi-selection and source-management behavior.
 
 ## Phase 4: screen-by-screen migration
 
@@ -52,5 +54,7 @@ existing implementations until a dedicated migration is justified.
 
 ## Current status
 
-Phase 1 foundation is being introduced. No existing production screen has been
-switched to Compose yet; the first production pilot is the next step.
+Compose foundation and the Profile/Achievements pilot are implemented on the
+migration branch. Shared building blocks are now available. The Explore screen
+remains on Views while its selection, source actions, and recommendation flows
+are mapped for a safe migration.
