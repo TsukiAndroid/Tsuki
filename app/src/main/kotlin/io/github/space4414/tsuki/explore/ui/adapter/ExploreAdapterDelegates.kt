@@ -251,7 +251,6 @@ fun moonlightExploreSourceGridItemAD(
         val composeView = itemView as ComposeView
         bind {
                 val model = item
-                itemView.contentDescription = model.source.getTitle(context)
                 composeView.setContent {
                         io.github.space4414.tsuki.explore.ui.MoonlightExploreSourceCard(model, isGrid = true)
                 }
