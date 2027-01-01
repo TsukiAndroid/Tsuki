@@ -149,7 +149,13 @@ class AppBackupAgentTest {
 			source = MangaSource("conflicting-source"),
 			url = "different-series-url",
 		)
-		database.getMangaDao().upsert(conflicting.toEntity(), conflicting.tags.map { it.toEntity() })
+		var rejected = false
+		try {
+			database.getMangaDao().upsert(conflicting.toEntity(), conflicting.tags.map { it.toEntity() })
+		} catch (_: IllegalStateException) {
+			rejected = true
+		}
+		assertTrue("Conflicting manga identity must be rejected", rejected)
 
 		val stored = database.getMangaDao().find(original.id)
 		assertEquals(original.source.name, stored?.manga?.source)
