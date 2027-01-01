@@ -74,7 +74,7 @@ class WebViewSourceUpdateWorker @AssistedInject constructor(
     } catch (e: CancellationException) {
         throw e
     } catch (e: IOException) {
-        if (runAttemptCount < MAX_UPDATE_RETRIES) Result.retry() else Result.failure()
+        if (shouldRetryWebViewSourceUpdate(e, runAttemptCount)) Result.retry() else Result.failure()
     }
 
     // ── Strategy B — HTML polling ─────────────────────────────────────────────
@@ -151,3 +151,6 @@ class WebViewSourceUpdateWorker @AssistedInject constructor(
 
 
 private const val MAX_UPDATE_RETRIES = 3
+
+internal fun shouldRetryWebViewSourceUpdate(error: Exception, runAttemptCount: Int): Boolean =
+    error is IOException && runAttemptCount < MAX_UPDATE_RETRIES
