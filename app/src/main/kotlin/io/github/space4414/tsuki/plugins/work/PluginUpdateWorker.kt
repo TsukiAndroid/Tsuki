@@ -53,7 +53,7 @@ class PluginUpdateWorker @AssistedInject constructor(
                 if (checkPluginUpdate(plugin)) transientFailure = true
             }
             if (transientFailure) {
-                if (runAttemptCount < MAX_UPDATE_RETRIES) Result.retry() else Result.failure()
+                if (runAttemptCount < 3) Result.retry() else Result.failure()
             } else {
                 Result.success()
             }
