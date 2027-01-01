@@ -212,3 +212,43 @@ internal fun MoonlightRecommendationMangaCard(
         }
     }
 }
+
+
+@Composable
+internal fun RecommendationMangaRow(
+    manga: org.koitharu.kotatsu.parsers.model.Manga,
+    subtitle: String?,
+) {
+    TsukiComposeTheme {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(104.dp).padding(horizontal = 8.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            androidx.compose.ui.viewinterop.AndroidView(
+                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)),
+                factory = { context -> io.github.space4414.tsuki.image.ui.CoverImageView(context) },
+                update = { image -> image.setImageAsync(manga.coverUrl, manga.source) },
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = manga.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 3,
+                    )
+                }
+            }
+        }
+    }
+}
