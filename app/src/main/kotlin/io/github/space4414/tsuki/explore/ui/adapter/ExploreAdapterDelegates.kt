@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import io.github.space4414.tsuki.databinding.ItemExploreSourceGridBinding
 import io.github.space4414.tsuki.databinding.ItemExploreSourceListBinding
 import io.github.space4414.tsuki.databinding.ItemRecommendationBinding
-import io.github.space4414.tsuki.databinding.ItemRecommendationMangaBinding
 import io.github.space4414.tsuki.explore.ui.model.ExploreButtons
 import io.github.space4414.tsuki.explore.ui.model.ExploreSourceGroupItem
 import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
@@ -171,17 +170,35 @@ private fun createMoonlightRecommendationComposeView(parent: ViewGroup): android
 
 fun recommendationMangaItemAD(
         itemClickListener: OnListItemClickListener<Manga>,
-) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, ItemRecommendationMangaBinding>(
-        { layoutInflater, parent -> ItemRecommendationMangaBinding.inflate(layoutInflater, parent, false) },
+) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, androidx.viewbinding.ViewBinding>(
+        { _, parent -> createRecommendationComposeView(parent) },
 ) {
-
-        binding.root.setOnClickListener { v ->
+        val composeView = itemView as ComposeView
+        itemView.setOnClickListener { v ->
                 itemClickListener.onItemClick(item.manga, v)
         }
         bind {
-                binding.textViewTitle.text = item.manga.title
-                binding.textViewSubtitle.textAndVisible = item.subtitle
-                binding.imageViewCover.setImageAsync(item.manga.coverUrl, item.manga.source)
+                val manga = item.manga
+                val subtitle = item.subtitle
+                composeView.setContent {
+                        io.github.space4414.tsuki.explore.ui.RecommendationMangaRow(
+                                manga = manga,
+                                subtitle = subtitle,
+                        )
+                }
+        }
+}
+
+private fun createRecommendationComposeView(parent: ViewGroup): androidx.viewbinding.ViewBinding {
+        val composeView = ComposeView(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+        }
+        return object : androidx.viewbinding.ViewBinding {
+                override fun getRoot(): View = composeView
         }
 }
 
