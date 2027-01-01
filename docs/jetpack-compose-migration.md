@@ -23,6 +23,7 @@ system can coexist, so each screen can be migrated and verified independently.
 ## Phase 2: first production pilot
 
 - Migrated the Profile and Achievements screen to Compose.
+- Migrated the Moonlight Home welcome panel to Compose, using a themed gradient surface and a compact lunar accent while keeping the rest of the dashboard's existing data and navigation flows intact.
 - Kept ProfileViewModel, achievement domain state, image picking, name editing,
   refresh behavior, and unlock/error feedback in place.
 - Retained the existing AppCompat toolbar and Activity window-inset handling.
@@ -55,6 +56,6 @@ existing implementations until a dedicated migration is justified.
 ## Current status
 
 Compose foundation and the Profile/Achievements pilot are implemented on the
-migration branch. Shared building blocks are now available. The Explore screen
-remains on Views while its selection, source actions, and recommendation flows
-are mapped for a safe migration.
+migration branch. Shared building blocks are now available. The Profile/Achievements screen and Moonlight Home welcome panel now use Compose.
+The rest of Home and Explore remain on their existing implementations while
+complex source, selection, and navigation behavior is mapped for safe migration.
