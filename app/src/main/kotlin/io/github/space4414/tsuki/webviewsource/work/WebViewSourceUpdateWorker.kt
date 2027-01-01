@@ -87,7 +87,7 @@ class WebViewSourceUpdateWorker @AssistedInject constructor(
      * 1. Escaping everything except {N}
      * 2. Replacing the escaped {N} with (\d+(?:\.\d+)?)
      *
-     * Returns null if no match is found or the network call fails.
+     * Returns null if no match is found. Network I/O failures propagate so WorkManager can retry.
      */
     private suspend fun fetchLatestChapterFromPage(
         baseUrl: String,
