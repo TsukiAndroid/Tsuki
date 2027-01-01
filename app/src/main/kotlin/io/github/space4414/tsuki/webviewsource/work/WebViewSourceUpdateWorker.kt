@@ -92,19 +92,21 @@ class WebViewSourceUpdateWorker @AssistedInject constructor(
     private suspend fun fetchLatestChapterFromPage(
         baseUrl: String,
         pattern: String,
-    ): Float? = runCatching {
+    ): Float? {
         val patternRegex = Regex(
-            Regex.escape(pattern).replace(Regex.escape("{N}"), """(\d+(?:\.\d+)?)"""),
+            Regex.escape(pattern).replace(Regex.escape("{N}"), """(\\d+(?:\\.\\d+)?)"""),
         )
         val request = okhttp3.Request.Builder()
             .url(baseUrl)
             .header("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
             .build()
-        val html = okHttpClient.newCall(request).execute().use { it.body?.string() } ?: return null
-        patternRegex.findAll(html)
+        val html = okHttpClient.newCall(request).execute().use { response ->
+            response.body?.string()
+        } ?: return null
+        return patternRegex.findAll(html)
             .mapNotNull { it.groupValues.getOrNull(1)?.toFloatOrNull() }
             .maxOrNull()
-    }.getOrNull()
+    }
 
     // ── Scheduler — registered with WorkScheduleManager ──────────────────────
 
