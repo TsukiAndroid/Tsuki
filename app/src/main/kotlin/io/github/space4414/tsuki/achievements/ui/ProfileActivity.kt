@@ -8,6 +8,8 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -18,19 +20,17 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.space4414.tsuki.R
-import io.github.space4414.tsuki.achievements.domain.AchievementCategory
-import io.github.space4414.tsuki.achievements.domain.AchievementProgress
 import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.databinding.ActivityProfileBinding
+import io.github.space4414.tsuki.compose.theme.TsukiComposeTheme
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
-/** The reader's local profile: avatar, level and every achievement. */
+/** The reader's local profile, rendered with Jetpack Compose. */
 @AndroidEntryPoint
 class ProfileActivity : BaseActivity<ActivityProfileBinding>() {
 
     private val viewModel by viewModels<ProfileViewModel>()
-    private lateinit var adapter: ProfileAdapter
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) viewModel.setAvatar(uri)
@@ -41,15 +41,34 @@ class ProfileActivity : BaseActivity<ActivityProfileBinding>() {
         setContentView(ActivityProfileBinding.inflate(layoutInflater))
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
 
-        adapter = ProfileAdapter(
-            onEditName = ::showNameDialog,
-            onChangePhoto = { pickImage.launch("image/*") },
-        )
-        viewBinding.recyclerView.adapter = adapter
+        viewBinding.recyclerView.setContent {
+            val state by viewModel.state.collectAsState()
+            TsukiComposeTheme {
+                if (state != null) {
+                    ProfileScreen(
+                        state = checkNotNull(state),
+                        onEditName = ::showNameDialog,
+                        onChangePhoto = { pickImage.launch("image/*") },
+                    )
+                }
+            }
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.state.filterNotNull().collect(::render) }
+                launch {
+                    viewModel.state.filterNotNull().collect { state ->
+                        val fresh = state.snapshot.newlyUnlocked
+                        if (fresh.isNotEmpty()) {
+                            val text = if (fresh.size == 1) {
+                                getString(R.string.profile_unlocked_one, getString(fresh.first().titleRes))
+                            } else {
+                                getString(R.string.profile_unlocked_many, fresh.size)
+                            }
+                            Snackbar.make(viewBinding.recyclerView, text, Snackbar.LENGTH_LONG).show()
+                        }
+                    }
+                }
                 launch {
                     viewModel.errors.collect { message ->
                         Snackbar.make(viewBinding.recyclerView, message, Snackbar.LENGTH_LONG).show()
@@ -73,31 +92,6 @@ class ProfileActivity : BaseActivity<ActivityProfileBinding>() {
             .build()
     }
 
-    private fun render(state: ProfileState) {
-        val rows = ArrayList<ProfileRow>()
-        rows += ProfileRow.Header(state)
-        val byCategory = state.snapshot.items.groupBy { it.achievement.category }
-        for (category in AchievementCategory.entries) {
-            val items = byCategory[category].orEmpty()
-            if (items.isEmpty()) continue
-            rows += ProfileRow.Section(category, items.count { it.isUnlocked }, items.size)
-            for (item in items.sortedWith(ACHIEVEMENT_ORDER)) {
-                rows += ProfileRow.Entry(item)
-            }
-        }
-        adapter.submit(rows)
-
-        val fresh = state.snapshot.newlyUnlocked
-        if (fresh.isNotEmpty()) {
-            val text = if (fresh.size == 1) {
-                getString(R.string.profile_unlocked_one, getString(fresh.first().titleRes))
-            } else {
-                getString(R.string.profile_unlocked_many, fresh.size)
-            }
-            Snackbar.make(viewBinding.recyclerView, text, Snackbar.LENGTH_LONG).show()
-        }
-    }
-
     private fun showNameDialog(current: String) {
         val density = resources.displayMetrics.density
         val input = EditText(this).apply {
@@ -119,12 +113,5 @@ class ProfileActivity : BaseActivity<ActivityProfileBinding>() {
             .setPositiveButton(R.string.profile_save) { _, _ -> viewModel.setName(input.text.toString()) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    private companion object {
-        /** Unlocked first, then the locked ones closest to completion, hidden ones last. */
-        val ACHIEVEMENT_ORDER: Comparator<AchievementProgress> = compareByDescending<AchievementProgress> { it.isUnlocked }
-            .thenBy { it.achievement.isHidden && !it.isUnlocked }
-            .thenByDescending { if (it.isUnlocked) 0f else it.fraction }
     }
 }
