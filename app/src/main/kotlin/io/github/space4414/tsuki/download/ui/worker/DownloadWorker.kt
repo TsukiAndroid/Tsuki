@@ -622,7 +622,7 @@ class DownloadWorker @AssistedInject constructor(
 
 internal fun shouldRetryDownloadWorker(error: Exception, runAttemptCount: Int): Boolean {
 	return runAttemptCount < MAX_DOWNLOAD_WORK_RETRIES &&
-		error is IOException || runAttemptCount < MAX_DOWNLOAD_WORK_RETRIES && error is TooManyRequestExceptions
+		(error is IOException || error is TooManyRequestExceptions)
 }
 
 private const val MAX_DOWNLOAD_WORK_RETRIES = 3
