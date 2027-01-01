@@ -45,6 +45,12 @@ abstract class MangaDao {
 	@Query("SELECT * FROM manga WHERE (title LIKE :query OR alt_title LIKE :query) AND source = :source AND manga_id IN (SELECT manga_id FROM favourites UNION SELECT manga_id FROM history) LIMIT :limit")
 	abstract suspend fun searchByTitle(query: String, source: String, limit: Int): List<MangaWithTags>
 
+	@Query("SELECT EXISTS(SELECT 1 FROM manga WHERE manga_id = :id AND source = :source AND url = :url)")
+	abstract suspend fun hasSameIdentity(id: Long, source: String, url: String): Boolean
+
+	@Query("SELECT EXISTS(SELECT 1 FROM manga WHERE manga_id = :id)")
+	abstract suspend fun hasId(id: Long): Boolean
+
 	@Upsert
 	protected abstract suspend fun upsert(manga: MangaEntity)
 
@@ -76,6 +82,11 @@ abstract class MangaDao {
 
 	@Transaction
 	open suspend fun upsert(manga: MangaEntity, tags: Iterable<TagEntity>? = null) {
+		// A parser/source identity collision must never overwrite another series
+		// while leaving its history, favourites, bookmarks, or chapters attached.
+		if (hasId(manga.id) && !hasSameIdentity(manga.id, manga.source, manga.url)) {
+			return
+		}
 		upsert(manga)
 		if (tags != null) {
 			clearTagRelation(manga.id)
