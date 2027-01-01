@@ -142,7 +142,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
 
         private fun renderRecentManga(manga: List<Manga>) {
                 val root = view ?: return
-                val title = root.findViewById<TextView>(R.id.textView_recent_manga_title)
+                val title = root.findViewById<View>(R.id.textView_recent_manga_title)
                 val shelf = root.findViewById<View>(R.id.scroll_recent_manga)
                 val container = root.findViewById<LinearLayout>(R.id.recent_manga_container)
                 val showRecent = manga.isNotEmpty() && "recent_manga" in settings.homeDashboardSections
