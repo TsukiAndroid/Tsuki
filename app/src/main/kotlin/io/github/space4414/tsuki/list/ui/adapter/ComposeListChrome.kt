@@ -43,8 +43,8 @@ internal fun ComposeListHeader(item: ListHeader, onClick: (() -> Unit)?) {
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onBackground,
             )
-            if (item.buttonTextRes != 0 && onClick != null) {
-                TextButton(onClick = onClick) {
+            if (item.buttonTextRes != 0) {
+                TextButton(onClick = { onClick?.invoke() }) {
                     Text(stringResource(item.buttonTextRes))
                     if (!item.badge.isNullOrBlank()) {
                         Spacer(Modifier.size(5.dp))
