@@ -75,9 +75,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
 
         private val topBar = HomeTopBarController(this)
         private var bannerDots: DotsIndicator? = null
-        private var updatesAdapter: ShelfAdapter? = null
-        private var suggestionsAdapter: ShelfAdapter? = null
-        private var libraryAdapter: ShelfAdapter? = null
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
                 super.onViewCreated(view, savedInstanceState)
@@ -185,9 +182,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         override fun onDestroyView() {
                 topBar.detach()
                 bannerDots = null
-                updatesAdapter = null
-                suggestionsAdapter = null
-                libraryAdapter = null
                 bannerPageCallback?.let { bannerPager?.unregisterOnPageChangeCallback(it) }
                 bannerPager?.adapter = null
                 bannerPager = null
@@ -340,39 +334,10 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         }
 
         private fun setupShelves(root: View) {
-                updatesAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
-                        root.findViewById<RecyclerView>(R.id.rv_updates).adapter = it
-                }
-                suggestionsAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
-                        root.findViewById<RecyclerView>(R.id.rv_suggestions).adapter = it
-                }
-                libraryAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
-                        root.findViewById<RecyclerView>(R.id.rv_library).adapter = it
-                }
-                installSectionHeader(root, R.id.header_updates, R.string.new_chapters) {
-                        startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
-                }
-                installSectionHeader(root, R.id.header_suggestions, R.string.home_recommended_title) {
-                        router.openSuggestions()
-                }
-                installSectionHeader(root, R.id.header_library, R.string.moonlight_library_heading) {
-                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_favorites)
-                }
-        }
-
-
-        private fun installSectionHeader(
-                root: View,
-                viewId: Int,
-                titleRes: Int,
-                onAction: (() -> Unit)? = null,
-        ) {
-                root.findViewById<ComposeView>(viewId).apply {
-                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-                        setContent {
-                                TsukiComposeTheme {
-                                        MoonlightSectionHeader(titleRes = titleRes, onAction = onAction)
-                                }
+                listOf(R.id.section_updates, R.id.section_suggestions, R.id.section_library).forEach { id ->
+                        root.findViewById<ComposeView>(id).apply {
+                                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                                isVisible = false
                         }
                 }
         }
@@ -433,19 +398,50 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                                 },
                         )
                 }
-                showShelf(R.id.section_updates, updatesAdapter, shelf)
+                showShelf(
+                        sectionId = R.id.section_updates,
+                        titleRes = R.string.new_chapters,
+                        items = shelf,
+                        onAction = { startActivity(AppRouter.mangaUpdatesIntent(requireContext())) },
+                )
         }
 
         private fun renderSuggestions(items: List<Manga>) {
-                showShelf(R.id.section_suggestions, suggestionsAdapter, items.distinctBy { it.id }.map { ShelfItem(it) })
+                showShelf(
+                        sectionId = R.id.section_suggestions,
+                        titleRes = R.string.home_recommended_title,
+                        items = items.distinctBy { it.id }.map { ShelfItem(it) },
+                        onAction = { router.openSuggestions() },
+                )
         }
 
         private fun renderLibrary(items: List<Manga>) {
-                showShelf(R.id.section_library, libraryAdapter, items.distinctBy { it.id }.map { ShelfItem(it) })
+                showShelf(
+                        sectionId = R.id.section_library,
+                        titleRes = R.string.moonlight_library_heading,
+                        items = items.distinctBy { it.id }.map { ShelfItem(it) },
+                        onAction = { (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_favorites) },
+                )
         }
 
-        private fun showShelf(sectionId: Int, adapter: ShelfAdapter?, items: List<ShelfItem>) {
-                adapter?.submit(items)
-                view?.findViewById<View>(sectionId)?.isVisible = items.isNotEmpty()
+        private fun showShelf(
+                sectionId: Int,
+                titleRes: Int,
+                items: List<ShelfItem>,
+                onAction: (() -> Unit)? = null,
+        ) {
+                val shelf = view?.findViewById<ComposeView>(sectionId) ?: return
+                shelf.isVisible = items.isNotEmpty()
+                if (items.isEmpty()) return
+                shelf.setContent {
+                        TsukiComposeTheme {
+                                MoonlightMangaShelf(
+                                        titleRes = titleRes,
+                                        items = items,
+                                        onAction = onAction,
+                                        onMangaClick = { router.openDetails(it) },
+                                )
+                        }
+                }
         }
 }
