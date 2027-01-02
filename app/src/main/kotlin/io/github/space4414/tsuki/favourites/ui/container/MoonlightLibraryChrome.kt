@@ -1,6 +1,10 @@
 package io.github.space4414.tsuki.favourites.ui.container
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,8 +86,19 @@ internal fun MoonlightLibraryCategoryTabs(
             var menuExpanded by remember(category.id) { mutableStateOf(false) }
             val title = category.title ?: stringResource(R.string.all_favourites)
             val selected = index == selectedIndex
+            val chipColor by animateColorAsState(
+                targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                animationSpec = tween(durationMillis = 220),
+                label = "library_category_color",
+            )
+            val contentColor by animateColorAsState(
+                targetValue = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                animationSpec = tween(durationMillis = 220),
+                label = "library_category_content_color",
+            )
             Surface(
-                color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                modifier = Modifier.animateContentSize(tween(220)),
+                color = chipColor,
                 shape = MaterialTheme.shapes.large,
                 onClick = { if (enabled) onSelect(index) },
             ) {
@@ -91,7 +106,7 @@ internal fun MoonlightLibraryCategoryTabs(
                     Text(
                         text = stringResource(R.string.moonlight_library_shelf_tab, title, category.mangaCount),
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = contentColor,
                         modifier = Modifier.padding(top = 5.dp, bottom = 5.dp),
                     )
                     androidx.compose.material3.TextButton(
