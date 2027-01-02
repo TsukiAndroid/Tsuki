@@ -18,6 +18,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="gone" />
+	<com.google.android.material.tabs.TabLayout
+		android:id="@+id/tabs"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:background="@null"
+		android:visibility="gone"
+		app:tabGravity="start"
+		app:tabMode="scrollable" />
 
 	<androidx.viewpager2.widget.ViewPager2
 		android:id="@+id/pager"
