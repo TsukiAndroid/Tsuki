@@ -143,7 +143,7 @@ class ExceptionResolver private constructor(
             buildAlertDialog(ctx) {
                 setTitle(R.string.ssl_bypass_already_enabled)
                 setMessage(R.string.ssl_handshake_still_failing_summary)
-                setPositiveButton(R.string.ok, null)
+                setPositiveButton(android.R.string.ok, null)
             }.show()
             return
         }
