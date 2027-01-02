@@ -15,10 +15,6 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.Lifecycle
-import kotlinx.coroutines.launch
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayoutMediator
@@ -37,7 +33,6 @@ import io.github.space4414.tsuki.core.util.ext.findCurrentPagerFragment
 import io.github.space4414.tsuki.core.util.ext.observe
 import io.github.space4414.tsuki.core.util.ext.observeEvent
 import io.github.space4414.tsuki.core.util.ext.recyclerView
-import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
 import io.github.space4414.tsuki.databinding.FragmentFavouritesContainerBinding
 import io.github.space4414.tsuki.databinding.ItemEmptyStateBinding
 import io.github.space4414.tsuki.list.ui.adapter.ComposeEmptyState
