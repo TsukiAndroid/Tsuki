@@ -32,6 +32,7 @@ system can coexist, so each screen can be migrated and verified independently.
 
 - Added reusable TsukiCard, TsukiSectionHeader, TsukiEmptyState, and
   TsukiLoadingState composables.
+- Migrated the Announcements screen to Compose, including announcement cards, empty state, refresh-frequency control, and secure external links. The existing repository, read-state behavior, and SwipeRefreshLayout pull-to-refresh integration remain in place.
 - Migrated both Moonlight and standard Explore recommendation manga cards to Compose, retaining
   the existing ViewPager2 paging, indicator, recommendation models, cover-image
   loader, and manga detail click callback.
@@ -60,4 +61,4 @@ existing implementations until a dedicated migration is justified.
 
 Compose foundation and the Profile/Achievements pilot are implemented on the
 migration branch. Shared building blocks are now available. The Profile/Achievements screen and Moonlight Home welcome panel now use Compose.
-The Home dashboard's banner and manga shelves remain on their existing implementations, while Explore's Moonlight quick actions and grouped-source destination now use Compose, while the source-selection controller and ViewPager2 container remain on their existing implementations. Moonlight Explore source cards and both recommendation card styles now render with Compose, while the existing data, image loading, paging, and navigation layers are retained.
+The Home dashboard's banner and manga shelves remain on their existing implementations. Announcements now uses Compose for its content while retaining the existing repository and pull-to-refresh container. Explore's Moonlight quick actions, grouped-source destination, source cards, and both recommendation card styles now render with Compose, while the existing data, image loading, paging, and navigation layers are retained. The source-selection controller and ViewPager2 container remain on their existing implementations.
