@@ -64,86 +64,10 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="18dp" />
 
-        <HorizontalScrollView
+        <androidx.compose.ui.platform.ComposeView
             android:id="@+id/section_chips"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="-18dp"
-            android:layout_marginEnd="-18dp"
-            android:layout_marginBottom="22dp"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:paddingStart="18dp"
-            android:paddingEnd="10dp"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_profile"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:text="@string/profile_chip"
-                    android:textColor="?attr/colorOnPrimaryContainer"
-                    app:chipBackgroundColor="?attr/colorPrimaryContainer"
-                    app:chipIcon="@drawable/ic_user"
-                    app:chipIconTint="?attr/colorOnPrimaryContainer"
-                    app:chipStrokeWidth="0dp" />
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_updates"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:text="@string/updates"
-                    app:chipBackgroundColor="?attr/colorSurfaceContainerHigh"
-                    app:chipIcon="@drawable/ic_feed"
-                    app:chipIconTint="?attr/colorPrimary"
-                    app:chipStrokeColor="?attr/colorOutlineVariant"
-                    app:chipStrokeWidth="1dp" />
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_bookmarks"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:text="@string/bookmarks"
-                    app:chipBackgroundColor="?attr/colorSurfaceContainerHigh"
-                    app:chipIcon="@drawable/ic_bookmark"
-                    app:chipIconTint="?attr/colorPrimary"
-                    app:chipStrokeColor="?attr/colorOutlineVariant"
-                    app:chipStrokeWidth="1dp" />
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_downloads"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:text="@string/downloads"
-                    app:chipBackgroundColor="?attr/colorSurfaceContainerHigh"
-                    app:chipIcon="@drawable/ic_download"
-                    app:chipIconTint="?attr/colorPrimary"
-                    app:chipStrokeColor="?attr/colorOutlineVariant"
-                    app:chipStrokeWidth="1dp" />
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_history"
-                    style="@style/Widget.Material3.Chip.Assist"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:text="@string/history"
-                    app:chipBackgroundColor="?attr/colorSurfaceContainerHigh"
-                    app:chipIcon="@drawable/ic_history"
-                    app:chipIconTint="?attr/colorPrimary"
-                    app:chipStrokeColor="?attr/colorOutlineVariant"
-                    app:chipStrokeWidth="1dp" />
-            </LinearLayout>
-        </HorizontalScrollView>
+            android:layout_height="wrap_content" />
 
         <LinearLayout
             android:id="@+id/section_updates"
@@ -223,33 +147,11 @@
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
         </LinearLayout>
 
-        <LinearLayout
+        <androidx.compose.ui.platform.ComposeView
             android:id="@+id/section_recent_manga"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-        <androidx.compose.ui.platform.ComposeView
-            android:id="@+id/textView_recent_manga_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:visibility="gone" />
-        <HorizontalScrollView
-            android:id="@+id/scroll_recent_manga"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="22dp"
-            android:clipToPadding="false"
-            android:fillViewport="false"
-            android:overScrollMode="never"
-            android:scrollbars="none"
-            android:visibility="gone">
-            <LinearLayout
-                android:id="@+id/recent_manga_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal" />
-        </HorizontalScrollView>
-        </LinearLayout>
 
         
 
