@@ -69,83 +69,23 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <LinearLayout
+        <androidx.compose.ui.platform.ComposeView
             android:id="@+id/section_updates"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-            <androidx.compose.ui.platform.ComposeView
-                android:id="@+id/header_updates"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+            android:visibility="gone" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_updates"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="-18dp"
-                android:layout_marginEnd="-18dp"
-                android:layout_marginBottom="24dp"
-                android:clipToPadding="false"
-                android:orientation="horizontal"
-                android:overScrollMode="never"
-                android:paddingStart="18dp"
-                android:paddingEnd="6dp"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-        </LinearLayout>
-
-        <LinearLayout
+        <androidx.compose.ui.platform.ComposeView
             android:id="@+id/section_suggestions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-            <androidx.compose.ui.platform.ComposeView
-                android:id="@+id/header_suggestions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+            android:visibility="gone" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_suggestions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="-18dp"
-                android:layout_marginEnd="-18dp"
-                android:layout_marginBottom="24dp"
-                android:clipToPadding="false"
-                android:orientation="horizontal"
-                android:overScrollMode="never"
-                android:paddingStart="18dp"
-                android:paddingEnd="6dp"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-        </LinearLayout>
-
-        <LinearLayout
+        <androidx.compose.ui.platform.ComposeView
             android:id="@+id/section_library"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-            <androidx.compose.ui.platform.ComposeView
-                android:id="@+id/header_library"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_library"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="-18dp"
-                android:layout_marginEnd="-18dp"
-                android:layout_marginBottom="24dp"
-                android:clipToPadding="false"
-                android:orientation="horizontal"
-                android:overScrollMode="never"
-                android:paddingStart="18dp"
-                android:paddingEnd="6dp"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-        </LinearLayout>
+            android:visibility="gone" />
 
         <androidx.compose.ui.platform.ComposeView
             android:id="@+id/section_recent_manga"
