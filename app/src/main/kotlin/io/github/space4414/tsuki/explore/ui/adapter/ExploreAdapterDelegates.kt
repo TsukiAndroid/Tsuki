@@ -159,7 +159,7 @@ private fun createMoonlightRecommendationComposeView(parent: ViewGroup): android
         val composeView = ComposeView(parent.context).apply {
                 layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        parent.context.resources.getDimensionPixelSize(R.dimen.moonlight_recommendation_item_height),
+                        ViewGroup.LayoutParams.MATCH_PARENT,
                 )
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
         }
