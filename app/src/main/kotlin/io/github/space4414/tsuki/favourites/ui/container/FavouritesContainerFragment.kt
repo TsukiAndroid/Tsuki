@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewStub
 import androidx.appcompat.view.ActionMode
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
@@ -31,6 +32,8 @@ import io.github.space4414.tsuki.core.util.ext.setTabsEnabled
 import io.github.space4414.tsuki.core.util.ext.setTextAndVisible
 import io.github.space4414.tsuki.databinding.FragmentFavouritesContainerBinding
 import io.github.space4414.tsuki.databinding.ItemEmptyStateBinding
+import io.github.space4414.tsuki.list.ui.adapter.ComposeEmptyState
+import io.github.space4414.tsuki.list.ui.model.EmptyState
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -104,18 +107,20 @@ class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBind
 
 	override fun onInflate(stub: ViewStub?, inflated: View) {
 		val stubBinding = ItemEmptyStateBinding.bind(inflated)
-		stubBinding.icon.setImageAsync(R.drawable.ic_empty_favourites)
+		stubBinding.composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
 		val isMoonlight = settings.uiInterface == UiInterface.MOONLIGHT
-		stubBinding.textPrimary.setText(
-			if (isMoonlight) R.string.moonlight_library_empty_title else R.string.text_empty_holder_primary,
-		)
-		stubBinding.textSecondary.setTextAndVisible(
-			if (isMoonlight) R.string.moonlight_library_empty_summary else R.string.empty_favourite_categories,
-		)
-		stubBinding.buttonRetry.setTextAndVisible(
-			if (isMoonlight) R.string.moonlight_library_manage else R.string.manage,
-		)
-		stubBinding.buttonRetry.setOnClickListener(this)
+		stubBinding.composeView.setContent {
+			ComposeEmptyState(
+				item = EmptyState(
+					icon = R.drawable.ic_empty_favourites,
+					textPrimary = if (isMoonlight) R.string.moonlight_library_empty_title else R.string.text_empty_holder_primary,
+					textSecondary = if (isMoonlight) R.string.moonlight_library_empty_summary else R.string.empty_favourite_categories,
+					actionStringRes = if (isMoonlight) R.string.moonlight_library_manage else R.string.manage,
+				),
+			) {
+				router.openFavoriteCategories()
+			}
+		}
 	}
 
 	override fun onClick(v: View) {
