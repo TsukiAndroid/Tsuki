@@ -37,7 +37,7 @@ internal fun ComposeListHeader(item: ListHeader, onClick: (() -> Unit)?) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = item.getText(androidx.compose.ui.platform.LocalContext.current).orEmpty(),
+                text = item.getText(androidx.compose.ui.platform.LocalContext.current)?.toString().orEmpty(),
                 modifier = Modifier.weight(1f).padding(8.dp),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
