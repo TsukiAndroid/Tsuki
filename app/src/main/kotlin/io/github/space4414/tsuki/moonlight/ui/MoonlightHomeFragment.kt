@@ -10,7 +10,6 @@ import android.util.TypedValue
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.card.MaterialCardView
@@ -46,7 +45,6 @@ import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.main.ui.MainActivity
 import io.github.space4414.tsuki.main.ui.MainViewModel
-import io.github.space4414.tsuki.image.ui.CoverImageView
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import org.koitharu.kotatsu.parsers.model.Manga
@@ -73,6 +71,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         private var bannerPageCallback: ViewPager2.OnPageChangeCallback? = null
         private var selectedBannerPage = 0
         private var hasBannerItems = false
+        private var recentMangaItems: List<Manga> = emptyList()
 
         private val topBar = HomeTopBarController(this)
         private var bannerDots: DotsIndicator? = null
@@ -142,50 +141,18 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         }
 
         private fun renderRecentManga(manga: List<Manga>) {
-                val root = view ?: return
-                val title = root.findViewById<View>(R.id.textView_recent_manga_title)
-                val shelf = root.findViewById<View>(R.id.scroll_recent_manga)
-                val container = root.findViewById<LinearLayout>(R.id.recent_manga_container)
-                val showRecent = manga.isNotEmpty() && "recent_manga" in settings.homeDashboardSections
-                title.isVisible = showRecent
-                shelf.isVisible = showRecent
-                container.removeAllViews()
-                manga.forEach { item ->
-                        // Reuse the exact default Tsuki manga grid card on Home.
-                        val card = layoutInflater.inflate(R.layout.item_manga_grid, container, false)
-                        val cover = card.findViewById<CoverImageView>(R.id.imageView_cover)
-                        cover.layoutParams = cover.layoutParams.apply {
-                                height = dp(if (settings.homeRecentMangaCompact) 148 else 172)
+                recentMangaItems = manga.distinctBy { it.id }
+                val recentView = view?.findViewById<ComposeView>(R.id.section_recent_manga) ?: return
+                recentView.setContent {
+                        TsukiComposeTheme {
+                                MoonlightRecentMangaShelf(
+                                        manga = recentMangaItems,
+                                        compact = settings.homeRecentMangaCompact,
+                                        onMangaClick = router::openDetails,
+                                )
                         }
-                        cover.setImageAsync(item.coverUrl, item)
-                        card.findViewById<TextView>(R.id.textView_title).text = item.title
-                        card.findViewById<View>(R.id.badge).isVisible = false
-                        card.findViewById<View>(R.id.iconsView).isVisible = false
-                        card.findViewById<View>(R.id.progressView).isVisible = false
-                        card.contentDescription = item.title
-                        card.setOnClickListener { router.openDetails(item) }
-                        container.addView(
-                                card,
-                                LinearLayout.LayoutParams(
-                                        dp(if (settings.homeRecentMangaCompact) 104 else 118),
-                                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                                ).apply { marginEnd = dp(8) },
-                        )
                 }
-                applyRecentMangaCardSize(container)
                 applyDashboardSections()
-        }
-
-        private fun applyRecentMangaCardSize(recentContainer: LinearLayout) {
-                val cardWidth = dp(if (settings.homeRecentMangaCompact) 104 else 118)
-                for (index in 0 until recentContainer.childCount) {
-                        val card = recentContainer.getChildAt(index)
-                        val params = card.layoutParams as? LinearLayout.LayoutParams ?: continue
-                        if (params.width != cardWidth) {
-                                params.width = cardWidth
-                                card.layoutParams = params
-                        }
-                }
         }
 
         override fun onResume() {
@@ -349,14 +316,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         updateLayoutParams { height = if (showContinueReading) 0 else topBar.appBarHeight }
                         isVisible = !showContinueReading
                 }
-                val showRecentReading = "recent_manga" in sections &&
-                        root.findViewById<LinearLayout>(R.id.recent_manga_container).childCount > 0
-                root.findViewById<View>(R.id.section_recent_manga).isVisible = showRecentReading
-                root.findViewById<View>(R.id.textView_recent_manga_title).isVisible = showRecentReading
-                root.findViewById<View>(R.id.scroll_recent_manga).isVisible = showRecentReading
-
-                val recentContainer = root.findViewById<LinearLayout>(R.id.recent_manga_container)
-                applyRecentMangaCardSize(recentContainer)
+                val showRecentReading = "recent_manga" in sections && recentMangaItems.isNotEmpty()
+                root.findViewById<ComposeView>(R.id.section_recent_manga).isVisible = showRecentReading
 
         }
 
@@ -397,7 +358,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 installSectionHeader(root, R.id.header_library, R.string.moonlight_library_heading) {
                         (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_favorites)
                 }
-                installSectionHeader(root, R.id.textView_recent_manga_title, R.string.home_recent_manga)
         }
 
 
@@ -434,16 +394,25 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         }
 
         private fun setupChips(root: View) {
-                root.findViewById<View>(R.id.chip_profile).setOnClickListener {
-                        startActivity(Intent(requireContext(), ProfileActivity::class.java))
-                }
-                root.findViewById<View>(R.id.chip_updates).setOnClickListener {
-                        startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
-                }
-                root.findViewById<View>(R.id.chip_bookmarks).setOnClickListener { router.openBookmarks() }
-                root.findViewById<View>(R.id.chip_downloads).setOnClickListener { router.openDownloads() }
-                root.findViewById<View>(R.id.chip_history).setOnClickListener {
-                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_history)
+                root.findViewById<ComposeView>(R.id.section_chips).apply {
+                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                        setContent {
+                                TsukiComposeTheme {
+                                        MoonlightHomeQuickActions(
+                                                onProfile = {
+                                                        startActivity(Intent(requireContext(), ProfileActivity::class.java))
+                                                },
+                                                onUpdates = {
+                                                        startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
+                                                },
+                                                onBookmarks = router::openBookmarks,
+                                                onDownloads = router::openDownloads,
+                                                onHistory = {
+                                                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_history)
+                                                },
+                                        )
+                                }
+                        }
                 }
         }
 
@@ -479,7 +448,4 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 adapter?.submit(items)
                 view?.findViewById<View>(sectionId)?.isVisible = items.isNotEmpty()
         }
-
-
-        private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
