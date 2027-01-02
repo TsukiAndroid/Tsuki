@@ -3,6 +3,7 @@ package io.github.space4414.tsuki.bookmarks.ui.adapter
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -24,7 +25,7 @@ internal fun BookmarkCard(item: Bookmark) {
     TsukiComposeTheme {
         Card(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .aspectRatio(0.68f),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
