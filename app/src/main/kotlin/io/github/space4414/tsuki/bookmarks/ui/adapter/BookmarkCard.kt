@@ -13,17 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.space4414.tsuki.bookmarks.domain.Bookmark
 import io.github.space4414.tsuki.compose.theme.TsukiComposeTheme
 import io.github.space4414.tsuki.image.ui.CoverImageView
-import io.github.space4414.tsuki.image.ui.setImageAsync
 
 @Composable
 internal fun BookmarkCard(item: Bookmark) {
-    val context = LocalContext.current
     TsukiComposeTheme {
         Card(
             modifier = Modifier
