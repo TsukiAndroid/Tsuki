@@ -32,7 +32,7 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>() {
         setContentView(ActivityStatsBinding.inflate(layoutInflater))
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
 
-        viewBinding.composeView.setContent {
+        requireNotNull(viewBinding.composeView).setContent {
             val records by viewModel.readingStats.collectAsState()
             val categories by viewModel.favoriteCategories.collectAsState(initial = emptyList())
             val selectedCategories by viewModel.selectedCategories.collectAsState()
@@ -58,7 +58,7 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>() {
     override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
         val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
         viewBinding.appbar.updatePadding(left = bars.left, top = bars.top, right = bars.right)
-        viewBinding.composeView.updatePadding(
+        requireNotNull(viewBinding.composeView).updatePadding(
             left = bars.left,
             right = bars.right,
             bottom = bars.bottom,
@@ -99,7 +99,7 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>() {
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.clear) { _, _ ->
                 viewModel.clearStats()
-                Snackbar.make(viewBinding.composeView, R.string.stats_cleared, Snackbar.LENGTH_LONG).show()
+                Snackbar.make(requireNotNull(viewBinding.composeView), R.string.stats_cleared, Snackbar.LENGTH_LONG).show()
             }
             .show()
     }
