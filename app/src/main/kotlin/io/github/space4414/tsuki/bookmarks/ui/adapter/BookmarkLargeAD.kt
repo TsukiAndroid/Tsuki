@@ -1,9 +1,7 @@
 package io.github.space4414.tsuki.bookmarks.ui.adapter
 
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.setContent
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.bookmarks.domain.Bookmark
 import io.github.space4414.tsuki.core.ui.list.AdapterDelegateClickListenerAdapter
