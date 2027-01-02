@@ -152,7 +152,7 @@ internal fun MoonlightRecommendationMangaCard(
                     update = { image -> image.setImageAsync(manga.coverUrl, manga.source) },
                 )
                 Box(
-                    modifier = Modifier.matchMaxSize().background(
+                    modifier = Modifier.fillMaxSize().background(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
                             0f to androidx.compose.ui.graphics.Color.Transparent,
                             0.38f to androidx.compose.ui.graphics.Color(0x33000000),
