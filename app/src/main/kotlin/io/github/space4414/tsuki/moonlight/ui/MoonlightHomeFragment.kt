@@ -10,12 +10,14 @@ import android.util.TypedValue
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import androidx.fragment.app.Fragment
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import io.github.space4414.tsuki.compose.theme.TsukiComposeTheme
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import android.text.format.DateUtils
@@ -43,7 +45,6 @@ import io.github.space4414.tsuki.R
 import io.github.space4414.tsuki.core.nav.router
 import io.github.space4414.tsuki.main.ui.MainActivity
 import io.github.space4414.tsuki.main.ui.MainViewModel
-import io.github.space4414.tsuki.image.ui.CoverImageView
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import org.koitharu.kotatsu.parsers.model.Manga
@@ -70,17 +71,21 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         private var bannerPageCallback: ViewPager2.OnPageChangeCallback? = null
         private var selectedBannerPage = 0
         private var hasBannerItems = false
+        private var recentMangaItems: List<Manga> = emptyList()
 
         private val topBar = HomeTopBarController(this)
         private var bannerDots: DotsIndicator? = null
-        private var updatesAdapter: ShelfAdapter? = null
-        private var suggestionsAdapter: ShelfAdapter? = null
-        private var libraryAdapter: ShelfAdapter? = null
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
                 super.onViewCreated(view, savedInstanceState)
 
+                setupWelcomeHeader(view)
+                setupMoonCompanion(view)
                 setupContinueBanner(view)
+                setupShelves(view)
+                view.findViewById<ComposeView>(R.id.section_recent_manga)
+                        .setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                setupChips(view)
                 viewLifecycleOwner.lifecycleScope.launch {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                                 while (true) {
@@ -107,8 +112,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         }
                 }
 
-                setupShelves(view)
-                setupChips(view)
                 view.findViewById<ScrollView>(R.id.home_scroll).setOnScrollChangeListener { _, _, scrollY, _, _ ->
                         topBar.onScroll(scrollY)
                 }
@@ -125,51 +128,30 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
 
         }
  
-        private fun renderRecentManga(manga: List<Manga>) {
-                val root = view ?: return
-                val title = root.findViewById<TextView>(R.id.textView_recent_manga_title)
-                val shelf = root.findViewById<View>(R.id.scroll_recent_manga)
-                val container = root.findViewById<LinearLayout>(R.id.recent_manga_container)
-                val showRecent = manga.isNotEmpty() && "recent_manga" in settings.homeDashboardSections
-                title.isVisible = showRecent
-                shelf.isVisible = showRecent
-                container.removeAllViews()
-                manga.forEach { item ->
-                        // Reuse the exact default Tsuki manga grid card on Home.
-                        val card = layoutInflater.inflate(R.layout.item_manga_grid, container, false)
-                        val cover = card.findViewById<CoverImageView>(R.id.imageView_cover)
-                        cover.layoutParams = cover.layoutParams.apply {
-                                height = dp(if (settings.homeRecentMangaCompact) 148 else 172)
+        private fun setupWelcomeHeader(root: View) {
+                root.findViewById<ComposeView>(R.id.home_welcome_header).apply {
+                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                        setContent {
+                                TsukiComposeTheme {
+                                        MoonlightWelcomeHeader()
+                                }
                         }
-                        cover.setImageAsync(item.coverUrl, item)
-                        card.findViewById<TextView>(R.id.textView_title).text = item.title
-                        card.findViewById<View>(R.id.badge).isVisible = false
-                        card.findViewById<View>(R.id.iconsView).isVisible = false
-                        card.findViewById<View>(R.id.progressView).isVisible = false
-                        card.contentDescription = item.title
-                        card.setOnClickListener { router.openDetails(item) }
-                        container.addView(
-                                card,
-                                LinearLayout.LayoutParams(
-                                        dp(if (settings.homeRecentMangaCompact) 104 else 118),
-                                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                                ).apply { marginEnd = dp(8) },
-                        )
                 }
-                applyRecentMangaCardSize(container)
-                applyDashboardSections()
         }
 
-        private fun applyRecentMangaCardSize(recentContainer: LinearLayout) {
-                val cardWidth = dp(if (settings.homeRecentMangaCompact) 104 else 118)
-                for (index in 0 until recentContainer.childCount) {
-                        val card = recentContainer.getChildAt(index)
-                        val params = card.layoutParams as? LinearLayout.LayoutParams ?: continue
-                        if (params.width != cardWidth) {
-                                params.width = cardWidth
-                                card.layoutParams = params
+        private fun renderRecentManga(manga: List<Manga>) {
+                recentMangaItems = manga.distinctBy { it.id }
+                val recentView = view?.findViewById<ComposeView>(R.id.section_recent_manga) ?: return
+                recentView.setContent {
+                        TsukiComposeTheme {
+                                MoonlightRecentMangaShelf(
+                                        manga = recentMangaItems,
+                                        compact = settings.homeRecentMangaCompact,
+                                        onMangaClick = { selected -> router.openDetails(selected) },
+                                )
                         }
                 }
+                applyDashboardSections()
         }
 
         override fun onResume() {
@@ -202,9 +184,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         override fun onDestroyView() {
                 topBar.detach()
                 bannerDots = null
-                updatesAdapter = null
-                suggestionsAdapter = null
-                libraryAdapter = null
                 bannerPageCallback?.let { bannerPager?.unregisterOnPageChangeCallback(it) }
                 bannerPager?.adapter = null
                 bannerPager = null
@@ -253,6 +232,22 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
          * A tiny, optional companion whose mood is derived only from the local
          * reading history already observed by the Home dashboard.
          */
+
+        private fun setupMoonCompanion(root: View) {
+                root.findViewById<ComposeView>(R.id.home_moon_companion).apply {
+                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                        setContent {
+                                TsukiComposeTheme {
+                                        MoonlightCompanionCard(
+                                                icon = "🌙",
+                                                title = getString(R.string.home_moon_companion_waiting_title),
+                                                message = getString(R.string.home_moon_companion_waiting_message),
+                                        )
+                                }
+                        }
+                }
+        }
+
         private fun renderMoonCompanion(items: List<MangaWithHistory>) {
                 if (!settings.homeMoonCompanionEnabled) return
                 val root = view ?: return
@@ -282,10 +277,11 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 }
                 val title = getString(mood.second)
                 val message = getString(mood.third)
-                root.findViewById<TextView>(R.id.home_moon_companion_icon).text = mood.first
-                root.findViewById<TextView>(R.id.home_moon_companion_title).text = title
-                root.findViewById<TextView>(R.id.home_moon_companion_message).text = message
-                root.findViewById<View>(R.id.home_moon_companion).contentDescription = "$title. $message"
+                root.findViewById<ComposeView>(R.id.home_moon_companion).setContent {
+                        TsukiComposeTheme {
+                                MoonlightCompanionCard(icon = mood.first, title = title, message = message)
+                        }
+                }
         }
 
         private fun updateBannerAnimations(active: Boolean = isResumed) {
@@ -316,14 +312,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         updateLayoutParams { height = if (showContinueReading) 0 else topBar.appBarHeight }
                         isVisible = !showContinueReading
                 }
-                val showRecentReading = "recent_manga" in sections &&
-                        root.findViewById<LinearLayout>(R.id.recent_manga_container).childCount > 0
-                root.findViewById<View>(R.id.section_recent_manga).isVisible = showRecentReading
-                root.findViewById<View>(R.id.textView_recent_manga_title).isVisible = showRecentReading
-                root.findViewById<View>(R.id.scroll_recent_manga).isVisible = showRecentReading
-
-                val recentContainer = root.findViewById<LinearLayout>(R.id.recent_manga_container)
-                applyRecentMangaCardSize(recentContainer)
+                val showRecentReading = "recent_manga" in sections && recentMangaItems.isNotEmpty()
+                root.findViewById<ComposeView>(R.id.section_recent_manga).isVisible = showRecentReading
 
         }
 
@@ -346,23 +336,11 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         }
 
         private fun setupShelves(root: View) {
-                updatesAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
-                        root.findViewById<RecyclerView>(R.id.rv_updates).adapter = it
-                }
-                suggestionsAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
-                        root.findViewById<RecyclerView>(R.id.rv_suggestions).adapter = it
-                }
-                libraryAdapter = ShelfAdapter(onClick = { router.openDetails(it) }).also {
-                        root.findViewById<RecyclerView>(R.id.rv_library).adapter = it
-                }
-                root.findViewById<View>(R.id.btn_updates_all).setOnClickListener {
-                        startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
-                }
-                root.findViewById<View>(R.id.btn_suggestions_all).setOnClickListener {
-                        router.openSuggestions()
-                }
-                root.findViewById<View>(R.id.btn_library_all).setOnClickListener {
-                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_favorites)
+                listOf(R.id.section_updates, R.id.section_suggestions, R.id.section_library).forEach { id ->
+                        root.findViewById<ComposeView>(id).apply {
+                                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                                isVisible = false
+                        }
                 }
         }
 
@@ -383,16 +361,25 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
         }
 
         private fun setupChips(root: View) {
-                root.findViewById<View>(R.id.chip_profile).setOnClickListener {
-                        startActivity(Intent(requireContext(), ProfileActivity::class.java))
-                }
-                root.findViewById<View>(R.id.chip_updates).setOnClickListener {
-                        startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
-                }
-                root.findViewById<View>(R.id.chip_bookmarks).setOnClickListener { router.openBookmarks() }
-                root.findViewById<View>(R.id.chip_downloads).setOnClickListener { router.openDownloads() }
-                root.findViewById<View>(R.id.chip_history).setOnClickListener {
-                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_history)
+                root.findViewById<ComposeView>(R.id.section_chips).apply {
+                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                        setContent {
+                                TsukiComposeTheme {
+                                        MoonlightHomeQuickActions(
+                                                onProfile = {
+                                                        startActivity(Intent(requireContext(), ProfileActivity::class.java))
+                                                },
+                                                onUpdates = {
+                                                        startActivity(AppRouter.mangaUpdatesIntent(requireContext()))
+                                                },
+                                                onBookmarks = router::openBookmarks,
+                                                onDownloads = router::openDownloads,
+                                                onHistory = {
+                                                        (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_history)
+                                                },
+                                        )
+                                }
+                        }
                 }
         }
 
@@ -413,22 +400,50 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                                 },
                         )
                 }
-                showShelf(R.id.section_updates, updatesAdapter, shelf)
+                showShelf(
+                        sectionId = R.id.section_updates,
+                        titleRes = R.string.new_chapters,
+                        items = shelf,
+                        onAction = { startActivity(AppRouter.mangaUpdatesIntent(requireContext())) },
+                )
         }
 
         private fun renderSuggestions(items: List<Manga>) {
-                showShelf(R.id.section_suggestions, suggestionsAdapter, items.distinctBy { it.id }.map { ShelfItem(it) })
+                showShelf(
+                        sectionId = R.id.section_suggestions,
+                        titleRes = R.string.home_recommended_title,
+                        items = items.distinctBy { it.id }.map { ShelfItem(it) },
+                        onAction = { router.openSuggestions() },
+                )
         }
 
         private fun renderLibrary(items: List<Manga>) {
-                showShelf(R.id.section_library, libraryAdapter, items.distinctBy { it.id }.map { ShelfItem(it) })
+                showShelf(
+                        sectionId = R.id.section_library,
+                        titleRes = R.string.moonlight_library_heading,
+                        items = items.distinctBy { it.id }.map { ShelfItem(it) },
+                        onAction = { (activity as? MainActivity)?.selectMoonlightDestination(R.id.nav_favorites) },
+                )
         }
 
-        private fun showShelf(sectionId: Int, adapter: ShelfAdapter?, items: List<ShelfItem>) {
-                adapter?.submit(items)
-                view?.findViewById<View>(sectionId)?.isVisible = items.isNotEmpty()
+        private fun showShelf(
+                sectionId: Int,
+                titleRes: Int,
+                items: List<ShelfItem>,
+                onAction: (() -> Unit)? = null,
+        ) {
+                val shelf = view?.findViewById<ComposeView>(sectionId) ?: return
+                shelf.isVisible = items.isNotEmpty()
+                if (items.isEmpty()) return
+                shelf.setContent {
+                        TsukiComposeTheme {
+                                MoonlightMangaShelf(
+                                        titleRes = titleRes,
+                                        items = items,
+                                        onAction = onAction,
+                                        onMangaClick = { router.openDetails(it) },
+                                )
+                        }
+                }
         }
-
-
-        private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

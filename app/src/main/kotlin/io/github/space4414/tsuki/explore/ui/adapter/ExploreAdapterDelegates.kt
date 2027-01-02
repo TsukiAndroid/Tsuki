@@ -1,6 +1,7 @@
 package io.github.space4414.tsuki.explore.ui.adapter
 
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
@@ -17,15 +18,11 @@ import io.github.space4414.tsuki.core.util.ext.setProgressIcon
 import io.github.space4414.tsuki.core.util.ext.setTooltipCompat
 import io.github.space4414.tsuki.core.util.ext.textAndVisible
 import io.github.space4414.tsuki.databinding.ItemExploreButtonsBinding
-import io.github.space4414.tsuki.databinding.ItemMoonlightExploreButtonsBinding
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import io.github.space4414.tsuki.databinding.ItemExploreSourceGridBinding
 import io.github.space4414.tsuki.databinding.ItemExploreSourceListBinding
-import io.github.space4414.tsuki.databinding.ItemMoonlightExploreSourceGridBinding
-import io.github.space4414.tsuki.databinding.ItemMoonlightExploreSourceListBinding
-import io.github.space4414.tsuki.databinding.ItemMoonlightExploreSourceGroupBinding
 import io.github.space4414.tsuki.databinding.ItemRecommendationBinding
-import io.github.space4414.tsuki.databinding.ItemRecommendationMangaBinding
-import io.github.space4414.tsuki.databinding.ItemMoonlightRecommendationMangaBinding
 import io.github.space4414.tsuki.explore.ui.model.ExploreButtons
 import io.github.space4414.tsuki.explore.ui.model.ExploreSourceGroupItem
 import io.github.space4414.tsuki.explore.ui.model.MangaSourceItem
@@ -139,32 +136,69 @@ fun exploreRecommendationItemAD(
 
 fun moonlightRecommendationMangaItemAD(
         itemClickListener: OnListItemClickListener<Manga>,
-) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, ItemMoonlightRecommendationMangaBinding>(
-        { layoutInflater, parent -> ItemMoonlightRecommendationMangaBinding.inflate(layoutInflater, parent, false) },
+) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, androidx.viewbinding.ViewBinding>(
+        { _, parent -> createMoonlightRecommendationComposeView(parent) },
 ) {
-        binding.root.setOnClickListener { v ->
+        val composeView = itemView as ComposeView
+        itemView.setOnClickListener { v ->
                 itemClickListener.onItemClick(item.manga, v)
         }
         bind {
-                binding.textViewTitle.text = item.manga.title
-                binding.textViewSubtitle.textAndVisible = item.subtitle
-                binding.imageViewCover.setImageAsync(item.manga.coverUrl, item.manga.source)
+                val manga = item.manga
+                val subtitle = item.subtitle
+                composeView.setContent {
+                        io.github.space4414.tsuki.explore.ui.MoonlightRecommendationMangaCard(
+                                manga = manga,
+                                subtitle = subtitle,
+                        )
+                }
+        }
+}
+
+private fun createMoonlightRecommendationComposeView(parent: ViewGroup): androidx.viewbinding.ViewBinding {
+        val composeView = ComposeView(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+        }
+        return object : androidx.viewbinding.ViewBinding {
+                override fun getRoot(): View = composeView
         }
 }
 
 fun recommendationMangaItemAD(
         itemClickListener: OnListItemClickListener<Manga>,
-) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, ItemRecommendationMangaBinding>(
-        { layoutInflater, parent -> ItemRecommendationMangaBinding.inflate(layoutInflater, parent, false) },
+) = adapterDelegateViewBinding<MangaCompactListModel, MangaCompactListModel, androidx.viewbinding.ViewBinding>(
+        { _, parent -> createRecommendationComposeView(parent) },
 ) {
-
-        binding.root.setOnClickListener { v ->
+        val composeView = itemView as ComposeView
+        itemView.setOnClickListener { v ->
                 itemClickListener.onItemClick(item.manga, v)
         }
         bind {
-                binding.textViewTitle.text = item.manga.title
-                binding.textViewSubtitle.textAndVisible = item.subtitle
-                binding.imageViewCover.setImageAsync(item.manga.coverUrl, item.manga.source)
+                val manga = item.manga
+                val subtitle = item.subtitle
+                composeView.setContent {
+                        io.github.space4414.tsuki.explore.ui.RecommendationMangaRow(
+                                manga = manga,
+                                subtitle = subtitle,
+                        )
+                }
+        }
+}
+
+private fun createRecommendationComposeView(parent: ViewGroup): androidx.viewbinding.ViewBinding {
+        val composeView = ComposeView(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+        }
+        return object : androidx.viewbinding.ViewBinding {
+                override fun getRoot(): View = composeView
         }
 }
 
@@ -231,107 +265,109 @@ fun exploreSourceGridItemAD(
 
 
 /**
- * Moonlight source cards use a more spacious, rounded presentation while keeping
- * the same source model, selection controller and click behavior as Classic.
+ * Compose-backed Moonlight source cards retain the existing adapter click,
+ * long-click and context-click controller on the ComposeView root.
  */
 fun moonlightExploreSourceListItemAD(
         listener: OnListItemClickListener<MangaSourceItem>,
-) = adapterDelegateViewBinding<MangaSourceItem, ListModel, ItemMoonlightExploreSourceListBinding>(
-        { layoutInflater, parent ->
-                ItemMoonlightExploreSourceListBinding.inflate(layoutInflater, parent, false)
-        },
+) = adapterDelegateViewBinding<MangaSourceItem, ListModel, androidx.viewbinding.ViewBinding>(
+        { _, parent -> createMoonlightSourceComposeView(parent) },
         on = { item, _, _ -> item is MangaSourceItem && !item.isGrid },
 ) {
         AdapterDelegateClickListenerAdapter(this, listener).attach(itemView)
-        val iconPinned = ContextCompat.getDrawable(context, R.drawable.ic_pin_small)
-
+        val composeView = itemView as ComposeView
         bind {
-                binding.textViewTitle.text = item.source.getTitle(context)
-                binding.textViewTitle.drawableStart = if (item.source.isPinned) iconPinned else null
-                binding.textViewSubtitle.text = item.source.getSummary(context)
-                binding.imageViewIcon.setImageAsync(item.source)
+                val model = item
+                composeView.setContent {
+                        io.github.space4414.tsuki.explore.ui.MoonlightExploreSourceCard(model, isGrid = false)
+                }
         }
 }
 
 fun moonlightExploreSourceGridItemAD(
         listener: OnListItemClickListener<MangaSourceItem>,
-) = adapterDelegateViewBinding<MangaSourceItem, ListModel, ItemMoonlightExploreSourceGridBinding>(
-        { layoutInflater, parent ->
-                ItemMoonlightExploreSourceGridBinding.inflate(layoutInflater, parent, false)
-        },
+) = adapterDelegateViewBinding<MangaSourceItem, ListModel, androidx.viewbinding.ViewBinding>(
+        { _, parent -> createMoonlightSourceComposeView(parent) },
         on = { item, _, _ -> item is MangaSourceItem && item.isGrid },
 ) {
         AdapterDelegateClickListenerAdapter(this, listener).attach(itemView)
-        val iconPinned = ContextCompat.getDrawable(context, R.drawable.ic_pin_small)
-
+        val composeView = itemView as ComposeView
         bind {
-                val title = item.source.getTitle(context)
-                val summary = item.source.getSummary(context)
-                itemView.setTooltipCompat(
-                        buildSpannedString {
-                                bold { append(title) }
-                                if (summary != null) {
-                                        appendLine()
-                                        append(summary)
-                                }
-                        },
-                )
-                binding.textViewTitle.text = title
-                binding.textViewTitle.drawableStart = if (item.source.isPinned) iconPinned else null
-                binding.textViewSubtitle.text = item.source.getSummary(context)
-                binding.imageViewIcon.setImageAsync(item.source)
+                val model = item
+                composeView.setContent {
+                        io.github.space4414.tsuki.explore.ui.MoonlightExploreSourceCard(model, isGrid = true)
+                }
         }
 }
 
+private fun createMoonlightSourceComposeView(parent: ViewGroup): androidx.viewbinding.ViewBinding {
+        val composeView = ComposeView(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+        }
+        return object : androidx.viewbinding.ViewBinding {
+                override fun getRoot(): View = composeView
+        }
+}
 
 fun moonlightExploreButtonsAD(
         clickListener: View.OnClickListener,
-        isGlassy: Boolean = false,
-        isThemeAdaptive: Boolean = false,
-        isThemeAdaptiveContent: Boolean = false,
-        isTransparent: Boolean = false,
-) = adapterDelegateViewBinding<ExploreButtons, ListModel, ItemMoonlightExploreButtonsBinding>(
+) = adapterDelegateViewBinding<ExploreButtons, ListModel, androidx.viewbinding.ViewBinding>(
         { layoutInflater, parent ->
-                ItemMoonlightExploreButtonsBinding.inflate(layoutInflater, parent, false)
+                val composeView = ComposeView(parent.context).apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                        )
+                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+                }
+                object : androidx.viewbinding.ViewBinding {
+                        override fun getRoot(): View = composeView
+                }
         },
 ) {
-        binding.buttonBookmarks.setOnClickListener(clickListener)
-        binding.buttonDownloads.setOnClickListener(clickListener)
-        binding.buttonLocal.setOnClickListener(clickListener)
-        binding.buttonRandom.setOnClickListener(clickListener)
-
-        listOf(binding.buttonLocal, binding.buttonBookmarks, binding.buttonRandom, binding.buttonDownloads)
-                .forEach { button ->
-                        applyExploreButtonStyle(
-                                button,
-                                isGlassy,
-                                isThemeAdaptive,
-                                isThemeAdaptiveContent,
-                                isTransparent,
+        val composeView = itemView as ComposeView
+        bind {
+                val loading = item.isRandomLoading
+                composeView.setContent {
+                        io.github.space4414.tsuki.explore.ui.MoonlightExploreQuickActions(
+                                isRandomLoading = loading,
+                                onAction = { id -> clickListener.onClick(View(context).apply { this.id = id }) },
                         )
                 }
-
-        bind {
-                if (item.isRandomLoading) {
-                        binding.buttonRandom.setProgressIcon()
-                } else {
-                        binding.buttonRandom.setIconResource(R.drawable.ic_dice)
-                }
-                binding.buttonRandom.isClickable = !item.isRandomLoading
         }
 }
 
 
 fun moonlightExploreSourceGroupAD(
         listener: View.OnClickListener,
-) = adapterDelegateViewBinding<ExploreSourceGroupItem, ListModel, ItemMoonlightExploreSourceGroupBinding>(
-        { layoutInflater, parent -> ItemMoonlightExploreSourceGroupBinding.inflate(layoutInflater, parent, false) },
+) = adapterDelegateViewBinding<ExploreSourceGroupItem, ListModel, androidx.viewbinding.ViewBinding>(
+        { _, parent ->
+                val composeView = ComposeView(parent.context).apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                        )
+                        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
+                }
+                object : androidx.viewbinding.ViewBinding {
+                        override fun getRoot(): View = composeView
+                }
+        },
 ) {
-        itemView.setOnClickListener(listener)
+        val composeView = itemView as ComposeView
         bind {
-                itemView.id = item.actionId
-                binding.imageViewIcon.setImageResource(item.iconRes)
-                binding.textViewTitle.setText(item.titleRes)
-                binding.textViewSubtitle.text = item.summary
+                val model = item
+                composeView.setContent {
+                        io.github.space4414.tsuki.explore.ui.MoonlightExploreSourceGroupCard(
+                                titleRes = model.titleRes,
+                                summary = model.summary,
+                                iconRes = model.iconRes,
+                                onClick = { listener.onClick(View(context).apply { id = model.actionId }) },
+                        )
+                }
         }
 }

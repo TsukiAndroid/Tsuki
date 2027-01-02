@@ -82,6 +82,8 @@
     <string name="_import">Import</string>
     <string name="delete">Delete</string>
     <string name="operation_not_supported">This operation is not supported</string>
+    <string name="ssl_bypass_already_enabled">SSL bypass is already enabled</string>
+    <string name="ssl_handshake_still_failing_summary">Tsuki is already configured to ignore certificate validation errors. Restart Tsuki if you enabled this setting recently. If the handshake still fails after restarting, the website may be using an unsupported TLS configuration or cipher, or its server certificate may be misconfigured. This cannot safely be fixed by repeating the bypass.</string>
     <string name="text_file_not_supported">Either pick a ZIP or CBZ file.</string>
     <string name="no_description">No description</string>
     <string name="clear_pages_cache">Clear page cache</string>

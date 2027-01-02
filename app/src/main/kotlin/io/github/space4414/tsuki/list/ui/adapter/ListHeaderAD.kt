@@ -1,36 +1,23 @@
 package io.github.space4414.tsuki.list.ui.adapter
 
-import androidx.core.view.isInvisible
-import androidx.core.view.isVisible
-import com.google.android.material.badge.BadgeDrawable
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import io.github.space4414.tsuki.databinding.ItemHeaderBinding
 import io.github.space4414.tsuki.list.ui.model.ListHeader
 import io.github.space4414.tsuki.list.ui.model.ListModel
 
 fun listHeaderAD(
-	listener: ListHeaderClickListener?,
+    listener: ListHeaderClickListener?,
 ) = adapterDelegateViewBinding<ListHeader, ListModel, ItemHeaderBinding>(
-	{ inflater, parent -> ItemHeaderBinding.inflate(inflater, parent, false) },
+    { inflater, parent -> ItemHeaderBinding.inflate(inflater, parent, false) },
 ) {
-	var badge: BadgeDrawable? = null
+    binding.composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
 
-	if (listener != null) {
-		binding.buttonMore.setOnClickListener {
-			listener.onListHeaderClick(item, it)
-		}
-	}
-
-	bind {
-		binding.textViewTitle.text = item.getText(context)
-		if (item.buttonTextRes == 0) {
-			binding.buttonMore.isInvisible = true
-			binding.buttonMore.text = null
-			binding.buttonMore.clearBadge(badge)
-		} else {
-			binding.buttonMore.setText(item.buttonTextRes)
-			binding.buttonMore.isVisible = true
-			badge = itemView.bindBadge(badge, item.badge)
-		}
-	}
+    bind {
+        binding.composeView.setContent {
+            ComposeListHeader(item) {
+                listener?.onListHeaderClick(item, binding.root)
+            }
+        }
+    }
 }
