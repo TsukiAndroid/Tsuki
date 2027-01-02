@@ -103,8 +103,8 @@ internal fun MoonlightLibraryCategoryTabs(
                         if (category.id == 0L) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.manage)) }, onClick = { menuExpanded = false; onManage() })
                         } else {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.action_hide)) }, onClick = { menuExpanded = false; onHide(category.id) })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, onClick = { menuExpanded = false; onEdit(category.id) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.hide)) }, onClick = { menuExpanded = false; onHide(category.id) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.edit_category)) }, onClick = { menuExpanded = false; onEdit(category.id) })
                             DropdownMenuItem(text = { Text(stringResource(R.string.remove_category)) }, onClick = { menuExpanded = false; onDelete(category.id) })
                         }
                     }
