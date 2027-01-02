@@ -109,6 +109,8 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 }
 
                 setupShelves(view)
+                view.findViewById<ComposeView>(R.id.section_recent_manga)
+                        .setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                 setupChips(view)
                 view.findViewById<ScrollView>(R.id.home_scroll).setOnScrollChangeListener { _, _, scrollY, _, _ ->
                         topBar.onScroll(scrollY)
@@ -145,7 +147,7 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                                 MoonlightRecentMangaShelf(
                                         manga = recentMangaItems,
                                         compact = settings.homeRecentMangaCompact,
-                                        onMangaClick = router::openDetails,
+                                        onMangaClick = { selected -> router.openDetails(selected) },
                                 )
                         }
                 }
