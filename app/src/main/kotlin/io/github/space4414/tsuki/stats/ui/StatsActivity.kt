@@ -11,9 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.space4414.tsuki.R
@@ -22,7 +19,7 @@ import io.github.space4414.tsuki.core.ui.BaseActivity
 import io.github.space4414.tsuki.compose.theme.TsukiComposeTheme
 import io.github.space4414.tsuki.databinding.ActivityStatsBinding
 import io.github.space4414.tsuki.moonlog.ui.MoonlogActivity
-import kotlinx.coroutines.launch
+import io.github.space4414.tsuki.core.util.ext.observe
 import org.koitharu.kotatsu.parsers.model.Manga
 
 @AndroidEntryPoint
