@@ -82,6 +82,10 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                 setupWelcomeHeader(view)
                 setupMoonCompanion(view)
                 setupContinueBanner(view)
+                setupShelves(view)
+                view.findViewById<ComposeView>(R.id.section_recent_manga)
+                        .setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                setupChips(view)
                 viewLifecycleOwner.lifecycleScope.launch {
                         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                                 while (true) {
@@ -108,10 +112,6 @@ class MoonlightHomeFragment : Fragment(R.layout.fragment_moonlight_home) {
                         }
                 }
 
-                setupShelves(view)
-                view.findViewById<ComposeView>(R.id.section_recent_manga)
-                        .setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-                setupChips(view)
                 view.findViewById<ScrollView>(R.id.home_scroll).setOnScrollChangeListener { _, _, scrollY, _, _ ->
                         topBar.onScroll(scrollY)
                 }
