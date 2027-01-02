@@ -140,7 +140,11 @@ class ExceptionResolver private constructor(
     private fun showSslErrorDialog() {
         val ctx = host.context ?: return
         if (settings.isSSLBypassEnabled) {
-            Toast.makeText(ctx, R.string.operation_not_supported, Toast.LENGTH_SHORT).show()
+            buildAlertDialog(ctx) {
+                setTitle(R.string.ssl_bypass_already_enabled)
+                setMessage(R.string.ssl_handshake_still_failing_summary)
+                setPositiveButton(R.string.ok, null)
+            }.show()
             return
         }
         buildAlertDialog(ctx) {
