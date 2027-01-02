@@ -54,12 +54,17 @@ internal fun MoonlightLibraryHeader(
             modifier = Modifier.fillMaxWidth().padding(top = 7.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = stringResource(R.string.moonlight_library_summary, mangaCount, categoryCount),
-                modifier = Modifier.weight(1f).padding(top = 10.dp, end = 8.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            AnimatedContent(
+                targetState = mangaCount to categoryCount,
+                label = "library_summary",
+            ) { (titles, shelves) ->
+                Text(
+                    text = stringResource(R.string.moonlight_library_summary, titles, shelves),
+                    modifier = Modifier.weight(1f).padding(top = 10.dp, end = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             OutlinedButton(onClick = onManage) {
                 Text(stringResource(R.string.moonlight_library_manage))
             }
